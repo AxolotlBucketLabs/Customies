@@ -1,0 +1,36 @@
+name: Build Customies
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      axolotl_ref:
+        description: Axolotl-PM source ref that contains the dynamic content registry API.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: PHP ${{ matrix.php-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version:
+          - "8.4"
+          - "8.5"
+    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-plugin.yml@cd05e444a26b3c63720b443961b3646e22307f56 # v4.0.4
+    with:
+      php-version: ${{ matrix.php-version }}
+      artifact-name: Customies-PHP${{ matrix.php-version }}-${{ github.sha }}
+      axolotl-ref: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF || '' }}
+      phpstan: ${{ (github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF) && 'max' || 'off' }}
