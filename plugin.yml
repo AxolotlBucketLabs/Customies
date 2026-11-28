@@ -1,0 +1,8 @@
+name: Customies
+main: AxolotlBucketLabs\Customies\Customies
+src-namespace-prefix: AxolotlBucketLabs\Customies
+version: 0.1.0
+api: [5.0.0]
+load: STARTUP
+author: AxolotlBucketLabs
+description: Custom block, item, and entity registration for Axolotl-PM.

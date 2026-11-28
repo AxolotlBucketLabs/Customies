@@ -1,0 +1,14 @@
+{
+	"name": "axolotlbucketlabs/customies",
+	"description": "Dynamic Bedrock content registration for Axolotl-PM",
+	"type": "project",
+	"license": "MIT",
+	"autoload": {
+		"psr-4": {
+			"AxolotlBucketLabs\\Customies\\": "src/AxolotlBucketLabs/Customies/"
+		}
+	},
+	"require": {
+		"php": ">=8.1"
+	}
+}

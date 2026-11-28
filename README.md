@@ -1,0 +1,129 @@
+# Customies
+
+Customies registers custom Bedrock blocks, items, and entity identifiers for Axolotl-PM. It uses the server's dynamic content registry API so block states, item IDs, palettes, and entity identifiers share one validated registration path.
+
+Customies is a plugin that exposes a registration API to other plugins. It does not generate resource packs. Clients need a resource pack that defines the custom blocks, item components, and entity assets used by your plugins.
+
+## Requirements
+
+- Axolotl-PM with the dynamic content registry API.
+- PHP 8.1 or newer.
+- Customies and every plugin that registers content must load during `STARTUP`.
+
+The matching server API changes are in the local `codex/custom-content-api` worktree for `PocketMine-MP`. They have not been merged or released, so this plugin cannot run on an unmodified Axolotl-PM release yet.
+
+## Installation
+
+Install the Customies plugin folder or PHAR in the server's `plugins/` directory. Add `Customies` to the `depend` list of each plugin that uses its API. Set those plugins to load during `STARTUP` so registrations finish before world data is loaded.
+
+Declare the dependency in the consuming plugin's `plugin.yml`:
+
+```yaml
+depend:
+  - Customies
+load: STARTUP
+```
+
+Read the shared API from the plugin manager after dependencies have been enabled, then register content in the consumer's `onEnable()` method:
+
+```php
+$customies = $this->getServer()->getPluginManager()->getPlugin("Customies");
+if(!$customies instanceof \AxolotlBucketLabs\Customies\Customies){
+    throw new \LogicException("Customies is required");
+}
+
+// Register items, blocks, or entities here.
+```
+
+Every consumer talks to the same plugin instance and registries. This lets reward and inventory plugins resolve custom identifiers registered by other plugins.
+
+## Registering items
+
+Register an item with a factory that accepts the server-assigned item type ID and a callback that creates its Bedrock item registry data.
+
+```php
+$customies->getItems()->register(
+    identifier: "example:topaz",
+    factory: static fn(int $typeId) => new Item(new ItemIdentifier($typeId), "Topaz"),
+    componentDataFactory: static function(int $typeId, Item $item) : CompoundTag{
+        $components = CompoundTag::create();
+        $components->setTag("minecraft:icon", CompoundTag::create()->setString("texture", "topaz"));
+        $components->setTag("item_properties", CompoundTag::create());
+        return CompoundTag::create()
+            ->setTag("components", $components)
+            ->setInt("id", $typeId)
+            ->setString("name", "example:topaz");
+    }
+);
+```
+
+Providing `componentDataFactory` marks the item as data driven and selects Bedrock's data driven item version. Omitting it registers a legacy item entry. The callback returns the NBT payload used by the Bedrock item registry packet. The identifier, numeric ID, and item factory must refer to the same item. Customies registers item serialization, parsing, and network translation together.
+
+Customies preserves item named NBT and durability damage. If an item uses additional saved metadata outside its named NBT, provide both `serializeData` and `deserializeData` callbacks that convert between the item and `SavedItemData`. Customies checks that the callbacks keep the registered identifier and item type ID.
+
+Other plugins can resolve an item registered by any consumer through the shared Customies plugin. `tryGet()` returns `null` for an unknown identifier, while `get()` throws `InvalidArgumentException`.
+
+```php
+$reward = $customies->getItems()->tryGet($configuredIdentifier);
+if($reward !== null){
+    $reward->setCount($configuredAmount);
+}
+```
+
+Both methods return a fresh item instance. The amount must be positive.
+
+To show the item in the server creative inventory, pass a `CreativeInventoryInfo` with a `CreativeCategory` and an optional `CreativeGroup`. Include matching creative category data in the client item components when the resource pack requires it.
+
+## Registering blocks
+
+Register a block with a factory, a state serializer, a state deserializer, and its Bedrock block palette data.
+
+```php
+$customies->getBlocks()->register(
+    identifier: "example:topaz_block",
+    factory: static fn(int $typeId) => new TopazBlock($typeId),
+    serializeState: static fn(Block $block) => BlockStateData::current("example:topaz_block", []),
+    deserializeState: static fn(int $typeId, BlockStateReader $state) => new TopazBlock($typeId),
+    paletteData: $topazBlockPaletteData
+);
+```
+
+The state serializer must return a unique `BlockStateData` for every state produced by `Block::generateStatePermutations()`. The deserializer must restore the exact runtime state using the same block type ID and consume every serialized property. For blocks with multiple states, pass `clientStateOrder` as an ordered list of those serialized states in the order exposed by the Bedrock block definition. This order also determines each state's recipe metadata. Customies checks that this list covers every generated state exactly once and that serialization round trips through the deserializer. `paletteData` is the compound tag for a Bedrock `BlockPaletteEntry`, including its block components, properties, and permutations. Axolotl-MP currently sends indexed block network IDs. It groups block states using Bedrock's FNV-1 64 block-name order and keeps each custom block's states in `clientStateOrder`. These network IDs are transient and must not be persisted. Axolotl-MP persists block identifiers and state properties, so keep identifiers stable after a block is placed. Custom block item network IDs are allocated independently from block type IDs.
+
+Registering a block also registers its placeable item mapping. The server keeps its collision, light, and world behavior in the supplied `Block` implementation.
+
+## Registering entities
+
+Register an entity class, its Bedrock identifier, optional behavior identifier, save names, and an `EntityFactory` creation callback. The save names are used to restore entities from world data.
+
+```php
+$customies->getEntities()->register(
+    identifier: "example:topaz_golem",
+    behaviorIdentifier: "",
+    className: TopazGolem::class,
+    creationFunction: static fn(World $world, CompoundTag $nbt) => TopazGolem::fromNbt($world, $nbt),
+    saveNames: ["example:topaz_golem"]
+);
+```
+
+## Registration rules
+
+- Use lowercase namespaced identifiers such as `example:topaz`.
+- Keep item, block, and entity identifiers stable after they appear in saved worlds or player data.
+- Register every custom type during `STARTUP`. The server closes registration before loading worlds and rejects later changes.
+- Supply explicit `clientStateOrder` values for every multi-state block so server state IDs and recipe metadata match the order in the client block definition.
+- Keep each identifier, factory, serializer, deserializer, and client resource definition synchronized.
+- Do not reuse built-in or previously registered identifiers. Let the server allocate runtime IDs.
+- Register all state permutations before any client joins. A server restart is required after changing registrations.
+
+## Integration test
+
+The integration test boots the matching Axolotl-MP classes and checks cross-consumer item lookup, protocol item versions, item serialization, single and multi-state blocks, block network mapping, and entity registry packets. Set `AXOLOTL_POCKETMINE_ROOT` to a PocketMine checkout with Composer dependencies and `AXOLOTL_POCKETMINE_SOURCE` to the Axolotl-MP source checkout, then run:
+
+```powershell
+$env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/PocketMine-MP"
+$env:AXOLOTL_POCKETMINE_SOURCE = "C:/path/to/Axolotl-MP"
+php tests/integration.php
+```
+
+Customies is licensed under the MIT License.

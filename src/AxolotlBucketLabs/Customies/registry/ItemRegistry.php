@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AxolotlBucketLabs\Customies\registry;
+
+use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Identifier;
+use pocketmine\data\bedrock\item\SavedItemData;
+use pocketmine\item\Durable;
+use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
+use pocketmine\inventory\CreativeInventory;
+use pocketmine\item\Item;
+use pocketmine\item\ItemBlock;
+use pocketmine\item\ItemTypeIds;
+use pocketmine\item\StringToItemParser;
+use pocketmine\network\mcpe\convert\DynamicContentRegistry;
+use pocketmine\network\mcpe\convert\TypeConverter;
+use pocketmine\network\mcpe\protocol\types\CacheableNbt;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\world\format\io\GlobalItemDataHandlers;
+
+final class ItemRegistry{
+	// Bedrock ItemVersion values: Legacy = 0 and DataDriven = 1.
+	private const LEGACY_ITEM_VERSION = 0;
+	private const DATA_DRIVEN_ITEM_VERSION = 1;
+
+	/** @var array<string, Item> */
+	private array $prototypes = [];
+
+	/**
+	 * @param \Closure(int) : Item $factory
+	 * @param (\Closure(int, Item) : CompoundTag)|null $componentDataFactory
+	 * @param (\Closure(Item) : SavedItemData)|null $serializeData
+	 * @param (\Closure(int, SavedItemData) : Item)|null $deserializeData
+	 */
+	public function register(
+		string $identifier,
+		\Closure $factory,
+		?\Closure $componentDataFactory = null,
+		?CreativeInventoryInfo $creativeInfo = null,
+		?\Closure $serializeData = null,
+		?\Closure $deserializeData = null
+	) : int{
+		Identifier::assertValid($identifier);
+		$dynamicContent = DynamicContentRegistry::getInstance();
+		$dynamicContent->assertRegistrationOpen();
+		$componentBased = $componentDataFactory !== null;
+		if(($serializeData === null) !== ($deserializeData === null)){
+			throw new \InvalidArgumentException("Custom item data serialization requires both serialize and deserialize callbacks");
+		}
+
+		$typeId = ItemTypeIds::newId();
+		$prototype = $factory($typeId);
+		if(!$prototype instanceof Item || $prototype instanceof ItemBlock || $prototype->getTypeId() !== $typeId){
+			throw new \InvalidArgumentException("Item factory must return an Item using the assigned type ID");
+		}
+
+		$componentData = new CompoundTag();
+		if($componentDataFactory !== null){
+			$componentData = $componentDataFactory($typeId, clone $prototype);
+			if(!$componentData instanceof CompoundTag){
+				throw new \InvalidArgumentException("Item component data factory must return a CompoundTag");
+			}
+			if($componentData->getString("name", "") !== $identifier || $componentData->getInt("id", -1) !== $typeId){
+				throw new \InvalidArgumentException("Item component data must declare the registered name and type ID");
+			}
+			if($componentData->getCompoundTag("components") === null){
+				throw new \InvalidArgumentException("Item component data must include a components compound");
+			}
+		}
+
+		$entry = new ItemTypeEntry(
+			$identifier,
+			$typeId,
+			$componentBased,
+			$componentBased ? self::DATA_DRIVEN_ITEM_VERSION : self::LEGACY_ITEM_VERSION,
+			new CacheableNbt(clone $componentData)
+		);
+		$typeConverter = TypeConverter::getInstance();
+		$typeConverter->validateCustomItemType($entry);
+		$itemSerializer = GlobalItemDataHandlers::getSerializer();
+		$itemDeserializer = GlobalItemDataHandlers::getDeserializer();
+		$parser = StringToItemParser::getInstance();
+		if($itemSerializer->isRegistered($prototype)){
+			throw new \InvalidArgumentException("An item serializer is already registered for type ID $typeId");
+		}
+		if($itemDeserializer->getDeserializerForId($identifier) !== null){
+			throw new \InvalidArgumentException("An item deserializer is already registered for $identifier");
+		}
+		if($parser->parse($identifier) !== null){
+			throw new \InvalidArgumentException("An item parser entry is already registered for $identifier");
+		}
+		if($creativeInfo !== null){
+			$creativeInventory = CreativeInventory::getInstance();
+			$creativeGroup = $creativeInfo->createGroup($prototype);
+		}
+
+		$itemSerializer->map($prototype, static function(Item $item) use ($identifier, $serializeData) : SavedItemData{
+			$data = $serializeData !== null ? $serializeData($item) : new SavedItemData($identifier, $item instanceof Durable ? $item->getDamage() : 0);
+			if(!$data instanceof SavedItemData || $data->getName() !== $identifier || $data->getBlock() !== null){
+				throw new \InvalidArgumentException("Custom item serializer must return SavedItemData for $identifier without block state data");
+			}
+			return $data;
+		});
+		$itemDeserializer->map($identifier, static function(SavedItemData $data) use ($typeId, $prototype, $deserializeData) : Item{
+			$item = $deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype;
+			if(!$item instanceof Item || $item instanceof ItemBlock || $item->getTypeId() !== $typeId){
+				throw new \UnexpectedValueException("Custom item deserializer must return an item using the registered type ID");
+			}
+			return $item;
+		});
+		$parser->register($identifier, static fn(string $input) : Item => clone $prototype);
+		$typeConverter->registerCustomItemType($entry);
+		if($creativeInfo !== null){
+			$creativeInventory->add($prototype, $creativeInfo->category, $creativeGroup);
+		}
+		$this->prototypes[$identifier] = clone $prototype;
+
+		return $typeId;
+	}
+
+	public function get(string $identifier, int $amount = 1) : Item{
+		return $this->tryGet($identifier, $amount) ?? throw new \InvalidArgumentException("Unknown custom item $identifier");
+	}
+
+	public function tryGet(string $identifier, int $amount = 1) : ?Item{
+		if($amount < 1){
+			throw new \InvalidArgumentException("Custom item amount must be positive");
+		}
+		$prototype = $this->prototypes[$identifier] ?? null;
+		if($prototype === null){
+			return null;
+		}
+		$item = clone $prototype;
+		$item->setCount($amount);
+		return $item;
+	}
+}
