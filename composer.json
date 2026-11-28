@@ -5,7 +5,7 @@
 	"license": "MIT",
 	"autoload": {
 		"psr-4": {
-			"AxolotlBucketLabs\\Customies\\": "src/AxolotlBucketLabs/Customies/"
+			"AxolotlBucketLabs\\Customies\\": "src/"
 		}
 	},
 	"require": {

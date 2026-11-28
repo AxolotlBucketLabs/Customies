@@ -44,16 +44,12 @@ final class EntityRegistry{
 		$dynamicContent->assertRegistrationOpen();
 		$dynamicContent->validateActorIdentifier($identifier);
 		$entityFactory = EntityFactory::getInstance();
-		$checkedCreationFunction = static function(World $world, CompoundTag $nbt) use ($className, $creationFunction) : Entity{
-			$entity = $creationFunction($world, $nbt);
-			if(!$entity instanceof $className){
-				throw new \UnexpectedValueException("Entity factory for $className returned " . get_debug_type($entity));
-			}
-			return $entity;
+		$entityFactoryCreationFunction = static function(World $world, CompoundTag $nbt) use ($creationFunction) : Entity{
+			return $creationFunction($world, $nbt);
 		};
-		$entityFactory->validateRegistration($className, $checkedCreationFunction, $saveNames);
+		$entityFactory->validateRegistration($className, $entityFactoryCreationFunction, $saveNames);
 
 		$dynamicContent->registerActorIdentifier($identifier, $behaviorIdentifier);
-		$entityFactory->register($className, $checkedCreationFunction, $saveNames);
+		$entityFactory->register($className, $entityFactoryCreationFunction, $saveNames);
 	}
 }
