@@ -56,29 +56,12 @@ jobs:
           path: .axolotl
           persist-credentials: false
 
-      - name: Check out the Axolotl-PM PHP setup helper
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: axolotl-pm/setup-php-action
-          ref: b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
-          path: .axolotl-php-setup
-          persist-credentials: false
-
       - name: Set up Axolotl-PM PHP
-        env:
-          INPUT_PHP-VERSION: ${{ matrix.php-version }}
-          INPUT_PM-VERSION-MAJOR: "5"
-          INPUT_INSTALL-PATH: ./.php-bin
-          PHP_VERSION: ${{ matrix.php-version }}
-          PM_VERSION_MAJOR: "5"
-          INSTALL_PATH: ./.php-bin
-        run: |
-          set -euo pipefail
-          if node "$GITHUB_WORKSPACE/.axolotl-php-setup/dist/index.js"; then
-            exit 0
-          fi
-          bash .devtools/.github/scripts/setup-axolotl-php-fallback.sh "$PHP_VERSION" "$PM_VERSION_MAJOR" "$INSTALL_PATH"
-        shell: bash
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: ${{ matrix.php-version }}
+          pm-version-major: "5"
+          install-path: ./.php-bin
 
       - name: Check selected PHP version
         env:
