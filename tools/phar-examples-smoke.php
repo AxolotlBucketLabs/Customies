@@ -2,15 +2,23 @@
 
 declare(strict_types=1);
 
-$artifacts = [
-	"Customies" => getenv("CUSTOMIES_PHAR"),
-	"CustomiesQuickStart" => getenv("CUSTOMIES_QUICKSTART_PHAR"),
-	"CustomiesShowcase" => getenv("CUSTOMIES_SHOWCASE_PHAR")
-];
-foreach($artifacts as $name => $path){
-	if(!is_string($path) || trim($path) === "" || !is_file($path)){
-		throw new RuntimeException("Set the PHAR path for $name using its CUSTOMIES_*_PHAR environment variable");
-	}
+$root = dirname(__DIR__);
+$customiesPhar = getenv("CUSTOMIES_PHAR");
+$exampleBuildDirectory = getenv("CUSTOMIES_EXAMPLE_PHAR_DIRECTORY") ?: $root . "/build/examples";
+if(!is_string($customiesPhar) || trim($customiesPhar) === "" || !is_file($customiesPhar)){
+	throw new RuntimeException("Set CUSTOMIES_PHAR to the built Customies PHAR");
+}
+
+$catalogContents = file_get_contents($root . "/examples/catalog.json");
+if($catalogContents === false){
+	throw new RuntimeException("Could not read the example catalog");
+}
+$catalog = json_decode($catalogContents, true, flags: JSON_THROW_ON_ERROR);
+if(!is_array($catalog) || !is_array($catalog["plugins"] ?? null)){
+	throw new RuntimeException("The example catalog does not contain a plugin list");
+}
+if(!function_exists("yaml_parse_file")){
+	throw new RuntimeException("The yaml extension is required to inspect example plugin metadata");
 }
 
 require __DIR__ . "/axolotl-server-bootstrap.php";
@@ -20,22 +28,41 @@ if(!$classLoader->register(true)){
 	throw new RuntimeException("Could not register Axolotl-MP's plugin class loader");
 }
 $pluginLoader = new pocketmine\plugin\PharPluginLoader($classLoader);
-$expectedMains = [
-	"Customies" => "AxolotlBucketLabs\\Customies\\Customies",
-	"CustomiesQuickStart" => "AxolotlBucketLabs\\Customies\\Examples\\QuickStart\\QuickStartPlugin",
-	"CustomiesShowcase" => "AxolotlBucketLabs\\Customies\\Examples\\Showcase\\ShowcasePlugin"
-];
-$expectedDependencies = [
-	"Customies" => [],
-	"CustomiesQuickStart" => ["Customies"],
-	"CustomiesShowcase" => ["Customies"]
-];
-foreach($artifacts as $name => $path){
-	if(!is_string($path)){
-		throw new LogicException("The artifact path was narrowed earlier");
+$artifacts = ["Customies" => $customiesPhar];
+$expectedMains = ["Customies" => "AxolotlBucketLabs\\Customies\\Customies"];
+$expectedDependencies = ["Customies" => []];
+
+foreach($catalog["plugins"] as $entry){
+	if(!is_array($entry) || !is_string($entry["directory"] ?? null)){
+		throw new RuntimeException("The example catalog contains an invalid plugin entry");
 	}
+	$directory = $entry["directory"];
+	$metadataPath = $root . "/examples/plugins/" . $directory . "/plugin.yml";
+	$metadata = yaml_parse_file($metadataPath);
+	$name = is_array($metadata) ? ($metadata["name"] ?? null) : null;
+	$main = is_array($metadata) ? ($metadata["main"] ?? null) : null;
+	$dependencies = is_array($metadata) ? ($metadata["depend"] ?? null) : null;
+	if(!is_string($name) || !is_string($main) || !is_array($dependencies)){
+		throw new RuntimeException("$directory has invalid plugin metadata");
+	}
+	$pharPath = $exampleBuildDirectory . DIRECTORY_SEPARATOR . $directory . DIRECTORY_SEPARATOR . $name . ".phar";
+	if(!is_file($pharPath)){
+		throw new RuntimeException("The example plugin PHAR is missing at $pharPath");
+	}
+	$artifacts[$name] = $pharPath;
+	$expectedMains[$name] = $main;
+	$expectedDependencies[$name] = $dependencies;
+}
+
+foreach($artifacts as $name => $path){
 	$description = $pluginLoader->getPluginDescription($path);
-	if($description === null || $description->getName() !== $name || $description->getOrder() !== pocketmine\plugin\PluginEnableOrder::STARTUP || $description->getMain() !== $expectedMains[$name] || $description->getDepend() !== $expectedDependencies[$name]){
+	if(
+		$description === null ||
+		$description->getName() !== $name ||
+		$description->getOrder() !== pocketmine\plugin\PluginEnableOrder::STARTUP ||
+		$description->getMain() !== $expectedMains[$name] ||
+		$description->getDepend() !== $expectedDependencies[$name]
+	){
 		throw new RuntimeException("The $name PHAR has unexpected Axolotl-MP plugin metadata");
 	}
 	$pluginLoader->loadPlugin($pluginLoader->getAccessProtocol() . $path);
@@ -44,4 +71,4 @@ foreach($artifacts as $name => $path){
 	}
 }
 
-fwrite(STDOUT, "All example PHARs loaded through Axolotl-MP's plugin loader and exposed their expected STARTUP classes.\n");
+fwrite(STDOUT, "Axolotl-MP's plugin loader inspected and loaded Customies and " . (count($artifacts) - 1) . " standalone example PHARs.\n");

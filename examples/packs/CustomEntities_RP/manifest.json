@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Entities",
+    "description": "Client resources for the Customies custom robot example.",
+    "uuid": "339bb0fb-ee70-440b-8ea8-c80e8c865aa0",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a9b9591b-5ee0-40d7-aa62-3e432efe8186",
+      "version": [1, 0, 0]
+    }
+  ]
+}

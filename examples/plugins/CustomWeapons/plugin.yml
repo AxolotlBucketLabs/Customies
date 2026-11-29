@@ -1,0 +1,9 @@
+name: CustomiesCustomWeapons
+main: AxolotlBucketLabs\Customies\Examples\CustomWeapons\CustomWeaponsPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomWeapons
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom sword with native server combat behavior.

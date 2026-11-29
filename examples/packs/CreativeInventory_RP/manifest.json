@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Creative Inventory",
+    "description": "Client resources for the Customies Creative Inventory example.",
+    "uuid": "224cd958-61af-4844-8045-3b74d857146b",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "0876f976-37ac-46a4-8c56-633f74b9f957",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

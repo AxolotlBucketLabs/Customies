@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "CustomArmor_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "customarmor:amethyst_chestplate": {
+      "textures": "textures/items/amethyst_chestplate"
+    }
+  }
+}

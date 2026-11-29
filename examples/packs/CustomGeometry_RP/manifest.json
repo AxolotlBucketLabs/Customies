@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Geometry",
+    "description": "Client resources for the Customies wrench geometry example.",
+    "uuid": "7bde29e4-c13e-4fa7-a144-682d6220c020",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d416b64a-e0ba-49db-871c-21800a080d8c",
+      "version": [1, 0, 0]
+    }
+  ]
+}

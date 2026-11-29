@@ -807,32 +807,57 @@ try{
 }
 integrationAssert($wrongEntityClassRejected, "Entity deserialization factories must return their registered class");
 
-AxolotlBucketLabs\Customies\Examples\QuickStart\QuickStartContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomItems\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomComponents\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CreativeInventory\ExampleContent::register($items);
 $exampleCraftingManager = new pocketmine\crafting\CraftingManager();
-AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::register($items, $blocks, $entities, $exampleCraftingManager);
-$exampleBerryTart = $items->get(AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::BERRY_TART);
-if(!$exampleBerryTart instanceof AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseBerryTart){
-	throw new RuntimeException("The showcase food factory must create the documented food class");
+AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::register($items, $exampleCraftingManager);
+AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomGeometry\GeometryExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::register($entities);
+
+$exampleFood = $items->get(AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::ITEM_ID);
+if(!$exampleFood instanceof AxolotlBucketLabs\Customies\Examples\CustomFood\HardBiscuit){
+	throw new RuntimeException("The custom food example must create its documented food class");
 }
-integrationAssert($exampleBerryTart->getFoodRestore() === 5 && $exampleBerryTart->getSaturationRestore() === 6.0, "The showcase food values must match its server-side implementation");
-$examplePickaxe = $items->get(AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::FIELD_PICKAXE);
-integrationAssert($examplePickaxe instanceof pocketmine\item\Pickaxe, "The showcase tool must use Axolotl-MP's pickaxe behavior");
-$exampleOre = $blocks->get(AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::CRYSTAL_ORE);
-if(!$exampleOre instanceof AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseCrystalOre){
-	throw new RuntimeException("The showcase block factory must create the documented block class");
+integrationAssert($exampleFood->getFoodRestore() === 5 && $exampleFood->getSaturationRestore() === 6.0, "Custom food values must match the server item class");
+integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::ITEM_ID) instanceof pocketmine\item\Pickaxe, "The custom tool example must use native pickaxe behavior");
+integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::ITEM_ID) instanceof pocketmine\item\Sword, "The custom weapon example must use native sword behavior");
+integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::ITEM_ID) instanceof pocketmine\item\Armor, "The custom armor example must use native armor behavior");
+
+$pear = $items->get(AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::ITEM_ID);
+if(!$pear instanceof AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\MarkedPear){
+	throw new RuntimeException("The persistence example factory returned an unexpected item class");
 }
-$exampleOreStates = array_values(iterator_to_array($exampleOre->generateStatePermutations()));
-integrationAssert(count($exampleOreStates) === 2, "The showcase block must generate the two states declared by its client palette");
+$pear->setQuality(5);
+$savedPear = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($pear);
+$restoredPear = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType($savedPear);
+integrationAssert($restoredPear instanceof AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\MarkedPear && $restoredPear->getQuality() === 5, "Custom item metadata must survive the example SavedItemData callbacks");
+
+$exampleDie = $blocks->get(AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::BLOCK_ID);
+if(!$exampleDie instanceof AxolotlBucketLabs\Customies\Examples\BlockPermutations\NumberedDie){
+	throw new RuntimeException("The block permutation example factory returned an unexpected block class");
+}
+$exampleDieStates = array_values(iterator_to_array($exampleDie->generateStatePermutations()));
+integrationAssert(count($exampleDieStates) === 2, "The numbered die must generate the two states declared by its client palette");
+
 $exampleRecipes = $exampleCraftingManager->getCraftingRecipeIndex();
 if(count($exampleRecipes) !== 1 || !$exampleRecipes[0] instanceof pocketmine\crafting\ShapedRecipe){
-	throw new RuntimeException("The showcase must register one shaped recipe");
+	throw new RuntimeException("The crafting example must register one shaped recipe");
 }
 $exampleRecipeResults = $exampleRecipes[0]->getResults();
-integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->getTypeId() === $items->get(AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::CRYSTAL_FRAGMENT)->getTypeId(), "The showcase must register a recipe that outputs its custom fragment");
+$rodIdentifier = AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID;
+integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The crafting example must produce its registered custom item");
 pocketmine\timings\Timings::init();
 $craftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($exampleCraftingManager);
 integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom shaped recipe must be included in the client crafting packet");
-$expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeRuntimeId(AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::CRYSTAL_FRAGMENT);
+$expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeRuntimeId($rodIdentifier);
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $craftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
@@ -840,8 +865,7 @@ $craftingDataPacket->encode($craftingPacketWriter);
 $decodedCraftingDataPacket = new pocketmine\network\mcpe\protocol\CraftingDataPacket();
 $decodedCraftingDataPacket->decode(new pmmp\encoding\ByteBufferReader($craftingPacketWriter->getData()));
 $decodedCraftingOutput = $decodedCraftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
-integrationAssert($decodedCraftingOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $decodedCraftingOutput->getId() === $expectedCraftingOutputId, "CraftingDataPacket must round trip custom recipe output over BedrockProtocol");
-
+integrationAssert($decodedCraftingOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $decodedCraftingOutput->getId() === $expectedCraftingOutputId, "CraftingDataPacket must round trip the custom example recipe output over BedrockProtocol");
 pocketmine\network\mcpe\convert\DynamicContentRegistry::getInstance()->closeRegistration();
 $lateItemRegistrationRejected = false;
 try{
@@ -863,34 +887,38 @@ foreach($actorList as $entry){
 	}
 }
 integrationAssert($foundActor, "Custom entity identifier must be included in AvailableActorIdentifiersPacket");
-$foundShowcaseActor = false;
+$foundExampleActor = false;
 foreach($actorList as $entry){
-	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::GUIDE){
-		$foundShowcaseActor = true;
+	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::ENTITY_ID){
+		$foundExampleActor = true;
 	}
 }
-integrationAssert($foundShowcaseActor, "The showcase entity identifier must be included in AvailableActorIdentifiersPacket");
+integrationAssert($foundExampleActor, "The custom robot identifier must be included in AvailableActorIdentifiersPacket");
 $paletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
 $foundBlockPalette = false;
-$foundShowcaseBlockPalette = false;
+$foundExampleBlockPalette = false;
+$foundRedDiePalette = false;
 foreach($paletteEntries as $entry){
 	if($entry->getName() === "consumer_a:storage_block"){
 		$foundBlockPalette = true;
 	}
-	if($entry->getName() === AxolotlBucketLabs\Customies\Examples\Showcase\ShowcaseContent::CRYSTAL_ORE){
-		$foundShowcaseBlockPalette = true;
+	if($entry->getName() === AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::BLOCK_ID){
+		$foundExampleBlockPalette = true;
+	}
+	if($entry->getName() === AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::BLOCK_ID){
+		$foundRedDiePalette = true;
 	}
 }
 integrationAssert($foundBlockPalette, "Custom block palette entry must be included in StartGame data");
-integrationAssert($foundShowcaseBlockPalette, "The showcase block palette entry must be included in StartGame data");
+integrationAssert($foundExampleBlockPalette && $foundRedDiePalette, "Both independent example block palette entries must be included in StartGame data");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
-$showcaseStateMetadata = [];
-foreach($exampleOreStates as $state){
+$exampleDieMetadata = [];
+foreach($exampleDieStates as $state){
 	$networkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($state->getStateId()));
-	$showcaseStateMetadata[] = $networkId !== null ? $blockStateDictionary->getMetaFromStateId($networkId) : null;
+	$exampleDieMetadata[] = $networkId !== null ? $blockStateDictionary->getMetaFromStateId($networkId) : null;
 }
-integrationAssert($showcaseStateMetadata === [0, 1], "The showcase block client state order must map charged states to metadata zero and one");
+integrationAssert($exampleDieMetadata === [0, 1], "The numbered die client state order must map uncharged and charged states to metadata zero and one");
 $openState = $blocks->get($multiStateIdentifier);
 if(!$openState instanceof IntegrationMultiStateBlock){
 	throw new RuntimeException("The registered multi-state block has an unexpected class");
@@ -912,4 +940,4 @@ $decodedBlockItem = pocketmine\network\mcpe\convert\TypeConverter::getInstance()
 );
 integrationAssert($decodedBlockItem instanceof pocketmine\item\ItemBlock && $decodedBlockItem->getBlock()->getTypeId() === $blockId, "Custom block item must round trip through network item translation");
 
-echo "PASS: multiple consumers, QuickStart and Showcase plugins, creative groups, recipes, item versions, lookup, persistence, block state and item translation, entity and palette registration", PHP_EOL;
+echo "PASS: independent example registrations, consumer interoperability, creative groups, crafting, custom item persistence, block states and item translation, entity and palette registration", PHP_EOL;

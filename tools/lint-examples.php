@@ -15,6 +15,21 @@ function readJson(string $path) : mixed{
 	return json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
 }
 
+/** @return array<string, mixed>|null */
+function stringKeyedMap(mixed $value) : ?array{
+	if(!is_array($value)){
+		return null;
+	}
+	$result = [];
+	foreach($value as $key => $entry){
+		if(!is_string($key)){
+			return null;
+		}
+		$result[$key] = $entry;
+	}
+	return $result;
+}
+
 /** @return list<string> */
 function childDirectories(string $path) : array{
 	$entries = scandir($path);
@@ -37,6 +52,110 @@ function isUuid(string $value) : bool{
 
 function relativeToRoot(string $path, string $root) : string{
 	return str_replace(DIRECTORY_SEPARATOR, "/", substr($path, strlen($root) + 1));
+}
+
+/**
+ * @param array<string, mixed> $description
+ * @param array<string, array<string, mixed>> $geometries
+ * @param array<string, true> $animationNames
+ * @param array<string, true> $renderControllerNames
+ * @return list<string>
+ */
+function validateClientDefinition(
+	array $description,
+	string $definitionPath,
+	string $packPath,
+	array $geometries,
+	array $animationNames,
+	array $renderControllerNames
+) : array{
+	$errors = [];
+	$identifier = $description["identifier"] ?? null;
+	if(!is_string($identifier) || preg_match('~^[a-z0-9_.-]+:[a-z0-9_./-]+$~i', $identifier) !== 1){
+		$errors[] = "$definitionPath has a missing or invalid custom content identifier";
+	}
+
+	$geometryReferences = $description["geometry"] ?? [];
+	if(is_array($geometryReferences)){
+		foreach($geometryReferences as $geometryReference){
+			if(!is_string($geometryReference) || str_starts_with($geometryReference, "geometry.player.")){
+				continue;
+			}
+			if(!isset($geometries[$geometryReference])){
+				$errors[] = "$definitionPath references missing geometry $geometryReference";
+				continue;
+			}
+			$geometryDescription = $geometries[$geometryReference];
+			$width = $geometryDescription["texture_width"] ?? null;
+			$height = $geometryDescription["texture_height"] ?? null;
+			$textures = $description["textures"] ?? [];
+			if(!is_int($width) || !is_int($height) || !is_array($textures)){
+				continue;
+			}
+			foreach($textures as $texturePath){
+				if(!is_string($texturePath) || $texturePath === "textures/misc/enchanted_item_glint"){
+					continue;
+				}
+				$pngPath = $packPath . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $texturePath) . ".png";
+				$imageSize = is_file($pngPath) ? getimagesize($pngPath) : false;
+				if($imageSize === false){
+					continue;
+				}
+				if($imageSize[0] !== $width || $imageSize[1] !== $height){
+					$errors[] = "$definitionPath uses $texturePath at {$imageSize[0]}x{$imageSize[1]}, but geometry $geometryReference declares {$width}x{$height}";
+				}
+			}
+		}
+	}
+
+	$textures = $description["textures"] ?? [];
+	if(is_array($textures)){
+		foreach($textures as $texturePath){
+			if(!is_string($texturePath) || $texturePath === "textures/misc/enchanted_item_glint"){
+				continue;
+			}
+			$pngPath = $packPath . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $texturePath) . ".png";
+			if(!is_file($pngPath)){
+				$errors[] = "$definitionPath references missing texture $texturePath";
+			}
+		}
+	}
+
+	foreach(["render_controllers" => $renderControllerNames] as $key => $availableNames){
+		$references = $description[$key] ?? [];
+		if(!is_array($references)){
+			continue;
+		}
+		foreach($references as $reference){
+			if(!is_string($reference) || in_array($reference, ["controller.render.item_default", "controller.render.armor"], true)){
+				continue;
+			}
+			if(!isset($availableNames[$reference])){
+				$errors[] = "$definitionPath references missing render controller $reference";
+			}
+		}
+	}
+
+	$animations = $description["animations"] ?? [];
+	if(is_array($animations)){
+		foreach($animations as $animation){
+			if(is_string($animation) && !isset($animationNames[$animation])){
+				$errors[] = "$definitionPath references missing animation $animation";
+			}
+		}
+	}
+
+	return $errors;
+}
+
+function directoryContainsFiles(string $path) : bool{
+	$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+	foreach($iterator as $entry){
+		if($entry instanceof SplFileInfo && $entry->isFile()){
+			return true;
+		}
+	}
+	return false;
 }
 
 if(!is_file($catalogPath)){
@@ -67,8 +186,14 @@ foreach($catalog["packs"] as $packName){
 
 $pluginRoot = $root . "/examples/plugins";
 $packRoot = $root . "/examples/packs";
-$actualPlugins = childDirectories($pluginRoot);
-$actualPacks = childDirectories($packRoot);
+$actualPlugins = array_values(array_filter(
+	childDirectories($pluginRoot),
+	static fn(string $directory) : bool => directoryContainsFiles($pluginRoot . DIRECTORY_SEPARATOR . $directory)
+));
+$actualPacks = array_values(array_filter(
+	childDirectories($packRoot),
+	static fn(string $directory) : bool => directoryContainsFiles($packRoot . DIRECTORY_SEPARATOR . $directory)
+));
 $expectedPlugins = array_column($plugins, "directory");
 $expectedPacks = $packNames;
 sort($expectedPlugins, SORT_STRING);
@@ -83,6 +208,7 @@ if($actualPacks !== $expectedPacks){
 $pluginNames = [];
 $identifiers = [];
 $pluginTextureReferences = [];
+$pluginIdentifiers = [];
 foreach($plugins as $plugin){
 	$name = $plugin["directory"];
 	$path = $pluginRoot . DIRECTORY_SEPARATOR . $name;
@@ -120,6 +246,7 @@ foreach($plugins as $plugin){
 		$errors[] = "$metadataPath points to missing source $mainPath";
 	}
 
+	$sourceConstants = [];
 	$sourceIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path . "/src", FilesystemIterator::SKIP_DOTS));
 	foreach($sourceIterator as $sourceFile){
 		if(!$sourceFile instanceof SplFileInfo || !$sourceFile->isFile() || $sourceFile->getExtension() !== "php"){
@@ -130,15 +257,31 @@ foreach($plugins as $plugin){
 			$errors[] = "Could not read example source " . relativeToRoot($sourceFile->getPathname(), $root);
 			continue;
 		}
-		if(preg_match_all('~\bconst\s+[A-Z0-9_]+\s*=\s*"([a-z0-9_.-]+:[a-z0-9_./-]+)"~i', $source, $matches) !== false){
-			foreach($matches[1] as $identifier){
+		if(preg_match_all('~\bconst\s+([A-Z0-9_]+)\s*=\s*"([a-z0-9_.-]+:[a-z0-9_./-]+)"~i', $source, $matches, PREG_SET_ORDER) !== false){
+			foreach($matches as $match){
+				$constantName = $match[1];
+				$identifier = $match[2];
+				$sourceConstants[$constantName] = $identifier;
+				$pluginIdentifiers[$name][] = $identifier;
 				if(isset($identifiers[$identifier]) && $identifiers[$identifier] !== $name){
 					$errors[] = "Identifier $identifier is declared by both {$identifiers[$identifier]} and $name";
 				}
 				$identifiers[$identifier] = $name;
 			}
 		}
-		if(preg_match_all('/setString\("texture",\s*"([^"]+)"\)/', $source, $matches) !== false){
+		if(preg_match_all('/setString\("texture",\s*(?:"([^"]+)"|self::([A-Z0-9_]+))\s*\)/', $source, $matches, PREG_SET_ORDER) !== false){
+			foreach($matches as $match){
+				$literalReference = $match[1] ?? "";
+				$constantName = $match[2] ?? "";
+				$textureReference = $literalReference !== "" ? $literalReference : ($sourceConstants[$constantName] ?? null);
+				if($textureReference === null){
+					$errors[] = "$name has an unresolved texture constant in " . relativeToRoot($sourceFile->getPathname(), $root);
+				}else{
+					$pluginTextureReferences[$name][] = $textureReference;
+				}
+			}
+		}
+		if(preg_match_all('/self::face\("([^"]+)"\)/', $source, $matches) !== false){
 			$pluginTextureReferences[$name] = [...($pluginTextureReferences[$name] ?? []), ...$matches[1]];
 		}
 	}
@@ -146,12 +289,18 @@ foreach($plugins as $plugin){
 
 $uuidOwners = [];
 $textureAliasesByPack = [];
+$resourceIdentifiersByPack = [];
 foreach($packNames as $packName){
 	$path = $packRoot . DIRECTORY_SEPARATOR . $packName;
 	if(!is_file($path . "/README.md") || !is_file($path . "/manifest.json") || !is_file($path . "/ASSET_ATTRIBUTION.md")){
 		$errors[] = "$packName must include README.md, manifest.json, and ASSET_ATTRIBUTION.md";
 		continue;
 	}
+	$geometryDefinitions = [];
+	$animationNames = [];
+	$renderControllerNames = [];
+	$clientDescriptions = [];
+	$attachableDescriptions = [];
 	$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
 	foreach($iterator as $file){
 		if(!$file instanceof SplFileInfo || !$file->isFile()){
@@ -159,11 +308,76 @@ foreach($packNames as $packName){
 		}
 		if($file->getExtension() === "json"){
 			try{
-				readJson($file->getPathname());
+				$json = readJson($file->getPathname());
 			}catch(JsonException $exception){
 				$errors[] = "Invalid JSON at " . relativeToRoot($file->getPathname(), $root) . ": " . $exception->getMessage();
+				continue;
+			}
+			$json = stringKeyedMap($json);
+			if($json === null){
+				continue;
+			}
+			$geometryList = $json["minecraft:geometry"] ?? null;
+			if(is_array($geometryList) && array_is_list($geometryList)){
+				foreach($geometryList as $geometry){
+					$geometryMap = stringKeyedMap($geometry);
+					$description = stringKeyedMap($geometryMap["description"] ?? null);
+					$identifier = $description["identifier"] ?? null;
+					if($description !== null && is_string($identifier)){
+						$geometryDefinitions[$identifier] = $description;
+					}
+				}
+			}
+			$animations = $json["animations"] ?? null;
+			if(is_array($animations)){
+				foreach(array_keys($animations) as $animationName){
+					if(is_string($animationName)){
+						$animationNames[$animationName] = true;
+					}
+				}
+			}
+			$renderControllers = $json["render_controllers"] ?? null;
+			if(is_array($renderControllers)){
+				foreach(array_keys($renderControllers) as $controllerName){
+					if(is_string($controllerName)){
+						$renderControllerNames[$controllerName] = true;
+					}
+				}
+			}
+			$clientEntity = $json["minecraft:client_entity"] ?? null;
+			$clientEntity = stringKeyedMap($clientEntity);
+			$clientDescription = stringKeyedMap($clientEntity["description"] ?? null);
+			if($clientDescription !== null){
+				$clientDescriptions[] = $clientDescription;
+			}
+			$attachable = $json["minecraft:attachable"] ?? null;
+			$attachable = stringKeyedMap($attachable);
+			$attachableDescription = stringKeyedMap($attachable["description"] ?? null);
+			if($attachableDescription !== null){
+				$attachableDescriptions[] = $attachableDescription;
 			}
 		}
+	}
+	$resourceIdentifiersByPack[$packName] = [];
+	foreach([...$clientDescriptions, ...$attachableDescriptions] as $description){
+		$definitionPath = $packName . " client definition";
+		$identifier = $description["identifier"] ?? null;
+		if(is_string($identifier)){
+			$resourceIdentifiersByPack[$packName][] = $identifier;
+		}
+		$errors = [...$errors, ...validateClientDefinition(
+			$description,
+			$definitionPath,
+			$path,
+			$geometryDefinitions,
+			$animationNames,
+			$renderControllerNames
+		)];
+	}
+	$licensePath = $path . "/LICENSES/MIT.txt";
+	$license = is_file($licensePath) ? file_get_contents($licensePath) : false;
+	if(!is_string($license) || !str_contains($license, "Copyright (c) Microsoft Corporation.") || !str_contains($license, "Permission is hereby granted")){
+		$errors[] = "$packName must include Microsoft's MIT copyright and license notice at LICENSES/MIT.txt";
 	}
 	$manifest = readJson($path . "/manifest.json");
 	if(!is_array($manifest) || ($manifest["format_version"] ?? null) !== 2){
@@ -254,6 +468,11 @@ foreach($plugins as $plugin){
 		foreach($references as $alias){
 			if(!isset($textureAliasesByPack[$packName][$alias])){
 				$errors[] = "$name references texture alias $alias that is missing from $packName";
+			}
+		}
+		foreach($resourceIdentifiersByPack[$packName] ?? [] as $identifier){
+			if(($identifiers[$identifier] ?? null) !== $name){
+				$errors[] = "$packName client definition $identifier does not match an identifier registered by $name";
 			}
 		}
 	}

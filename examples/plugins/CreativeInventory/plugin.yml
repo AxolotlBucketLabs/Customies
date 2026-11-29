@@ -1,0 +1,9 @@
+name: CustomiesCreativeInventory
+main: AxolotlBucketLabs\Customies\Examples\CreativeInventory\CreativeInventoryPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CreativeInventory
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Adds a custom item to a named creative inventory group.

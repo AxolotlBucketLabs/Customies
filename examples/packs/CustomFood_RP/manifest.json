@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Food",
+    "description": "Client resources for the Customies Custom Food example.",
+    "uuid": "86976d84-c18f-40d1-9868-b12453bb1558",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "498c6a44-a298-46b0-ba8a-fcd98629d3a2",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

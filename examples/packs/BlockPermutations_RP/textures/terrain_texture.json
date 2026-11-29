@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "BlockPermutations_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "blockpermutations:die_1": {
+      "textures": "textures/blocks/die_1"
+    },
+    "blockpermutations:die_2": {
+      "textures": "textures/blocks/die_2"
+    },
+    "blockpermutations:die_3": {
+      "textures": "textures/blocks/die_3"
+    },
+    "blockpermutations:die_4": {
+      "textures": "textures/blocks/die_4"
+    },
+    "blockpermutations:die_5": {
+      "textures": "textures/blocks/die_5"
+    },
+    "blockpermutations:die_6": {
+      "textures": "textures/blocks/die_6"
+    }
+  }
+}

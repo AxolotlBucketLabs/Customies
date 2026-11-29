@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "CustomFood_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "customfood:hard_biscuit": {
+      "textures": "textures/items/hard_biscuit"
+    }
+  }
+}

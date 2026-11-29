@@ -1,0 +1,9 @@
+name: CustomiesSerializationAndPersistence
+main: AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Demonstrates custom item data round trips through SavedItemData.

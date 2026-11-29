@@ -1,0 +1,9 @@
+name: CustomiesCustomArmor
+main: AxolotlBucketLabs\Customies\Examples\CustomArmor\CustomArmorPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomArmor
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom chestplate with native armor slot and defense behavior.

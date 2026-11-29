@@ -1,0 +1,9 @@
+name: CustomiesCustomGeometry
+main: AxolotlBucketLabs\Customies\Examples\CustomGeometry\CustomGeometryPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomGeometry
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an item with a custom Bedrock attachable and geometry.

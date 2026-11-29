@@ -1,9 +1,0 @@
-name: CustomiesQuickStart
-main: AxolotlBucketLabs\Customies\Examples\QuickStart\QuickStartPlugin
-src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\QuickStart
-version: 1.0.0
-api: [5.0.0]
-load: STARTUP
-depend:
-  - Customies
-description: Minimal custom item registration example for Axolotl-MP.

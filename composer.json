@@ -43,8 +43,7 @@
 		"lint": [
 			"@php tools/lint.php",
 			"@lint:markdown",
-			"@lint:examples",
-			"@php tools/generate-example-textures.php --check"
+			"@lint:examples"
 		],
 		"analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
 		"test": "@php vendor/bin/phpunit --configuration=phpunit.xml.dist",

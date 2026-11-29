@@ -12,7 +12,7 @@ if(!class_exists(ZipArchive::class)){
 $packs = [];
 foreach(scandir($packsRoot) ?: [] as $entry){
 	$path = $packsRoot . DIRECTORY_SEPARATOR . $entry;
-	if($entry !== "." && $entry !== ".." && is_dir($path)){
+	if($entry !== "." && $entry !== ".." && is_dir($path) && is_file($path . DIRECTORY_SEPARATOR . "manifest.json")){
 		$packs[$entry] = $path;
 	}
 }

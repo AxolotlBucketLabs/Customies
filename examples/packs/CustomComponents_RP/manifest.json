@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Components",
+    "description": "Client resources for the Customies Custom Components example.",
+    "uuid": "6edc8151-5386-4c72-ae1c-6a85b1c2bba9",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "01dd8a0a-9b98-4085-855f-62ef86ec1b2e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

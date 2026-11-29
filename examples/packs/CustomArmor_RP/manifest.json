@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Armor",
+    "description": "Client resources for the Customies Custom Armor example.",
+    "uuid": "3335e783-2fc7-417d-bd87-a5e2d959774c",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "921b2feb-9249-486e-a410-957ad68e42d8",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

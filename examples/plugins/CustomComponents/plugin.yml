@@ -1,0 +1,9 @@
+name: CustomiesCustomComponents
+main: AxolotlBucketLabs\Customies\Examples\CustomComponents\CustomComponentsPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomComponents
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Adds documented Bedrock item components to a custom item definition.

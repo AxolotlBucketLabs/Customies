@@ -34,4 +34,4 @@ Item identifiers must be lowercase namespaced identifiers. Let Axolotl-MP alloca
 
 Pass `CreativeInventoryInfo` to register the item in the server creative inventory. Reuse an existing category and group identity when you want multiple plugins' content together. The client may also require matching client component or localization data. See [creative groups and recipes](creative-and-crafting.md).
 
-For a complete example, see [QuickStart](../../examples/plugins/QuickStart/README.md) and the [showcase items](../../examples/plugins/Showcase/README.md).
+Start with the [CustomItems example](../../examples/plugins/CustomItems/README.md). Separate examples cover [components](../../examples/plugins/CustomComponents/README.md), [tools](../../examples/plugins/CustomTools/README.md), [weapons](../../examples/plugins/CustomWeapons/README.md), [armor](../../examples/plugins/CustomArmor/README.md), and [food](../../examples/plugins/CustomFood/README.md). Each page links to its matching resource pack.

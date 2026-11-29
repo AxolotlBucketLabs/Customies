@@ -19,3 +19,5 @@ Entity persistence is registered through Axolotl-MP's `EntityFactory`. The first
 ## Validation limit
 
 Registration-time round trips and unit or integration checks do not substitute for a full server restart test with real world and player data. Perform that test before shipping a schema change to an established world.
+
+The [SerializationAndPersistence example](../../examples/plugins/SerializationAndPersistence/README.md) stores a custom quality value with paired SavedItemData callbacks.

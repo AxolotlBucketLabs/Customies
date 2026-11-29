@@ -1,0 +1,16 @@
+name: CustomiesCustomEntities
+main: AxolotlBucketLabs\Customies\Examples\CustomEntities\CustomEntitiesPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomEntities
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom entity using Microsoft's sample robot client resources.
+commands:
+  customrobot:
+    description: Spawns the sample custom robot.
+    permission: customies.customentities.spawn
+permissions:
+  customies.customentities.spawn:
+    default: op

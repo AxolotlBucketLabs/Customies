@@ -1,0 +1,9 @@
+name: CustomiesCraftingRecipes
+main: AxolotlBucketLabs\Customies\Examples\CraftingRecipes\CraftingRecipesPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CraftingRecipes
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a shaped recipe with a custom item result.

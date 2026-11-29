@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Items",
+    "description": "Client resources for the Customies Custom Items example.",
+    "uuid": "434e0090-2e72-4b6a-a0c2-d835a493f72a",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f05c8444-1981-4294-9789-dfde655f8efc",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

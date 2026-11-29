@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Blocks",
+    "description": "Client resources for the Customies Custom Blocks example.",
+    "uuid": "ef252bd2-a976-42bf-9c43-f6ee03ec94e6",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "6cb54429-8446-4b9e-b88e-15994c48796b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

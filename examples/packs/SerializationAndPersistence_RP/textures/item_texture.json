@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "SerializationAndPersistence_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "serialization:marked_pear": {
+      "textures": "textures/items/marked_pear"
+    }
+  }
+}

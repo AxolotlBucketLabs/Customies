@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "CraftingRecipes_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "craftingrecipes:custom_rod": {
+      "textures": "textures/items/custom_rod"
+    }
+  }
+}

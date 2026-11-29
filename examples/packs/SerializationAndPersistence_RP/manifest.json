@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Serialization and Persistence",
+    "description": "Client resources for the Customies Serialization and Persistence example.",
+    "uuid": "c0fa5e79-0c26-487f-bceb-ad4883331fcd",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "28bd83f4-b2e7-4de5-9521-27b86ea373d6",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

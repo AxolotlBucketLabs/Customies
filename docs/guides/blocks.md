@@ -10,7 +10,7 @@ Implement `generateStatePermutations()` so every valid server state is generated
 
 The palette `properties` list must declare exactly the same properties and values as the generated server states. Each Cartesian combination must exist once. When there is more than one state, pass `clientStateOrder` with every serialized state in the desired client metadata order. Customies validates uniqueness and order before it modifies the native registries.
 
-This block state order is protocol metadata, not a guarantee that client resource pack permutations can alter materials. The current Showcase exposes a server Boolean and palette enum but uses a static material mapping. It is not a state-dependent rendering example.
+Client state order is protocol metadata. It does not by itself make block materials change when a state changes. The BlockPermutations example exposes a server Boolean and matching palette enum, but keeps the same face textures for both states. It demonstrates state serialization and static per-face materials, not state-dependent rendering.
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
@@ -18,7 +18,7 @@ Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or
 
 Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.
 
-The [Showcase block](../../examples/plugins/Showcase/README.md) includes a full cube geometry name and texture alias. No block placement, breaking, collision, or visual behavior for this example has been validated with a real Bedrock client. Confirm on the exact client version before relying on it in a release.
+The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows six static material instances. Server block registration and palette data are covered by local integration tests. Client placement and visuals have not been checked in a real Bedrock client.
 
 ## Persistence and lifecycle
 

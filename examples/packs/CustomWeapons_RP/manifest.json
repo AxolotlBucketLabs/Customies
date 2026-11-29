@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Weapons",
+    "description": "Client resources for the Customies Custom Weapons example.",
+    "uuid": "1fc9af0f-c0b9-4df8-950e-7b3de9365ec4",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "061fc03d-d249-4ec8-8461-6a15ba0ba2f5",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

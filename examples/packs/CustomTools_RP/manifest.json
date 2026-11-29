@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Custom Tools",
+    "description": "Client resources for the Customies Custom Tools example.",
+    "uuid": "b1fb8533-ddad-4d8c-8636-50761cbdc981",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "0ec62b79-f330-4897-9cd3-7bc211675078",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

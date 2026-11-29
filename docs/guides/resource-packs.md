@@ -4,13 +4,13 @@ Customies registers server identifiers and packet data. It does not create, uplo
 
 ## Pack layout
 
-The [example resource pack](../../examples/packs/CustomiesExamples_RP/README.md) is a complete resource pack with a manifest, item and terrain texture atlases, localization, a client entity, geometry, a render controller, and original generated PNG textures. The atlas keys match the identifiers referenced by the PHP registrations.
+Every example has its own resource pack when client assets are needed. The [example index](../../examples/README.md) links each plugin to its matching pack. The packs use official Microsoft sample textures, geometry, attachables, animations, and client entity definitions where they fit the example. The source revision, license, copied files, and adaptations are recorded in each pack's attribution file.
 
 Pack texture keys are aliases. The item's `minecraft:icon` component references an item atlas alias. The block palette's material instance references a terrain atlas alias. Custom entity identifiers in the client entity definition must match the server actor identifier.
 
 ## Install on Axolotl-MP
 
-1. Run `composer run build:examples` to create `build/CustomiesExamples.mcpack`.
+1. Run `composer run build:examples` to create one `.mcpack` for each standalone example.
 2. Copy the `.mcpack` into Axolotl-MP's configured resource pack directory.
 3. Add its filename to the `resource_stack` list in `resource_packs.yml`. Axolotl-MP reads its UUID and content hash from the archive.
 4. Set `force_resources` according to the server policy for required client resources.
@@ -24,4 +24,4 @@ A resource pack describes client presentation. A behavior pack can describe Add-
 
 ## Assets and reproducibility
 
-The six PNGs in the example pack are generated from the checked-in deterministic source script. Run `php tools/generate-example-textures.php` after changing its pixel definitions. CI runs it in check mode to catch stale files. Do not add Marketplace or other third-party assets without confirming their license permits redistribution.
+The example packs reuse Microsoft sample assets under the included MIT license. Their image dimensions and JSON references are checked locally. These checks do not prove client-side rendering. No real Bedrock client has been used in this checkout.

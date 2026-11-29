@@ -1,0 +1,9 @@
+name: CustomiesCustomFood
+main: AxolotlBucketLabs\Customies\Examples\CustomFood\CustomFoodPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomFood
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an edible custom item with server and client food data.

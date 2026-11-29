@@ -1,0 +1,9 @@
+name: CustomiesBlockPermutations
+main: AxolotlBucketLabs\Customies\Examples\BlockPermutations\BlockPermutationsPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\BlockPermutations
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a two-state custom block with six official sample face textures.

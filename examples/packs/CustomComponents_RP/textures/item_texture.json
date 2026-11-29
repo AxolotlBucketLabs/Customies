@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "CustomComponents_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "customcomponents:glinting_goo": {
+      "textures": "textures/items/goo"
+    }
+  }
+}

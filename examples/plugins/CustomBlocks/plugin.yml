@@ -1,0 +1,9 @@
+name: CustomiesCustomBlocks
+main: AxolotlBucketLabs\Customies\Examples\CustomBlocks\CustomBlocksPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomBlocks
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom red die block with a Microsoft sample texture.

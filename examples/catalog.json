@@ -1,15 +1,71 @@
 {
-	"plugins": [
-		{
-			"directory": "QuickStart",
-			"pack": "CustomiesExamples_RP"
-		},
-		{
-			"directory": "Showcase",
-			"pack": "CustomiesExamples_RP"
-		}
-	],
-	"packs": [
-		"CustomiesExamples_RP"
-	]
+  "plugins": [
+    {
+      "directory": "CustomItems",
+      "pack": "CustomItems_RP"
+    },
+    {
+      "directory": "CustomComponents",
+      "pack": "CustomComponents_RP"
+    },
+    {
+      "directory": "CustomBlocks",
+      "pack": "CustomBlocks_RP"
+    },
+    {
+      "directory": "BlockPermutations",
+      "pack": "BlockPermutations_RP"
+    },
+    {
+      "directory": "CustomEntities",
+      "pack": "CustomEntities_RP"
+    },
+    {
+      "directory": "CustomTools",
+      "pack": "CustomTools_RP"
+    },
+    {
+      "directory": "CustomWeapons",
+      "pack": "CustomWeapons_RP"
+    },
+    {
+      "directory": "CustomArmor",
+      "pack": "CustomArmor_RP"
+    },
+    {
+      "directory": "CustomFood",
+      "pack": "CustomFood_RP"
+    },
+    {
+      "directory": "CreativeInventory",
+      "pack": "CreativeInventory_RP"
+    },
+    {
+      "directory": "CraftingRecipes",
+      "pack": "CraftingRecipes_RP"
+    },
+    {
+      "directory": "SerializationAndPersistence",
+      "pack": "SerializationAndPersistence_RP"
+    },
+    {
+      "directory": "CustomGeometry",
+      "pack": "CustomGeometry_RP"
+    }
+  ],
+  "packs": [
+    "CustomItems_RP",
+    "CustomComponents_RP",
+    "CustomBlocks_RP",
+    "BlockPermutations_RP",
+    "CustomEntities_RP",
+    "CustomTools_RP",
+    "CustomWeapons_RP",
+    "CustomArmor_RP",
+    "CustomFood_RP",
+    "CreativeInventory_RP",
+    "CraftingRecipes_RP",
+    "SerializationAndPersistence_RP",
+    "CustomGeometry_RP"
+  ]
 }

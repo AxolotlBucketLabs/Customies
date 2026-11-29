@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Crafting Recipes",
+    "description": "Client resources for the Customies Crafting Recipes example.",
+    "uuid": "9f731d48-9924-42a7-b327-d0190871fc3f",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "56070ae5-9df7-4b1b-baf0-1fa9e4f594a0",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

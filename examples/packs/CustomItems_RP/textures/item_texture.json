@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "CustomItems_RP",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "customitems:iron_key": {
+      "textures": "textures/items/iron_key"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+name: CustomiesCustomItems
+main: AxolotlBucketLabs\Customies\Examples\CustomItems\CustomItemsPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CustomItems
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a data-driven custom item.
