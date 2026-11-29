@@ -33,6 +33,8 @@ use pocketmine\nbt\tag\Tag;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
 
 final class BlockRegistry{
+	private const MAX_RUNTIME_BLOCK_STATES = 1 << Block::INTERNAL_STATE_DATA_BITS;
+
 	/** @var array<string, Block> */
 	private array $prototypes = [];
 
@@ -65,6 +67,9 @@ final class BlockRegistry{
 		$stateIds = [];
 		$stateKeys = [];
 		foreach($prototype->generateStatePermutations() as $permutation){
+			if(count($generatedStates) >= self::MAX_RUNTIME_BLOCK_STATES){
+				throw new \InvalidArgumentException("Block $identifier has more states than Axolotl-MP's runtime state IDs can represent");
+			}
 			if($permutation->getTypeId() !== $blockTypeId){
 				throw new \InvalidArgumentException("Block state permutation changed its type ID");
 			}

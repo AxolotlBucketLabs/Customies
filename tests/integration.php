@@ -93,6 +93,31 @@ final class IntegrationInvalidDefaultBlock extends pocketmine\block\Block{
 	}
 }
 
+final class IntegrationTooManyStatesBlock extends pocketmine\block\Block{
+	public function __construct(pocketmine\block\BlockIdentifier $identifier, private int $state = 0){
+		parent::__construct($identifier, "Integration Too Many States Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+	}
+
+	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
+		$writer->boundedIntAuto(0, 0x7ff, $this->state);
+	}
+
+	public function getState() : int{
+		return $this->state;
+	}
+
+	public function generateStatePermutations() : Generator{
+		for($state = 0; $state <= 0x7ff; ++$state){
+			$permutation = clone $this;
+			$permutation->state = $state;
+			yield $permutation;
+		}
+		$duplicate = clone $this;
+		$duplicate->state = 0;
+		yield $duplicate;
+	}
+}
+
 final class IntegrationVariantItem extends pocketmine\item\Item{
 	public function __construct(int $typeId, public int $variant = 0){
 		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Variant");
@@ -281,6 +306,30 @@ integrationAssert($variantId > 0 && $foodId !== $rewardId, "Separate consumers m
 integrationAssert($snapshotId > 0 && $snapshotId !== $foodId && $snapshotId !== $rewardId, "Snapshot items must receive independent server item type IDs");
 
 $blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry();
+$tooManyStatesIdentifier = "consumer_b:too_many_states";
+$tooManyStatesSerializerCalls = 0;
+$tooManyStatesRejected = false;
+$tooManyStatesFailureMessage = "";
+try{
+	$blocks->register(
+		$tooManyStatesIdentifier,
+		static fn(int $typeId) => new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static function(pocketmine\block\Block $block) use ($tooManyStatesIdentifier, &$tooManyStatesSerializerCalls) : pocketmine\data\bedrock\block\BlockStateData{
+			++$tooManyStatesSerializerCalls;
+			return pocketmine\data\bedrock\block\BlockStateData::current($tooManyStatesIdentifier, ["consumer_b:state" => new pocketmine\nbt\tag\IntTag($block instanceof IntegrationTooManyStatesBlock ? $block->getState() : 0)]);
+		},
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
+			return new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readInt("consumer_b:state"));
+		},
+		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+	);
+}catch(InvalidArgumentException $exception){
+	$tooManyStatesFailureMessage = $exception->getMessage();
+	$tooManyStatesRejected = str_contains($exception->getMessage(), "more states than Axolotl-MP's runtime state IDs can represent");
+}
+integrationAssert($tooManyStatesRejected, "Custom block registrations must stop before exceeding Axolotl-MP's runtime state limit (received: $tooManyStatesFailureMessage)");
+integrationAssert($tooManyStatesSerializerCalls === 0x800 * 2, "Custom block state enumeration must stop before serializing an unrepresentable state");
+
 $blockId = $blocks->register(
 	"consumer_a:storage_block",
 	static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
