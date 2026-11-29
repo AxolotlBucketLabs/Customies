@@ -14,6 +14,8 @@ Use the narrowest suite that exercises the changed boundary. Run `composer check
 
 The integration runner currently combines several registry scenarios to verify shared state and cross-plugin behavior. Keep that coverage until a focused scenario can initialize its own runtime safely. Do not copy the same setup into several suites.
 
+To add a consumer fixture, implement [`ConsumerIntegrationFixture`](../../tests/integration/ConsumerIntegrationFixture.php). Set both `CUSTOMIES_CONSUMER_AUTOLOAD` and `CUSTOMIES_CONSUMER_FIXTURE` before running `composer run test:integration`. The runner checks each returned entity identifier in Axolotl-MP's actor identifier packet.
+
 See the [scenario directory guide](../../tests/scenarios/README.md) before adding a scenario-specific runner.
 
 ## Local checks
