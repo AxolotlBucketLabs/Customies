@@ -20,11 +20,11 @@ flowchart LR
 
 ## Requirements
 
-- Axolotl-MP with the native dynamic content registry API.
+- Axolotl-MP commit [`62529b2`](https://github.com/NhanAZ/PocketMine-MP/commit/62529b294e5d789db51abdb50e1d93132b0792e5) on the [`custom-content-api` branch](https://github.com/NhanAZ/PocketMine-MP/tree/custom-content-api). The registry API is not in upstream `stable`.
 - PHP 8.4 or PHP 8.5.
 - Customies and consumer plugins loaded during `STARTUP`.
 
-The required API is not included in a public Axolotl-MP release. Use a compatible source checkout.
+The required API is available from the public fork above. Customies has not been verified against upstream Axolotl-MP `stable`.
 
 ## Install
 

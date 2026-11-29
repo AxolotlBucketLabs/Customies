@@ -38,11 +38,11 @@ jobs:
       - name: Resolve the Axolotl-MP API revision
         id: axolotl-ref
         env:
-          INPUT_AXOLOTL_REF: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF || '' }}
+          INPUT_AXOLOTL_REF: ${{ github.event.inputs.axolotl_ref || '62529b294e5d789db51abdb50e1d93132b0792e5' }}
         run: |
           set -euo pipefail
           if [[ ! "$INPUT_AXOLOTL_REF" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Set AXOLOTL_PM_ANALYSIS_REF to a public 40-character Axolotl-MP commit SHA, or provide the same SHA to workflow_dispatch."
+            echo "::error::Provide a public 40-character Axolotl-MP commit SHA to workflow_dispatch."
             exit 1
           fi
           printf 'commit=%s\n' "$INPUT_AXOLOTL_REF" >> "$GITHUB_OUTPUT"
@@ -51,7 +51,7 @@ jobs:
       - name: Check out the Axolotl-MP API revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: axolotl-pm/PocketMine-MP
+          repository: NhanAZ/PocketMine-MP
           ref: ${{ steps.axolotl-ref.outputs.commit }}
           path: .axolotl
           persist-credentials: false

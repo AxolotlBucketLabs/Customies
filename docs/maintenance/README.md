@@ -71,7 +71,7 @@ The `check` script validates Composer metadata, lints PHP and Markdown, runs PHP
 
 DevTools is a pinned build-time tool. Keep its workflow action and CLI revision aligned, use the supported plugin packaging flow, and validate the resulting PHAR through Axolotl-MP's plugin loader. Do not package Customies as an injected virion because shared registries and lifecycle state belong to one loaded plugin instance.
 
-The current hosted workflow requires a public 40-character Axolotl-MP revision containing the dynamic content API. The tested source baseline is recorded in the [review log](review-log.md), but it was not publicly fetchable when reviewed. Local checks do not establish hosted CI success. Record this dependency as a blocker until a compatible source revision is accessible to a clean GitHub Actions checkout.
+The hosted workflow pins the tested dynamic content API commit from the public [`NhanAZ/PocketMine-MP` fork](https://github.com/NhanAZ/PocketMine-MP/tree/custom-content-api). This API is not in upstream Axolotl-MP `stable`. Update the workflow's repository and commit together after reviewing a dependency change. Local checks do not establish hosted CI success.
 
 ## Protocol and release changes
 
