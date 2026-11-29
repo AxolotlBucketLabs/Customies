@@ -63,7 +63,7 @@ Issues #163, #156, #139, #137, #136, #127, #123, #121, #112, #89, #77, #74, #67,
 
 ## Complete pull request disposition index
 
-The following index covers all 69 pull requests. Where a feature idea is useful, the current API already provides the appropriate lower-level mechanism or the idea is noted as partially applicable. No upstream patch was merged or cherry-picked.
+The first audit covered all 69 pull requests. The [dedicated closed unmerged pull request review](historical-customies-closed-pr-review.md) now records all 29 closed unmerged proposals individually and supersedes their aggregate classifications below. The lists below retain the disposition of merged and open pull requests. No upstream patch was merged or cherry-picked.
 
 ### Already resolved or represented by the current design
 
@@ -71,7 +71,7 @@ Pull requests #151, #52, #37, #46, #13, #98, #99, #94, #101, #95, #75, and #11. 
 
 ### Partially applicable
 
-Pull requests #164, #147, #135, #133, #142, #129, #125, #120, #110, #109, #82, #69, #60, and #29. These propose useful client component capabilities, old entity or block conveniences, or data-shape helpers. The current extension API can pass appropriate component NBT without claiming that those values implement server gameplay. The collision-box proposal is specifically held back because the pack JSON schema does not prove the network NBT shape.
+Pull requests #164, #147, #135, #142, #125, and #60. These propose useful client component capabilities or conveniences. The current extension API can pass appropriate component NBT without claiming that those values implement server gameplay. The collision-box proposal is specifically held back because the pack JSON schema does not prove the network NBT shape.
 
 ### Rejected with technical justification
 
@@ -79,15 +79,15 @@ Pull request #157. Identifier normalization would hide invalid or conflicting na
 
 ### Unverified due to insufficient evidence
 
-Pull requests #167, #155, #154, and #118. The V1.5 proposal is unfinished and lacks supported-runtime evidence. The unbreakable, glint, record, and icon changes concern client component behavior or historical schemas that have not been tested against the current protocol 2225 client path. Raw component data remains available to consumers who validate their own pack and client combination.
+Pull requests #167, #155, and #154. The V1.5 proposal is unfinished and lacks supported-runtime evidence. The unbreakable, glint, and record changes concern client component behavior that has not been tested against the current protocol 2225 client path. Raw component data remains available to consumers who validate their own pack and client combination.
 
 ### Not applicable to the current implementation
 
-Pull requests #166, #160, #159, #158, #150, #148, #146, #145, #140, #138, #117, #116, #88, #81, #80, #79, #76, #73, #72, #71, #66, #65, #64, #51, #49, #47, #44, #34, #32, #27, #23, #22, #18, #16, #10, #9, #4, and #3. These are old protocol or PocketMine migrations, branch merges, namespace or metadata changes, legacy ID-cache work, old icon or render-offset changes, or consumer commands and packaging. The current project has independent Composer and DevTools workflows, native Axolotl-MP registries, and no upstream async ID cache to repair.
+Pull requests #145, #138, #88, #81, #76, #71, #66, #65, #51, #47, #44, #34, #32, #22, #18, #16, #10, and #4. These are merged historical migrations, branch merges, or component and metadata changes that do not require another change in the current design.
 
 ## Validation and remaining limits
 
-The current implementation already has integration coverage for the most consequential applicable reports: cross-consumer registration, identifier-based item persistence, block state round trips, missing creative metadata, item and block packet mappings, entity identifiers, and block state order. This audit adds documentation, not a new runtime feature, so no new test was needed for the doc-only behavior clarification. `composer check-platform-reqs` and `composer check` passed locally under PHP 8.4.27 and PHP 8.5.13. The checks include strict Composer validation, PHP and README example linting, PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, and the Axolotl-MP integration suite.
+The original integration coverage verifies cross-consumer registration, identifier-based item persistence, block state round trips, missing creative metadata, item and block packet mappings, entity identifiers, and block state order. The follow-up closed pull request review adds the creative group regression test and registry fix described in its dedicated record. Local PHP, Composer, static analysis, unit, and integration check results for that follow-up are reported with its implementation commit.
 
 The PHAR was built with DevTools 4.1.1 at commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7`, inspected successfully, and loaded through Axolotl-MP's `PharPluginLoader` smoke test. These are local results. No GitHub Actions run was executed for this audit.
 
