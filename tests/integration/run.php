@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__, 2) . "/vendor/autoload.php";
 require dirname(__DIR__, 2) . "/tools/axolotl-server-bootstrap.php";
+require_once __DIR__ . "/ConsumerIntegrationFixture.php";
 
 final class IntegrationFoodItem extends pocketmine\item\Item{
 	public function __construct(int $typeId){
@@ -822,6 +823,25 @@ AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationEx
 AxolotlBucketLabs\Customies\Examples\CustomGeometry\GeometryExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::register($entities);
 
+$consumerFixturePath = getenv("CUSTOMIES_CONSUMER_FIXTURE");
+$consumerAutoloadPath = getenv("CUSTOMIES_CONSUMER_AUTOLOAD");
+$consumerEntityIdentifiers = [];
+if($consumerFixturePath !== false || $consumerAutoloadPath !== false){
+	if($consumerFixturePath === false || trim($consumerFixturePath) === "" || $consumerAutoloadPath === false || trim($consumerAutoloadPath) === ""){
+		throw new RuntimeException("CUSTOMIES_CONSUMER_FIXTURE and CUSTOMIES_CONSUMER_AUTOLOAD must be set together");
+	}
+	if(!is_file($consumerAutoloadPath) || !is_file($consumerFixturePath)){
+		throw new RuntimeException("The configured consumer integration autoloader or fixture does not exist");
+	}
+	require_once $consumerAutoloadPath;
+	customiesPrioritizeAxolotlAutoloaders();
+	$consumerFixture = require $consumerFixturePath;
+	if(!$consumerFixture instanceof AxolotlBucketLabs\Customies\Tests\Integration\ConsumerIntegrationFixture){
+		throw new RuntimeException("The consumer integration fixture must implement ConsumerIntegrationFixture");
+	}
+	$consumerEntityIdentifiers = $consumerFixture->register($items, $blocks, $entities);
+}
+
 $exampleFood = $items->get(AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::ITEM_ID);
 if(!$exampleFood instanceof AxolotlBucketLabs\Customies\Examples\CustomFood\HardBiscuit){
 	throw new RuntimeException("The custom food example must create its documented food class");
@@ -894,6 +914,16 @@ foreach($actorList as $entry){
 	}
 }
 integrationAssert($foundExampleActor, "The custom robot identifier must be included in AvailableActorIdentifiersPacket");
+foreach($consumerEntityIdentifiers as $consumerEntityIdentifier){
+	$foundConsumerActor = false;
+	foreach($actorList as $entry){
+		if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === $consumerEntityIdentifier){
+			$foundConsumerActor = true;
+			break;
+		}
+	}
+	integrationAssert($foundConsumerActor, "Consumer entity identifier $consumerEntityIdentifier must be included in AvailableActorIdentifiersPacket");
+}
 $paletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
 $foundBlockPalette = false;
 $foundExampleBlockPalette = false;

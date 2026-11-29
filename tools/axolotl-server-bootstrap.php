@@ -16,9 +16,15 @@ if(!is_dir($serverRoot . "/src")){
 	throw new RuntimeException("Axolotl-MP source directory was not found at $serverRoot/src");
 }
 
-require_once $serverAutoload;
+$serverComposerLoader = require_once $serverAutoload;
+if(!$serverComposerLoader instanceof Composer\Autoload\ClassLoader){
+	$serverComposerLoader = $GLOBALS["customiesAxolotlComposerLoader"] ?? null;
+}
+if(!$serverComposerLoader instanceof Composer\Autoload\ClassLoader){
+	throw new RuntimeException("Could not access the Axolotl-MP Composer loader");
+}
 
-spl_autoload_register(static function(string $class) use ($serverRoot) : void{
+$serverSourceLoader = static function(string $class) use ($serverRoot) : void{
 	$prefix = "pocketmine\\";
 	if(!str_starts_with($class, $prefix)){
 		return;
@@ -32,4 +38,23 @@ spl_autoload_register(static function(string $class) use ($serverRoot) : void{
 			return;
 		}
 	}
-}, true, true);
+};
+$GLOBALS["customiesAxolotlComposerLoader"] = $serverComposerLoader;
+$GLOBALS["customiesAxolotlSourceLoader"] = $serverSourceLoader;
+
+if(!function_exists("customiesPrioritizeAxolotlAutoloaders")){
+	function customiesPrioritizeAxolotlAutoloaders() : void{
+		$composerLoader = $GLOBALS["customiesAxolotlComposerLoader"] ?? null;
+		$sourceLoader = $GLOBALS["customiesAxolotlSourceLoader"] ?? null;
+		if($composerLoader instanceof Composer\Autoload\ClassLoader){
+			$composerLoader->unregister();
+			$composerLoader->register(true);
+		}
+		if($sourceLoader instanceof Closure){
+			spl_autoload_unregister($sourceLoader);
+			spl_autoload_register($sourceLoader, true, true);
+		}
+	}
+}
+
+customiesPrioritizeAxolotlAutoloaders();
