@@ -18,6 +18,7 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
+use function min;
 
 final class ItemRegistry{
 	// Bedrock ItemVersion values: Legacy = 0 and DataDriven = 1.
@@ -99,8 +100,12 @@ final class ItemRegistry{
 				new SavedItemData($identifier, $item instanceof Durable ? $item->getDamage() : 0);
 		});
 		$itemDeserializer->map($identifier, static function(SavedItemData $data) use ($typeId, $prototype, $prototypeClass, $deserializeData) : Item{
+			$item = $deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype;
+			if($deserializeData === null && $item instanceof Durable && ($damage = $data->getMeta()) > 0){
+				$item->setDamage(min($damage, $item->getMaxDurability()));
+			}
 			return self::assertItem(
-				$deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype,
+				$item,
 				$typeId,
 				$prototypeClass,
 				"Custom item deserializer must return the registered item class and type ID",

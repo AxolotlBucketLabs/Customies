@@ -441,8 +441,21 @@ $restoredReward = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserial
 	new pocketmine\data\bedrock\item\SavedItemStackData($savedReward, 1, null, null, [], [])
 );
 integrationAssert($restoredReward instanceof IntegrationRewardItem && $restoredReward->getDamage() === 31, "Durability must survive item disk serialization");
-[$rewardNetworkId, $rewardMeta] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($reward);
+// Type deserialization is also used when converting incoming network item IDs.
+$restoredRewardType = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType($savedReward);
+integrationAssert($restoredRewardType instanceof IntegrationRewardItem && $restoredRewardType->getDamage() === 31, "Durability must survive item type deserialization");
+$overdamagedRewardType = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType(
+	new pocketmine\data\bedrock\item\SavedItemData("consumer_b:reward_tool", 101)
+);
+integrationAssert($overdamagedRewardType instanceof IntegrationRewardItem && $overdamagedRewardType->getDamage() === $overdamagedRewardType->getMaxDurability(), "Durability metadata must be clamped to the item's maximum");
+[$rewardNetworkId, $rewardMeta, $rewardBlockRuntimeId] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($reward);
 integrationAssert($rewardMeta === 31 && $rewardNetworkId === $rewardId, "Durability must survive item network serialization");
+$restoredNetworkReward = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->fromNetworkId(
+	$rewardNetworkId,
+	$rewardMeta,
+	$rewardBlockRuntimeId ?? pocketmine\network\mcpe\convert\ItemTranslator::NO_BLOCK_RUNTIME_ID
+);
+integrationAssert($restoredNetworkReward instanceof IntegrationRewardItem && $restoredNetworkReward->getDamage() === 31, "Durability must survive item network deserialization");
 $variant = $items->get("consumer_b:variant");
 if(!$variant instanceof IntegrationVariantItem){
 	throw new RuntimeException("The variant item lookup returned an unexpected class");
