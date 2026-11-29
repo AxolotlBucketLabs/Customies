@@ -22,7 +22,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/"
+			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/unit/"
 		},
 		"classmap": [
 			"examples/plugins/"
@@ -47,8 +47,9 @@
 		],
 		"analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
 		"test": "@php vendor/bin/phpunit --configuration=phpunit.xml.dist",
-		"test:integration": "@php tests/integration.php",
-		"test:resource-pack": "@php tools/resource-pack-smoke.php",
+		"test:protocol": "@php tests/protocol/run.php",
+		"test:integration": "@php tests/integration/run.php",
+		"test:resource-pack": "@php tests/scenarios/resource-packs/run.php",
 		"test:phar": "@php tools/phar-smoke.php",
 		"build:examples": "@php tools/package-example-pack.php",
 		"check": [
@@ -56,6 +57,7 @@
 			"@lint",
 			"@analyse",
 			"@test",
+			"@test:protocol",
 			"@test:integration"
 		]
 	}

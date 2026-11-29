@@ -101,6 +101,11 @@ jobs:
       - name: Run PHPUnit tests
         run: composer run test
 
+      - name: Run BedrockProtocol packet serialization tests
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+        run: composer run test:protocol
+
       - name: Run Axolotl-MP integration and regression checks
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl

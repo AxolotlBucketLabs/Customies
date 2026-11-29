@@ -14,4 +14,6 @@ Keep server registration and protocol responsibilities in Axolotl-MP and Bedrock
 
 Support PHP 8.4 and 8.5. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects. Run relevant tests, Composer checks, DevTools packaging checks, and CI-equivalent checks before committing. Keep examples independently usable. Use Mermaid when it clarifies behavior and preserve third-party asset attribution.
 
+Place PHPUnit unit tests in `tests/unit/`, Axolotl-MP integration tests in `tests/integration/`, packet round trips in `tests/protocol/`, and focused feature scenarios in `tests/scenarios/`. Follow [`docs/maintenance/testing.md`](docs/maintenance/testing.md) for suite boundaries and local commands. Keep public docs focused on usage and API contracts. Record verification details in the maintenance review log.
+
 Keep cross-repository dependency revisions explicit and consistent. Review maintenance records before upstream work. Make focused Conventional Commits after validating each unit, in dependency order. Inspect changed files across affected repositories. Preserve other work and history. Do not push without authorization.

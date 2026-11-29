@@ -32,6 +32,7 @@
 ## Maintainers
 
 - [Maintenance procedure and quality gates](maintenance/README.md).
+- [Testing layout and local workflow](maintenance/testing.md).
 - [Upstream source registry](maintenance/upstream-sources.md).
 - [Maintenance review log and verification record](maintenance/review-log.md).
 - [Upstream issue audit](maintenance/audits/upstream-customies.md).

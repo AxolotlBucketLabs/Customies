@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$root = dirname(__DIR__);
+$root = dirname(__DIR__, 3);
 $buildDirectory = getenv("CUSTOMIES_EXAMPLE_PACK_DIRECTORY") ?: $root . "/build/examples";
 $catalogContents = file_get_contents($root . "/examples/catalog.json");
 if($catalogContents === false){
@@ -13,7 +13,7 @@ if(!is_array($catalog) || !is_array($catalog["packs"] ?? null)){
 	throw new RuntimeException("The example catalog does not contain a pack list");
 }
 
-require __DIR__ . "/axolotl-server-bootstrap.php";
+require $root . "/tools/axolotl-server-bootstrap.php";
 
 $checked = 0;
 foreach($catalog["packs"] as $packName){
@@ -28,7 +28,7 @@ foreach($catalog["packs"] as $packName){
 	if(!is_file($packPath)){
 		throw new RuntimeException("The example resource pack is missing at $packPath");
 	}
-	$manifestContents = file_get_contents(dirname(__DIR__) . "/examples/packs/" . $packName . "/manifest.json");
+	$manifestContents = file_get_contents($root . "/examples/packs/" . $packName . "/manifest.json");
 	if($manifestContents === false){
 		throw new RuntimeException("Could not read the manifest for $packName");
 	}

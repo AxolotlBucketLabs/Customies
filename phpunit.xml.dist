@@ -8,8 +8,7 @@
 		failOnRisky="true">
 	<testsuites>
 		<testsuite name="Customies">
-			<directory>tests</directory>
-			<exclude>tests/integration.php</exclude>
+			<directory>tests/unit</directory>
 		</testsuite>
 	</testsuites>
 </phpunit>

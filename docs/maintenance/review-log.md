@@ -8,7 +8,7 @@ Last updated: 2026-11-29.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies repository | Source state reviewed for this cleanup: `main` at commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
+| Customies repository | Source reviewed during cleanup: `main` at commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`. Test suite layout baseline: `main` at commit `8b284563d0f15d36158bf6c90bed344edff1955e`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
 | Axolotl-MP | Source baseline commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` from the [public source repository](https://github.com/axolotl-pm/PocketMine-MP). | This source was used for Customies integration and protocol comparisons. The commit was not accessible through the public upstream when checked. It is preserved as research provenance, not as a fetchable dependency. A clean public CI checkout cannot use it. Do not substitute a released server version that lacks the native API. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
 | AxolotlBucketLabs/DevTools | Build workflow and CLI pin [commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7`](https://github.com/AxolotlBucketLabs/DevTools/commit/c2eb715205a9dcb485a4ecabd17512f32f24d5d7), tag `v4.1.1`. | Build and PHAR loader path is documented in the workflow. `v4.1.2` and `v4.1.3` are newer. Their observed release notes concern reusable workflows, which are not the current plugin action path. Review the full release diff before updating the pin. |
@@ -37,6 +37,14 @@ On 2026-11-29, `composer check` passed locally on PHP 8.4.27. It validated Compo
 `composer run build:examples` packaged all 13 resource packs. With `AXOLOTL_POCKETMINE_ROOT` set to the Axolotl-MP source checkout, `composer run test:resource-pack` loaded all 13 pack manifests and checked transfer chunks and SHA-256 hashes. `composer run test:phar` loaded and initialized the Customies PHAR through `PharPluginLoader`.
 
 The Markdown check validated local links to repository files. It did not fetch external links. These are local results against Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. Hosted GitHub Actions and real-client behavior were not part of this documentation cleanup.
+
+### Test suite layout
+
+At the `8b284563d0f15d36158bf6c90bed344edff1955e` baseline, the unit test, Axolotl-MP integration runner, and resource-pack loader check were moved into `tests/unit/`, `tests/integration/`, and `tests/scenarios/resource-packs/`. A dedicated `ItemRegistryPacket` round-trip check was added under `tests/protocol/`. Composer, PHPUnit, PHPStan, and the GitHub Actions workflow now use these locations.
+
+On PHP 8.4.27, `composer validate --strict`, autoload generation, and `composer check` passed. The check included PHP lint, Markdown validation for 63 files and 2 PHP snippets, PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, the protocol round trip, and Axolotl-MP integration checks. `composer run build:examples`, `composer run test:resource-pack`, and `composer run test:phar` also passed. The resource-pack loader read 13 packs. The PHAR loaded through Axolotl-MP's `PharPluginLoader`. PHP parsed the updated GitHub Actions workflow successfully.
+
+These checks used Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. PHP 8.5 was not available for this run. Hosted GitHub Actions were not run. No real Bedrock client behavior was tested for this test-layout change.
 
 ## CustomiesDevs issue and pull request review
 

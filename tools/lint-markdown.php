@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $projectRoot = dirname(__DIR__);
 $markdownFiles = [$projectRoot . "/README.md"];
-foreach(["docs", "examples"] as $directory){
+foreach(["docs", "examples", "tests"] as $directory){
 	$path = $projectRoot . DIRECTORY_SEPARATOR . $directory;
 	if(!is_dir($path)){
 		continue;

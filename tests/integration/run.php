@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__) . "/vendor/autoload.php";
-require dirname(__DIR__) . "/tools/axolotl-server-bootstrap.php";
+require dirname(__DIR__, 2) . "/vendor/autoload.php";
+require dirname(__DIR__, 2) . "/tools/axolotl-server-bootstrap.php";
 
 final class IntegrationFoodItem extends pocketmine\item\Item{
 	public function __construct(int $typeId){
