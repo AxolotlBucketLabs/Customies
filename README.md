@@ -128,6 +128,6 @@ php tests/integration.php
 
 ## CI and static analysis
 
-GitHub Actions builds and inspects a plugin PHAR with AxolotlBucketLabs DevTools on PHP 8.4 and 8.5. To enable PHPStan at maximum level, set the repository Actions variable `AXOLOTL_PM_ANALYSIS_REF` to a public Axolotl-PM source ref that contains the dynamic content registry API. A manual workflow run can provide the same ref as `axolotl_ref`. Until that API revision is available from `axolotl-pm/PocketMine-MP`, CI still checks both PHP build targets but skips server-aware PHPStan. This project does not publish or modify the server repository.
+GitHub Actions builds and inspects a plugin PHAR with AxolotlBucketLabs DevTools on PHP 8.4 and 8.5. To enable PHPStan at maximum level and the cross-repository integration test, set the repository Actions variable `AXOLOTL_PM_ANALYSIS_REF` to a public Axolotl-PM source ref that contains the dynamic content registry API. A manual workflow run can provide the same ref as `axolotl_ref`. Until that API revision is available from `axolotl-pm/PocketMine-MP`, CI checks both PHP build targets and skips the server-aware checks. This project does not publish or modify the server repository.
 
 Customies is licensed under the MIT License.

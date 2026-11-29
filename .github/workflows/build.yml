@@ -34,3 +34,68 @@ jobs:
       artifact-name: Customies-PHP${{ matrix.php-version }}-${{ github.sha }}
       axolotl-ref: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF || '' }}
       phpstan: ${{ (github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF) && 'max' || 'off' }}
+
+  integration:
+    name: Integration PHP ${{ matrix.php-version }}
+    if: ${{ github.event.inputs.axolotl_ref != '' || vars.AXOLOTL_PM_ANALYSIS_REF != '' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version:
+          - "8.4"
+          - "8.5"
+    steps:
+      - name: Check out Customies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out Axolotl-PM source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: axolotl-pm/PocketMine-MP
+          ref: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF }}
+          path: .axolotl
+          persist-credentials: false
+
+      - name: Check out the Axolotl-PM PHP setup helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: axolotl-pm/setup-php-action
+          ref: b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+          path: .axolotl-php-setup
+          persist-credentials: false
+
+      - name: Check out the DevTools PHP fallback
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AxolotlBucketLabs/DevTools
+          ref: cd05e444a26b3c63720b443961b3646e22307f56 # v4.0.4
+          path: .devtools
+          persist-credentials: false
+
+      - name: Set up Axolotl-PM PHP
+        shell: bash
+        env:
+          INPUT_PHP-VERSION: ${{ matrix.php-version }}
+          INPUT_PM-VERSION-MAJOR: "5"
+          INPUT_INSTALL-PATH: ./.php-bin
+          PHP_VERSION: ${{ matrix.php-version }}
+          PM_VERSION_MAJOR: "5"
+          INSTALL_PATH: ./.php-bin
+        run: |
+          set -euo pipefail
+          if node "$GITHUB_WORKSPACE/.axolotl-php-setup/dist/index.js"; then
+            exit 0
+          fi
+          bash .devtools/.github/scripts/setup-axolotl-php-fallback.sh "$PHP_VERSION" "$PM_VERSION_MAJOR" "$INSTALL_PATH"
+
+      - name: Install Axolotl-PM production dependencies
+        run: composer install --working-dir=.axolotl --no-dev --no-interaction --no-progress --no-scripts --no-plugins
+
+      - name: Run integration test
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          AXOLOTL_POCKETMINE_SOURCE: ${{ github.workspace }}/.axolotl
+        run: php tests/integration.php
