@@ -2,39 +2,8 @@
 
 declare(strict_types=1);
 
-$serverRoot = getenv("AXOLOTL_POCKETMINE_ROOT");
-$sourceRoot = getenv("AXOLOTL_POCKETMINE_SOURCE") ?: $serverRoot;
-if($serverRoot === false || !is_file($serverRoot . "/vendor/autoload.php") || !is_dir($sourceRoot . "/src")){
-	fwrite(STDERR, "Set AXOLOTL_POCKETMINE_ROOT to a PocketMine checkout with Composer dependencies and AXOLOTL_POCKETMINE_SOURCE to the Axolotl-MP source checkout.\n");
-	exit(1);
-}
-
-require $serverRoot . "/vendor/autoload.php";
-spl_autoload_register(static function(string $class) use ($sourceRoot) : void{
-	$prefix = "pocketmine\\";
-	if(!str_starts_with($class, $prefix)){
-		return;
-	}
-	$relative = str_replace("\\", "/", substr($class, strlen($prefix))) . ".php";
-	foreach(["/src/", "/generated/"] as $base){
-		$file = $sourceRoot . $base . $relative;
-		if(is_file($file)){
-			require $file;
-			return;
-		}
-	}
-}, true, true);
-
-$pluginRoot = dirname(__DIR__);
-spl_autoload_register(static function(string $class) use ($pluginRoot) : void{
-	$prefix = "AxolotlBucketLabs\\Customies\\";
-	if(str_starts_with($class, $prefix)){
-		$file = $pluginRoot . "/src/" . str_replace("\\", "/", substr($class, strlen($prefix))) . ".php";
-		if(is_file($file)){
-			require $file;
-		}
-	}
-});
+require dirname(__DIR__) . "/vendor/autoload.php";
+require dirname(__DIR__) . "/tools/axolotl-server-bootstrap.php";
 
 final class IntegrationFoodItem extends pocketmine\item\Item{
 	public function __construct(int $typeId){
@@ -260,6 +229,9 @@ try{
 integrationAssert($overflowRejected, "Item IDs outside the signed 16-bit protocol range must be rejected");
 
 $reward = $items->get("consumer_b:reward_tool");
+if(!$reward instanceof IntegrationRewardItem){
+	throw new RuntimeException("The reward item lookup returned an unexpected class");
+}
 $reward->setDamage(31);
 $savedReward = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($reward);
 $restoredReward = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeStack(
@@ -269,6 +241,9 @@ integrationAssert($restoredReward instanceof IntegrationRewardItem && $restoredR
 [$rewardNetworkId, $rewardMeta] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($reward);
 integrationAssert($rewardMeta === 31 && $rewardNetworkId === $rewardId, "Durability must survive item network serialization");
 $variant = $items->get("consumer_b:variant");
+if(!$variant instanceof IntegrationVariantItem){
+	throw new RuntimeException("The variant item lookup returned an unexpected class");
+}
 $variant->variant = 7;
 $savedVariant = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($variant);
 $restoredVariant = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType($savedVariant);
@@ -301,7 +276,7 @@ $blocks->register(
 	$multiStateIdentifier,
 	static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
 	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
-	static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($multiStateIdentifier) : pocketmine\block\Block{
+	static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
 		$block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
 		$block->setOpen($reader->readBool("consumer_b:open"));
 		return $block;
@@ -320,7 +295,7 @@ $registerMultiStateBlock = static function(string $identifier, pocketmine\nbt\ta
 		$identifier,
 		static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
 		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($identifier) : pocketmine\block\Block{
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
 			$block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
 			$block->setOpen($reader->readBool("consumer_b:open"));
 			return $block;
@@ -452,7 +427,7 @@ try{
 integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
 
 $entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry();
-$dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\utils\Helper::parseLocation($nbt, $world), $nbt);
+$dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);
 $entityIdentifierMismatchRejected = false;
 try{
 	$entities->register("consumer_b:wrong_dialogue_entity", "", IntegrationDialogueEntity::class, $dialogueEntityFactory, ["consumer_b:wrong_dialogue_entity"]);
@@ -462,7 +437,13 @@ try{
 integrationAssert($entityIdentifierMismatchRejected, "Registered entity identifiers must match the class network type identifier");
 $associativeSaveNamesRejected = false;
 try{
-	$entities->register("consumer_b:dialogue_entity", "", IntegrationDialogueEntity::class, $dialogueEntityFactory, ["primary" => "consumer_b:dialogue_entity"]);
+	(new ReflectionMethod(AxolotlBucketLabs\Customies\registry\EntityRegistry::class, "register"))->invokeArgs($entities, [
+		"consumer_b:dialogue_entity",
+		"",
+		IntegrationDialogueEntity::class,
+		$dialogueEntityFactory,
+		["primary" => "consumer_b:dialogue_entity"]
+	]);
 }catch(InvalidArgumentException){
 	$associativeSaveNamesRejected = true;
 }
@@ -493,6 +474,9 @@ integrationAssert($wrongEntityClassRejected, "Entity deserialization factories m
 pocketmine\network\mcpe\convert\DynamicContentRegistry::getInstance()->closeRegistration();
 $actorPacket = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getAvailableActorIdentifiers();
 $actorList = $actorPacket->identifiers->getRoot()->getListTag("idlist");
+if($actorList === null){
+	throw new RuntimeException("AvailableActorIdentifiersPacket did not contain an idlist");
+}
 $foundActor = false;
 foreach($actorList as $entry){
 	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === "consumer_b:dialogue_entity"){
@@ -520,6 +504,9 @@ $closedNetworkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world
 integrationAssert($openNetworkId !== null && $blockStateDictionary->getMetaFromStateId($openNetworkId) === 0, "The first client state must map to metadata zero");
 integrationAssert($closedNetworkId !== null && $blockStateDictionary->getMetaFromStateId($closedNetworkId) === 1, "The second client state must map to metadata one");
 
+if(!$blockItem instanceof pocketmine\item\ItemBlock){
+	throw new RuntimeException("The block parser did not return a block item");
+}
 [$blockNetworkId, $blockMeta, $blockRuntimeId] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($blockItem);
 $decodedBlockItem = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->fromNetworkId(
 	$blockNetworkId,

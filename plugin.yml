@@ -5,4 +5,4 @@ version: 0.1.0
 api: [5.0.0]
 load: STARTUP
 author: AxolotlBucketLabs
-description: Custom block, item, and entity registration for Axolotl-PM.
+description: Custom block, item, and entity registration for Axolotl-MP.

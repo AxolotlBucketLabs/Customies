@@ -18,7 +18,7 @@ final class Customies extends PluginBase{
 
 	protected function onEnable() : void{
 		if(!class_exists(DynamicContentRegistry::class)){
-			throw new PluginException("Customies requires Axolotl-PM with the dynamic content registry API");
+			throw new PluginException("Customies requires Axolotl-MP with the dynamic content registry API");
 		}
 
 		$this->items = new ItemRegistry();

@@ -55,10 +55,7 @@ final class BlockRegistry{
 		$dynamicContent = DynamicContentRegistry::getInstance();
 		$dynamicContent->assertRegistrationOpen();
 		$blockTypeId = BlockTypeIds::newId();
-		$prototype = $factory($blockTypeId);
-		if(!$prototype instanceof Block || $prototype->getTypeId() !== $blockTypeId){
-			throw new \InvalidArgumentException("Block factory must return a Block using the assigned type ID");
-		}
+		$prototype = self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
 
 		$runtimeRegistry = RuntimeBlockStateRegistry::getInstance();
 		if($runtimeRegistry->hasTypeId($blockTypeId)){
@@ -76,25 +73,19 @@ final class BlockRegistry{
 				throw new \InvalidArgumentException("Block state ID $stateId is already registered");
 			}
 			$stateIds[$stateId] = true;
-			$state = $serializeState($permutation);
-			if(!$state instanceof BlockStateData || $state->getName() !== $identifier){
-				throw new \InvalidArgumentException("Block state serializer must return BlockStateData named $identifier");
-			}
+			$state = self::assertBlockStateData($serializeState($permutation), $identifier, "Block state serializer must return BlockStateData named $identifier");
 			$key = $state->getName() . "\0" . \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($state->getStates());
 			if(isset($stateKeys[$key])){
 				throw new \InvalidArgumentException("Block state serializer produced duplicate state data for $identifier");
 			}
 			$reader = new BlockStateReader($state);
-			$restored = $deserializeState($blockTypeId, $reader);
-			if(!$restored instanceof Block || $restored->getTypeId() !== $blockTypeId){
-				throw new \InvalidArgumentException("Block state deserializer must return the registered block type");
-			}
+			$restored = self::assertBlock($deserializeState($blockTypeId, $reader), $blockTypeId, "Block state deserializer must return the registered block type");
 			if($restored->getStateId() !== $permutation->getStateId()){
 				throw new \InvalidArgumentException("Block state deserializer must restore the exact runtime state it received");
 			}
 			$reader->checkUnreadProperties();
-			$roundTrip = $serializeState($restored);
-			if(!$roundTrip instanceof BlockStateData || $roundTrip->getName() !== $identifier || \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($roundTrip->getStates()) !== \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($state->getStates())){
+			$roundTrip = self::assertBlockStateData($serializeState($restored), $identifier, "Block state serializer must return BlockStateData named $identifier");
+			if(\pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($roundTrip->getStates()) !== \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($state->getStates())){
 				throw new \InvalidArgumentException("Block state serializer and deserializer do not round trip for $identifier");
 			}
 			$generatedStates[] = $state;
@@ -112,22 +103,7 @@ final class BlockRegistry{
 			}
 			$states = $generatedStates;
 		}else{
-			if(!array_is_list($clientStateOrder) || count($clientStateOrder) !== count($generatedStates)){
-				throw new \InvalidArgumentException("Client state order for $identifier must list every generated state exactly once");
-			}
-			$states = [];
-			$orderedKeys = [];
-			foreach($clientStateOrder as $clientState){
-				if(!$clientState instanceof BlockStateData || $clientState->getName() !== $identifier){
-					throw new \InvalidArgumentException("Client state order entries must be BlockStateData named $identifier");
-				}
-				$key = $clientState->getName() . "\0" . \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($clientState->getStates());
-				if(!isset($stateKeys[$key]) || isset($orderedKeys[$key])){
-					throw new \InvalidArgumentException("Client state order for $identifier contains an unknown or repeated state");
-				}
-				$orderedKeys[$key] = true;
-				$states[] = $stateKeys[$key];
-			}
+			$states = $this->validateClientStateOrder($clientStateOrder, $identifier, $generatedStates, $stateKeys);
 		}
 
 		if($paletteData->getCompoundTag("components") === null){
@@ -177,6 +153,47 @@ final class BlockRegistry{
 		$this->prototypes[$identifier] = clone $prototype;
 
 		return $blockTypeId;
+	}
+
+	private static function assertBlock(mixed $value, int $blockTypeId, string $message) : Block{
+		if(!$value instanceof Block || $value->getTypeId() !== $blockTypeId){
+			throw new \InvalidArgumentException($message);
+		}
+		return $value;
+	}
+
+	private static function assertBlockStateData(mixed $value, string $identifier, string $message) : BlockStateData{
+		if(!$value instanceof BlockStateData || $value->getName() !== $identifier){
+			throw new \InvalidArgumentException($message);
+		}
+		return $value;
+	}
+
+	/**
+	 * @param list<BlockStateData> $generatedStates
+	 * @param array<string, BlockStateData> $stateKeys
+	 * @return list<BlockStateData>
+	 */
+	private function validateClientStateOrder(mixed $clientStateOrder, string $identifier, array $generatedStates, array $stateKeys) : array{
+		if(!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || count($clientStateOrder) !== count($generatedStates)){
+			throw new \InvalidArgumentException("Client state order for $identifier must list every generated state exactly once");
+		}
+
+		$states = [];
+		$orderedKeys = [];
+		foreach($clientStateOrder as $clientState){
+			if(!$clientState instanceof BlockStateData || $clientState->getName() !== $identifier){
+				throw new \InvalidArgumentException("Client state order entries must be BlockStateData named $identifier");
+			}
+			$key = $clientState->getName() . "\0" . \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($clientState->getStates());
+			if(!isset($stateKeys[$key]) || isset($orderedKeys[$key])){
+				throw new \InvalidArgumentException("Client state order for $identifier contains an unknown or repeated state");
+			}
+			$orderedKeys[$key] = true;
+			$states[] = $stateKeys[$key];
+		}
+
+		return $states;
 	}
 
 	/**

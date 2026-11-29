@@ -28,14 +28,9 @@ final class EntityRegistry{
 		if($behaviorIdentifier !== ""){
 			Identifier::assertValid($behaviorIdentifier, allowVanillaNamespace: true);
 		}
-		if(!array_is_list($saveNames) || $saveNames === []){
-			throw new \InvalidArgumentException("Entity save names must be a non-empty list");
-		}
+		$saveNames = self::validateSaveNames($saveNames);
 		$seenSaveNames = [];
 		foreach($saveNames as $saveName){
-			if(!is_string($saveName)){
-				throw new \InvalidArgumentException("Entity save names must be strings");
-			}
 			Identifier::assertValid($saveName);
 			if(isset($seenSaveNames[$saveName])){
 				throw new \InvalidArgumentException("Entity save name $saveName is repeated");
@@ -62,5 +57,22 @@ final class EntityRegistry{
 
 		$dynamicContent->registerActorIdentifier($identifier, $behaviorIdentifier);
 		$entityFactory->register($className, $entityFactoryCreationFunction, $saveNames);
+	}
+
+	/**
+	 * @return non-empty-list<string>
+	 */
+	private static function validateSaveNames(mixed $saveNames) : array{
+		if(!is_array($saveNames) || !array_is_list($saveNames) || $saveNames === []){
+			throw new \InvalidArgumentException("Entity save names must be a non-empty list");
+		}
+		$validatedSaveNames = [];
+		foreach($saveNames as $saveName){
+			if(!is_string($saveName)){
+				throw new \InvalidArgumentException("Entity save names must be strings");
+			}
+			$validatedSaveNames[] = $saveName;
+		}
+		return $validatedSaveNames;
 	}
 }

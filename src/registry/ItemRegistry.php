@@ -51,38 +51,20 @@ final class ItemRegistry{
 		}
 
 		$typeId = ItemTypeIds::newId();
-		$prototype = $factory($typeId);
-		if(!$prototype instanceof Item || $prototype instanceof ItemBlock || $prototype->getTypeId() !== $typeId){
-			throw new \InvalidArgumentException("Item factory must return an Item using the assigned type ID");
-		}
+		$prototype = self::assertItem($factory($typeId), $typeId, null, "Item factory must return an Item using the assigned type ID");
 		$prototypeClass = get_class($prototype);
 		if($serializeData !== null && $deserializeData !== null){
-			$defaultData = $serializeData(clone $prototype);
-			if(!$defaultData instanceof SavedItemData || $defaultData->getName() !== $identifier || $defaultData->getBlock() !== null){
-				throw new \InvalidArgumentException("Custom item serializer must return SavedItemData for $identifier without block state data");
-			}
-			$restoredDefault = $deserializeData($typeId, $defaultData);
-			if(!$restoredDefault instanceof Item || $restoredDefault instanceof ItemBlock || $restoredDefault->getTypeId() !== $typeId || get_class($restoredDefault) !== $prototypeClass){
-				throw new \InvalidArgumentException("Custom item deserializer must restore the registered item class and type ID");
-			}
-			$roundTripData = $serializeData($restoredDefault);
-			if(!$roundTripData instanceof SavedItemData || $roundTripData->getName() !== $identifier || $roundTripData->getBlock() !== null || !$defaultData->toNbt()->equals($roundTripData->toNbt())){
+			$defaultData = self::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
+			$restoredDefault = self::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
+			$roundTripData = self::assertSavedItemData($serializeData($restoredDefault), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
+			if(!$defaultData->toNbt()->equals($roundTripData->toNbt())){
 				throw new \InvalidArgumentException("Custom item serializer and deserializer must round trip for $identifier");
 			}
 		}
 
 		$componentData = new CompoundTag();
 		if($componentDataFactory !== null){
-			$componentData = $componentDataFactory($typeId, clone $prototype);
-			if(!$componentData instanceof CompoundTag){
-				throw new \InvalidArgumentException("Item component data factory must return a CompoundTag");
-			}
-			if($componentData->getString("name", "") !== $identifier || $componentData->getInt("id", -1) !== $typeId){
-				throw new \InvalidArgumentException("Item component data must declare the registered name and type ID");
-			}
-			if($componentData->getCompoundTag("components") === null){
-				throw new \InvalidArgumentException("Item component data must include a components compound");
-			}
+			$componentData = self::assertComponentData($componentDataFactory($typeId, clone $prototype), $typeId, $identifier);
 		}
 
 		$entry = new ItemTypeEntry(
@@ -112,18 +94,18 @@ final class ItemRegistry{
 		}
 
 		$itemSerializer->map($prototype, static function(Item $item) use ($identifier, $serializeData) : SavedItemData{
-			$data = $serializeData !== null ? $serializeData($item) : new SavedItemData($identifier, $item instanceof Durable ? $item->getDamage() : 0);
-			if(!$data instanceof SavedItemData || $data->getName() !== $identifier || $data->getBlock() !== null){
-				throw new \InvalidArgumentException("Custom item serializer must return SavedItemData for $identifier without block state data");
-			}
-			return $data;
+			return $serializeData !== null ?
+				self::assertSavedItemData($serializeData($item), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data") :
+				new SavedItemData($identifier, $item instanceof Durable ? $item->getDamage() : 0);
 		});
 		$itemDeserializer->map($identifier, static function(SavedItemData $data) use ($typeId, $prototype, $prototypeClass, $deserializeData) : Item{
-			$item = $deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype;
-			if(!$item instanceof Item || $item instanceof ItemBlock || $item->getTypeId() !== $typeId || get_class($item) !== $prototypeClass){
-				throw new \UnexpectedValueException("Custom item deserializer must return the registered item class and type ID");
-			}
-			return $item;
+			return self::assertItem(
+				$deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype,
+				$typeId,
+				$prototypeClass,
+				"Custom item deserializer must return the registered item class and type ID",
+				true
+			);
 		});
 		$parser->register($identifier, static fn(string $input) : Item => clone $prototype);
 		$typeConverter->registerCustomItemType($entry);
@@ -150,5 +132,35 @@ final class ItemRegistry{
 		$item = clone $prototype;
 		$item->setCount($amount);
 		return $item;
+	}
+
+	private static function assertItem(mixed $value, int $typeId, ?string $expectedClass, string $message, bool $unexpectedValue = false) : Item{
+		if(!$value instanceof Item || $value instanceof ItemBlock || $value->getTypeId() !== $typeId || ($expectedClass !== null && get_class($value) !== $expectedClass)){
+			if($unexpectedValue){
+				throw new \UnexpectedValueException($message);
+			}
+			throw new \InvalidArgumentException($message);
+		}
+		return $value;
+	}
+
+	private static function assertSavedItemData(mixed $value, string $identifier, string $message) : SavedItemData{
+		if(!$value instanceof SavedItemData || $value->getName() !== $identifier || $value->getBlock() !== null){
+			throw new \InvalidArgumentException($message);
+		}
+		return $value;
+	}
+
+	private static function assertComponentData(mixed $value, int $typeId, string $identifier) : CompoundTag{
+		if(!$value instanceof CompoundTag){
+			throw new \InvalidArgumentException("Item component data factory must return a CompoundTag");
+		}
+		if($value->getString("name", "") !== $identifier || $value->getInt("id", -1) !== $typeId){
+			throw new \InvalidArgumentException("Item component data must declare the registered name and type ID");
+		}
+		if($value->getCompoundTag("components") === null){
+			throw new \InvalidArgumentException("Item component data must include a components compound");
+		}
+		return $value;
 	}
 }
