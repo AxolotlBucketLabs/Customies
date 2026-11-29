@@ -6,6 +6,8 @@ Customies is a plugin that exposes a registration API to other plugins. It does 
 
 For the protocol and runtime boundaries behind these APIs, see [Bedrock custom content](docs/bedrock-content-model.md).
 
+The review of historical upstream reports and proposals is recorded in [the upstream Customies audit](docs/upstream-customies-audit.md).
+
 ## Requirements
 
 - Axolotl-MP with the native dynamic content registry API.
@@ -61,6 +63,8 @@ $customies->getItems()->register(
 
 Providing `componentDataFactory` marks the item as data driven and selects Bedrock's data driven item version. Omitting it registers a legacy item entry. The callback returns the NBT payload used by the Bedrock item registry packet. The identifier, numeric ID, and item factory must refer to the same item. Customies registers item serialization, parsing, and network translation together.
 
+Item component NBT describes client behavior. It does not change the server-side `Item` implementation. If `minecraft:max_stack_size` sets a limit below the server default, return an item class that overrides `getMaxStackSize()` to the same limit. A cooldown component also does not enforce a server cooldown by itself. Axolotl-MP's `Player::resetItemCooldown()` applies the server cooldown and sends the corresponding packet to the client.
+
 Customies preserves item named NBT and durability damage. If an item uses additional saved metadata outside its named NBT, provide both `serializeData` and `deserializeData` callbacks that convert between the item and `SavedItemData`. Customies runs the callbacks on the factory's default item during registration and checks that they preserve its class, type ID, identifier, and serialized data.
 
 Other plugins can resolve an item registered by any consumer through the shared Customies plugin. `tryGet()` returns `null` for an unknown identifier, while `get()` throws `InvalidArgumentException`.
@@ -95,6 +99,8 @@ The state serializer must return a unique `BlockStateData` for every state produ
 The palette property names, enum values, and possible combinations must exactly match the states produced by the serializer. Bedrock block state names must be namespaced, and values must use boolean, numeric, or string NBT tags.
 
 Registering a block also registers its placeable item mapping. The server keeps its collision, light, and world behavior in the supplied `Block` implementation.
+
+Client block components and server block behavior are separate inputs. For example, a palette friction component does not set the server block's `getFrictionFactor()`. Keep client physics data and server block behavior aligned when both affect the same interaction.
 
 ## Registering entities
 
