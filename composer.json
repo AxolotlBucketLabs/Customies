@@ -3,12 +3,47 @@
 	"description": "Dynamic Bedrock content registration for Axolotl-PM",
 	"type": "project",
 	"license": "MIT",
+	"require": {
+		"php": "^8.4"
+	},
+	"require-dev": {
+		"phpstan/phpstan": "^2.3.7",
+		"phpunit/phpunit": "^11.5"
+	},
 	"autoload": {
 		"psr-4": {
 			"AxolotlBucketLabs\\Customies\\": "src/"
 		}
 	},
-	"require": {
-		"php": ">=8.1"
+	"autoload-dev": {
+		"psr-4": {
+			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/"
+		}
+	},
+	"config": {
+		"allow-plugins": false,
+		"platform": {
+			"php": "8.4.0"
+		},
+		"platform-check": true,
+		"sort-packages": true
+	},
+	"scripts": {
+		"check:composer": "@composer validate --strict",
+		"lint": [
+			"@php tools/lint.php",
+			"@php tools/lint-readme.php"
+		],
+		"analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
+		"test": "@php vendor/bin/phpunit --configuration=phpunit.xml.dist",
+		"test:integration": "@php tests/integration.php",
+		"test:phar": "@php tools/phar-smoke.php",
+		"check": [
+			"@check:composer",
+			"@lint",
+			"@analyse",
+			"@test",
+			"@test:integration"
+		]
 	}
 }
