@@ -28,6 +28,9 @@ final class EntityRegistry{
 		if($behaviorIdentifier !== ""){
 			Identifier::assertValid($behaviorIdentifier, allowVanillaNamespace: true);
 		}
+		if(!array_is_list($saveNames) || $saveNames === []){
+			throw new \InvalidArgumentException("Entity save names must be a non-empty list");
+		}
 		$seenSaveNames = [];
 		foreach($saveNames as $saveName){
 			if(!is_string($saveName)){
@@ -42,12 +45,16 @@ final class EntityRegistry{
 
 		$dynamicContent = DynamicContentRegistry::getInstance();
 		$dynamicContent->assertRegistrationOpen();
-		$dynamicContent->validateActorIdentifier($identifier);
 		$entityFactory = EntityFactory::getInstance();
 		$entityFactoryCreationFunction = static function(World $world, CompoundTag $nbt) use ($creationFunction) : Entity{
 			return $creationFunction($world, $nbt);
 		};
 		$entityFactory->validateRegistration($className, $entityFactoryCreationFunction, $saveNames);
+		$networkTypeId = call_user_func([$className, "getNetworkTypeId"]);
+		if($networkTypeId !== $identifier){
+			throw new \InvalidArgumentException("Entity class $className must use $identifier as its network type identifier");
+		}
+		$dynamicContent->validateActorIdentifier($identifier);
 
 		$dynamicContent->registerActorIdentifier($identifier, $behaviorIdentifier);
 		$entityFactory->register($className, $entityFactoryCreationFunction, $saveNames);

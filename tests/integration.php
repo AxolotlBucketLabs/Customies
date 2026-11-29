@@ -98,7 +98,7 @@ final class IntegrationVariantItem extends pocketmine\item\Item{
 
 final class IntegrationDialogueEntity extends pocketmine\entity\Entity{
 	public static function getNetworkTypeId() : string{
-		return "integration:dialogue_entity";
+		return "consumer_b:dialogue_entity";
 	}
 
 	protected function getInitialSizeInfo() : pocketmine\entity\EntitySizeInfo{
@@ -269,11 +269,26 @@ try{
 integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
 
 $entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry();
+$dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\utils\Helper::parseLocation($nbt, $world), $nbt);
+$entityIdentifierMismatchRejected = false;
+try{
+	$entities->register("consumer_b:wrong_dialogue_entity", "", IntegrationDialogueEntity::class, $dialogueEntityFactory, ["consumer_b:wrong_dialogue_entity"]);
+}catch(InvalidArgumentException){
+	$entityIdentifierMismatchRejected = true;
+}
+integrationAssert($entityIdentifierMismatchRejected, "Registered entity identifiers must match the class network type identifier");
+$associativeSaveNamesRejected = false;
+try{
+	$entities->register("consumer_b:dialogue_entity", "", IntegrationDialogueEntity::class, $dialogueEntityFactory, ["primary" => "consumer_b:dialogue_entity"]);
+}catch(InvalidArgumentException){
+	$associativeSaveNamesRejected = true;
+}
+integrationAssert($associativeSaveNamesRejected, "Entity save names must be a list so the canonical save identifier is deterministic");
 $entities->register(
 	"consumer_b:dialogue_entity",
 	"",
 	IntegrationDialogueEntity::class,
-	static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) => new IntegrationDialogueEntity(pocketmine\entity\utils\Helper::parseLocation($nbt, $world), $nbt),
+	$dialogueEntityFactory,
 	["consumer_b:dialogue_entity"]
 );
 

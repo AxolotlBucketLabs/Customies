@@ -94,7 +94,7 @@ Registering a block also registers its placeable item mapping. The server keeps 
 
 ## Registering entities
 
-Register an entity class, its Bedrock identifier, optional behavior identifier, save names, and an `EntityFactory` creation callback. The save names are used to restore entities from world data.
+Register an entity class, its Bedrock identifier, optional behavior identifier, save names, and an `EntityFactory` creation callback. The identifier must match the class's `Entity::getNetworkTypeId()` because Axolotl-MP sends that value in `AddActorPacket` after advertising the registered identifiers at world start. Pass save names as a non-empty list. Its first value becomes the canonical world-save identifier and later values act as load aliases.
 
 ```php
 $customies->getEntities()->register(
