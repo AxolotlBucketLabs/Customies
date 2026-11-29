@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-29",
+  "reviewed_at": "2026-11-30",
   "dependency_status": {
     "axolotl_mp_stable": {
       "version": "5.51.2",
@@ -13,8 +13,8 @@
       "dynamic_content_registry": false
     },
     "axolotl_mp_required_source": {
-      "version": "5.51.2-31",
-      "commit": "f57fce93764fc0d22ec255771e9ccc623eb175a6",
+      "version": "5.51.3+dev",
+      "commit": "62529b294e5d789db51abdb50e1d93132b0792e5",
       "publicly_fetchable": false
     },
     "customies_repository_public": false,
@@ -201,8 +201,19 @@
       "license": "GPL-3.0",
       "customies_use": ["food items", "components", "resource pack"],
       "priority": "P3",
-      "migration": "not_started",
-      "asset_review": "Review asset-level notices before editing or repackaging the resource pack."
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": [
+        "d2a866155440793bfa9edd953a4361a3a9e9c6b8"
+      ],
+      "verification": [
+        "Composer validation, PHP lint, PHPStan at level max, five PHPUnit tests with seven assertions, resource-pack validation, and Customies consumer integration passed on PHP 8.4.27 and 8.5.13.",
+        "The consumer integration checked all nine registered foods, server nutrition and saturation values, food component NBT, texture keys, and item persistence.",
+        "DevTools 4.1.3 doctor, PHAR build, and inspection passed on PHP 8.4 and 8.5. Both builds had SHA-256 10ab9db486edd7f544702eafe16a95dd16807a37124dd1ccb3a6745a9a49d4.",
+        "Golem 0.7.0 and GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM 5.51.3+dev with PHP 8.5.13. The headless scenario checked all nine foods, resource-pack registration, and a simulated player holding a custom food item.",
+        "The commit has a valid OpenPGP signature. Git reports unknown owner trust. Hosted CI was not run."
+      ],
+      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean remote CI cannot install the tested dependencies. No retail Bedrock client was used, so item rendering and eating animation remain unverified.",
+      "asset_review": "The source repository declares GPL-3.0. The resource pack is unchanged from upstream. No separate pack or asset provenance notice was found."
     },
     {
       "upstream": "https://github.com/Hebbinkpro/MagicCrates",

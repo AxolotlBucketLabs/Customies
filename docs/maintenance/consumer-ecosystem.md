@@ -8,7 +8,7 @@ Use real consumer code to find recurring API needs and integration failures. Con
 | --- | --- | --- |
 | Axolotl-MP stable `5.51.2` at `208bd1202ccbda139b67b2ca9088d8eb08549b66` | Does not contain `DynamicContentRegistry`. | It cannot run this Customies implementation. |
 | Axolotl-MP `stable` branch at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | The expected `DynamicContentRegistry` source path returned 404, and GitHub code search returned no matches. | The public stable branch still does not provide the required API. |
-| Required Axolotl-MP source `f57fce93764fc0d22ec255771e9ccc623eb175a6` | Local source was available, but GitHub could not fetch the revision. | Clean CI and public installations cannot use this pin. Do not substitute stable `5.51.2`. |
+| Axolotl-MP test revision `62529b294e5d789db51abdb50e1d93132b0792e5` (parent `f57fce93764fc0d22ec255771e9ccc623eb175a6`) | Local source was available, but neither revision is publicly fetchable. | Clean CI and public installations cannot use this pin. Do not substitute stable `5.51.2`. |
 | AxolotlBucketLabs/Customies | The public repository returned HTTP 404 when checked. | Consumer forks cannot install the current Customies plugin from a clean public checkout. |
 | AxolotlBucketLabs/DevTools `4.1.3` at `ced366aefd00f3023100319bb69bc1d650a91ccc` | Public release and source are available. | Use this pin for reproducible plugin PHAR builds. |
 
@@ -28,7 +28,7 @@ Ten projects with a declared root source license were forked to [NhanAZ-Plugins]
 | P3 | [NoBedrockBridging](https://github.com/Endermanbugzjfc/NoBedrockBridging) | Custom entity, animations, and pack integration. | Migrated on a local fork branch. PHP 8.4 and 8.5 checks, consumer integration, DevTools builds, and PHAR loading pass. Full plugin startup and client rendering remain unverified. The PHAR includes GPL-3.0-only NpcDialogue. |
 | P3 | [CopperVanillaMods](https://github.com/Refaltor77/CopperVanillaMods) | Copper blocks, tools, armor, items, and recipes. | Historical broad item and block consumer. |
 | P3 | [NetherReactor](https://github.com/IvanCraft623/NetherReactor) | Custom block, entity, and resource pack. | Historical block and entity consumer. Verify the origin of zombie-pigman assets before reuse. |
-| P3 | [AddFoods](https://github.com/Refaltor77/AddFoods) | Food items, components, and a resource pack. | Historical food consumer with nine registered items. |
+| P3 | [AddFoods](https://github.com/Refaltor77/AddFoods) | Food items, components, and a resource pack. | Migrated locally to `ItemRegistry`. PHP 8.4 and 8.5 checks, component and persistence integration, DevTools builds, and a Golem server scenario pass. Retail-client rendering and hosted CI remain unverified. |
 | P3 | [MagicCrates](https://github.com/Hebbinkpro/MagicCrates) | Optional Customies dependency. | Archived. Source inspection found no Customies registry calls, so it is not a confirmed direct consumer. |
 | P3 | [SimplySickles](https://github.com/SourceCode-Nichi/SimplySickles) | Tools, recipes, and a resource pack. | Targets API 4. Its sweep sound files need provenance review. |
 
@@ -46,7 +46,7 @@ Lifesteal replaces reflection into Axolotl-MP's resource-pack manager with the p
 
 PrismGhostBlock replaces reflection and the legacy item factory with the public block registry and resource-pack APIs. It adds unit tests for session overlay ownership and view-area pruning, plus integration checks for block registration, collision, palettes, packet round trips, and pack loading. PHPStan runs at maximum level. Lifesteal's PHAR and PrismGhostBlock's PHAR were built and inspected on PHP 8.4 and 8.5.
 
-These consumer checks use local Customies and Axolotl-MP source. They do not verify clean public dependency installation, plugin-manager startup, or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
+Lifesteal, PrismGhostBlock, Oceanite, NoBedrockBridging, and AddFoods have local migration commits. These consumer checks use local Customies and Axolotl-MP source. They do not establish clean public dependency installation or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
 
 Do not call a project migrated until it uses the current public API, builds with the pinned DevTools release, and passes applicable server integration tests. Mark client visuals separately from server and protocol results. Do not add consumer support claims to public Customies documentation before the relevant behavior is verified.
 

@@ -148,3 +148,17 @@ A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exc
 The PHP 8.5 network run exposed a separate Axolotl-MP deprecation. `openssl_pkey_derive()` deprecated its key-length argument in PHP 8.5. Axolotl-MP commit `62529b294e5d789db51abdb50e1d93132b0792e5` removes the argument and adds a symmetric ECDH regression test. The focused test passed on PHP 8.4.27 and 8.5.13 with three assertions. See the [PHP manual](https://www.php.net/manual/en/function.openssl-pkey-derive.php).
 
 The local fork and required Axolotl-MP revision are unpublished, so clean public installation and hosted CI remain blocked. No retail Minecraft client was used. Do not infer retail rendering from the server and protocol checks.
+
+### AddFoods migration (2026-11-30)
+
+The local [AddFoods fork](https://github.com/NhanAZ-Plugins/AddFoods) starts from upstream `Refaltor77/AddFoods` main at `0473152e34cc7adb78d1177929b02b7c46bc868e`. Commit `d2a866155440793bfa9edd953a4361a3a9e9c6b8` migrates its nine foods to Customies `ItemRegistry`, consolidates repeated item classes, corrects the Bedrock saturation modifier, and registers the bundled pack through Axolotl-MP's public resource-pack manager. The cheese identifier remains `addfoods:chesse` to preserve existing item data. The upstream README mentions recipes, but the source contains no recipe registrations.
+
+Composer validation, PHP lint, PHPStan at `level: max`, five PHPUnit tests, resource-pack checks, and the Customies consumer integration fixture passed on PHP 8.4.27 and 8.5.13. The fixture checks all nine item component NBT entries, nutrition, saturation modifiers, texture keys, and serialization. DevTools 4.1.3 doctor, build, inspection, and PHAR loading checks passed on both runtimes. Both builds have SHA-256 `10ab9db486edd7f544702eafe16a95dd16807a37124dd1ccb3a6745a9a49d4`.
+
+Golem 0.7.0 with GolemAgent 0.2.0 loaded the built PHAR on Axolotl-PM `5.51.3+dev` under PHP 8.5.13. Its headless scenario verified all food registrations, the resource-pack manager entry, and a simulated player holding a custom item. This does not verify retail-client rendering or the eating animation. The commit has a valid OpenPGP signature. Git reports unknown owner trust.
+
+The exact Customies and Axolotl-MP revisions remain unpublished. The workflow requires the `CUSTOMIES_SOURCE_REF` and `AXOLOTL_PM_ANALYSIS_REF` repository variables to point to public compatible commit SHAs. Hosted GitHub Actions has not run. The resource pack is unchanged from upstream and the repository declares GPL-3.0. No separate asset provenance notice was found.
+
+The shared Axolotl-MP source checkout now includes commit `62529b294e5d789db51abdb50e1d93132b0792e5`, whose parent is the previously recorded custom-content API revision `f57fce93764fc0d22ec255771e9ccc623eb175a6`. The updated commit is the revision used by the PHP 8.5 server check. Neither revision is publicly fetchable from a clean checkout.
+
+Next, assess the remaining licensed consumer projects for useful content patterns not covered by Oceanite, Lifesteal, PrismGhostBlock, NoBedrockBridging, and AddFoods. Keep asset provenance checks separate from repository code licenses.
