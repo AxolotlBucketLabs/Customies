@@ -30,9 +30,18 @@
       "fork_branch": "customies-integration",
       "license": "MIT",
       "customies_use": ["items", "tools", "armor", "recipes"],
-      "priority": "P3",
-      "migration": "not_started",
-      "asset_review": "The README says the project is based on an MCPEDL add-on. Pack assets need individual provenance review before modification or redistribution."
+      "priority": "P2",
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": ["3aa930d48d0632dc0dad1c69eacdffc9eee26ef4"],
+      "verification": [
+        "PHP 8.4.27 and 8.5.13 syntax checks passed for all 16 PHP files.",
+        "Axolotl-MP source integration checks passed on PHP 8.4 and 8.5 for item registration, creative inventory, component data, network item translation, durability persistence, ten recipes, the shovel query, pack loading, and texture atlas references.",
+        "PHPStan at maximum level reported zero errors on PHP 8.4 and 8.5.",
+        "DevTools 4.1.3 doctor, build, and artifact inspection passed on PHP 8.4 and 8.5. Both PHARs had SHA-256 ebbbccad7b62a0a58a567fb2d40c151e28c385175960c7218cd5ae2ba388b78e.",
+        "GitHub Actions workflow YAML parsed on PHP 8.4 and 8.5."
+      ],
+      "limitations": "Plugin-manager startup, live network capture, retail-client rendering, hosted CI, and pack redistribution rights remain unverified. The required Customies and Axolotl-MP revisions are not publicly fetchable.",
+      "asset_review": "The PHP source declares MIT. The unchanged pack resources/Oceanite V1.1.mcpack has SHA-256 3E719A1BDF4DE51B28E3D29CE768E2DDF26894DAFC9C0C37FABD8775A164F83F. The original README cites the MCPEDL listing https://mcpedl.com/oceanite/, which identifies TrueCowboy and a 2024 publication date. The fork source tip is dated 2023-06-02. No file-level asset license or provenance for this exact pack was found. Do not publish the migrated fork or a build until rights are confirmed or the pack is replaced with licensed assets."
     },
     {
       "upstream": "https://github.com/GabBiswajit/Lifesteal",
