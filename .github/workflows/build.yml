@@ -1,44 +1,28 @@
-name: Build Customies
+name: Customies quality and build
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
   pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       axolotl_ref:
-        description: Axolotl-PM source ref that contains the dynamic content registry API.
+        description: Public Axolotl-MP commit SHA containing the native dynamic content registry API.
         required: false
         type: string
 
 permissions:
   contents: read
 
-jobs:
-  build:
-    name: PHP ${{ matrix.php-version }}
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version:
-          - "8.4"
-          - "8.5"
-    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-plugin.yml@cd05e444a26b3c63720b443961b3646e22307f56 # v4.0.4
-    with:
-      php-version: ${{ matrix.php-version }}
-      artifact-name: Customies-PHP${{ matrix.php-version }}-${{ github.sha }}
-      axolotl-ref: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF || '' }}
-      phpstan: ${{ (github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF) && 'max' || 'off' }}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
-  integration:
-    name: Integration PHP ${{ matrix.php-version }}
-    if: ${{ github.event.inputs.axolotl_ref != '' || vars.AXOLOTL_PM_ANALYSIS_REF != '' }}
+jobs:
+  quality:
+    name: PHP ${{ matrix.php-version }} quality and PHAR
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -51,11 +35,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out Axolotl-PM source
+      - name: Resolve the Axolotl-MP API revision
+        id: axolotl-ref
+        env:
+          INPUT_AXOLOTL_REF: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF || '' }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$INPUT_AXOLOTL_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Set AXOLOTL_PM_ANALYSIS_REF to a public 40-character Axolotl-MP commit SHA, or provide the same SHA to workflow_dispatch."
+            exit 1
+          fi
+          printf 'commit=%s\n' "$INPUT_AXOLOTL_REF" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Check out the Axolotl-MP API revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: axolotl-pm/PocketMine-MP
-          ref: ${{ github.event.inputs.axolotl_ref || vars.AXOLOTL_PM_ANALYSIS_REF }}
+          ref: ${{ steps.axolotl-ref.outputs.commit }}
           path: .axolotl
           persist-credentials: false
 
@@ -67,16 +64,15 @@ jobs:
           path: .axolotl-php-setup
           persist-credentials: false
 
-      - name: Check out the DevTools PHP fallback
+      - name: Check out pinned DevTools source for inspection
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AxolotlBucketLabs/DevTools
-          ref: cd05e444a26b3c63720b443961b3646e22307f56 # v4.0.4
+          ref: c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
           path: .devtools
           persist-credentials: false
 
       - name: Set up Axolotl-PM PHP
-        shell: bash
         env:
           INPUT_PHP-VERSION: ${{ matrix.php-version }}
           INPUT_PM-VERSION-MAJOR: "5"
@@ -90,12 +86,90 @@ jobs:
             exit 0
           fi
           bash .devtools/.github/scripts/setup-axolotl-php-fallback.sh "$PHP_VERSION" "$PM_VERSION_MAJOR" "$INSTALL_PATH"
+        shell: bash
 
-      - name: Install Axolotl-PM production dependencies
-        run: composer install --working-dir=.axolotl --no-dev --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Check selected PHP version
+        env:
+          EXPECTED_PHP: ${{ matrix.php-version }}
+        run: |
+          php -r 'if(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("EXPECTED_PHP")){fwrite(STDERR, "Unexpected PHP version: " . PHP_VERSION . PHP_EOL); exit(1);}'
+        shell: bash
 
-      - name: Run integration test
+      - name: Cache Composer downloads
+        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-php${{ matrix.php-version }}-${{ hashFiles('composer.lock', '.axolotl/composer.lock', '.devtools/composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-php${{ matrix.php-version }}-
+
+      - name: Validate Composer manifest and lock
+        run: composer validate --strict
+
+      - name: Install Customies development dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+
+      - name: Verify Customies platform requirements
+        run: composer check-platform-reqs
+
+      - name: Install Axolotl-MP production dependencies
+        run: composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+
+      - name: Install DevTools runtime dependencies
+        run: composer install --working-dir=.devtools --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+
+      - name: Lint PHP and README examples
+        run: composer run lint
+
+      - name: Analyze all first-party PHP at maximum level
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
-          AXOLOTL_POCKETMINE_SOURCE: ${{ github.workspace }}/.axolotl
-        run: php tests/integration.php
+        run: composer run analyse
+
+      - name: Run PHPUnit tests
+        run: composer run test
+
+      - name: Run Axolotl-MP integration and regression checks
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+        run: composer run test:integration
+
+      - name: Build Customies PHAR with DevTools
+        id: build
+        uses: AxolotlBucketLabs/DevTools@c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
+        with:
+          project: .
+          output: build
+          type: plugin
+          prepare-dependencies: 'false'
+          phpstan: 'off'
+
+      - name: Inspect the built PHAR with DevTools
+        env:
+          CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
+        run: php .devtools/bin/devtools.php inspect --project=. --artifact="$CUSTOMIES_PHAR" --json
+        shell: bash
+
+      - name: Load the PHAR through Axolotl-MP's plugin loader
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
+        run: composer run test:phar
+
+      - name: Stage PHAR and build metadata
+        env:
+          CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
+          CUSTOMIES_METADATA: ${{ steps.build.outputs.metadata }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/customies-artifact"
+          cp "$CUSTOMIES_PHAR" "$RUNNER_TEMP/customies-artifact/Customies.phar"
+          cp "$CUSTOMIES_METADATA" "$RUNNER_TEMP/customies-artifact/build-metadata.json"
+        shell: bash
+
+      - name: Upload validated PHAR artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Customies-PHP${{ matrix.php-version }}-${{ github.sha }}
+          path: ${{ runner.temp }}/customies-artifact/
+          if-no-files-found: error
