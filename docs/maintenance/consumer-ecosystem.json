@@ -171,8 +171,19 @@
       "license": "GPL-3.0",
       "customies_use": ["blocks", "items", "tools", "armor", "recipes"],
       "priority": "P3",
-      "migration": "not_started",
-      "asset_review": "Review asset-level notices before editing or repackaging the resource pack."
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": [
+        "cf4805fe430186d21958a244cc9840234871e148",
+        "84ae6c9fabfb764c853f3f83300f35b5371eb587"
+      ],
+      "verification": [
+        "Composer checks, PHP 8.4.27 and PHP 8.5.13 lint, PHPStan at maximum level, PHPUnit with 156 assertions, resource-pack validation, and Customies/Axolotl-MP integration checks passed on both PHP versions.",
+        "DevTools 4.1.3 doctor, build, and inspection passed on PHP 8.4 and 8.5. The 69-file PHAR hash matched across both builds: 273eb46da139260bcd0d1251df8168ea1093feee19d3e26069ad32e5eccb2a25.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM 5.51.3+dev under PHP 8.5.13. It verified nine registered items, nine crafting matches, resource-pack registration, durability persistence, and a held copper pickaxe.",
+        "A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, stability, and disconnect. Raw packet decoding on PHP 8.4 confirmed nine custom item registry entries, nine creative items, and nine normalized shaped recipes."
+      ],
+      "limitations": "The local Customies and Axolotl-MP revisions required for this run are unpublished, so clean public CI cannot install them. Hosted CI and retail-client rendering were not verified. The unchanged resource pack is distributed under the upstream repository's GPL-3.0 declaration.",
+      "asset_review": "Resource-pack assets are unchanged from the licensed upstream repository. No separate asset-level provenance notice was found."
     },
     {
       "upstream": "https://github.com/IvanCraft623/NetherReactor",

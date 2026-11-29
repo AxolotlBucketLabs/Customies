@@ -26,7 +26,7 @@ Ten projects with a declared root source license were forked to [NhanAZ-Plugins]
 | P2 | [Oceanite](https://github.com/Azvyl/Oceanite) | Items, tools, armor, recipes, and pack integration. | Migrated locally to `ItemRegistry`. PHP 8.4 and 8.5 integration, PHPStan max, and DevTools PHAR checks pass. The migration is not pushed. Its bundled pack has no verified file-level license, which blocks publication. |
 | P3 | [SpectreZone](https://github.com/jasonw4331/SpectreZone) | Items, blocks, and dimension integration. | Upstream is archived. |
 | P3 | [NoBedrockBridging](https://github.com/Endermanbugzjfc/NoBedrockBridging) | Custom entity, animations, and pack integration. | Migrated on a local fork branch. PHP 8.4 and 8.5 checks, consumer integration, DevTools builds, and PHAR loading pass. Full plugin startup and client rendering remain unverified. The PHAR includes GPL-3.0-only NpcDialogue. |
-| P3 | [CopperVanillaMods](https://github.com/Refaltor77/CopperVanillaMods) | Copper blocks, tools, armor, items, and recipes. | Historical broad item and block consumer. |
+| P3 | [CopperVanillaMods](https://github.com/Refaltor77/CopperVanillaMods) | Copper blocks, tools, armor, items, and recipes. | Migrated locally with normalized shaped recipes. Golem and BedrockDebugProxy confirmed server and protocol behavior. Retail-client rendering is unverified. |
 | P3 | [NetherReactor](https://github.com/IvanCraft623/NetherReactor) | Custom block, entity, and resource pack. | Historical block and entity consumer. Verify the origin of zombie-pigman assets before reuse. |
 | P3 | [AddFoods](https://github.com/Refaltor77/AddFoods) | Food items, components, and a resource pack. | Migrated locally to `ItemRegistry`. PHP 8.4 and 8.5 checks, component and persistence integration, DevTools builds, and a Golem server scenario pass. Retail-client rendering and hosted CI remain unverified. |
 | P3 | [MagicCrates](https://github.com/Hebbinkpro/MagicCrates) | Optional Customies dependency. | Archived. Source inspection found no Customies registry calls, so it is not a confirmed direct consumer. |
@@ -46,10 +46,13 @@ Lifesteal replaces reflection into Axolotl-MP's resource-pack manager with the p
 
 PrismGhostBlock replaces reflection and the legacy item factory with the public block registry and resource-pack APIs. It adds unit tests for session overlay ownership and view-area pruning, plus integration checks for block registration, collision, palettes, packet round trips, and pack loading. PHPStan runs at maximum level. Lifesteal's PHAR and PrismGhostBlock's PHAR were built and inspected on PHP 8.4 and 8.5.
 
-Lifesteal, PrismGhostBlock, Oceanite, NoBedrockBridging, and AddFoods have local migration commits. These consumer checks use local Customies and Axolotl-MP source. They do not establish clean public dependency installation or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
+Lifesteal, PrismGhostBlock, Oceanite, NoBedrockBridging, AddFoods, and CopperVanillaMods have local migration commits. These consumer checks use local Customies and Axolotl-MP source. They do not establish clean public dependency installation or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
 
 Do not call a project migrated until it uses the current public API, builds with the pinned DevTools release, and passes applicable server integration tests. Mark client visuals separately from server and protocol results. Do not add consumer support claims to public Customies documentation before the relevant behavior is verified.
 
+### CopperVanillaMods
+
+The migration replaces the legacy item factory and registers nine minimal shaped recipes. See the [review record](review-log.md#coppervanillamods-consumer-migration-and-recipe-correction-2026-11-30) for commits, protocol evidence, licensing notes, and dependency blockers.
 ## Maintenance
 
 For each consumer review, update the JSON record only after checking the source branch, relevant diffs, plugin metadata, Customies call sites, and pack assets. Record exact source commits. Review changed issues and pull requests when a proposed fix or API request affects Customies. Do not move a checkpoint past material that was not read.

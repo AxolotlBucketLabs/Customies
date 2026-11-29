@@ -162,3 +162,19 @@ The exact Customies and Axolotl-MP revisions remain unpublished. The workflow re
 The shared Axolotl-MP source checkout now includes commit `62529b294e5d789db51abdb50e1d93132b0792e5`, whose parent is the previously recorded custom-content API revision `f57fce93764fc0d22ec255771e9ccc623eb175a6`. The updated commit is the revision used by the PHP 8.5 server check. Neither revision is publicly fetchable from a clean checkout.
 
 Next, assess the remaining licensed consumer projects for useful content patterns not covered by Oceanite, Lifesteal, PrismGhostBlock, NoBedrockBridging, and AddFoods. Keep asset provenance checks separate from repository code licenses.
+
+## CopperVanillaMods consumer migration and recipe correction (2026-11-30)
+
+The local [CopperVanillaMods fork](https://github.com/NhanAZ-Plugins/CopperVanillaMods) is based on upstream Refaltor77/CopperVanillaMods main at 0ce8dc903fe475c3c4a8cca2aba50e55b6e1767e. Signed commit cf4805fe430186d21958a244cc9840234871e148 migrates nine copper items, blocks, tools, armor, and pack registration to the current Customies API. Follow-up signed commit 84ae6c9fabfb764c853f3f83300f35b5371eb587 fixes recipe shapes.
+
+The inherited recipes used blank outer rows and columns and duplicated mirrored orientations. Axolotl-MP `ShapedRecipe` documents that recipes must not be padded. Its matcher already checks horizontal mirrors. A new integration assertion reproduced the mismatch for the padded copper helmet pattern. The consumer now registers nine minimal recipes once each. The integration fixture constructs grids and verifies every output through Axolotl-MP `CraftingManager::matchRecipe()`.
+
+Composer checks, syntax validation, PHPStan at `level: max`, PHPUnit (one test and 156 assertions), resource-pack checks, and Customies/Axolotl-MP integration passed on PHP 8.4.27 and PHP 8.5.13. DevTools 4.1.3 doctor, build, and inspect passed on both versions. Both PHARs contain 69 files and match at SHA-256 `273eb46da139260bcd0d1251df8168ea1093feee19d3e26069ad32e5eccb2a25`.
+
+Golem 0.7.0 and GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM `5.51.3+dev` with PHP 8.5.13. The headless scenario verified nine item registrations, nine successful crafting matches, pack registration, durability persistence, and a held custom item.
+
+A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, a five-second stability interval, and disconnect. The capture had 762 events and 347 blobs with no write errors, drops, truncations, or decode errors. Raw packet payloads were decoded on PHP 8.4 using Axolotl-MP BedrockProtocol classes. `ItemRegistryPacket` contained nine copper identifiers with runtime IDs 20328 through 20336. `CreativeContentPacket` contained all nine items. `CraftingDataPacket` contained each of the nine normalized recipes. This does not verify retail-client rendering.
+
+The consumer's source and pack are unchanged except for package wiring. The repository declares GPL-3.0. No separate asset-level provenance notice was found. The Customies source commit `b05f2d5393b9865d68f3c2417f706df5883222c7` and Axolotl-MP revision `62529b294e5d789db51abdb50e1d93132b0792e5` were used. Neither is publicly fetchable. Hosted CI did not run, and clean public dependency installation remains blocked.
+
+Disposition: migrated locally. Recipe defect confirmed and fixed in the consumer. No Axolotl-MP code change was warranted because the server matcher already supports mirrored recipes. Next review the remaining licensed consumer sources, starting with NetherReactor, after resolving the zombie-pigman asset provenance question.
