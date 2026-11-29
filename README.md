@@ -1,16 +1,16 @@
 # Customies
 
-Customies registers custom Bedrock blocks, items, and entity identifiers for Axolotl-PM. It uses the server's dynamic content registry API so block states, item IDs, palettes, and entity identifiers share one validated registration path.
+Customies registers custom Bedrock blocks, items, and entity identifiers for Axolotl-MP. It uses the server's dynamic content registry API so block states, item IDs, palettes, and entity identifiers share one validated registration path.
 
 Customies is a plugin that exposes a registration API to other plugins. It does not generate resource packs. Clients need a resource pack that defines the custom blocks, item components, and entity assets used by your plugins.
 
 ## Requirements
 
-- Axolotl-PM with the dynamic content registry API.
-- PHP 8.1 or newer.
+- Axolotl-MP with the native dynamic content registry API.
+- PHP 8.4 or PHP 8.5.
 - Customies and every plugin that registers content must load during `STARTUP`.
 
-The matching server API changes are in the local `codex/custom-content-api` worktree for `PocketMine-MP`. They have not been merged or released, so this plugin cannot run on an unmodified Axolotl-PM release yet.
+The native registry API is not part of a released Axolotl-MP version yet. Local integration checks and CI must use a matching Axolotl-MP source revision that includes the API.
 
 ## Installation
 
@@ -120,16 +120,48 @@ $customies->getEntities()->register(
 
 ## Integration test
 
-The integration test boots the matching Axolotl-MP classes and checks cross-consumer item lookup, protocol item versions, item serialization, single and multi-state blocks, rejection of a block factory whose initial state is not registered, block network mapping, and entity registry packets. Set `AXOLOTL_POCKETMINE_ROOT` to a PocketMine checkout with Composer dependencies and `AXOLOTL_POCKETMINE_SOURCE` to the Axolotl-MP source checkout, then run:
+The integration test boots the matching Axolotl-MP classes and checks cross-consumer item lookup, protocol item versions, item serialization, single and multi-state blocks, rejection of a block factory whose initial state is not registered, block network mapping, and entity registry packets. Set `AXOLOTL_POCKETMINE_ROOT` to the exact Axolotl-MP checkout you want to test, with its production Composer dependencies installed, then run:
 
 ```powershell
-$env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/PocketMine-MP"
-$env:AXOLOTL_POCKETMINE_SOURCE = "C:/path/to/Axolotl-MP"
+$env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
 php tests/integration.php
 ```
 
-## CI and static analysis
+## Local development checks
 
-GitHub Actions builds and inspects a plugin PHAR with AxolotlBucketLabs DevTools on PHP 8.4 and 8.5. To enable PHPStan at maximum level and the cross-repository integration test, set the repository Actions variable `AXOLOTL_PM_ANALYSIS_REF` to a public Axolotl-PM source ref that contains the dynamic content registry API. A manual workflow run can provide the same ref as `axolotl_ref`. Until that API revision is available from `axolotl-pm/PocketMine-MP`, CI checks both PHP build targets and skips the server-aware checks. This project does not publish or modify the server repository.
+Use PHP 8.4 or 8.5, Composer 2, and the Axolotl-PM PHP extensions `dom`, `json`, `mbstring`, `phar`, `tokenizer`, `xmlwriter`, `yaml`, and `zip`. Install the locked development dependencies with `composer install`.
+
+`composer check` validates the Composer manifest and lock, lints project PHP and PHP examples in this README, runs PHPStan at `level: max`, runs PHPUnit, and executes the Axolotl-MP integration and regression checks. PHPStan analyzes `src/`, `tests/`, and `tools/`. The analysis bootstrap requires `AXOLOTL_POCKETMINE_ROOT` to point to the selected server checkout.
+
+```powershell
+$env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
+composer install --working-dir="$env:AXOLOTL_POCKETMINE_ROOT" --no-dev --no-scripts --no-plugins
+composer install
+composer check
+```
+
+The Composer platform is pinned to PHP 8.4.0 so dependency resolution cannot introduce a PHP 8.5-only package. `composer check-platform-reqs` verifies the actual PHP runtime and extensions. Run `composer check` once with each supported PHP executable to reproduce the CI matrix.
+
+## DevTools PHAR build
+
+Customies uses the official `AxolotlBucketLabs/DevTools` v4.1.1 build action, pinned to commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7`. DevTools is build tooling, not a Customies runtime dependency. Customies has no Composer runtime packages to bundle.
+
+For a local build, check out DevTools v4.1.1 and run its CLI from the Customies project root. The same command is used by the CI build action.
+
+```powershell
+$devTools = "C:/path/to/DevTools"
+php -d phar.readonly=0 "$devTools/bin/devtools.php" build --project="$((Get-Location).Path)" --out=build --json
+php "$devTools/bin/devtools.php" inspect --project="$((Get-Location).Path)" --artifact="build/Customies.phar" --json
+$env:CUSTOMIES_PHAR = "build/Customies.phar"
+composer run test:phar
+```
+
+The inspect command validates the PHAR signature, manifest, main entry, and hash without executing plugin code. The PHAR smoke check loads the artifact through Axolotl-MP's `PharPluginLoader`, verifies its `STARTUP` metadata, loads the main class, and initializes all three shared registries.
+
+## Continuous integration
+
+GitHub Actions runs the same required checks on PHP 8.4 and PHP 8.5. It validates Composer and platform requirements, lints PHP and README examples, runs maximum-level PHPStan, executes PHPUnit and Axolotl-MP integration checks, builds with DevTools, inspects and loads the PHAR, then uploads the PHAR with build metadata. Action references and Composer packages are locked. Dependabot proposes weekly updates for both ecosystems.
+
+Set the repository Actions variable `AXOLOTL_PM_ANALYSIS_REF` to a public, full 40-character Axolotl-MP commit SHA containing the native dynamic content registry API. A manual workflow run can provide the same SHA as `axolotl_ref`. The workflow fails if this required dependency is missing or is not an exact commit SHA. It does not silently skip server-aware checks. This project does not publish or modify the Axolotl-MP repository.
 
 Customies is licensed under the MIT License.
