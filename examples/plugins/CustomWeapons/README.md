@@ -12,4 +12,4 @@ Find Amethyst Sword in Equipment creative inventory.
 
 ## API
 
-The example uses Axolotl-MP's `Sword` item type and durability. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Sword` item type and durability. See the [item guide](../../../docs/guides/items.md).

@@ -8,7 +8,7 @@ Customies clones the factory result before using it as the internal prototype. I
 
 Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Data-driven items cause Axolotl-MP to enable the data-driven item experiment at startup.
 
-Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. The current reference example uses `minecraft:icon`, but client interpretation of this exact network payload must be tested against the clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
+Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. Check component behavior against the Bedrock clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
 
 Inside a helper that receives `ItemRegistry $items`, register an item as follows. See the [complete CustomItems example](../../examples/plugins/CustomItems/src/ExampleContent.php) for startup wiring, imports, and the matching pack key.
 

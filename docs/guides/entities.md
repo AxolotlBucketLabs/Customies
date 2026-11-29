@@ -26,4 +26,4 @@ flowchart TB
     Registry -.->|identifier must match| Pack
 ```
 
-The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) registers a static robot entity and an in-game spawn command. Its server registration path and AvailableActorIdentifiersPacket entry are source and integration tested. The matching client model and animation come from Microsoft's sample repository, but have not been checked with a real client. Entity properties, custom animation controllers, and Add-On AI component replication are not provided by this API.
+The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) registers a static robot entity and an in-game spawn command. Its pack supplies the matching client model and animation. Entity properties, custom animation controllers, and Add-On AI component replication are not provided by this API.

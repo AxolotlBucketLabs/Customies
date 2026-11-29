@@ -30,7 +30,7 @@ Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or
 
 Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.
 
-The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows six static material instances. Server block registration and palette data are covered by local integration tests. Client placement and visuals have not been checked in a real Bedrock client.
+The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows six static material instances for two server states. It does not implement state-dependent rendering.
 
 ## Persistence and lifecycle
 

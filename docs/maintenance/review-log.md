@@ -8,13 +8,35 @@ Last updated: 2026-11-29.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies repository | Documentation cleanup base: `main` at commit `7f227b9a863ada4306d845432b130bd103f92982`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
+| Customies repository | Source state reviewed for this cleanup: `main` at commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
 | Axolotl-MP | Source baseline commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` from the [public source repository](https://github.com/axolotl-pm/PocketMine-MP). | This source was used for Customies integration and protocol comparisons. The commit was not accessible through the public upstream when checked. It is preserved as research provenance, not as a fetchable dependency. A clean public CI checkout cannot use it. Do not substitute a released server version that lacks the native API. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
 | AxolotlBucketLabs/DevTools | Build workflow and CLI pin [commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7`](https://github.com/AxolotlBucketLabs/DevTools/commit/c2eb715205a9dcb485a4ecabd17512f32f24d5d7), tag `v4.1.1`. | Build and PHAR loader path is documented in the workflow. `v4.1.2` and `v4.1.3` are newer. Their observed release notes concern reusable workflows, which are not the current plugin action path. Review the full release diff before updating the pin. |
 | Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. | Mojang's stable protocol documentation showed `1.26.66`, also protocol `2225`, on 2026-11-29. Compare versioned schema and packet changes before claiming compatibility. The prior 1.26.65 client probe verified only connection and creative search visibility for a probe item. |
 | Mojang protocol documentation | Versioned 1.26.60 packet docs used in previous analysis. Stable docs release `1.26.66` observed 2026-11-29. | The newer docs need a scoped diff against the packets Customies uses. A matching protocol integer does not prove unchanged client behavior. |
 | Microsoft Minecraft Samples | Example asset source commit `5e04b6f719c316b0611f569af0cab7d6e9a2fb26`, recorded in pack attribution. | Existing examples cite their asset inputs and notices. Do not auto-sync. Recheck individual file licenses and source paths for each asset change. |
+
+## Verification record
+
+These results come from earlier implementation reviews. They describe the checks and client behavior observed at that time, not a release certification.
+
+| Boundary | Recorded evidence | Scope and remaining limits |
+| --- | --- | --- |
+| Static and automated integration checks | After the registry changes, checks were recorded as passing on PHP 8.4.27 and PHP 8.5.13. They included Composer validation, PHP and Markdown example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. | Integration coverage included `ItemRegistryPacket` round trips and component NBT snapshot behavior, `CraftingDataPacket` with a custom recipe output, startup registry contents, and rejection at the 2,048-state limit. These checks do not establish client presentation. |
+| PHAR and server loading | A DevTools-built PHAR passed archive inspection and Axolotl-MP's `PharPluginLoader` smoke check. The probe plugin registered `probe:protocol_token` during startup. | This covers archive structure, plugin loading, and registration startup. It does not validate all plugin APIs or client visuals. |
+| Bedrock client protocol smoke | A Bedrock 1.26.65 client using protocol 2225 connected to an Axolotl-MP 1.26.60 server. The probe item appeared in creative search by identifier. Its icon was blank without a resource pack. | This observation covers connection, registry delivery, and search visibility for one item. It does not confirm component semantics, item use, or pack integration. |
+| Client behavior still unverified | No client result was recorded for custom block placement or rendering, entity spawning or rendering, arbitrary item components, armor rendering, creative group layout or localization, recipe book display, or the example pack visuals. | Keep these behaviors out of support claims until a reproducible supported-client test is recorded. |
+| Hosted CI | No hosted GitHub Actions result was recorded for these reviews. | Local checks are not remote workflow results. The native Axolotl-MP dependency is not publicly fetchable at the recorded source revision. |
+
+The last recorded local check before this documentation cleanup was commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`: `composer check`, example PHAR builds, resource-pack checks, and PHAR validation passed on PHP 8.4.27. The cleanup results below were recorded after rerunning the relevant checks.
+
+### Documentation cleanup
+
+On 2026-11-29, `composer check` passed locally on PHP 8.4.27. It validated Composer metadata, PHP syntax, 61 Markdown files and 2 PHP snippets, 13 plugin entries and 13 resource packs, PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, and the Axolotl-MP integration suite.
+
+`composer run build:examples` packaged all 13 resource packs. With `AXOLOTL_POCKETMINE_ROOT` set to the Axolotl-MP source checkout, `composer run test:resource-pack` loaded all 13 pack manifests and checked transfer chunks and SHA-256 hashes. `composer run test:phar` loaded and initialized the Customies PHAR through `PharPluginLoader`.
+
+The Markdown check validated local links to repository files. It did not fetch external links. These are local results against Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. Hosted GitHub Actions and real-client behavior were not part of this documentation cleanup.
 
 ## CustomiesDevs issue and pull request review
 

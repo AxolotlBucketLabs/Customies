@@ -12,4 +12,4 @@ An operator can run `/customrobot` to spawn the server entity. The pack includes
 
 ## API
 
-The example covers `EntityRegistry`, actor identifier synchronization, `EntityDataHelper`, and startup registration. Behavior pack AI, movement, spawn eggs, and client rendering are not verified. See the [entity guide](../../../docs/guides/entities.md).
+The example covers `EntityRegistry`, actor identifier synchronization, `EntityDataHelper`, and startup registration. It does not provide behavior-pack AI, movement, or spawn eggs. See the [entity guide](../../../docs/guides/entities.md).

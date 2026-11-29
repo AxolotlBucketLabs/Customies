@@ -34,8 +34,8 @@ Block state persistence uses Axolotl-MP's global block state serializers. The re
 
 Entity persistence is registered through Axolotl-MP's `EntityFactory`. The first save name is the canonical identifier written to saves. Provide old names as later aliases only when intentionally migrating existing worlds. Entity factories must return the registered class exactly.
 
-## Validation limit
+## Schema changes
 
-Registration-time round trips and unit or integration checks do not substitute for a full server restart test with real world and player data. Perform that test before shipping a schema change to an established world.
+Before shipping a persistence schema change, test save and reload with copies of world and player data that use the existing schema.
 
 The [SerializationAndPersistence example](../../examples/plugins/SerializationAndPersistence/README.md) stores a custom quality value with paired SavedItemData callbacks.

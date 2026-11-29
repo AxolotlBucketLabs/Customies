@@ -22,7 +22,7 @@
 
 ## Reference
 
-- [Capabilities and evidence](reference/capabilities.md).
+- [Supported capabilities](reference/capabilities.md).
 - [Public API](reference/api.md).
 
 ## Examples
@@ -33,8 +33,6 @@
 
 - [Maintenance procedure and quality gates](maintenance/README.md).
 - [Upstream source registry](maintenance/upstream-sources.md).
-- [Maintenance review log](maintenance/review-log.md).
+- [Maintenance review log and verification record](maintenance/review-log.md).
 - [Upstream issue audit](maintenance/audits/upstream-customies.md).
 - [Closed pull request review](maintenance/audits/customies-closed-pulls.md).
-
-Static checks and server loader tests do not verify client rendering. See [capabilities](reference/capabilities.md) for current evidence and limits.

@@ -6,6 +6,8 @@ Write natural, complete sentences. Do not use em dash or en dash punctuation or 
 
 Keep documentation concise and task-focused. Give each sentence one main idea. Put essential steps first, link to deeper detail, and keep each fact in one canonical location. Separate tutorials, how-to guides, explanations, references, and maintenance records. Keep examples correct, runnable, minimal, and clear about prerequisites and expected results.
 
+Keep public docs focused on usage, API contracts, requirements, and consumer-facing limitations. Do not narrate development checks or repeat test-status caveats. Record verification results, unverified behavior, and testing limits in `docs/maintenance/review-log.md`. Keep warnings only when they change consumer setup or use.
+
 Before maintenance work, read [`docs/maintenance/README.md`](docs/maintenance/README.md), [`docs/maintenance/upstream-sources.md`](docs/maintenance/upstream-sources.md), [`docs/maintenance/review-log.md`](docs/maintenance/review-log.md), and the relevant audit records linked there. Inspect the current Customies source and the exact Axolotl-MP and BedrockProtocol revisions. Treat repository records as provenance, then verify prior conclusions against current source.
 
 Keep server registration and protocol responsibilities in Axolotl-MP and BedrockProtocol. Register custom content during `STARTUP`, before Axolotl-MP closes registration and loads worlds. Fix dependency defects in their owning layer.

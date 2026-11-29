@@ -12,4 +12,4 @@ Find Red Die in Nature creative inventory and place it.
 
 ## API
 
-The example covers `BlockRegistry`, `BlockStateData`, and material instances. Server registration is integration-tested. Placement and client visuals are not verified in game. See the [block guide](../../../docs/guides/blocks.md).
+The example uses `BlockRegistry`, `BlockStateData`, and material instances to define a full block. See the [block guide](../../../docs/guides/blocks.md).

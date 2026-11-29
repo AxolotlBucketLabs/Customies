@@ -12,4 +12,4 @@ Find Marked Pear in Nature creative inventory. New items start at quality three.
 
 ## API
 
-The example pairs serialization and deserialization callbacks. It does not replace a full save and restart test with persistent world data. See the [persistence guide](../../../docs/guides/persistence.md).
+The example pairs serialization and deserialization callbacks. See the [persistence guide](../../../docs/guides/persistence.md).

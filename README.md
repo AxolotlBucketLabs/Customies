@@ -23,21 +23,10 @@ flowchart LR
 - PHP 8.4 or PHP 8.5.
 - Customies and consumer plugins loaded during `STARTUP`.
 
-The native API is not in a public Axolotl-MP release. Local development requires a compatible source checkout. Hosted CI requires an accessible public commit with the API.
+The required API is not included in a public Axolotl-MP release. Use a compatible source checkout.
 
 ## Install
 
 Install Customies as a plugin or PHAR. Add `Customies` to each consumer's `depend` list and register content during `STARTUP`.
 
-## Local checks
-
-Set `AXOLOTL_POCKETMINE_ROOT` to the compatible Axolotl-MP checkout, then run:
-
-```powershell
-composer install
-composer check
-composer run build:examples
-composer run test:resource-pack
-```
-
-These checks do not verify client rendering or hosted GitHub Actions results. Customies is licensed under MIT. Example assets have separate license and attribution notices.
+Customies is licensed under MIT. Example assets have separate license and attribution notices.

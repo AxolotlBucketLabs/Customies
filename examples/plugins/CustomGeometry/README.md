@@ -8,7 +8,7 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Model Wrench in Equipment creative inventory. The pack defines a held model. Its rendering is not verified in game.
+The server registers Model Wrench in Equipment creative inventory. The pack defines a held model.
 
 ## API
 

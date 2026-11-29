@@ -27,14 +27,6 @@ flowchart LR
 | Persistence | [SerializationAndPersistence](plugins/SerializationAndPersistence/README.md) | [SerializationAndPersistence_RP](packs/SerializationAndPersistence_RP/README.md) | Custom item data serialization. |
 | Geometry | [CustomGeometry](plugins/CustomGeometry/README.md) | [CustomGeometry_RP](packs/CustomGeometry_RP/README.md) | Item attachable and 3D model. |
 
-## Build and validate
+## Build an example
 
-Use the [example build guide](../docs/guides/examples.md) to build a plugin. Build all resource packs and run their checks from the repository root:
-
-```powershell
-composer run lint:examples
-composer run build:examples
-composer run test:resource-pack
-```
-
-The pack checks validate structure and references. Server loader checks do not verify client rendering. No example pack has been verified in a real Bedrock client.
+Follow the [example build guide](../docs/guides/examples.md). Each plugin and pack README gives focused installation steps and feature details.

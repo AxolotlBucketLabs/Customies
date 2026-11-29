@@ -12,4 +12,4 @@ Find Iron Key in Nature creative inventory. The icon requires the matching resou
 
 ## API
 
-The example covers `ItemRegistry` and the Bedrock icon component. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).
+The example covers `ItemRegistry` and the Bedrock icon component. See the [item guide](../../../docs/guides/items.md).

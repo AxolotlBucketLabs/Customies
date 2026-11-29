@@ -24,12 +24,12 @@ flowchart TB
 4. Set `force_resources` according to the server policy for required client resources.
 5. Restart the server and join with a supported client to verify pack acceptance and visuals.
 
-For a manually installed client pack, import the `.mcpack` into the target Bedrock client and enable it for the world or global resources. That checks pack parsing, but it does not verify Customies packet integration.
+For local testing, import the `.mcpack` into the target Bedrock client and enable it for the world or global resources.
 
 ## Resource pack versus behavior pack
 
-A resource pack describes client presentation. A behavior pack can describe Add-On item, block, or entity behavior. Axolotl-MP Customies does not implement those behavior pack JSON systems. Server behavior comes from the registered PHP item, block, and entity classes, while the client resource pack provides presentation. A successful manifest or atlas validation does not prove the client will accept every network component.
+A resource pack describes client presentation. A behavior pack can describe Add-On item, block, or entity behavior. Axolotl-MP Customies does not implement those behavior pack JSON systems. Server behavior comes from the registered PHP item, block, and entity classes, while the client resource pack provides presentation. Customies validates the outer packet shape, not every client component schema.
 
 ## Assets and reproducibility
 
-The example packs reuse Microsoft sample assets under the included MIT license. Their image dimensions and JSON references are checked locally. These checks do not prove client-side rendering. The packs have not been tested in a real Bedrock client.
+The example packs reuse Microsoft sample assets under the included MIT license. Each pack's attribution notice lists its source files, revision, and modifications.

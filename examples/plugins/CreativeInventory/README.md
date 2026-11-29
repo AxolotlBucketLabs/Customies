@@ -8,8 +8,8 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Elixir in the Brews group under Nature.
+The server adds Elixir to the Brews group under Nature.
 
 ## API
 
-The example uses `CreativeInventoryInfo` and a client translation. Group registration is integration-tested. Client layout and localization are not verified in game. See the [creative inventory guide](../../../docs/guides/creative-and-crafting.md).
+The example uses `CreativeInventoryInfo` and a client translation. The [creative inventory guide](../../../docs/guides/creative-and-crafting.md) explains the server and client responsibilities.

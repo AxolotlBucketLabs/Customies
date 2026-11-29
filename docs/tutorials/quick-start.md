@@ -20,8 +20,6 @@ Customies and its consumers load during `STARTUP`. The server closes the shared 
 
 Axolotl-MP assigns the numeric type ID. Use the same namespaced identifier in the registration, item registry data, and resource definitions. Client components do not implement server gameplay behavior.
 
-## Install and verify
+## Install
 
 Build the consumer plugin and pack using their READMEs. Install both with Customies and restart the server. Find Iron Key in Nature creative inventory.
-
-Local integration checks cover server registration and packet data. The icon has not been tested in a real Bedrock client.

@@ -12,4 +12,4 @@ Find Iron Wrench in Equipment creative inventory. It uses iron-tier pickaxe beha
 
 ## API
 
-The example uses Axolotl-MP's `Pickaxe` item type and durability. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Pickaxe` item type and durability. See the [item guide](../../../docs/guides/items.md).

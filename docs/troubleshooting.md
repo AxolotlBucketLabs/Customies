@@ -10,11 +10,11 @@ Check that the item identifier exactly matches the string used in `register()`. 
 
 ## An icon, block texture, or entity is missing
 
-Check that the resource pack is installed and enabled, that the atlas key exactly matches the network payload, and that the atlas path points to an existing PNG without a file extension. Check client logs for invalid resource definitions. A server registry entry does not upload a missing texture. The example icon and block visuals have not been verified in a real Bedrock client.
+Check that the resource pack is installed and enabled, that the atlas key exactly matches the network payload, and that the atlas path points to an existing PNG without a file extension. Check client logs for invalid resource definitions. A server registry entry does not upload a missing texture.
 
 ## A block state is rejected
 
-Compare the generated server permutations, serializer values, palette `properties` enum, and `clientStateOrder`. Every property combination must exist exactly once. The initial factory state must be one of the generated permutations. Registering new state order into a world with old saved blocks can cause incompatible persistent state. Use a fresh test world first.
+Compare the generated server permutations, serializer values, palette `properties` enum, and `clientStateOrder`. Every property combination must exist exactly once. The initial factory state must be one of the generated permutations. Registering a new state order into a world with saved blocks can cause incompatible persistent state. Use a fresh world to avoid conflicts with existing saved blocks.
 
 ## An entity has no custom appearance
 
@@ -22,11 +22,7 @@ Verify the exact identifier in the server class, `EntityRegistry`, and resource 
 
 ## The recipe is missing
 
-Register through `$this->getServer()->getCraftingManager()` during startup. Verify server recipe packet output and client recipe book behavior independently. Do not use exact NBT matching for client recipe inputs because Bedrock's recipe input model does not express that requirement.
-
-## Checks cannot find Axolotl-MP APIs
-
-Set `AXOLOTL_POCKETMINE_ROOT` to an Axolotl-MP source tree containing the native dynamic content API and install its production Composer dependencies. Hosted CI requires a public full commit SHA in the `AXOLOTL_PM_ANALYSIS_REF` repository variable. A commit available only in a developer clone cannot be fetched by GitHub Actions.
+Register through `$this->getServer()->getCraftingManager()` during startup. Use recipe inputs supported by Bedrock's recipe model. It cannot express exact matching on arbitrary custom item NBT.
 
 ## The `.mcpack` fails to import
 

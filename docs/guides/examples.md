@@ -34,4 +34,4 @@ composer run build:examples
 composer run test:resource-pack
 ```
 
-The checks validate source structure, pack manifests, identifiers, asset references, and archives. They do not verify client rendering. See the [example index](../../examples/README.md) for each plugin and pack, and its [attribution notice](../../examples/ASSET_ATTRIBUTION.md) for asset licenses.
+The checks validate source structure, pack manifests, identifiers, asset references, and archives. See the [example index](../../examples/README.md) for each plugin and pack, and its [attribution notice](../../examples/ASSET_ATTRIBUTION.md) for asset licenses.

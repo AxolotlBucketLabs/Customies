@@ -57,7 +57,7 @@ Changing registered identifiers or state order requires a server restart. Keep i
 | Resource pack | Client textures, names, geometry, materials, render controllers, and other visual assets. |
 | Bedrock client | Decide how supported packet fields and installed resource assets are displayed and used. |
 
-Behavior pack JSON documentation is not a network API contract. A component documented for Add-Ons is not automatically accepted in Customies palette NBT. Use only the payload fields required by the current packet path and test client behavior before claiming support.
+Behavior-pack JSON is not a network API contract. A component documented for Add-Ons is not automatically accepted in Customies palette NBT. Send only fields supported by the packet path.
 
 ## Failure model
 
@@ -69,4 +69,4 @@ Native APIs are not transactional across every possible runtime failure. Treat a
 
 Registration is a main-thread startup operation. Do not call these APIs from asynchronous tasks. Workers must not retain mutable `Item` or `Block` instances as shared state. Register immutable type definitions first, then create independent item instances through `ItemRegistry::get()`.
 
-See the [public API reference](../reference/api.md) for exact contracts and [capabilities](../reference/capabilities.md) for what has and has not been verified with a client.
+See the [public API reference](../reference/api.md) for exact contracts and [capabilities](../reference/capabilities.md) for supported features and constraints.

@@ -6,7 +6,7 @@
 
 A supplied group icon must match the existing group icon. For a new group, the first registered item's icon is the default. Register items that should share a group through the same Customies instance. For a group spanning multiple independent plugins, give them the same category and group name and do not supply conflicting icons.
 
-The server creative inventory data is not the same thing as client localization. Resource pack text can name custom items and entities. A custom group name may be a vanilla localization key or a key recognized by the client. Verify the final creative UI with the target client.
+The server creative inventory data is not the same thing as client localization. Resource pack text can name custom items and entities. A custom group name may be a vanilla localization key or a key recognized by the client. Check the finished creative UI with the target client.
 
 ```mermaid
 flowchart TB
@@ -23,4 +23,4 @@ flowchart TB
 
 Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.
 
-The [CreativeInventory example](../../examples/plugins/CreativeInventory/README.md) adds an item to a named group. The [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md) registers a shaped custom output recipe. Local integration checks inspect the server recipe index and round-trip CraftingDataPacket. Recipe book visibility and in-game crafting have not been tested with a real client.
+The [CreativeInventory example](../../examples/plugins/CreativeInventory/README.md) adds an item to a named group. The [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md) registers a shaped recipe with a custom output.

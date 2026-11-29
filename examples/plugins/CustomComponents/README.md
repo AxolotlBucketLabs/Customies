@@ -8,7 +8,7 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Glinting Goo in Nature creative inventory. The example sends the component data, but its client effect is not verified.
+The server registers Glinting Goo in Nature creative inventory and sends both components as client data.
 
 ## API
 

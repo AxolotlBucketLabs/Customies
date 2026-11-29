@@ -12,4 +12,4 @@ Find Hard Biscuit in Nature creative inventory. The server item restores five fo
 
 ## API
 
-The example uses Axolotl-MP's `Food` item type. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Food` item type. See the [item guide](../../../docs/guides/items.md).
