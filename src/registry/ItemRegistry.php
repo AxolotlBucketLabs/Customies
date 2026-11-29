@@ -55,6 +55,21 @@ final class ItemRegistry{
 		if(!$prototype instanceof Item || $prototype instanceof ItemBlock || $prototype->getTypeId() !== $typeId){
 			throw new \InvalidArgumentException("Item factory must return an Item using the assigned type ID");
 		}
+		$prototypeClass = get_class($prototype);
+		if($serializeData !== null && $deserializeData !== null){
+			$defaultData = $serializeData(clone $prototype);
+			if(!$defaultData instanceof SavedItemData || $defaultData->getName() !== $identifier || $defaultData->getBlock() !== null){
+				throw new \InvalidArgumentException("Custom item serializer must return SavedItemData for $identifier without block state data");
+			}
+			$restoredDefault = $deserializeData($typeId, $defaultData);
+			if(!$restoredDefault instanceof Item || $restoredDefault instanceof ItemBlock || $restoredDefault->getTypeId() !== $typeId || get_class($restoredDefault) !== $prototypeClass){
+				throw new \InvalidArgumentException("Custom item deserializer must restore the registered item class and type ID");
+			}
+			$roundTripData = $serializeData($restoredDefault);
+			if(!$roundTripData instanceof SavedItemData || $roundTripData->getName() !== $identifier || $roundTripData->getBlock() !== null || !$defaultData->toNbt()->equals($roundTripData->toNbt())){
+				throw new \InvalidArgumentException("Custom item serializer and deserializer must round trip for $identifier");
+			}
+		}
 
 		$componentData = new CompoundTag();
 		if($componentDataFactory !== null){
@@ -103,10 +118,10 @@ final class ItemRegistry{
 			}
 			return $data;
 		});
-		$itemDeserializer->map($identifier, static function(SavedItemData $data) use ($typeId, $prototype, $deserializeData) : Item{
+		$itemDeserializer->map($identifier, static function(SavedItemData $data) use ($typeId, $prototype, $prototypeClass, $deserializeData) : Item{
 			$item = $deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype;
-			if(!$item instanceof Item || $item instanceof ItemBlock || $item->getTypeId() !== $typeId){
-				throw new \UnexpectedValueException("Custom item deserializer must return an item using the registered type ID");
+			if(!$item instanceof Item || $item instanceof ItemBlock || $item->getTypeId() !== $typeId || get_class($item) !== $prototypeClass){
+				throw new \UnexpectedValueException("Custom item deserializer must return the registered item class and type ID");
 			}
 			return $item;
 		});

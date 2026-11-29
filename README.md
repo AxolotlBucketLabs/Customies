@@ -59,7 +59,7 @@ $customies->getItems()->register(
 
 Providing `componentDataFactory` marks the item as data driven and selects Bedrock's data driven item version. Omitting it registers a legacy item entry. The callback returns the NBT payload used by the Bedrock item registry packet. The identifier, numeric ID, and item factory must refer to the same item. Customies registers item serialization, parsing, and network translation together.
 
-Customies preserves item named NBT and durability damage. If an item uses additional saved metadata outside its named NBT, provide both `serializeData` and `deserializeData` callbacks that convert between the item and `SavedItemData`. Customies checks that the callbacks keep the registered identifier and item type ID.
+Customies preserves item named NBT and durability damage. If an item uses additional saved metadata outside its named NBT, provide both `serializeData` and `deserializeData` callbacks that convert between the item and `SavedItemData`. Customies runs the callbacks on the factory's default item during registration and checks that they preserve its class, type ID, identifier, and serialized data.
 
 Other plugins can resolve an item registered by any consumer through the shared Customies plugin. `tryGet()` returns `null` for an unknown identifier, while `get()` throws `InvalidArgumentException`.
 

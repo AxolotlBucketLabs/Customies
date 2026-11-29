@@ -158,6 +158,18 @@ function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistr
 $items = new AxolotlBucketLabs\Customies\registry\ItemRegistry();
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
+$wrongDeserializerClassRejected = false;
+try{
+	$items->register(
+		"consumer_b:wrong_variant",
+		static fn(int $typeId) => new IntegrationVariantItem($typeId),
+		serializeData: static fn(pocketmine\item\Item $item) => new pocketmine\data\bedrock\item\SavedItemData("consumer_b:wrong_variant", $item instanceof IntegrationVariantItem ? $item->variant : 0),
+		deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationFoodItem($typeId)
+	);
+}catch(InvalidArgumentException){
+	$wrongDeserializerClassRejected = true;
+}
+integrationAssert($wrongDeserializerClassRejected, "Custom item deserializers must return the class assigned by the item factory");
 $variantId = $items->register(
 	"consumer_b:variant",
 	static fn(int $typeId) => new IntegrationVariantItem($typeId),
