@@ -94,6 +94,9 @@ final class BlockRegistry{
 		if($generatedStates === []){
 			throw new \InvalidArgumentException("Block $identifier produced no runtime state permutations");
 		}
+		if(!isset($stateIds[$prototype->getStateId()])){
+			throw new \InvalidArgumentException("Block factory for $identifier must return one of its generated state permutations");
+		}
 		if($clientStateOrder === null){
 			if(count($generatedStates) > 1){
 				throw new \InvalidArgumentException("Block $identifier must provide its Bedrock client state order when it has multiple states");

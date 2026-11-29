@@ -70,6 +70,26 @@ final class IntegrationMultiStateBlock extends pocketmine\block\Block{
 	}
 }
 
+final class IntegrationInvalidDefaultBlock extends pocketmine\block\Block{
+	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = true){
+		parent::__construct($identifier, "Integration Invalid Default Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+	}
+
+	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
+		$writer->bool($this->open);
+	}
+
+	public function isOpen() : bool{
+		return $this->open;
+	}
+
+	public function generateStatePermutations() : Generator{
+		$validDefault = clone $this;
+		$validDefault->open = false;
+		yield $validDefault;
+	}
+}
+
 final class IntegrationVariantItem extends pocketmine\item\Item{
 	public function __construct(int $typeId, public int $variant = 0){
 		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Variant");
@@ -228,6 +248,25 @@ $blocks->register(
 		pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)])
 	]
 );
+
+$invalidDefaultRejected = false;
+try{
+	$blocks->register(
+		"consumer_b:invalid_default_block",
+		static fn(int $typeId) => new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
+			"consumer_b:invalid_default_block",
+			["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationInvalidDefaultBlock && $block->isOpen() ? 1 : 0)]
+		),
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
+			return new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:open"));
+		},
+		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+	);
+}catch(InvalidArgumentException){
+	$invalidDefaultRejected = true;
+}
+integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
 
 $entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry();
 $entities->register(
