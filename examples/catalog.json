@@ -1,0 +1,15 @@
+{
+	"plugins": [
+		{
+			"directory": "QuickStart",
+			"pack": "CustomiesExamples_RP"
+		},
+		{
+			"directory": "Showcase",
+			"pack": "CustomiesExamples_RP"
+		}
+	],
+	"packs": [
+		"CustomiesExamples_RP"
+	]
+}

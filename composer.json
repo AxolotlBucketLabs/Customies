@@ -22,10 +22,11 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/",
-			"AxolotlBucketLabs\\Customies\\Examples\\QuickStart\\": "examples/plugins/QuickStart/src/",
-			"AxolotlBucketLabs\\Customies\\Examples\\Showcase\\": "examples/plugins/Showcase/src/"
-		}
+			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/"
+		},
+		"classmap": [
+			"examples/plugins/"
+		]
 	},
 	"config": {
 		"allow-plugins": false,
