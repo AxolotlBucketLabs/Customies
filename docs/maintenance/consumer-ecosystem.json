@@ -128,14 +128,17 @@
       "customies_use": ["entity", "animation", "resource pack"],
       "priority": "P3",
       "migration": "locally_migrated_not_pushed",
-      "local_commits": ["014f1cb2ae69956780c91624167da6b68fddd0b5"],
+      "local_commits": [
+        "014f1cb2ae69956780c91624167da6b68fddd0b5",
+        "ba4b7c6021ea2130e25349db0770ecfcc21ac3a8"
+      ],
       "verification": [
-        "Composer validation and platform checks passed on PHP 8.4.27 and 8.5.13.",
-        "PHP lint and PHPStan at level max passed on PHP 8.4.27 and 8.5.13. PHPUnit passed with 7 tests and 20 assertions on both versions.",
-        "The Customies and Axolotl-MP in-process integration checks passed on both versions, including registration of the consumer entity and its actor identifier packet entry.",
-        "The resource pack loaded through Axolotl-MP. DevTools 4.1.3 doctor, build, and inspect passed on both PHP versions. Both PHARs had SHA-256 f45aaa0d0ef928103dcbff05eb70082f5fd4572602c7d8c58491fd4939ebdb88.",
-        "Axolotl-MP's plugin loader loaded the built PHAR's main class, dialogue entity, shaded NpcDialogue manager, resource pack, and license notices on both versions.",
-        "The GitHub Actions workflow YAML parsed locally. Hosted CI was not run."
+        "Composer validation, PHP lint, PHPStan at level max, PHPUnit, resource-pack checks, and Customies integration checks passed on PHP 8.4.27 and 8.5.13.",
+        "DevTools 4.1.3 built and inspected the plugin PHAR on both PHP versions. The final server-loaded PHAR has SHA-256 41551f07798e0f9d90a3a5f3f8a30d838c8ed237f4ae2b2a899541ee818b5f7a.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin and passed headless interaction scenarios on PHP 8.4 and 8.5. Checks include real BlockPlaceEvent cancellation, wrong-actor close rejection, matching NPC close, movement-lock cleanup, damage, quit, permission bypass, and flight bypass.",
+        "A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, 100 input packets, and clean disconnect. Capture verification passed with 834 events, 369 blobs, and no issues. The capture includes the resource-pack archive and the dialogue actor identifier.",
+        "Axolotl-MP commit 62529b294e5d789db51abdb50e1d93132b0792e5 removes a PHP 8.5-deprecated ECDH key-length argument. Its focused regression test passed on PHP 8.4.27 and 8.5.13 with 3 assertions.",
+        "Both local commits have valid OpenPGP signatures. Git reports unknown owner trust. Hosted CI was not run."
       ],
       "third_party_dependencies": [
         {
@@ -153,7 +156,7 @@
           "reason": "NpcDialogue's asynchronous API is not used by this plugin."
         }
       ],
-      "limitations": "The tests do not boot the full plugin manager, exercise the dialogue event flow, capture network traffic, or verify retail-client rendering. The Customies target and required Axolotl-MP source commit are not publicly accessible, so the branch cannot yet be cleanly installed or verified by hosted CI.",
+      "limitations": "The capture used offline authentication and verifies protocol exchange, not retail-client rendering. Hosted CI was not run. Customies and Axolotl-MP revisions required for a clean public install remain unpublished.",
       "asset_review": "The resource pack is unchanged. The upstream README includes the pack under Apache-2.0."
     },
     {
