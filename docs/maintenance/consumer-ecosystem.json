@@ -195,10 +195,21 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "LGPL-3.0",
-      "customies_use": ["block", "entity", "resource pack"],
-      "priority": "P3",
-      "migration": "not_started",
-      "asset_review": "The pack includes zombie-pigman model and entity paths. Verify their origin and reuse terms before editing or repackaging."
+      "customies_use": ["block", "block permutations", "entity", "recipes", "resource pack", "persistence"],
+      "priority": "P2",
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": [
+        "cbb329c5b55b60e59955d0da0d96be2c8a047f40",
+        "be72a225895fbef55d3b55ef9a78072e0b65faa9"
+      ],
+      "verification": [
+        "Composer validation, PHP syntax checks, resource-pack validation, PHPStan at level max, five PHPUnit tests, and consumer integration checks passed on PHP 8.4.27 and 8.5.13.",
+        "DevTools 4.1.3 built the plugin PHAR. Axolotl-MP loaded it with the resource pack and shaded libCustomPack virion. SHA-256: 8c2ec2fa6447e0ec868328af401322a3374f247077db775c1cc1adfdb2bc8e38.",
+        "Golem 0.7.0 and GolemAgent 0.2.0 verified activation, permission denial, three block states, progress persistence across restart, and completion to the used state on Axolotl-PM 5.51.3+dev with PHP 8.5.13.",
+        "A BedrockDebugProxy network client completed resource-pack negotiation. Captured StartGame block data contains the nether reactor identifier and its inactive, active, and used states."
+      ],
+      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean public CI and installation are blocked. Hosted CI and retail-client rendering were not verified. MobPlugin was absent during the scenario, so pigman AI and spawning were not tested.",
+      "asset_review": "The unlicensed zombie-pigman texture was removed. The retained block textures, geometry, and localization have no file-level license evidence. Do not publish the resource pack until redistribution rights are confirmed or those assets are replaced with licensed material."
     },
     {
       "upstream": "https://github.com/Refaltor77/AddFoods",
