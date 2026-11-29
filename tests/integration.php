@@ -112,6 +112,26 @@ final class IntegrationDialogueEntity extends pocketmine\entity\Entity{
 	protected function getInitialGravity() : float{
 		return 0.0;
 	}
+
+	public function __destruct(){}
+}
+
+final class IntegrationFactoryOwnerEntity extends pocketmine\entity\Entity{
+	public static function getNetworkTypeId() : string{
+		return "consumer_b:factory_owner_entity";
+	}
+
+	protected function getInitialSizeInfo() : pocketmine\entity\EntitySizeInfo{
+		return new pocketmine\entity\EntitySizeInfo(1.0, 1.0);
+	}
+
+	protected function getInitialDragMultiplier() : float{
+		return 0.0;
+	}
+
+	protected function getInitialGravity() : float{
+		return 0.0;
+	}
 }
 
 function integrationAssert(bool $condition, string $message) : void{
@@ -291,6 +311,21 @@ $entities->register(
 	$dialogueEntityFactory,
 	["consumer_b:dialogue_entity"]
 );
+$entities->register(
+	"consumer_b:factory_owner_entity",
+	"",
+	IntegrationFactoryOwnerEntity::class,
+	static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => (new ReflectionClass(IntegrationDialogueEntity::class))->newInstanceWithoutConstructor(),
+	["consumer_b:factory_owner_entity"]
+);
+$wrongEntityClassRejected = false;
+try{
+	$uninitializedWorld = (new ReflectionClass(pocketmine\world\World::class))->newInstanceWithoutConstructor();
+	pocketmine\entity\EntityFactory::getInstance()->createFromData($uninitializedWorld, pocketmine\nbt\tag\CompoundTag::create()->setString("identifier", "consumer_b:factory_owner_entity"));
+}catch(UnexpectedValueException){
+	$wrongEntityClassRejected = true;
+}
+integrationAssert($wrongEntityClassRejected, "Entity deserialization factories must return their registered class");
 
 pocketmine\network\mcpe\convert\DynamicContentRegistry::getInstance()->closeRegistration();
 $actorPacket = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getAvailableActorIdentifiers();

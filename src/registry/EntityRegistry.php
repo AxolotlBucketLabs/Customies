@@ -46,8 +46,12 @@ final class EntityRegistry{
 		$dynamicContent = DynamicContentRegistry::getInstance();
 		$dynamicContent->assertRegistrationOpen();
 		$entityFactory = EntityFactory::getInstance();
-		$entityFactoryCreationFunction = static function(World $world, CompoundTag $nbt) use ($creationFunction) : Entity{
-			return $creationFunction($world, $nbt);
+		$entityFactoryCreationFunction = static function(World $world, CompoundTag $nbt) use ($creationFunction, $className) : Entity{
+			$entity = $creationFunction($world, $nbt);
+			if(get_class($entity) !== $className){
+				throw new \UnexpectedValueException("Entity factory for $className must return that exact entity class");
+			}
+			return $entity;
 		};
 		$entityFactory->validateRegistration($className, $entityFactoryCreationFunction, $saveNames);
 		$networkTypeId = call_user_func([$className, "getNetworkTypeId"]);
