@@ -70,6 +70,40 @@ final class IntegrationMultiStateBlock extends pocketmine\block\Block{
 	}
 }
 
+final class IntegrationPartialCombinationBlock extends pocketmine\block\Block{
+	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false, private bool $powered = false){
+		parent::__construct($identifier, "Integration Partial Combination Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+	}
+
+	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
+		$writer->bool($this->open);
+		$writer->bool($this->powered);
+	}
+
+	public function setStates(bool $open, bool $powered) : void{
+		$this->open = $open;
+		$this->powered = $powered;
+	}
+
+	public function isOpen() : bool{
+		return $this->open;
+	}
+
+	public function isPowered() : bool{
+		return $this->powered;
+	}
+
+	public function generateStatePermutations() : Generator{
+		yield clone $this;
+		$openState = clone $this;
+		$openState->open = true;
+		yield $openState;
+		$poweredState = clone $this;
+		$poweredState->powered = true;
+		yield $poweredState;
+	}
+}
+
 final class IntegrationInvalidDefaultBlock extends pocketmine\block\Block{
 	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = true){
 		parent::__construct($identifier, "Integration Invalid Default Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
@@ -280,6 +314,123 @@ $blocks->register(
 		pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)])
 	]
 );
+
+$registerMultiStateBlock = static function(string $identifier, pocketmine\nbt\tag\CompoundTag $paletteData) use ($blocks) : void{
+	$blocks->register(
+		$identifier,
+		static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($identifier) : pocketmine\block\Block{
+			$block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+			$block->setOpen($reader->readBool("consumer_b:open"));
+			return $block;
+		},
+		$paletteData,
+		clientStateOrder: [
+			pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1)]),
+			pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)])
+		]
+	);
+};
+
+$missingPalettePropertyRejected = false;
+try{
+	$registerMultiStateBlock(
+		"consumer_b:missing_palette_property",
+		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+	);
+}catch(InvalidArgumentException $exception){
+	$missingPalettePropertyRejected = str_contains($exception->getMessage(), "must exactly match every generated state");
+}
+integrationAssert($missingPalettePropertyRejected, "Custom block palette properties must declare every generated state property");
+
+$missingPaletteEnumValueRejected = false;
+try{
+	$registerMultiStateBlock(
+		"consumer_b:missing_palette_enum_value",
+		pocketmine\nbt\tag\CompoundTag::create()
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+			->setTag("properties", new pocketmine\nbt\tag\ListTag([
+				pocketmine\nbt\tag\CompoundTag::create()
+					->setString("name", "consumer_b:open")
+					->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(1)]))
+			]))
+	);
+}catch(InvalidArgumentException $exception){
+	$missingPaletteEnumValueRejected = str_contains($exception->getMessage(), "is missing from the palette enum");
+}
+integrationAssert($missingPaletteEnumValueRejected, "Custom block palette enums must contain every generated state value");
+
+$unusedPaletteEnumValueRejected = false;
+try{
+	$registerMultiStateBlock(
+		"consumer_b:unused_palette_enum_value",
+		pocketmine\nbt\tag\CompoundTag::create()
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+			->setTag("properties", new pocketmine\nbt\tag\ListTag([
+				pocketmine\nbt\tag\CompoundTag::create()
+					->setString("name", "consumer_b:open")
+					->setTag("enum", new pocketmine\nbt\tag\ListTag([
+						new pocketmine\nbt\tag\ByteTag(0),
+						new pocketmine\nbt\tag\ByteTag(1),
+						new pocketmine\nbt\tag\ByteTag(2)
+					]))
+			]))
+	);
+}catch(InvalidArgumentException $exception){
+	$unusedPaletteEnumValueRejected = str_contains($exception->getMessage(), "more values than generated states");
+}
+integrationAssert($unusedPaletteEnumValueRejected, "Custom block palette enums must not contain unused state values");
+
+$incompletePaletteCombinationRejected = false;
+try{
+	$partialCombinationIdentifier = "consumer_b:incomplete_palette_combination";
+	$booleanEnum = static fn() => new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]);
+	$blocks->register(
+		$partialCombinationIdentifier,
+		static fn(int $typeId) => new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, [
+			"consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isOpen() ? 1 : 0),
+			"consumer_b:powered" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isPowered() ? 1 : 0)
+		]),
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
+			$block = new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId));
+			$block->setStates($reader->readBool("consumer_b:open"), $reader->readBool("consumer_b:powered"));
+			return $block;
+		},
+		pocketmine\nbt\tag\CompoundTag::create()
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+			->setTag("properties", new pocketmine\nbt\tag\ListTag([
+				pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:open")->setTag("enum", $booleanEnum()),
+				pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:powered")->setTag("enum", $booleanEnum())
+			])),
+		clientStateOrder: [
+			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
+			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
+			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(1)])
+		]
+	);
+}catch(InvalidArgumentException $exception){
+	$incompletePaletteCombinationRejected = str_contains($exception->getMessage(), "state combinations");
+}
+integrationAssert($incompletePaletteCombinationRejected, "Custom block palettes must map every declared state combination to a runtime state");
+
+$unsupportedPaletteEnumValueRejected = false;
+try{
+	$registerMultiStateBlock(
+		"consumer_b:unsupported_palette_enum_value",
+		pocketmine\nbt\tag\CompoundTag::create()
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+			->setTag("properties", new pocketmine\nbt\tag\ListTag([
+				pocketmine\nbt\tag\CompoundTag::create()
+					->setString("name", "consumer_b:open")
+					->setTag("enum", new pocketmine\nbt\tag\ListTag([pocketmine\nbt\tag\CompoundTag::create()]))
+			]))
+	);
+}catch(InvalidArgumentException $exception){
+	$unsupportedPaletteEnumValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
+}
+integrationAssert($unsupportedPaletteEnumValueRejected, "Custom block palette enums must use Bedrock-supported state value types");
 
 $invalidDefaultRejected = false;
 try{

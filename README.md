@@ -90,6 +90,8 @@ $customies->getBlocks()->register(
 
 The state serializer must return a unique `BlockStateData` for every state produced by `Block::generateStatePermutations()`. The factory's initial block state must be one of those generated permutations because Customies uses it as the default block and parser prototype. The deserializer must restore the exact runtime state using the same block type ID and consume every serialized property. For blocks with multiple states, pass `clientStateOrder` as an ordered list of those serialized states in the order exposed by the Bedrock block definition. This order also determines each state's recipe metadata. Customies checks that this list covers every generated state exactly once and that serialization round trips through the deserializer. `paletteData` is the compound tag for a Bedrock `BlockPaletteEntry`, including its block components, properties, and permutations. Axolotl-MP currently sends indexed block network IDs. It groups block states using Bedrock's FNV-1 64 block-name order and keeps each custom block's states in `clientStateOrder`. These network IDs are transient and must not be persisted. Axolotl-MP persists block identifiers and state properties, so keep identifiers stable after a block is placed. Custom block item network IDs are allocated independently from block type IDs.
 
+The palette property names, enum values, and possible combinations must exactly match the states produced by the serializer. Bedrock block state names must be namespaced, and values must use boolean, numeric, or string NBT tags.
+
 Registering a block also registers its placeable item mapping. The server keeps its collision, light, and world behavior in the supplied `Block` implementation.
 
 ## Registering entities
