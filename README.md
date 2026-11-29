@@ -16,6 +16,7 @@ flowchart LR
 - Browse the [documentation index](docs/index.md) or the [independent examples](examples/README.md).
 - Check [supported capabilities](docs/reference/capabilities.md) before relying on a feature.
 - Maintainers can start with the [maintenance guide](docs/maintenance/README.md).
+- Review the [changelog](CHANGELOG.md) for user-visible changes.
 
 ## Requirements
 
@@ -29,4 +30,8 @@ The required API is not included in a public Axolotl-MP release. Use a compatibl
 
 Install Customies as a plugin or PHAR. Add `Customies` to each consumer's `depend` list and register content during `STARTUP`.
 
-Customies is licensed under MIT. Example assets have separate license and attribution notices.
+Customies is licensed under the [MIT License](LICENSE). Example assets have separate license and attribution notices.
+
+## Contributing
+
+See the [testing guide](docs/maintenance/testing.md) for development setup and required checks. Update affected documentation, examples, and asset attribution with changes.
