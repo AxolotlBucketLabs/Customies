@@ -11,7 +11,7 @@ Last updated: 2026-11-29.
 | Customies repository | Source reviewed during cleanup: `main` at commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`. Test suite layout baseline: `main` at commit `8b284563d0f15d36158bf6c90bed344edff1955e`. Final release review: `main` at commit `912bb3a517bdf5679d0eff1cd54f497c2323aefc`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
 | Axolotl-MP | Source baseline commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` from the [public source repository](https://github.com/axolotl-pm/PocketMine-MP). | This source was used for Customies integration and protocol comparisons. The commit was not accessible through the public upstream when checked. It is preserved as research provenance, not as a fetchable dependency. A clean public CI checkout cannot use it. Do not substitute a released server version that lacks the native API. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
-| AxolotlBucketLabs/DevTools | Build workflow and CLI pin [commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7`](https://github.com/AxolotlBucketLabs/DevTools/commit/c2eb715205a9dcb485a4ecabd17512f32f24d5d7), tag `v4.1.1`. | Build and PHAR loader path is documented in the workflow. `v4.1.2` and `v4.1.3` are newer. Their observed release notes concern reusable workflows, which are not the current plugin action path. Review the full release diff before updating the pin. |
+| AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
 | Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. | Mojang's stable protocol documentation showed `1.26.66`, also protocol `2225`, on 2026-11-29. Compare versioned schema and packet changes before claiming compatibility. The prior 1.26.65 client probe verified only connection and creative search visibility for a probe item. |
 | Mojang protocol documentation | Versioned 1.26.60 packet docs used in previous analysis. Stable docs release `1.26.66` observed 2026-11-29. | The newer docs need a scoped diff against the packets Customies uses. A matching protocol integer does not prove unchanged client behavior. |
 | Microsoft Minecraft Samples | Example asset source commit `5e04b6f719c316b0611f569af0cab7d6e9a2fb26`, recorded in pack attribution. | Existing examples cite their asset inputs and notices. Do not auto-sync. Recheck individual file licenses and source paths for each asset change. |
@@ -91,3 +91,36 @@ The current 53 issues are classified in the JSON snapshot. The old audit's histo
 For each future entry, include the date, source, branch or release channel, exact before and after SHAs or versions, areas inspected, findings with references, disposition, implementation commit, tests and runtime evidence, and the next checkpoint. Keep technical evidence separate from assumptions. For unavailable sources, record the attempted source and leave its checkpoint unchanged.
 
 Use status labels defined in [the maintenance procedure](README.md#tracking-rules). Update the source registry when a project's priority, availability, or technical value changes. Avoid adding empty review records for sources with no meaningful change.
+
+## Consumer ecosystem and Lifesteal pilot
+
+On 2026-11-29, the consumer inventory was established from repository metadata, README files, plugin manifests, Composer manifests, source call sites, resource-pack files, and repository licenses. Exact source branches and starting commits are recorded in [consumer-ecosystem.json](consumer-ecosystem.json). Consumer issue and pull request histories were not audited.
+
+Ten repositories with declared source licenses were forked under [NhanAZ-Plugins](https://github.com/NhanAZ-Plugins). Their local customies-integration branches retain the observed source commits. No source changes were pushed. BDCustomBackPacks and IronChests were not forked because neither declares a license. IronChests also attributes textures and mechanics to another mod. Their source may be read only for concrete technical questions.
+
+The review added GoldRushCore as an unlicensed historical consumer, CustomItemAPI as a GPL-3.0 historical alternative, and retained AxolotlBucketLabs/NPC as a non-Customies actor integration reference. It classified archived, old API, inactive, optional-only, and asset-provenance cases in the JSON inventory. Root source licenses are not assumed to cover every pack asset.
+
+The first migration was made in Lifesteal, upstream GabBiswajit/Lifesteal main at 508744b1e3c3c7f8b2ed710e418ce0f68c750ad6. Local branch customies-integration contains:
+
+| Commit | Change |
+| --- | --- |
+| 1bd16eab0e6f06612ede81d48e573e87546b9780 | Replaced reflection into Axolotl-MP's resource-pack manager with setResourcePacksRequired(). |
+| 1d24e17a2312e12cad93b2a76b04e503f475da34 | Removed an invalid empty library entry from the Poggit manifest. |
+| 413d1d7f30ce99e9e64619278a7b9c080173edc2 | Replaced legacy item factory and component-trait usage with the current ItemRegistry API. |
+| 4619cd61835b59a1a0cf83171dab1fccbdd5a795 | Replaced the broken Composer workflow with the DevTools v4.1.3 build workflow and updated installation docs. |
+
+PHP 8.4.27 and 8.5.13 syntax checks passed. DevTools v4.1.3 built and inspected the PHAR on both runtimes. Extraction confirmed resources/Lifesteal.mcpack is included. The source's heart texture key was checked against the pack atlas. YAML parsing and DevTools project diagnostics passed. No unit tests or PHPStan configuration were added. Axolotl-MP startup, network behavior, and retail-client rendering were not tested.
+
+Customies' DevTools action and CLI pins were updated from v4.1.1 to v4.1.3 after inspecting the complete release diff. The composite action and CLI builder files have no changes between those tags. Customies' build workflow remains pinned to one full commit SHA for both interfaces.
+
+### PrismGhostBlock migration
+
+The local [PrismGhostBlock fork](https://github.com/NhanAZ-Plugins/PrismGhostBlock) starts from upstream `pm-pl/PrismGhostBlock` main at `3e0e03d476b4596e18e70be880775365901ba500`. Its `customies-integration` branch replaces the legacy factory with `BlockRegistry`, removes reflection-based resource-pack changes, and tracks client overlays per session and chunk with view-area pruning. The plugin remains GPL-3.0. The bundled resource pack was not modified.
+
+The unit test passed on PHP 8.4.27 and 8.5.13. Integration checks against the local Customies and Axolotl-MP source passed on both versions for block registration, server collision boxes, dynamic palette components, runtime IDs, normal and liquid `UpdateBlockPacket` round trips, and pack loading. PHPStan at `level: max` reported zero errors on both versions. DevTools 4.1.3 doctor, build, and inspect passed on both versions. The resulting PHAR hashes match: `096f091870d85b77212e1a2b4517c243ad4873f01168cb2a266959fb3eb66211`.
+
+These checks do not boot the plugin through the server plugin manager or verify rendering in a retail client. The source revision required for integration is not publicly fetchable. No remote CI run exists. The signed local migration commit is `3e9db1c398cb05a20f2c0514e1671c81f122c2ea`.
+
+This migration cannot be cleanly installed or tested from public sources yet. Axolotl-MP stable 5.51.2 at 208bd1202ccbda139b67b2ca9088d8eb08549b66 lacks DynamicContentRegistry. Required source f57fce93764fc0d22ec255771e9ccc623eb175a6 was not publicly fetchable, and the Customies target repository returned HTTP 404. DevTools v4.1.3 is public at ced366aefd00f3023100319bb69bc1d650a91ccc. No remote GitHub Actions runs exist for these local branches.
+
+Next, assess Oceanite's public item, tool, and armor APIs separately from its resource-pack provenance. Continue with other licensed consumers only where their use case provides distinct Customies coverage. Do not label a consumer compatible until the pinned server and Customies revisions are publicly accessible and server startup and network behavior are verified.

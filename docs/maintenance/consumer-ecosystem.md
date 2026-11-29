@@ -1,0 +1,56 @@
+# Consumer ecosystem
+
+Use real consumer code to find recurring API needs and integration failures. Consumer plugins are evidence, not specifications. See the [machine-readable inventory](consumer-ecosystem.json) for source revisions, licenses, fork branches, and migration status.
+
+## Dependency readiness
+
+| Dependency | Observed state | Impact |
+| --- | --- | --- |
+| Axolotl-MP stable `5.51.2` at `208bd1202ccbda139b67b2ca9088d8eb08549b66` | Does not contain `DynamicContentRegistry`. | It cannot run this Customies implementation. |
+| Required Axolotl-MP source `f57fce93764fc0d22ec255771e9ccc623eb175a6` | Local source was available, but GitHub could not fetch the revision. | Clean CI and public installations cannot use this pin. Do not substitute stable `5.51.2`. |
+| AxolotlBucketLabs/Customies | The public repository returned HTTP 404 when checked. | Consumer forks cannot install the current Customies plugin from a clean public checkout. |
+| AxolotlBucketLabs/DevTools `4.1.3` at `ced366aefd00f3023100319bb69bc1d650a91ccc` | Public release and source are available. | Use this pin for reproducible plugin PHAR builds. |
+
+These dependencies block clean remote integration tests. Local changes and package builds are not runtime compatibility claims.
+
+## Forks and use cases
+
+Ten projects with a declared root source license were forked to [NhanAZ-Plugins](https://github.com/NhanAZ-Plugins). Fork creation preserved each source history. Integration changes remain on local `customies-integration` branches and have not been pushed.
+
+| Priority | Project | Custom content use | Current status |
+| --- | --- | --- | --- |
+| P2 | [Lifesteal](https://github.com/GabBiswajit/Lifesteal) | Heart item, crafting, persistence, and required resource pack. | Locally migrated to the current item registry. PHP 8.4 and 8.5 lint and PHAR checks pass. Axolotl-MP runtime was not tested. |
+| P2 | [PrismGhostBlock](https://github.com/pm-pl/PrismGhostBlock) | Custom blocks, block items, collision, and a resource pack. | Locally migrated to `BlockRegistry`. PHP 8.4 and 8.5 tests, integration checks, maximum-level PHPStan, and DevTools PHAR checks pass. Axolotl-MP plugin startup and client rendering are unverified. |
+| P2 | [AxolotlBucketLabs/NPC](https://github.com/AxolotlBucketLabs/NPC) | Axolotl-MP actor synchronization and persistence. | Useful for entity boundary comparisons. It does not register content through Customies. |
+| P3 | [Oceanite](https://github.com/Azvyl/Oceanite) | Items, tools, armor, recipes, and pack integration. | Historical consumer. Its README cites an MCPEDL add-on, so review asset provenance before changes. |
+| P3 | [SpectreZone](https://github.com/jasonw4331/SpectreZone) | Items, blocks, and dimension integration. | Upstream is archived. |
+| P3 | [NoBedrockBridging](https://github.com/Endermanbugzjfc/NoBedrockBridging) | Custom entity, animations, and pack integration. | Historical entity example. Its README includes its pack under Apache-2.0. |
+| P3 | [CopperVanillaMods](https://github.com/Refaltor77/CopperVanillaMods) | Copper blocks, tools, armor, items, and recipes. | Historical broad item and block consumer. |
+| P3 | [NetherReactor](https://github.com/IvanCraft623/NetherReactor) | Custom block, entity, and resource pack. | Historical block and entity consumer. Verify the origin of zombie-pigman assets before reuse. |
+| P3 | [AddFoods](https://github.com/Refaltor77/AddFoods) | Food items, components, and a resource pack. | Historical food consumer with nine registered items. |
+| P3 | [MagicCrates](https://github.com/Hebbinkpro/MagicCrates) | Optional Customies dependency. | Archived. Source inspection found no Customies registry calls, so it is not a confirmed direct consumer. |
+| P3 | [SimplySickles](https://github.com/SourceCode-Nichi/SimplySickles) | Tools, recipes, and a resource pack. | Targets API 4. Its sweep sound files need provenance review. |
+
+P2 means a focused review each quarter or when Customies touches the same capability. P3 sources are historical references and need review only when a concrete change makes them useful. Reevaluate activity and technical value at each maintenance cycle.
+
+## Excluded projects and asset rules
+
+`BDCustomBackPacks` and `IronChests` were not forked because neither declares a source license. The IronChests README also attributes textures and mechanics to a separate Java mod. They may be inspected read-only for a concrete technical question. Do not copy or redistribute their source or assets.
+
+Root code licenses do not automatically cover third-party artwork, sounds, or models. Review file-level provenance before modifying, repackaging, or distributing assets. Keep the source path, revision, license, and required notices with any reused files.
+
+## Migration and verification
+
+Lifesteal replaces reflection into Axolotl-MP's resource-pack manager with the public setter, registers the heart through `Customies::getItems()`, moves registration to `STARTUP`, fixes an invalid Poggit library entry, and uses the DevTools `4.1.3` build workflow. Its local commits are listed in the JSON inventory.
+
+PrismGhostBlock replaces reflection and the legacy item factory with the public block registry and resource-pack APIs. It adds unit tests for session overlay ownership and view-area pruning, plus integration checks for block registration, collision, palettes, packet round trips, and pack loading. PHPStan runs at maximum level. Lifesteal's PHAR and PrismGhostBlock's PHAR were built and inspected on PHP 8.4 and 8.5.
+
+These consumer checks use local Customies and Axolotl-MP source. They do not verify clean public dependency installation, plugin-manager startup, or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
+
+Do not call a project migrated until it uses the current public API, builds with the pinned DevTools release, and passes applicable server integration tests. Mark client visuals separately from server and protocol results. Do not add consumer support claims to public Customies documentation before the relevant behavior is verified.
+
+## Maintenance
+
+For each consumer review, update the JSON record only after checking the source branch, relevant diffs, plugin metadata, Customies call sites, and pack assets. Record exact source commits. Review changed issues and pull requests when a proposed fix or API request affects Customies. Do not move a checkpoint past material that was not read.
+
+Keep locally committed fork changes separate from upstream observations. Preserve upstream history, declared licenses, and third-party notices. Never push integration branches or change remote repositories without authorization.

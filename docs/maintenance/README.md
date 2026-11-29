@@ -1,6 +1,6 @@
 # Customies maintenance
 
-This guide is the operating procedure for maintaining Customies. Read it before changing code, dependencies, protocol integration, examples, or build workflows. The [source registry](upstream-sources.md) explains what to monitor and why. The [review log](review-log.md) records checked revisions, findings, and unresolved work. The machine-readable [CustomiesDevs issue and pull request snapshot](state/customiesdevs-review-state.json) supports incremental change detection.
+This guide is the operating procedure for maintaining Customies. Read it before changing code, dependencies, protocol integration, examples, or build workflows. The [source registry](upstream-sources.md) explains what to monitor and why. The [consumer inventory](consumer-ecosystem.md) tracks real-world use cases, migration status, and dependency blockers. The [review log](review-log.md) records checked revisions, findings, and unresolved work. The machine-readable [CustomiesDevs issue and pull request snapshot](state/customiesdevs-review-state.json) supports incremental change detection.
 
 ## Project boundaries
 
