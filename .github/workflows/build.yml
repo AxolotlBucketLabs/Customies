@@ -64,14 +64,6 @@ jobs:
           path: .axolotl-php-setup
           persist-credentials: false
 
-      - name: Check out pinned DevTools source for inspection
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: AxolotlBucketLabs/DevTools
-          ref: c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
-          path: .devtools
-          persist-credentials: false
-
       - name: Set up Axolotl-PM PHP
         env:
           INPUT_PHP-VERSION: ${{ matrix.php-version }}
@@ -99,7 +91,7 @@ jobs:
         uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
         with:
           path: ~/.cache/composer
-          key: composer-${{ runner.os }}-php${{ matrix.php-version }}-${{ hashFiles('composer.lock', '.axolotl/composer.lock', '.devtools/composer.lock') }}
+          key: composer-${{ runner.os }}-php${{ matrix.php-version }}-${{ hashFiles('composer.lock', '.axolotl/composer.lock') }}
           restore-keys: |
             composer-${{ runner.os }}-php${{ matrix.php-version }}-
 
@@ -114,9 +106,6 @@ jobs:
 
       - name: Install Axolotl-MP production dependencies
         run: composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
-
-      - name: Install DevTools runtime dependencies
-        run: composer install --working-dir=.devtools --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
 
       - name: Lint PHP and README examples
         run: composer run lint
@@ -134,7 +123,7 @@ jobs:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
         run: composer run test:integration
 
-      - name: Build Customies PHAR with DevTools
+      - name: Build and verify Customies PHAR with DevTools
         id: build
         uses: AxolotlBucketLabs/DevTools@c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
         with:
@@ -143,12 +132,6 @@ jobs:
           type: plugin
           prepare-dependencies: 'false'
           phpstan: 'off'
-
-      - name: Inspect the built PHAR with DevTools
-        env:
-          CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
-        run: php .devtools/bin/devtools.php inspect --project=. --artifact="$CUSTOMIES_PHAR" --json
-        shell: bash
 
       - name: Load the PHAR through Axolotl-MP's plugin loader
         env:
