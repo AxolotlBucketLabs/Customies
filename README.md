@@ -4,6 +4,8 @@ Customies registers custom Bedrock blocks, items, and entity identifiers for Axo
 
 Customies is a plugin that exposes a registration API to other plugins. It does not generate resource packs. Clients need a resource pack that defines the custom blocks, item components, and entity assets used by your plugins.
 
+For the protocol and runtime boundaries behind these APIs, see [Bedrock custom content](docs/bedrock-content-model.md).
+
 ## Requirements
 
 - Axolotl-MP with the native dynamic content registry API.
