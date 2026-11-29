@@ -1,24 +1,15 @@
-# Custom geometry example
+# Custom item geometry
 
-This plugin registers `customgeometry:model_wrench`. Maps an item to Microsoft's wrench attachable, 3D geometry, and model texture.
+Registers `customgeometry:model_wrench` and maps it to a client attachable with 3D geometry.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomGeometry.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomGeometry_RP resource pack](../../packs/CustomGeometry_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomGeometry.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomGeometry_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Find Model Wrench in Equipment creative inventory. The resource definition describes its held geometry.
+Find Model Wrench in Equipment creative inventory. The pack defines a held model. Its rendering is not verified in game.
 
-## What this demonstrates
+## API
 
-Data-driven item icon, Bedrock attachable, and geometry definitions.
-
-## Limits
-
-Held model rendering has not been checked with a real client.
-
-See the [custom geometry guide](../../../docs/guides/resource-packs.md).
+The example separates the server item ID from client attachable, geometry, and texture definitions. See the [resource-pack guide](../../../docs/guides/resource-packs.md).

@@ -1,24 +1,15 @@
-# Crafting recipes example
+# Crafting recipes
 
-This plugin registers `craftingrecipes:custom_rod`. Registers a shaped recipe that produces a custom item.
+Registers a shaped recipe that produces `craftingrecipes:custom_rod`.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCraftingRecipes.phar` output in the server `plugins/` directory.
-3. Install the matching [CraftingRecipes_RP resource pack](../../packs/CraftingRecipes_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCraftingRecipes.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CraftingRecipes_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Craft one Amethyst Shard over two Sticks to make Custom Rod.
+Craft one Amethyst Shard above two Sticks. The recipe creates Custom Rod.
 
-## What this demonstrates
+## API
 
-CraftingManager, ShapedRecipe, ExactRecipeIngredient, and custom item registration.
-
-## Limits
-
-Recipe packet encoding is locally integration-tested. Recipe book and in-game UI remain unverified.
-
-See the [crafting recipes guide](../../../docs/guides/creative-and-crafting.md).
+The recipe uses Axolotl-MP's `CraftingManager`, `ShapedRecipe`, and `ExactRecipeIngredient`. Packet encoding is integration-tested. The recipe book and in-game crafting are not client-verified. See the [crafting guide](../../../docs/guides/creative-and-crafting.md).

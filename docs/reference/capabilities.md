@@ -1,10 +1,10 @@
 # Supported capabilities and version support
 
-This page describes the current Customies API, not every feature documented for Bedrock Add-Ons.
+This table lists current Customies support. Bedrock Add-On features are not automatically available through server packets.
 
 ## Version support
 
-The current Axolotl-MP analysis checkout is commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` on the local `codex/custom-content-api` branch. Its source targets Minecraft Bedrock `1.26.60` and protocol `2225`. The native dynamic content registry change is not yet in a publicly accessible Axolotl-MP commit, so a clean CI checkout cannot currently resolve it.
+The Axolotl-MP source baseline used for this integration targets Minecraft Bedrock `1.26.60` and protocol `2225`. The native dynamic content registry API is not in an accessible Axolotl-MP release, so a clean CI checkout cannot currently resolve the dependency. See the [maintenance review log](../maintenance/review-log.md) for source provenance and availability status.
 
 Customies declares PHP `^8.4`, with PHP 8.4 and 8.5 as the intended runtimes. CI is configured for both versions. A successful local run on the two binaries is distinct from hosted GitHub Actions results.
 
@@ -30,7 +30,3 @@ Customies declares PHP `^8.4`, with PHP 8.4 and 8.5 as the intended runtimes. CI
 Axolotl-MP marks data-driven items as an experiment in startup data. Exact client behavior may depend on Bedrock build, resource pack content, and client policy. The protocol field schema does not prove how an unknown or partially documented component is interpreted.
 
 A prior real-client smoke test confirmed that a Bedrock 1.26.65 client using protocol 2225 connected to a 1.26.60 server and could find a probe item by identifier in creative search. Its icon was blank without a resource pack. This did not validate item component semantics, the example pack, custom block placement or rendering, entity rendering, or recipe UI.
-
-## Dependency availability
-
-Customies needs the Axolotl-MP source revision that introduces `DynamicContentRegistry`. The recorded commit exists in a local Axolotl-PM checkout but is not currently available from the public upstream remote. The Customies GitHub repository also has not been created. Local checks can use the local checkout, but hosted repository workflows cannot run until the dependency revision is available to GitHub Actions and the Customies repository itself is created.

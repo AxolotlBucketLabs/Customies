@@ -10,7 +10,7 @@ Check that the item identifier exactly matches the string used in `register()`. 
 
 ## An icon, block texture, or entity is missing
 
-Check that the resource pack is installed and enabled, that the atlas key exactly matches the network payload, and that the atlas path points to an existing PNG without a file extension. Check client logs for invalid resource definitions. A server registry entry does not upload a missing texture. The example icon and block visuals are not client-verified in this checkout.
+Check that the resource pack is installed and enabled, that the atlas key exactly matches the network payload, and that the atlas path points to an existing PNG without a file extension. Check client logs for invalid resource definitions. A server registry entry does not upload a missing texture. The example icon and block visuals have not been verified in a real Bedrock client.
 
 ## A block state is rejected
 
@@ -26,7 +26,7 @@ Register through `$this->getServer()->getCraftingManager()` during startup. Veri
 
 ## Checks cannot find Axolotl-MP APIs
 
-Set `AXOLOTL_POCKETMINE_ROOT` to the checkout containing the native dynamic content API and install that checkout's production Composer dependencies. The workflow needs a public full commit SHA in the `AXOLOTL_PM_ANALYSIS_REF` repository variable. Local-only revisions cannot be fetched by hosted CI.
+Set `AXOLOTL_POCKETMINE_ROOT` to an Axolotl-MP source tree containing the native dynamic content API and install its production Composer dependencies. Hosted CI requires a public full commit SHA in the `AXOLOTL_PM_ANALYSIS_REF` repository variable. A commit available only in a developer clone cannot be fetched by GitHub Actions.
 
 ## The `.mcpack` fails to import
 

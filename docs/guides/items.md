@@ -10,6 +10,8 @@ Pass `componentDataFactory` to emit the registry entry as a data-driven item. Th
 
 Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. The current reference example uses `minecraft:icon`, but client interpretation of this exact network payload must be tested against the clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
 
+Inside a helper that receives `ItemRegistry $items`, register an item as follows. See the [complete CustomItems example](../../examples/plugins/CustomItems/src/ExampleContent.php) for startup wiring, imports, and the matching pack key.
+
 ```php
 $items->register(
 	"example:topaz",

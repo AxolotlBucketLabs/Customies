@@ -1,24 +1,15 @@
-# Creative inventory example
+# Creative inventory
 
-This plugin registers `creativeinventory:elixir`. Adds an item to a named creative group with a client translation.
+Registers `creativeinventory:elixir` in a named creative group.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCreativeInventory.phar` output in the server `plugins/` directory.
-3. Install the matching [CreativeInventory_RP resource pack](../../packs/CreativeInventory_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCreativeInventory.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CreativeInventory_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
 Find Elixir in the Brews group under Nature.
 
-## What this demonstrates
+## API
 
-CreativeInventoryInfo and the shared Customies creative group registry.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [creative inventory guide](../../../docs/guides/creative-and-crafting.md).
+The example uses `CreativeInventoryInfo` and a client translation. Group registration is integration-tested. Client layout and localization are not verified in game. See the [creative inventory guide](../../../docs/guides/creative-and-crafting.md).

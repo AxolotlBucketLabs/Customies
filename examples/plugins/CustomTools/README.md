@@ -1,24 +1,15 @@
-# Custom tools example
+# Custom tools
 
-This plugin registers `customtools:iron_wrench`. Implements an Iron Wrench using Axolotl-MP's native pickaxe behavior.
+Registers `customtools:iron_wrench` with native pickaxe behavior.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomTools.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomTools_RP resource pack](../../packs/CustomTools_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomTools.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomTools_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Find Iron Wrench in Equipment creative inventory. It has Iron-tier pickaxe behavior.
+Find Iron Wrench in Equipment creative inventory. It uses iron-tier pickaxe behavior.
 
-## What this demonstrates
+## API
 
-ItemRegistry, Pickaxe subclass, durability, and icon component.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [custom tools guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Pickaxe` item type and durability. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).

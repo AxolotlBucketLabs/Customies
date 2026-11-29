@@ -1,22 +1,11 @@
-# CustomEntities_RP resource pack
+# CustomEntities_RP
 
-This standalone pack supplies the client resources for `customentities:robot` in the [Custom entities plugin](../../plugins/CustomEntities/README.md).
-
-Registers a server entity and adapts Microsoft's sample robot model and wheel animation.
+Provides the client entity definition, robot geometry, texture, and wheel animation for `customentities:robot`.
 
 ## Install
 
-1. From the repository root, run `composer run build:examples`.
-2. Install `build/examples/CustomEntities.mcpack` using the server's configured resource pack directory.
-3. Import or enable the same pack in the Bedrock client for local testing.
-4. Install the matching [CustomEntities plugin](../../plugins/CustomEntities/README.md) and restart the server.
+Run `composer run build:examples`. Copy `build/examples/CustomEntities.mcpack` to the server's resource pack directory and add it to `resource_stack` in `resource_packs.yml`. Configure the pack on the server for multiplayer or import it into the client for local testing. Install the [plugin](../../plugins/CustomEntities/README.md) and restart. See the [resource pack guide](../../../docs/guides/resource-packs.md).
 
-The plugin registers server identifiers and behavior. This pack supplies client textures and definitions. The two sides must use matching identifiers.
+## Assets and checks
 
-## Source and verification
-
-Assets and suitable definitions were adapted from Microsoft's [minecraft-samples](https://github.com/microsoft/minecraft-samples) at commit [5e04b6f719c316b0611f569af0cab7d6e9a2fb26](https://github.com/microsoft/minecraft-samples/tree/5e04b6f719c316b0611f569af0cab7d6e9a2fb26). The source is MIT licensed. Its license text is included in `LICENSES/MIT.txt`. This example is not endorsed by Microsoft.
-
-See [asset attribution](ASSET_ATTRIBUTION.md) for source paths and modifications.
-
-Local checks validate manifests, JSON references, atlas files, and packaging. Axolotl-MP's pack loader checks the archive. No real Bedrock client has been used in this checkout, so in-game visuals are unverified.
+See [asset attribution](ASSET_ATTRIBUTION.md) for sources and license terms. `composer run test:resource-pack` checks pack structure and references. It does not verify entity rendering or animation.

@@ -7,7 +7,7 @@
     "name": "master",
     "observedTipSha": "b1aa5e62364262b871976d05d20c99618bd9572a",
     "reviewedThroughSha": null,
-    "note": "The previous audit did not record an exact full commit SHA through which code was reviewed. Review commits before setting reviewedThroughSha."
+    "note": "The historical review record has no exact code-review cursor. Inspect the commit range before setting reviewedThroughSha."
   },
   "issues": [
     {

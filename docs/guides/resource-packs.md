@@ -32,4 +32,4 @@ A resource pack describes client presentation. A behavior pack can describe Add-
 
 ## Assets and reproducibility
 
-The example packs reuse Microsoft sample assets under the included MIT license. Their image dimensions and JSON references are checked locally. These checks do not prove client-side rendering. No real Bedrock client has been used in this checkout.
+The example packs reuse Microsoft sample assets under the included MIT license. Their image dimensions and JSON references are checked locally. These checks do not prove client-side rendering. The packs have not been tested in a real Bedrock client.

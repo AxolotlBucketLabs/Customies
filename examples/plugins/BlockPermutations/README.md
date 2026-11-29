@@ -1,24 +1,15 @@
-# Block permutations example
+# Block permutations
 
-This plugin registers `blockpermutations:numbered_die`. Registers a Boolean charged state and six per-face textures.
+Registers `blockpermutations:numbered_die` with a Boolean `charged` state. The resource pack assigns a numbered texture to each block face.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesBlockPermutations.phar` output in the server `plugins/` directory.
-3. Install the matching [BlockPermutations_RP resource pack](../../packs/BlockPermutations_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesBlockPermutations.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/BlockPermutations_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Find Numbered Die in Nature creative inventory. Each block face uses a different numbered sample texture.
+Find Numbered Die in Nature creative inventory and place it. Both states use the same face textures.
 
-## What this demonstrates
+## API
 
-Block state serialization, deserialization, client state order, palette properties, and material instances.
-
-## Limits
-
-Both charged states use the same face map. State-dependent texture changes are not demonstrated.
-
-See the [block permutations guide](../../../docs/guides/blocks.md).
+This example covers generated states, serialization, deserialization, client state order, and palette properties. It does not demonstrate state-dependent rendering. See the [block guide](../../../docs/guides/blocks.md).

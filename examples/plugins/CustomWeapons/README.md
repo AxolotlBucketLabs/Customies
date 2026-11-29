@@ -1,24 +1,15 @@
-# Custom weapons example
+# Custom weapons
 
-This plugin registers `customweapons:amethyst_sword`. Registers an Amethyst Sword with server-side sword behavior.
+Registers `customweapons:amethyst_sword` with server-side sword behavior.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomWeapons.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomWeapons_RP resource pack](../../packs/CustomWeapons_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomWeapons.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomWeapons_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
 Find Amethyst Sword in Equipment creative inventory.
 
-## What this demonstrates
+## API
 
-ItemRegistry, Sword subclass, durability, and icon component.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [custom weapons guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Sword` item type and durability. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).

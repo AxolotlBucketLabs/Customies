@@ -1,24 +1,15 @@
-# Custom blocks example
+# Custom blocks
 
-This plugin registers `customblocks:red_die`. Registers a full cube block and block item with a sample texture.
+Registers `customblocks:red_die` as a full-cube block and block item.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomBlocks.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomBlocks_RP resource pack](../../packs/CustomBlocks_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomBlocks.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomBlocks_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
 Find Red Die in Nature creative inventory and place it.
 
-## What this demonstrates
+## API
 
-BlockRegistry, BlockStateData, full block geometry, and material instances.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [custom blocks guide](../../../docs/guides/blocks.md).
+The example covers `BlockRegistry`, `BlockStateData`, and material instances. Server registration is integration-tested. Placement and client visuals are not verified in game. See the [block guide](../../../docs/guides/blocks.md).

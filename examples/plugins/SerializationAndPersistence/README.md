@@ -1,24 +1,15 @@
-# Serialization and persistence example
+# Item serialization and persistence
 
-This plugin registers `serialization:marked_pear`. Stores a custom quality value in SavedItemData and restores it during item deserialization.
+Registers `serialization:marked_pear` with a custom quality value stored through `SavedItemData` callbacks.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesSerializationAndPersistence.phar` output in the server `plugins/` directory.
-3. Install the matching [SerializationAndPersistence_RP resource pack](../../packs/SerializationAndPersistence_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesSerializationAndPersistence.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/SerializationAndPersistence_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Find Marked Pear in Nature creative inventory. Default quality is three. Values from zero through five are supported.
+Find Marked Pear in Nature creative inventory. New items start at quality three. Values from zero through five are supported.
 
-## What this demonstrates
+## API
 
-ItemRegistry serialization callbacks with SavedItemData.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [serialization and persistence guide](../../../docs/guides/persistence.md).
+The example pairs serialization and deserialization callbacks. It does not replace a full save and restart test with persistent world data. See the [persistence guide](../../../docs/guides/persistence.md).

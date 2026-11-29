@@ -1,33 +1,35 @@
 # Customies examples
 
-Each plugin and resource pack focuses on one public Customies workflow. Install only the pair you want to study. The machine-readable list is in `catalog.json`.
+Each example is a standalone plugin and, when needed, a matching resource pack. Install only the example you want to study. See [`catalog.json`](catalog.json) for the machine-readable list.
 
 ```mermaid
 flowchart LR
-    Plugin["Example plugin"] -->|registers server IDs and behavior| Server["Customies on Axolotl-MP"]
+    Plugin["Example plugin"] -->|registers identifiers and server behavior| Server["Customies on Axolotl-MP"]
     Pack["Matching resource pack"] -->|provides client visuals| Client["Bedrock client"]
     Plugin -.->|identifiers must match| Pack
 ```
 
-## Plugins and packs
+## Examples
 
-- [CustomItems plugin](plugins/CustomItems/README.md) with [CustomItems_RP](packs/CustomItems_RP/README.md). Registers a data-driven item with a 16×16 icon.
-- [CustomComponents plugin](plugins/CustomComponents/README.md) with [CustomComponents_RP](packs/CustomComponents_RP/README.md). Adds the Bedrock glint and hand-equipped components to an item.
-- [CustomBlocks plugin](plugins/CustomBlocks/README.md) with [CustomBlocks_RP](packs/CustomBlocks_RP/README.md). Registers a full cube block and block item with a sample texture.
-- [BlockPermutations plugin](plugins/BlockPermutations/README.md) with [BlockPermutations_RP](packs/BlockPermutations_RP/README.md). Registers a Boolean charged state and six per-face textures.
-- [CustomEntities plugin](plugins/CustomEntities/README.md) with [CustomEntities_RP](packs/CustomEntities_RP/README.md). Registers a server entity and adapts Microsoft's sample robot model and wheel animation.
-- [CustomTools plugin](plugins/CustomTools/README.md) with [CustomTools_RP](packs/CustomTools_RP/README.md). Implements an Iron Wrench using Axolotl-MP's native pickaxe behavior.
-- [CustomWeapons plugin](plugins/CustomWeapons/README.md) with [CustomWeapons_RP](packs/CustomWeapons_RP/README.md). Registers an Amethyst Sword with server-side sword behavior.
-- [CustomArmor plugin](plugins/CustomArmor/README.md) with [CustomArmor_RP](packs/CustomArmor_RP/README.md). Registers chest armor with an inventory icon and client armor attachable.
-- [CustomFood plugin](plugins/CustomFood/README.md) with [CustomFood_RP](packs/CustomFood_RP/README.md). Registers a food item with a sample icon and server food values.
-- [CreativeInventory plugin](plugins/CreativeInventory/README.md) with [CreativeInventory_RP](packs/CreativeInventory_RP/README.md). Adds an item to a named creative group with a client translation.
-- [CraftingRecipes plugin](plugins/CraftingRecipes/README.md) with [CraftingRecipes_RP](packs/CraftingRecipes_RP/README.md). Registers a shaped recipe that produces a custom item.
-- [SerializationAndPersistence plugin](plugins/SerializationAndPersistence/README.md) with [SerializationAndPersistence_RP](packs/SerializationAndPersistence_RP/README.md). Stores a custom quality value in SavedItemData and restores it during item deserialization.
-- [CustomGeometry plugin](plugins/CustomGeometry/README.md) with [CustomGeometry_RP](packs/CustomGeometry_RP/README.md). Maps an item to Microsoft's wrench attachable, 3D geometry, and model texture.
+| Capability | Plugin | Resource pack | Demonstrates |
+| --- | --- | --- | --- |
+| Items | [CustomItems](plugins/CustomItems/README.md) | [CustomItems_RP](packs/CustomItems_RP/README.md) | Data-driven item ID and icon. |
+| Components | [CustomComponents](plugins/CustomComponents/README.md) | [CustomComponents_RP](packs/CustomComponents_RP/README.md) | Glint and hand-equipped item components. |
+| Blocks | [CustomBlocks](plugins/CustomBlocks/README.md) | [CustomBlocks_RP](packs/CustomBlocks_RP/README.md) | Full-cube block, block item, and texture. |
+| Block states | [BlockPermutations](plugins/BlockPermutations/README.md) | [BlockPermutations_RP](packs/BlockPermutations_RP/README.md) | Boolean state serialization and client state order. |
+| Entities | [CustomEntities](plugins/CustomEntities/README.md) | [CustomEntities_RP](packs/CustomEntities_RP/README.md) | Server entity registration and client model. |
+| Tools | [CustomTools](plugins/CustomTools/README.md) | [CustomTools_RP](packs/CustomTools_RP/README.md) | Native pickaxe behavior and durability. |
+| Weapons | [CustomWeapons](plugins/CustomWeapons/README.md) | [CustomWeapons_RP](packs/CustomWeapons_RP/README.md) | Native sword behavior and durability. |
+| Armor | [CustomArmor](plugins/CustomArmor/README.md) | [CustomArmor_RP](packs/CustomArmor_RP/README.md) | Native armor behavior and client attachable. |
+| Food | [CustomFood](plugins/CustomFood/README.md) | [CustomFood_RP](packs/CustomFood_RP/README.md) | Server food values and item components. |
+| Creative inventory | [CreativeInventory](plugins/CreativeInventory/README.md) | [CreativeInventory_RP](packs/CreativeInventory_RP/README.md) | Shared creative group and localization. |
+| Recipes | [CraftingRecipes](plugins/CraftingRecipes/README.md) | [CraftingRecipes_RP](packs/CraftingRecipes_RP/README.md) | Shaped recipe with a custom output. |
+| Persistence | [SerializationAndPersistence](plugins/SerializationAndPersistence/README.md) | [SerializationAndPersistence_RP](packs/SerializationAndPersistence_RP/README.md) | Custom item data serialization. |
+| Geometry | [CustomGeometry](plugins/CustomGeometry/README.md) | [CustomGeometry_RP](packs/CustomGeometry_RP/README.md) | Item attachable and 3D model. |
 
 ## Build and validate
 
-From the repository root, run:
+Use the [example build guide](../docs/guides/examples.md) to build a plugin. Build all resource packs and run their checks from the repository root:
 
 ```powershell
 composer run lint:examples
@@ -35,4 +37,4 @@ composer run build:examples
 composer run test:resource-pack
 ```
 
-Each pair has a standalone README with installation instructions, source attribution, behavior notes, and validation limits. Real Bedrock client visuals are not verified by static or server loader checks.
+The pack checks validate structure and references. Server loader checks do not verify client rendering. No example pack has been verified in a real Bedrock client.

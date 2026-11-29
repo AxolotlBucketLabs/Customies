@@ -1,24 +1,15 @@
-# Custom items example
+# Custom items
 
-This plugin registers `customitems:iron_key`. Registers a data-driven item with a 16×16 icon.
+Registers the data-driven item `customitems:iron_key` with a 16×16 icon.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomItems.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomItems_RP resource pack](../../packs/CustomItems_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomItems.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomItems_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-Find Iron Key in Nature creative inventory.
+Find Iron Key in Nature creative inventory. The icon requires the matching resource pack.
 
-## What this demonstrates
+## API
 
-ItemRegistry and the Bedrock icon component.
-
-## Limits
-
-Client rendering has not been tested with a real Bedrock client.
-
-See the [custom items guide](../../../docs/guides/items.md).
+The example covers `ItemRegistry` and the Bedrock icon component. Client rendering is not verified in game. See the [item guide](../../../docs/guides/items.md).

@@ -1,24 +1,15 @@
-# Custom entities example
+# Custom entities
 
-This plugin registers `customentities:robot`. Registers a server entity and adapts Microsoft's sample robot model and wheel animation.
+Registers `customentities:robot` as a server entity and provides a command to spawn it.
 
 ## Install
 
-1. Build Customies and this plugin from the repository root. See the [example build guide](../../../docs/guides/examples.md).
-2. Install the Customies PHAR and the `CustomiesCustomEntities.phar` output in the server `plugins/` directory.
-3. Install the matching [CustomEntities_RP resource pack](../../packs/CustomEntities_RP/README.md) on the server and client.
-4. Restart the server so registration runs during STARTUP.
+Build the plugin with the [example build guide](../../../docs/guides/examples.md). Install Customies and `CustomiesCustomEntities.phar` in Axolotl-MP's `plugins/` directory. Install the [matching pack](../../packs/CustomEntities_RP/README.md), then restart the server.
 
-## Expected behavior
+## Verify
 
-An operator runs /customrobot in game to spawn a static server entity with the sample client geometry.
+An operator can run `/customrobot` to spawn the server entity. The pack includes Microsoft's robot geometry and wheel animation.
 
-## What this demonstrates
+## API
 
-EntityRegistry, actor identifier synchronization, EntityDataHelper, and STARTUP registration.
-
-## Limits
-
-The sample Behavior Pack is omitted. AI, movement, spawn eggs, and client rendering have not been tested in a real Bedrock client.
-
-See the [custom entities guide](../../../docs/guides/entities.md).
+The example covers `EntityRegistry`, actor identifier synchronization, `EntityDataHelper`, and startup registration. Behavior pack AI, movement, spawn eggs, and client rendering are not verified. See the [entity guide](../../../docs/guides/entities.md).

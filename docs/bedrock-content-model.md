@@ -1,10 +1,10 @@
 # Bedrock custom content: runtime model and verified boundaries
 
-This document records the Bedrock protocol behavior and Axolotl-MP implementation assumptions that Customies relies on. It separates facts checked against source or a running client from Add-On documentation that describes client pack behavior.
+Customies spans the Bedrock protocol, Axolotl-MP runtime registries, and client resource packs. This guide explains those boundaries and separates source or client observations from Add-On documentation.
 
 ## Protocol baseline and evidence
 
-The Axolotl-MP source reviewed for this work was the local `codex/custom-content-api` checkout at commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. Its protocol constants report Minecraft `1.26.60` and protocol `2225`. A Windows Bedrock `1.26.65` client also reported protocol `2225`. Mojang's changelog records no packet changes between `1.26.60` and `1.26.65`, so that client was suitable for the packet-level smoke test, but this does not establish compatibility with every client build using protocol 2225. See the [Mojang protocol changelog](https://mojang.github.io/bedrock-protocol-docs/changelog/).
+The Axolotl-MP source baseline for this analysis targets Minecraft `1.26.60` and protocol `2225`. The tested source revision was not publicly fetchable when reviewed. Its exact SHA is retained in the [maintenance review log](maintenance/review-log.md). A Windows Bedrock `1.26.65` client also reported protocol `2225`. Mojang's changelog records no packet changes between `1.26.60` and `1.26.65`, so that client was suitable for the packet-level smoke test, but this does not establish compatibility with every client build using protocol 2225. See the [Mojang protocol changelog](https://mojang.github.io/bedrock-protocol-docs/changelog/) for version details.
 
 The primary wire references are Mojang's versioned [ItemRegistryPacket](https://mojang.github.io/bedrock-protocol-docs/1.26.60/packets/item-registry-packet/), [AvailableActorIdentifiersPacket](https://mojang.github.io/bedrock-protocol-docs/1.26.60/packets/available-actor-identifiers-packet/), and [StartGamePacket](https://mojang.github.io/bedrock-protocol-docs/1.26.60/packets/start-game-packet/) specifications. Their generated schemas mark some NBT payloads as unknown. The Axolotl source and client probe therefore remain necessary evidence for those fields.
 
@@ -88,17 +88,17 @@ Block permutation discovery in Axolotl-MP enumerates valid state combinations fr
 
 ## Validation performed
 
-The local development checks passed on PHP 8.4.27 and PHP 8.5.13 after the current registry changes. They include Composer validation, PHP and Markdown example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. The integration suite encodes and decodes `ItemRegistryPacket` and verifies that component NBT remains the registration-time snapshot. It also encodes and decodes `CraftingDataPacket` with a custom recipe output, checks startup registry contents, and verifies rejection at the runtime state limit.
+The recorded automated checks passed on PHP 8.4.27 and PHP 8.5.13 after the registry changes. They include Composer validation, PHP and Markdown example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. The integration suite encodes and decodes `ItemRegistryPacket` and verifies that component NBT remains the registration-time snapshot. It also encodes and decodes `CraftingDataPacket` with a custom recipe output, checks startup registry contents, and verifies rejection at the runtime state limit.
 
-A local DevTools PHAR was built, inspected, and loaded through Axolotl-MP's `PharPluginLoader`. A temporary probe plugin registered `probe:protocol_token` during startup. A Bedrock 1.26.65 client connected to the Axolotl-MP 1.26.60 server, and the item appeared in creative search by identifier. Its icon appeared blank without a resource pack. This confirms startup registry delivery and creative-list visibility for that probe, but does not prove the icon component shape, item use behavior, or pack integration.
+A PHAR built with DevTools passed archive inspection and Axolotl-MP's `PharPluginLoader` smoke test. A smoke-test plugin registered `probe:protocol_token` during startup. A Bedrock 1.26.65 client connected to the Axolotl-MP 1.26.60 server, and the item appeared in creative search by identifier. Its icon appeared blank without a resource pack. This confirms startup registry delivery and creative-list visibility for that probe, but does not prove the icon component shape, item use behavior, or pack integration.
 
 No real-client block placement, custom entity rendering, entity spawning, or custom component behavior test has been performed. These capabilities should not be described as client-verified based only on packet encoding or unit tests.
 
 ## Cross-repository release constraint
 
-The dynamic registry API used by Customies is present in the local Axolotl-MP revision `f57fce93764fc0d22ec255771e9ccc623eb175a6`. That revision has not been published as a publicly accessible dependency. A clean remote CI checkout and clean third-party install cannot reproduce the current integration until Axolotl-MP publishes the compatible revision or another reproducible source reference becomes available. The current CI workflow intentionally requires an exact Axolotl-MP revision and does not substitute an incompatible release.
+The dynamic registry API used by Customies is present in an Axolotl-MP source revision that was not publicly accessible when reviewed. A clean remote CI checkout and third-party installation cannot reproduce the current integration until Axolotl-MP publishes the compatible revision or another reproducible source reference becomes available. The CI workflow requires an exact public Axolotl-MP revision and does not substitute an incompatible release. The [maintenance review log](maintenance/review-log.md) retains the source SHA and dependency availability details.
 
-Local checks and client tests are not GitHub Actions results. Remote CI has not been verified for this work.
+These automated checks and client observations are not GitHub Actions results. Hosted CI has not been run for this repository.
 
 ## References
 
