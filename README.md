@@ -78,7 +78,9 @@ if($reward !== null){
 
 Both methods return a fresh item instance. The amount must be positive.
 
-To show the item in the server creative inventory, pass a `CreativeInventoryInfo` with a `CreativeCategory` and an optional `CreativeGroup`. Include matching creative category data in the client item components when the resource pack requires it.
+To show the item in the server creative inventory, pass a `CreativeInventoryInfo` with a `CreativeCategory`, an optional group name, and an optional group icon. Include matching creative category data in the client item components when the resource pack requires it.
+
+Customies reuses a creative group with the same exact name and category, including a native group whose name is a translation key. Items and blocks registered through one Customies instance therefore appear under the same client group. If the inventory already contains multiple distinct groups with that name and category, registration fails as ambiguous. A supplied group icon must match the resolved group's icon. A new group uses the supplied icon or the first registered item's icon.
 
 ## Registering blocks
 

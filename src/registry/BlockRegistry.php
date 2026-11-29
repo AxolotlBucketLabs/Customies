@@ -13,7 +13,6 @@ use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\item\BlockItemIdMap;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
-use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\network\mcpe\convert\DynamicContentRegistry;
@@ -37,6 +36,8 @@ final class BlockRegistry{
 
 	/** @var array<string, Block> */
 	private array $prototypes = [];
+
+	public function __construct(private CreativeGroupRegistry $creativeGroups){}
 
 	/**
 	 * @param \Closure(int) : Block $factory
@@ -141,8 +142,7 @@ final class BlockRegistry{
 			throw new \InvalidArgumentException("A block item parser entry is already registered for $identifier");
 		}
 		if($creativeInfo !== null){
-			$creativeInventory = CreativeInventory::getInstance();
-			$creativeGroup = $creativeInfo->createGroup($prototype->asItem());
+			$creativeGroup = $this->creativeGroups->resolve($creativeInfo, $prototype->asItem());
 		}
 
 		$runtimeRegistry->register($prototype);
@@ -153,7 +153,7 @@ final class BlockRegistry{
 		$parser->registerBlock($identifier, static fn(string $input) : Block => clone $prototype);
 		$dynamicContent->registerCustomBlock($networkStates, $paletteEntry);
 		if($creativeInfo !== null){
-			$creativeInventory->add($prototype->asItem(), $creativeInfo->category, $creativeGroup);
+			$this->creativeGroups->add($creativeInfo, $prototype->asItem(), $creativeGroup);
 		}
 		$this->prototypes[$identifier] = clone $prototype;
 

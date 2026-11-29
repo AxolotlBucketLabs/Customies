@@ -183,9 +183,117 @@ function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistr
 	return $items->register("consumer_b:reward_tool", static fn(int $typeId) => new IntegrationRewardItem($typeId));
 }
 
-$items = new AxolotlBucketLabs\Customies\registry\ItemRegistry();
+$creativeGroups = new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry();
+$items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups);
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
+$sharedCreativeGroupName = "customies:integration_shared_group";
+$nativeSharedCreativeGroup = new pocketmine\inventory\CreativeGroup(
+	$sharedCreativeGroupName,
+	pocketmine\item\VanillaItems::STICK()
+);
+pocketmine\inventory\CreativeInventory::getInstance()->add(
+	pocketmine\item\VanillaItems::STICK(),
+	pocketmine\inventory\CreativeCategory::ITEMS,
+	$nativeSharedCreativeGroup
+);
+$sharedCreativeInfo = new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+	pocketmine\inventory\CreativeCategory::ITEMS,
+	$sharedCreativeGroupName
+);
+$items->register(
+	"consumer_a:shared_group_item",
+	static fn(int $typeId) => new IntegrationFoodItem($typeId),
+	creativeInfo: $sharedCreativeInfo
+);
+$items->register(
+	"consumer_b:shared_group_item",
+	static fn(int $typeId) => new IntegrationRewardItem($typeId),
+	creativeInfo: $sharedCreativeInfo
+);
+$conflictingCreativeIconRejected = false;
+try{
+	$items->register(
+		"consumer_b:shared_group_conflicting_icon",
+		static fn(int $typeId) => new IntegrationFoodItem($typeId),
+		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+			pocketmine\inventory\CreativeCategory::ITEMS,
+			$sharedCreativeGroupName,
+			pocketmine\item\VanillaItems::DIAMOND()
+		)
+	);
+}catch(InvalidArgumentException){
+	$conflictingCreativeIconRejected = true;
+}
+integrationAssert($conflictingCreativeIconRejected, "Registrations must reject a conflicting icon for an existing creative group");
+integrationAssert($items->tryGet("consumer_b:shared_group_conflicting_icon") === null, "Rejected creative group registrations must not leave an item registered");
+$ambiguousCreativeGroupName = "customies:integration_ambiguous_group";
+pocketmine\inventory\CreativeInventory::getInstance()->add(
+	pocketmine\item\VanillaItems::STICK(),
+	pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+	new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::STICK())
+);
+pocketmine\inventory\CreativeInventory::getInstance()->add(
+	pocketmine\item\VanillaItems::DIAMOND(),
+	pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+	new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::DIAMOND())
+);
+$ambiguousCreativeGroupRejected = false;
+try{
+	$items->register(
+		"consumer_b:ambiguous_group",
+		static fn(int $typeId) => new IntegrationFoodItem($typeId),
+		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+			pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+			$ambiguousCreativeGroupName
+		)
+	);
+}catch(InvalidArgumentException){
+	$ambiguousCreativeGroupRejected = true;
+}
+integrationAssert($ambiguousCreativeGroupRejected, "Registrations must reject ambiguous pre-existing creative groups");
+integrationAssert($items->tryGet("consumer_b:ambiguous_group") === null, "Rejected ambiguous creative groups must not leave an item registered");
+$items->register(
+	"consumer_b:shared_group_other_category",
+	static fn(int $typeId) => new IntegrationFoodItem($typeId),
+	creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+		pocketmine\inventory\CreativeCategory::NATURE,
+		$sharedCreativeGroupName
+	)
+);
+$nativeTranslatedCreativeGroup = null;
+$nativeTranslatedCreativeCategory = null;
+foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
+	$group = $creativeEntry->getGroup();
+	if($group?->getName() instanceof pocketmine\lang\Translatable && $group->getName()->getParameters() === []){
+		$nativeTranslatedCreativeGroup = $group;
+		$nativeTranslatedCreativeCategory = $creativeEntry->getCategory();
+		break;
+	}
+}
+if($nativeTranslatedCreativeGroup === null || $nativeTranslatedCreativeCategory === null){
+	throw new RuntimeException("Axolotl-MP must provide a native translated creative group for this integration test");
+}
+$nativeTranslatedCreativeGroupName = $nativeTranslatedCreativeGroup->getName();
+if(!$nativeTranslatedCreativeGroupName instanceof pocketmine\lang\Translatable){
+	throw new RuntimeException("Expected the selected native creative group to have a translated name");
+}
+$translatedGroupItemId = $items->register(
+	"consumer_b:translated_group_item",
+	static fn(int $typeId) => new IntegrationFoodItem($typeId),
+	creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+		$nativeTranslatedCreativeCategory,
+		$nativeTranslatedCreativeGroupName->getText()
+	)
+);
+$translatedGroupWasReused = false;
+foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
+	if($creativeEntry->getItem()->getTypeId() === $translatedGroupItemId){
+		$translatedGroupWasReused = $creativeEntry->getGroup() === $nativeTranslatedCreativeGroup;
+		break;
+	}
+}
+integrationAssert($translatedGroupWasReused, "Registrations must reuse native creative groups identified by translation keys");
 $wrongDeserializerClassRejected = false;
 try{
 	$items->register(
@@ -305,7 +413,7 @@ integrationAssert($restoredVariant instanceof IntegrationVariantItem && $restore
 integrationAssert($variantId > 0 && $foodId !== $rewardId, "Separate consumers must receive unique server item type IDs");
 integrationAssert($snapshotId > 0 && $snapshotId !== $foodId && $snapshotId !== $rewardId, "Snapshot items must receive independent server item type IDs");
 
-$blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry();
+$blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry($creativeGroups);
 $tooManyStatesIdentifier = "consumer_b:too_many_states";
 $tooManyStatesSerializerCalls = 0;
 $tooManyStatesRejected = false;
@@ -337,6 +445,32 @@ $blockId = $blocks->register(
 	static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
 	pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
 );
+$blocks->register(
+	"consumer_b:shared_group_block",
+	static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_b:shared_group_block", []),
+	static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+	pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+	creativeInfo: $sharedCreativeInfo
+);
+$sharedCreativeGroups = [];
+foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
+	if($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::ITEMS && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName){
+		$sharedCreativeGroups[] = $creativeEntry->getGroup();
+	}
+}
+integrationAssert(count($sharedCreativeGroups) === 4, "Custom item and block registrations must retain the existing creative group");
+foreach($sharedCreativeGroups as $creativeGroup){
+	integrationAssert($creativeGroup === $nativeSharedCreativeGroup, "Custom item and block registrations with the same category and group name must reuse one CreativeGroup object");
+}
+$otherCategoryCreativeGroup = null;
+foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
+	if($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::NATURE && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName){
+		$otherCategoryCreativeGroup = $creativeEntry->getGroup();
+		break;
+	}
+}
+integrationAssert($otherCategoryCreativeGroup !== null && $otherCategoryCreativeGroup !== $nativeSharedCreativeGroup, "Creative group identity must be scoped to its category");
 $block = $blocks->get("consumer_a:storage_block");
 $blockStateData = pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($block->getStateId());
 integrationAssert($blockStateData->getName() === "consumer_a:storage_block", "Custom block state must serialize with its stable identifier");
@@ -594,4 +728,4 @@ $decodedBlockItem = pocketmine\network\mcpe\convert\TypeConverter::getInstance()
 );
 integrationAssert($decodedBlockItem instanceof pocketmine\item\ItemBlock && $decodedBlockItem->getBlock()->getTypeId() === $blockId, "Custom block item must round trip through network item translation");
 
-echo "PASS: multiple consumers, item versions, lookup, persistence, block state and item translation, entity and palette registration", PHP_EOL;
+echo "PASS: multiple consumers, creative groups, item versions, lookup, persistence, block state and item translation, entity and palette registration", PHP_EOL;

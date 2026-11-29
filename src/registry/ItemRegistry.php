@@ -9,7 +9,6 @@ use AxolotlBucketLabs\Customies\Identifier;
 use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\item\Durable;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
-use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\Item;
 use pocketmine\item\ItemBlock;
 use pocketmine\item\ItemTypeIds;
@@ -27,6 +26,8 @@ final class ItemRegistry{
 
 	/** @var array<string, Item> */
 	private array $prototypes = [];
+
+	public function __construct(private CreativeGroupRegistry $creativeGroups){}
 
 	/**
 	 * @param \Closure(int) : Item $factory
@@ -89,8 +90,7 @@ final class ItemRegistry{
 			throw new \InvalidArgumentException("An item parser entry is already registered for $identifier");
 		}
 		if($creativeInfo !== null){
-			$creativeInventory = CreativeInventory::getInstance();
-			$creativeGroup = $creativeInfo->createGroup($prototype);
+			$creativeGroup = $this->creativeGroups->resolve($creativeInfo, $prototype);
 		}
 
 		$itemSerializer->map($prototype, static function(Item $item) use ($identifier, $serializeData) : SavedItemData{
@@ -110,7 +110,7 @@ final class ItemRegistry{
 		$parser->register($identifier, static fn(string $input) : Item => clone $prototype);
 		$typeConverter->registerCustomItemType($entry);
 		if($creativeInfo !== null){
-			$creativeInventory->add($prototype, $creativeInfo->category, $creativeGroup);
+			$this->creativeGroups->add($creativeInfo, $prototype, $creativeGroup);
 		}
 		$this->prototypes[$identifier] = clone $prototype;
 
