@@ -9,6 +9,7 @@
 `register(string $identifier, Closure $factory, ?Closure $componentDataFactory = null, ?CreativeInventoryInfo $creativeInfo = null, ?Closure $serializeData = null, ?Closure $deserializeData = null) : int` registers the identifier and returns the allocated type ID.
 
 - The item factory accepts the assigned integer ID and returns an `Item` with that exact ID.
+- Customies clones the factory result before retaining it. Custom item classes with mutable object properties should implement `__clone()` to isolate those values too.
 - The optional component factory accepts the ID and a clone of the default item, then returns a `CompoundTag` with `name`, `id`, and `components`.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.
@@ -19,6 +20,7 @@
 `register()` takes the identifier, block factory, block state serializer, block state deserializer, palette data, optional client state order, and optional creative information. The returned integer is the server block type ID.
 
 - The factory accepts the assigned ID and returns a default block state.
+- Customies clones the factory result before registering it. Custom block classes with mutable object properties should implement `__clone()` to isolate those values too.
 - The serializer maps each generated server state to `BlockStateData` with the registered identifier.
 - The deserializer accepts the assigned ID and a `BlockStateReader`.
 - Palette data must contain a components compound. Palette properties must match the complete generated state space.

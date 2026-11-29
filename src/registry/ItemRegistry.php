@@ -52,7 +52,7 @@ final class ItemRegistry{
 		}
 
 		$typeId = ItemTypeIds::newId();
-		$prototype = self::assertItem($factory($typeId), $typeId, null, "Item factory must return an Item using the assigned type ID");
+		$prototype = clone self::assertItem($factory($typeId), $typeId, null, "Item factory must return an Item using the assigned type ID");
 		$prototypeClass = get_class($prototype);
 		if($serializeData !== null && $deserializeData !== null){
 			$defaultData = self::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");

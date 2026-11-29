@@ -39,6 +39,30 @@ final class IntegrationMultiStateBlock extends pocketmine\block\Block{
 	}
 }
 
+final class IntegrationSingleStateBlock extends pocketmine\block\Block{
+	public function __construct(pocketmine\block\BlockIdentifier $identifier){
+		parent::__construct($identifier, "Integration Single State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+	}
+}
+
+final class IntegrationItemStateBlock extends pocketmine\block\Block{
+	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $charged = false){
+		parent::__construct($identifier, "Integration Item State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+	}
+
+	public function describeBlockItemState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
+		$writer->bool($this->charged);
+	}
+
+	public function isCharged() : bool{
+		return $this->charged;
+	}
+
+	public function setCharged(bool $charged) : void{
+		$this->charged = $charged;
+	}
+}
+
 final class IntegrationPartialCombinationBlock extends pocketmine\block\Block{
 	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false, private bool $powered = false){
 		parent::__construct($identifier, "Integration Partial Combination Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
@@ -187,6 +211,22 @@ $creativeGroups = new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry
 $items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups);
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
+/** @var list<IntegrationVariantItem> $retainedItemPrototypes */
+$retainedItemPrototypes = [];
+$isolatedItemIdentifier = "consumer_b:isolated_factory_item";
+$items->register(
+	$isolatedItemIdentifier,
+	static function(int $typeId) use (&$retainedItemPrototypes) : IntegrationVariantItem{
+		$item = new IntegrationVariantItem($typeId, 7);
+		$retainedItemPrototypes[] = $item;
+		return $item;
+	}
+);
+$retainedItemPrototype = $retainedItemPrototypes[0] ?? throw new LogicException("Item factory did not retain its prototype");
+$retainedItemPrototype->variant = 99;
+$parsedIsolatedItem = pocketmine\item\StringToItemParser::getInstance()->parse($isolatedItemIdentifier);
+integrationAssert($parsedIsolatedItem instanceof IntegrationVariantItem && $parsedIsolatedItem->variant === 7, "Item parser prototypes must be isolated from references retained by consumer factories");
+integrationAssert($items->get($isolatedItemIdentifier) instanceof IntegrationVariantItem && $items->get($isolatedItemIdentifier)->variant === 7, "Item registry prototypes must retain their registration-time state");
 $sharedCreativeGroupName = "customies:integration_shared_group";
 $nativeSharedCreativeGroup = new pocketmine\inventory\CreativeGroup(
 	$sharedCreativeGroupName,
@@ -479,6 +519,43 @@ integrationAssert(pocketmine\block\RuntimeBlockStateRegistry::getInstance()->fro
 $blockItem = pocketmine\item\StringToItemParser::getInstance()->parse("consumer_a:storage_block");
 integrationAssert($blockItem instanceof pocketmine\item\ItemBlock, "Block item identifier must parse through the shared item parser");
 
+$retainedItemStateBlocks = [];
+$itemStateBlockIdentifier = "consumer_b:item_stateful_block";
+$blocks->register(
+	$itemStateBlockIdentifier,
+	static function(int $typeId) use (&$retainedItemStateBlocks) : IntegrationItemStateBlock{
+		$block = new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+		$retainedItemStateBlocks[] = $block;
+		return $block;
+	},
+	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
+		$itemStateBlockIdentifier,
+		["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationItemStateBlock && $block->isCharged() ? 1 : 0)]
+	),
+	static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
+		return new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:charged"));
+	},
+	pocketmine\nbt\tag\CompoundTag::create()
+		->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+		->setTag("properties", new pocketmine\nbt\tag\ListTag([
+			pocketmine\nbt\tag\CompoundTag::create()
+				->setString("name", "consumer_b:charged")
+				->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]))
+		])),
+	clientStateOrder: [
+		pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(0)]),
+		pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(1)])
+	]
+);
+$retainedItemStatePrototype = $retainedItemStateBlocks[0] ?? throw new LogicException("Item state block factory did not retain its prototype");
+$retainedItemStatePrototype->setCharged(true);
+$parsedItemStateBlock = pocketmine\item\StringToItemParser::getInstance()->parse($itemStateBlockIdentifier);
+$parsedItemState = $parsedItemStateBlock instanceof pocketmine\item\ItemBlock ? $parsedItemStateBlock->getBlock() : null;
+integrationAssert(
+	$parsedItemState instanceof IntegrationItemStateBlock && !$parsedItemState->isCharged(),
+	"Block item parser prototypes must be isolated from references retained by consumer factories"
+);
+
 $multiStateIdentifier = "consumer_b:stateful_block";
 $multiStateProperties = new pocketmine\nbt\tag\ListTag([
 	pocketmine\nbt\tag\CompoundTag::create()
@@ -520,6 +597,29 @@ $registerMultiStateBlock = static function(string $identifier, pocketmine\nbt\ta
 		]
 	);
 };
+
+$registerSingleStateBlockWithValue = static function(string $identifier, pocketmine\nbt\tag\Tag $stateValue) use ($blocks) : void{
+	$propertyName = "consumer_b:value";
+	$blocks->register(
+		$identifier,
+		static fn(int $typeId) => new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, [$propertyName => $stateValue]),
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($propertyName) : pocketmine\block\Block{
+			$reader->ignored($propertyName);
+			return new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+		},
+		pocketmine\nbt\tag\CompoundTag::create()
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+			->setTag("properties", new pocketmine\nbt\tag\ListTag([
+				pocketmine\nbt\tag\CompoundTag::create()
+					->setString("name", $propertyName)
+					->setTag("enum", new pocketmine\nbt\tag\ListTag([$stateValue]))
+			]))
+	);
+};
+
+$registerSingleStateBlockWithValue("consumer_b:integer_state_value", new pocketmine\nbt\tag\IntTag(42));
+$registerSingleStateBlockWithValue("consumer_b:string_state_value", new pocketmine\nbt\tag\StringTag("north"));
 
 $missingPalettePropertyRejected = false;
 try{
@@ -619,6 +719,22 @@ try{
 	$unsupportedPaletteEnumValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
 }
 integrationAssert($unsupportedPaletteEnumValueRejected, "Custom block palette enums must use Bedrock-supported state value types");
+
+foreach([
+	"short" => new pocketmine\nbt\tag\ShortTag(1),
+	"byte_out_of_range" => new pocketmine\nbt\tag\ByteTag(2),
+	"long" => new pocketmine\nbt\tag\LongTag(1),
+	"float" => new pocketmine\nbt\tag\FloatTag(1.0),
+	"double" => new pocketmine\nbt\tag\DoubleTag(1.0)
+] as $case => $stateValue){
+	$unsupportedStateValueRejected = false;
+	try{
+		$registerSingleStateBlockWithValue("consumer_b:unsupported_state_$case", $stateValue);
+	}catch(InvalidArgumentException $exception){
+		$unsupportedStateValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
+	}
+	integrationAssert($unsupportedStateValueRejected, "Block palette state values of type $case must be rejected by Bedrock schema validation");
+}
 
 $invalidDefaultRejected = false;
 try{

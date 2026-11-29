@@ -2,6 +2,8 @@
 
 `ItemRegistry::register()` assigns a server item type ID, registers a prototype, connects parser and saved-data handlers, and optionally sends component data to Bedrock. The prototype factory must return an `Item` with the assigned ID and a stable class.
 
+Customies clones the factory result before using it as the internal prototype. If a custom item stores mutable object properties, implement `__clone()` to copy those properties when item instances are cloned.
+
 ## Component-based and legacy entries
 
 Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Data-driven items cause Axolotl-MP to enable the data-driven item experiment at startup.

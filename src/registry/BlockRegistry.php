@@ -21,12 +21,8 @@ use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\LongTag;
-use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
@@ -58,7 +54,7 @@ final class BlockRegistry{
 		$dynamicContent = DynamicContentRegistry::getInstance();
 		$dynamicContent->assertRegistrationOpen();
 		$blockTypeId = BlockTypeIds::newId();
-		$prototype = self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
+		$prototype = clone self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
 
 		$runtimeRegistry = RuntimeBlockStateRegistry::getInstance();
 		if($runtimeRegistry->hasTypeId($blockTypeId)){
@@ -286,12 +282,8 @@ final class BlockRegistry{
 	}
 
 	private function isBedrockBlockStateValue(Tag $value) : bool{
-		return $value instanceof ByteTag ||
-			$value instanceof ShortTag ||
+		return ($value instanceof ByteTag && ($value->getValue() === 0 || $value->getValue() === 1)) ||
 			$value instanceof IntTag ||
-			$value instanceof LongTag ||
-			$value instanceof FloatTag ||
-			$value instanceof DoubleTag ||
 			$value instanceof StringTag;
 	}
 
