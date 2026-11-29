@@ -2,6 +2,14 @@
 
 Customies registers custom Bedrock blocks, items, and entity identifiers for Axolotl-MP. It uses the server's dynamic content registry API so block states, item IDs, palettes, and entity identifiers share one validated registration path.
 
+## Documentation and examples
+
+- Start with the [documentation index](docs/index.md) for installation, tutorials, API reference, protocol boundaries, and troubleshooting.
+- Follow the [quick-start tutorial](docs/tutorials/quick-start.md) to register a custom item.
+- Build the [QuickStart plugin](examples/plugins/QuickStart/README.md) or the multi-feature [Showcase plugin](examples/plugins/Showcase/README.md).
+- Install the complete [example resource pack](examples/packs/CustomiesExamples_RP/README.md) for matching client assets.
+- Review [supported capabilities and evidence](docs/reference/capabilities.md) before relying on a feature in a release.
+
 Customies is a plugin that exposes a registration API to other plugins. It does not generate resource packs. Clients need a resource pack that defines the custom blocks, item components, and entity assets used by your plugins.
 
 For the protocol and runtime boundaries behind these APIs, see [Bedrock custom content](docs/bedrock-content-model.md).
@@ -130,7 +138,7 @@ $customies->getEntities()->register(
 
 ## Integration test
 
-The integration test boots the matching Axolotl-MP classes and checks cross-consumer item lookup, protocol item versions, item serialization, single and multi-state blocks, rejection of a block factory whose initial state is not registered, block network mapping, and entity registry packets. Set `AXOLOTL_POCKETMINE_ROOT` to the exact Axolotl-MP checkout you want to test, with its production Composer dependencies installed, then run:
+The integration test boots the matching Axolotl-MP classes and checks cross-consumer item lookup, protocol item versions, item serialization, single and multi-state blocks, rejection of invalid registrations, block network mapping, entity registry packets, example item classes, and custom recipe packet encoding and decoding. Set `AXOLOTL_POCKETMINE_ROOT` to the exact Axolotl-MP checkout you want to test, with its production Composer dependencies installed, then run:
 
 ```powershell
 $env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
@@ -139,15 +147,17 @@ php tests/integration.php
 
 ## Local development checks
 
-Use PHP 8.4 or 8.5, Composer 2, and the Axolotl-PM PHP extensions `dom`, `json`, `mbstring`, `phar`, `tokenizer`, `xmlwriter`, `yaml`, and `zip`. Install the locked development dependencies with `composer install`.
+Use PHP 8.4 or 8.5, Composer 2, and the PHP extensions `dom`, `hash`, `json`, `mbstring`, `phar`, `tokenizer`, `xmlwriter`, `yaml`, `zip`, and `zlib`. Install the locked development dependencies with `composer install`.
 
-`composer check` validates the Composer manifest and lock, lints project PHP and PHP examples in this README, runs PHPStan at `level: max`, runs PHPUnit, and executes the Axolotl-MP integration and regression checks. PHPStan analyzes `src/`, `tests/`, and `tools/`. The analysis bootstrap requires `AXOLOTL_POCKETMINE_ROOT` to point to the selected server checkout.
+`composer check` validates the Composer manifest and lock, lints first-party PHP and PHP snippets in Markdown, checks example metadata and resources, runs the texture source consistency check, runs PHPStan at `level: max`, runs PHPUnit, and executes Axolotl-MP integration checks. PHPStan analyzes `src/`, `tests/`, `tools/`, and plugin examples. The analysis bootstrap requires `AXOLOTL_POCKETMINE_ROOT` to point to the selected server checkout.
 
 ```powershell
 $env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
 composer install --working-dir="$env:AXOLOTL_POCKETMINE_ROOT" --no-dev --no-scripts --no-plugins
 composer install
 composer check
+composer run build:examples
+composer run test:resource-pack
 ```
 
 The Composer platform is pinned to PHP 8.4.0 so dependency resolution cannot introduce a PHP 8.5-only package. `composer check-platform-reqs` verifies the actual PHP runtime and extensions. Run `composer check` once with each supported PHP executable to reproduce the CI matrix.
@@ -168,9 +178,11 @@ composer run test:phar
 
 The inspect command validates the PHAR signature, manifest, main entry, and hash without executing plugin code. The PHAR smoke check loads the artifact through Axolotl-MP's `PharPluginLoader`, verifies its `STARTUP` metadata, loads the main class, and initializes all three shared registries.
 
+The [QuickStart](examples/plugins/QuickStart/README.md) and [Showcase](examples/plugins/Showcase/README.md) pages include the standalone DevTools commands for their consumer PHARs. The pack smoke test asks Axolotl-MP's zipped pack loader to parse the manifest and verify the complete archive bytes and transfer hash. It does not verify client visuals.
+
 ## Continuous integration
 
-GitHub Actions runs the same required checks on PHP 8.4 and PHP 8.5. It validates Composer and platform requirements, lints PHP and README examples, runs maximum-level PHPStan, executes PHPUnit and Axolotl-MP integration checks, builds with DevTools, inspects and loads the PHAR, then uploads the PHAR with build metadata. Action references and Composer packages are locked. Dependabot proposes weekly updates for both ecosystems.
+GitHub Actions runs the required checks on PHP 8.4 and PHP 8.5. It validates Composer and platform requirements, lints PHP, Markdown and examples, runs maximum-level PHPStan, executes PHPUnit and Axolotl-MP integration checks, builds the core and consumer plugins with DevTools, packages and validates the example resource pack with Axolotl-MP's loader, inspects and loads the PHARs, then uploads the artifacts with build metadata. Action references and Composer packages are locked. Dependabot proposes weekly updates for both ecosystems.
 
 Set the repository Actions variable `AXOLOTL_PM_ANALYSIS_REF` to a public, full 40-character Axolotl-MP commit SHA containing the native dynamic content registry API. A manual workflow run can provide the same SHA as `axolotl_ref`. The workflow fails if this required dependency is missing or is not an exact commit SHA. It does not silently skip server-aware checks. This project does not publish or modify the Axolotl-MP repository.
 

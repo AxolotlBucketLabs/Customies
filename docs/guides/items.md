@@ -1,0 +1,35 @@
+# Custom items
+
+`ItemRegistry::register()` assigns a server item type ID, registers a prototype, connects parser and saved-data handlers, and optionally sends component data to Bedrock. The prototype factory must return an `Item` with the assigned ID and a stable class.
+
+## Component-based and legacy entries
+
+Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Data-driven items cause Axolotl-MP to enable the data-driven item experiment at startup.
+
+Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. The current reference example uses `minecraft:icon`, but client interpretation of this exact network payload must be tested against the clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
+
+```php
+$items->register(
+	"example:topaz",
+	static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Topaz"),
+	static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
+		->setTag("components", CompoundTag::create()
+			->setTag("minecraft:icon", CompoundTag::create()->setString("texture", "example:topaz")))
+		->setInt("id", $typeId)
+		->setString("name", "example:topaz")
+);
+```
+
+Use native Axolotl item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client item component does not implement a server effect. For example, a cooldown component alone does not enforce a server cooldown, and a food component alone does not update hunger on the server.
+
+## Lookup and identity
+
+`get($identifier, $amount)` throws for an unknown name. `tryGet()` returns `null`. Both return a fresh clone, and the amount must be positive. Keep identifiers stable because item saves are keyed by them.
+
+Item identifiers must be lowercase namespaced identifiers. Let Axolotl-MP allocate the numeric type ID. Do not reserve or hard-code one.
+
+## Creative inventory
+
+Pass `CreativeInventoryInfo` to register the item in the server creative inventory. Reuse an existing category and group identity when you want multiple plugins' content together. The client may also require matching client component or localization data. See [creative groups and recipes](creative-and-crafting.md).
+
+For a complete example, see [QuickStart](../../examples/plugins/QuickStart/README.md) and the [showcase items](../../examples/plugins/Showcase/README.md).

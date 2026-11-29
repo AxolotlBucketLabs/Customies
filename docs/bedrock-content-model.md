@@ -66,7 +66,7 @@ Block permutation discovery in Axolotl-MP enumerates valid state combinations fr
 
 ## Validation performed
 
-The local development checks passed on PHP 8.4.27 and PHP 8.5.13 after the current registry changes. They include Composer validation, PHP and README example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. The integration suite encodes and decodes `ItemRegistryPacket` and verifies that component NBT remains the registration-time snapshot. It also verifies rejection at the runtime state limit.
+The local development checks passed on PHP 8.4.27 and PHP 8.5.13 after the current registry changes. They include Composer validation, PHP and Markdown example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. The integration suite encodes and decodes `ItemRegistryPacket` and verifies that component NBT remains the registration-time snapshot. It also encodes and decodes `CraftingDataPacket` with a custom recipe output, checks startup registry contents, and verifies rejection at the runtime state limit.
 
 A local DevTools PHAR was built, inspected, and loaded through Axolotl-MP's `PharPluginLoader`. A temporary probe plugin registered `probe:protocol_token` during startup. A Bedrock 1.26.65 client connected to the Axolotl-MP 1.26.60 server, and the item appeared in creative search by identifier. Its icon appeared blank without a resource pack. This confirms startup registry delivery and creative-list visibility for that probe, but does not prove the icon component shape, item use behavior, or pack integration.
 

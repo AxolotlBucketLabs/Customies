@@ -5,6 +5,7 @@ parameters:
 		- src
 		- tests
 		- tools
+		- examples/plugins
 	tmpDir: .phpstan-cache
 	bootstrapFiles:
 		- tools/axolotl-bootstrap.php

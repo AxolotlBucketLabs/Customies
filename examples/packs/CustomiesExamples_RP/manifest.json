@@ -1,0 +1,17 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "Customies Examples",
+		"description": "Client textures and entity visuals for the Customies Axolotl-MP examples.",
+		"uuid": "feb4dee3-e156-460c-b0f3-fc5a24fb6805",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 26, 60]
+	},
+	"modules": [
+		{
+			"type": "resources",
+			"uuid": "7a1fdb0c-5d86-48d0-b83a-4d67dda62b0c",
+			"version": [1, 0, 0]
+		}
+	]
+}

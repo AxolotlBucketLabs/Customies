@@ -122,15 +122,61 @@ jobs:
           CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
         run: composer run test:phar
 
+      - name: Build QuickStart example plugin with DevTools
+        id: quickstart-build
+        uses: AxolotlBucketLabs/DevTools@c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
+        with:
+          project: examples/plugins/QuickStart
+          output: build/examples/QuickStart
+          type: plugin
+          prepare-dependencies: 'false'
+          phpstan: 'off'
+
+      - name: Build Showcase example plugin with DevTools
+        id: showcase-build
+        uses: AxolotlBucketLabs/DevTools@c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # v4.1.1
+        with:
+          project: examples/plugins/Showcase
+          output: build/examples/Showcase
+          type: plugin
+          prepare-dependencies: 'false'
+          phpstan: 'off'
+
+      - name: Package example resource pack
+        run: composer run build:examples
+
+      - name: Validate the resource pack with Axolotl-MP's loader
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          CUSTOMIES_RESOURCE_PACK: ${{ github.workspace }}/build/examples/CustomiesExamples.mcpack
+        run: composer run test:resource-pack
+
+      - name: Load example PHARs through Axolotl-MP's plugin loader
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
+          CUSTOMIES_QUICKSTART_PHAR: ${{ steps.quickstart-build.outputs.phar }}
+          CUSTOMIES_SHOWCASE_PHAR: ${{ steps.showcase-build.outputs.phar }}
+        run: php tools/phar-examples-smoke.php
+
       - name: Stage PHAR and build metadata
         env:
           CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
           CUSTOMIES_METADATA: ${{ steps.build.outputs.metadata }}
+          QUICKSTART_PHAR: ${{ steps.quickstart-build.outputs.phar }}
+          SHOWCASE_PHAR: ${{ steps.showcase-build.outputs.phar }}
         run: |
           set -euo pipefail
+          test -f "$CUSTOMIES_PHAR"
+          test -f "$CUSTOMIES_METADATA"
+          test -f "$QUICKSTART_PHAR"
+          test -f "$SHOWCASE_PHAR"
           mkdir -p "$RUNNER_TEMP/customies-artifact"
           cp "$CUSTOMIES_PHAR" "$RUNNER_TEMP/customies-artifact/Customies.phar"
           cp "$CUSTOMIES_METADATA" "$RUNNER_TEMP/customies-artifact/build-metadata.json"
+          cp "$QUICKSTART_PHAR" "$RUNNER_TEMP/customies-artifact/CustomiesQuickStart.phar"
+          cp "$SHOWCASE_PHAR" "$RUNNER_TEMP/customies-artifact/CustomiesShowcase.phar"
+          cp "build/examples/CustomiesExamples.mcpack" "$RUNNER_TEMP/customies-artifact/CustomiesExamples.mcpack"
         shell: bash
 
       - name: Upload validated PHAR artifact

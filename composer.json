@@ -7,6 +7,11 @@
 		"php": "^8.4"
 	},
 	"require-dev": {
+		"ext-hash": "*",
+		"ext-phar": "*",
+		"ext-yaml": "*",
+		"ext-zip": "*",
+		"ext-zlib": "*",
 		"phpstan/phpstan": "^2.3.7",
 		"phpunit/phpunit": "^11.5"
 	},
@@ -17,7 +22,9 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/"
+			"AxolotlBucketLabs\\Customies\\Tests\\": "tests/",
+			"AxolotlBucketLabs\\Customies\\Examples\\QuickStart\\": "examples/plugins/QuickStart/src/",
+			"AxolotlBucketLabs\\Customies\\Examples\\Showcase\\": "examples/plugins/Showcase/src/"
 		}
 	},
 	"config": {
@@ -30,14 +37,20 @@
 	},
 	"scripts": {
 		"check:composer": "@composer validate --strict",
+		"lint:markdown": "@php tools/lint-markdown.php",
+		"lint:examples": "@php tools/lint-examples.php",
 		"lint": [
 			"@php tools/lint.php",
-			"@php tools/lint-readme.php"
+			"@lint:markdown",
+			"@lint:examples",
+			"@php tools/generate-example-textures.php --check"
 		],
 		"analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
 		"test": "@php vendor/bin/phpunit --configuration=phpunit.xml.dist",
 		"test:integration": "@php tests/integration.php",
+		"test:resource-pack": "@php tools/resource-pack-smoke.php",
 		"test:phar": "@php tools/phar-smoke.php",
+		"build:examples": "@php tools/package-example-pack.php",
 		"check": [
 			"@check:composer",
 			"@lint",

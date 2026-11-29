@@ -1,0 +1,17 @@
+name: CustomiesShowcase
+main: AxolotlBucketLabs\Customies\Examples\Showcase\ShowcasePlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\Showcase
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Items, block states, recipes, and an entity registered through Customies.
+commands:
+  customies_showcase:
+    description: Gives showcase items or spawns the showcase guide.
+    usage: "/customies_showcase <items|guide>"
+    permission: customies-showcase.command
+permissions:
+  customies-showcase.command:
+    default: op
