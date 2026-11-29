@@ -8,6 +8,17 @@ A supplied group icon must match the existing group icon. For a new group, the f
 
 The server creative inventory data is not the same thing as client localization. Resource pack text can name custom items and entities. A custom group name may be a vanilla localization key or a key recognized by the client. Verify the final creative UI with the target client.
 
+```mermaid
+flowchart TB
+    Plugin["Consumer plugin"] -->|CreativeInventoryInfo| Customies["Customies registries"]
+    Customies --> Inventory["Axolotl-MP creative inventory"]
+    Inventory -->|creative entries| Client["Bedrock client"]
+    Plugin -->|register recipe| Manager["Axolotl-MP CraftingManager"]
+    Manager --> Cache["CraftingDataCache"]
+    Cache -->|CraftingDataPacket| Client
+    Pack["Resource pack localization"] --> Client
+```
+
 ## Recipes
 
 Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.

@@ -11,6 +11,16 @@ Customies registers custom Bedrock blocks, items, and entity identifiers for Axo
 
 Customies exposes a plugin API and does not generate client resource packs for consumers. Custom content that needs client visuals requires matching client resources.
 
+```mermaid
+flowchart LR
+    Consumer["Consumer plugin"] -->|registers content| Customies["Customies API"]
+    Customies -->|uses native APIs| Server["Axolotl-MP"]
+    Server -->|protocol data| Client["Bedrock client"]
+    Pack["Matching resource pack"] -->|textures and models| Client
+```
+
+The [architecture guide](docs/explanation/architecture.md) explains the server and client boundaries in more detail.
+
 ## Requirements
 
 - Axolotl-MP with the native dynamic content registry API.

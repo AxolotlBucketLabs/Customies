@@ -2,6 +2,13 @@
 
 Each plugin and resource pack focuses on one public Customies workflow. Install only the pair you want to study. The machine-readable list is in `catalog.json`.
 
+```mermaid
+flowchart LR
+    Plugin["Example plugin"] -->|registers server IDs and behavior| Server["Customies on Axolotl-MP"]
+    Pack["Matching resource pack"] -->|provides client visuals| Client["Bedrock client"]
+    Plugin -.->|identifiers must match| Pack
+```
+
 ## Plugins and packs
 
 - [CustomItems plugin](plugins/CustomItems/README.md) with [CustomItems_RP](packs/CustomItems_RP/README.md). Registers a data-driven item with a 16×16 icon.

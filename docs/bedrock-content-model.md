@@ -26,6 +26,28 @@ Content must be registered during plugin `STARTUP`, before Axolotl-MP closes `Dy
 
 For the reviewed protocol, Axolotl-MP sends `StartGamePacket`, then immediately sends `ItemRegistryPacket`, followed by actor identifiers and other world data. Mojang documents the item registry packet as immediately following Start Game for primary clients. Resource pack negotiation occurs earlier in login. Axolotl marks data-driven content with the `data_driven_items` experiment in the start-game settings.
 
+This sequence shows the resource pack exchange and the custom-content packets. It omits unrelated packets sent during login and pre-spawn.
+
+```mermaid
+sequenceDiagram
+    participant Client as Bedrock client
+    participant Packs as ResourcePacksPacketHandler
+    participant PreSpawn as PreSpawnPacketHandler
+    participant Dynamic as DynamicContentRegistry
+
+    Packs->>Client: ResourcePacksInfoPacket
+    Client->>Packs: SEND_PACKS and chunk requests
+    Packs-->>Client: Pack metadata and requested chunks
+    Client->>Packs: HAVE_ALL_PACKS
+    Packs->>Client: ResourcePackStackPacket
+    Client->>Packs: COMPLETED
+    Packs->>PreSpawn: Advance session after COMPLETED
+    PreSpawn->>Dynamic: closeRegistration()
+    PreSpawn->>Client: StartGamePacket with block palette and experiments
+    PreSpawn->>Client: ItemRegistryPacket
+    PreSpawn->>Client: AvailableActorIdentifiersPacket
+```
+
 The creative inventory is a separate server-to-client content list. Registering an item in `ItemRegistryPacket` does not by itself put it in creative inventory. `CreativeInventoryInfo` controls server creative listing, while item component data and client pack assets control the client's presentation and behavior.
 
 ## Items

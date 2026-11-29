@@ -10,6 +10,18 @@ Implement `generateStatePermutations()` so every valid server state is generated
 
 The palette `properties` list must declare exactly the same properties and values as the generated server states. Each Cartesian combination must exist once. When there is more than one state, pass `clientStateOrder` with every serialized state in the desired client metadata order. Customies validates uniqueness and order before it modifies the native registries.
 
+```mermaid
+flowchart TD
+    Factory["Default block factory"] --> Generate["Generate valid server states"]
+    Generate --> Serialize["Serialize each state"]
+    Serialize --> RoundTrip["Deserialize and verify state round trips"]
+    Generate --> ClientOrder["Map states to client metadata order"]
+    Palette["Palette properties and components"] --> Match["Check palette against generated states"]
+    RoundTrip --> Register["Validate and register native block data"]
+    ClientOrder --> Register
+    Match --> Register
+```
+
 Client state order is protocol metadata. It does not by itself make block materials change when a state changes. The BlockPermutations example exposes a server Boolean and matching palette enum, but keeps the same face textures for both states. It demonstrates state serialization and static per-face materials, not state-dependent rendering.
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.

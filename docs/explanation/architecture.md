@@ -1,21 +1,45 @@
 # Architecture and lifecycle
 
-Customies is a single Axolotl-MP `STARTUP` plugin. Consumer plugins depend on that instance and register their identifiers into shared item, block, and entity registries. The registries delegate protocol state to Axolotl-MP's native dynamic content registry and existing item, block, creative inventory, and entity factories.
+Customies is a single Axolotl-MP `STARTUP` plugin. Consumer plugins depend on that instance and register their identifiers into shared item, block, and entity registries. The registries delegate protocol state to Axolotl-MP's native item, block, creative inventory, and entity APIs.
 
-```text
-Consumer plugin onEnable()
-        |
-        v
-Customies shared registries
-  | items       | blocks       | entities
-  v             v              v
-Axolotl-MP item and block registries, EntityFactory, DynamicContentRegistry
-        |
-        v
-ItemRegistryPacket, StartGame block palette, AvailableActorIdentifiersPacket
+```mermaid
+flowchart TB
+    subgraph Server["Axolotl-MP server"]
+        Consumer["Consumer plugins"] -->|register during STARTUP| Customies["Customies shared API"]
+        Customies --> Items["ItemRegistry"]
+        Customies --> Blocks["BlockRegistry"]
+        Customies --> Entities["EntityRegistry"]
+        Items --> Native["Axolotl-MP native registries and factories"]
+        Blocks --> Native
+        Entities --> Native
+        PackManager["Resource pack manager"] --> Pack["Configured resource packs"]
+    end
+
+    subgraph Client["Bedrock client"]
+        Registries["Runtime item IDs, block palette, actor identifiers"]
+        Assets["Textures, geometry, localization, and rendering"]
+    end
+
+    Native -->|startup protocol data| Registries
+    Pack -->|resource pack transfer| Assets
+    Registries -.->|matching identifiers| Assets
 ```
 
 Customies does not keep a second protocol palette, patch server internals with reflection, or inject a virion copy into each consumer. That keeps all consumers on the same registration lifecycle and avoids duplicate registries.
+
+The protocol and resource pack paths are separate. A resource pack supplies client presentation. It does not register server behavior, runtime IDs, block states, or entity factories.
+
+## Registration window
+
+Axolotl-MP keeps dynamic content registration open until the first pre-spawn handshake. Consumer plugins must finish registration during `STARTUP`, before that transition.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> Open: Consumer registers during STARTUP
+    Open --> Closed: First pre-spawn setup
+    Closed --> Closed: Late registration throws LogicException
+```
 
 ## Startup order
 

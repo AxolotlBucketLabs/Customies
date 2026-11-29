@@ -19,11 +19,11 @@ Customies declares PHP `^8.4`, with PHP 8.4 and 8.5 as the intended runtimes. CI
 | Custom actor identifiers | Implemented at server/protocol layer | Integration confirms actor identifier packet contents. Custom client model and behavior pack AI are separate. |
 | Server creative inventory entries | Implemented | Group identity reuse and ambiguity checks have integration coverage. Client localization and layout need client verification. |
 | Server crafting recipes | Axolotl-MP capability | Integration builds and round-trips `CraftingDataPacket` with a custom item output. The client recipe UI is not covered by Customies. |
-| Custom item classes such as food and tools | Server-side | Use Axolotl-MP item subclasses. Client Add-On use animations or components are separate and unverified. |
-| Custom armor | Not demonstrated | Axolotl-MP item subclasses and client attachables must be evaluated together. This example set does not implement or verify custom armor visuals. |
-| Custom entity properties, animation logic, and AI | Unsupported by Customies | Implement server logic in the consumer and matching client resources separately. |
+| Custom item classes such as food and tools | Server-side | Examples use native Axolotl-MP item subclasses. Client Add-On use animations or components are separate and unverified. |
+| Custom armor | Server class and resource pack example | The example uses Axolotl-MP's `Armor` type and includes an attachable. Client armor rendering has not been verified. |
+| Custom entity properties and server AI | Unsupported by Customies | The consumer owns server entity behavior. Client entity animations can be supplied in a resource pack, but Customies does not implement entity property or AI systems. |
 | Behavior pack generation or loading | Unsupported | Customies does not build or distribute behavior packs. |
-| Resource pack generation | Unsupported by runtime | The repository includes a teaching pack and a build tool only for that pack. |
+| Resource pack generation | Example tooling only | The repository includes 13 standalone example packs and a packager for those examples. Customies does not generate arbitrary consumer packs at runtime. |
 
 ## Experimental and client verification
 

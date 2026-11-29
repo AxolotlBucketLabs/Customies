@@ -4,6 +4,44 @@
 
 `AxolotlBucketLabs\Customies\Customies` is the shared plugin entry point. Consumers declare a hard dependency on the plugin and retrieve it from the plugin manager after enable. It exposes `getItems()`, `getBlocks()`, and `getEntities()`.
 
+```mermaid
+classDiagram
+    class ConsumerPlugin
+    class Customies {
+        +getItems()
+        +getBlocks()
+        +getEntities()
+    }
+    class ItemRegistry {
+        +register()
+        +get()
+        +tryGet()
+    }
+    class BlockRegistry {
+        +register()
+        +get()
+        +tryGet()
+    }
+    class EntityRegistry {
+        +register()
+    }
+    class CreativeGroupRegistry
+    class AxolotlNativeAPIs
+
+    ConsumerPlugin ..> Customies : hard dependency
+    Customies *-- ItemRegistry
+    Customies *-- BlockRegistry
+    Customies *-- EntityRegistry
+    Customies *-- CreativeGroupRegistry
+    ItemRegistry --> CreativeGroupRegistry
+    BlockRegistry --> CreativeGroupRegistry
+    ItemRegistry --> AxolotlNativeAPIs
+    BlockRegistry --> AxolotlNativeAPIs
+    EntityRegistry --> AxolotlNativeAPIs
+```
+
+The native API boundary includes Axolotl-MP's item type converter and saved-data handlers, runtime block state and block item registries, `DynamicContentRegistry`, and `EntityFactory`. The diagram shows ownership and dependencies. It does not imply that Customies replaces those native registries.
+
 ## ItemRegistry
 
 `register(string $identifier, Closure $factory, ?Closure $componentDataFactory = null, ?CreativeInventoryInfo $creativeInfo = null, ?Closure $serializeData = null, ?Closure $deserializeData = null) : int` registers the identifier and returns the allocated type ID.

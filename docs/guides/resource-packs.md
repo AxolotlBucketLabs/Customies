@@ -8,6 +8,14 @@ Every example has its own resource pack when client assets are needed. The [exam
 
 Pack texture keys are aliases. The item's `minecraft:icon` component references an item atlas alias. The block palette's material instance references a terrain atlas alias. Custom entity identifiers in the client entity definition must match the server actor identifier.
 
+```mermaid
+flowchart TB
+    Plugin["Consumer PHP plugin"] -->|register identifiers and server behavior| Server["Customies and Axolotl-MP"]
+    Server -->|registry and world packets| Client["Bedrock client"]
+    Pack["Matching resource pack"] -->|textures, models, and localization| Client
+    Plugin -.->|identifiers must match| Pack
+```
+
 ## Install on Axolotl-MP
 
 1. Run `composer run build:examples` to create one `.mcpack` for each standalone example.

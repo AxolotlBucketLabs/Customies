@@ -22,6 +22,27 @@ $items->register(
 );
 ```
 
+The registration callbacks run synchronously before Axolotl-MP closes its content window. Axolotl-MP sends the resulting item entries later during the pre-spawn handshake.
+
+```mermaid
+sequenceDiagram
+    participant Consumer as Consumer plugin
+    participant Registry as Customies ItemRegistry
+    participant Native as Axolotl-MP item APIs
+    participant Client as Bedrock client
+
+    Consumer->>Registry: register(identifier, factory, componentDataFactory, creativeInfo)
+    Registry->>Consumer: factory(typeId)
+    Consumer-->>Registry: Item prototype
+    opt Data-driven item
+        Registry->>Consumer: componentDataFactory(typeId, prototype)
+        Consumer-->>Registry: name, id, and components NBT
+    end
+    Registry->>Native: validate entry and register native mappings
+    Registry-->>Consumer: assigned type ID
+    Native->>Client: ItemRegistryPacket during pre-spawn
+```
+
 Use native Axolotl item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client item component does not implement a server effect. For example, a cooldown component alone does not enforce a server cooldown, and a food component alone does not update hunger on the server.
 
 ## Lookup and identity
