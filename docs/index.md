@@ -23,4 +23,10 @@
 - [Upstream issue audit](upstream-customies-audit.md).
 - [Closed pull request review](historical-customies-closed-pr-review.md).
 
+## Maintenance
+
+- [Maintenance procedure and quality gates](maintenance/README.md).
+- [Upstream source registry](maintenance/upstream-sources.md).
+- [Maintenance review log](maintenance/review-log.md).
+
 Static validation, server loader checks, and real Bedrock client testing are separate evidence levels. Example client rendering has not been tested.

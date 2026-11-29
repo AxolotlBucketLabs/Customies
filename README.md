@@ -5,6 +5,7 @@ Customies registers custom Bedrock blocks, items, and entity identifiers for Axo
 ## Start here
 
 - Read the [documentation index](docs/index.md).
+- Maintainers should start with the [maintenance guide](docs/maintenance/README.md) and its [upstream source registry](docs/maintenance/upstream-sources.md).
 - Follow the [quick-start tutorial](docs/tutorials/quick-start.md).
 - Browse the [independent examples](examples/README.md).
 - Review [capability status](docs/reference/capabilities.md) before depending on a feature.
