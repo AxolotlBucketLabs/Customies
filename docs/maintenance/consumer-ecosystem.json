@@ -109,11 +109,20 @@
       "fork": "https://github.com/NhanAZ-Plugins/SpectreZone",
       "fork_created": true,
       "fork_branch": "customies-integration",
-      "license": "LGPL-3.0",
+      "license": "LGPL-3.0-or-later",
       "customies_use": ["items", "blocks", "dimension integration"],
       "priority": "P3",
-      "migration": "not_started",
-      "asset_review": "Review asset-level notices before editing or repackaging the resource pack."
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": [
+        "16e4b83e752cf8f623b534d330d66e3b84689b15"
+      ],
+      "verification": [
+        "PHP 8.4 and 8.5 syntax checks, PHPStan at maximum level, PHPUnit, resource-pack validation, Customies integration checks, and DevTools 4.1.3 PHAR builds passed.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin and verified its content registration and server-side behavior.",
+        "A BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, input, and disconnect. Packet capture checks passed."
+      ],
+      "limitations": "The test used offline protocol authentication and did not verify retail-client rendering. Hosted CI was not run. The tested Customies and Axolotl-MP source revisions are not publicly fetchable.",
+      "asset_review": "The resource pack was retained from the upstream repository, whose README identifies it as Apache-2.0 licensed."
     },
     {
       "upstream": "https://github.com/Endermanbugzjfc/NoBedrockBridging",
@@ -194,7 +203,7 @@
       "fork": "https://github.com/NhanAZ-Plugins/NetherReactor",
       "fork_created": true,
       "fork_branch": "customies-integration",
-      "license": "LGPL-3.0",
+      "license": "LGPL-3.0-or-later",
       "customies_use": ["block", "block permutations", "entity", "recipes", "resource pack", "persistence"],
       "priority": "P2",
       "migration": "locally_migrated_not_pushed",
@@ -264,8 +273,26 @@
       "license": "MIT",
       "customies_use": ["tools", "items", "recipes", "resource pack"],
       "priority": "P3",
-      "migration": "blocked_by_api4_and_legacy_dependencies",
-      "asset_review": "The resource pack includes sweep sound files. Confirm their source and redistribution terms before editing or repackaging."
+      "migration": "locally_migrated_not_pushed",
+      "local_commits": [
+        "bf748e21405346045139d1879fe99722101062af"
+      ],
+      "verification": [
+        "Composer validation, PHP 8.4.27 and PHP 8.5.13 syntax checks, PHPStan at maximum level, PHPUnit, resource-pack validation, and Customies consumer integration checks passed on both PHP versions.",
+        "DevTools 4.1.3 built the 34-file PHAR. Axolotl-MP loaded its metadata and plugin source through PharPluginLoader on PHP 8.4 and 8.5. SHA-256: 8f27cc3760e6e2482af537924c3c649e08c2b7631b49236aa911ad5950dfc8fa.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin on Axolotl-MP 5.51.3+dev and verified four registered sickles, three shaped recipes, resource-pack registration, attack damage, durability loss, and durability persistence after serialization."
+      ],
+      "third_party_dependencies": [
+        {
+          "package": "libCustomPack",
+          "version": "1.0.1",
+          "source_commit": "4a5eb7cdc659797239c8a633bb27207148b6e4a4",
+          "license": "LGPL-3.0-or-later",
+          "bundled_in_phar": true
+        }
+      ],
+      "limitations": "The migration is local and has not been pushed. The tested Customies and Axolotl-MP source revisions are not publicly fetchable, so clean hosted CI cannot resolve them. Hosted CI and retail-client rendering were not verified.",
+      "asset_review": "Textures, sweep particle, sound definitions, and audio are attributed to source commit c884751a48f855a1a85780725bd03ae8640d0ef5. The upstream MIT license was included in the pack and matches the repository license. Assets are unchanged."
     },
     {
       "upstream": "https://github.com/bobyD3V/BDCustomBackPacks",
