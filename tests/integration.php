@@ -184,6 +184,18 @@ $variantId = $items->register(
 	},
 	deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationVariantItem($typeId, $data->getMeta())
 );
+$sharedComponentPayload = pocketmine\nbt\tag\CompoundTag::create()
+	->setTag("components", pocketmine\nbt\tag\CompoundTag::create()->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()->setString("texture", "snapshot_icon")));
+$snapshotId = $items->register(
+	"consumer_b:snapshot",
+	static fn(int $typeId) => new IntegrationFoodItem($typeId),
+	static function(int $typeId, pocketmine\item\Item $item) use ($sharedComponentPayload) : pocketmine\nbt\tag\CompoundTag{
+		return $sharedComponentPayload
+			->setInt("id", $typeId)
+			->setString("name", "consumer_b:snapshot");
+	}
+);
+$sharedComponentPayload->getCompoundTag("components")?->getCompoundTag("minecraft:icon")?->setString("texture", "mutated_after_registration");
 
 $food = $items->get("consumer_a:food");
 $foodClone = $items->tryGet("consumer_a:food", 3);
@@ -213,6 +225,23 @@ foreach($entries as $entry){
 }
 integrationAssert($foodEntry !== null && $foodEntry->isComponentBased() && $foodEntry->getVersion() === 1, "Component items must use Bedrock's data driven item version");
 integrationAssert($rewardEntry !== null && !$rewardEntry->isComponentBased() && $rewardEntry->getVersion() === 0, "Items without components must use Bedrock's legacy item version");
+$itemPacketWriter = new pmmp\encoding\ByteBufferWriter();
+pocketmine\network\mcpe\protocol\ItemRegistryPacket::create($entries)->encode($itemPacketWriter);
+$decodedItemPacket = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();
+$decodedItemPacket->decode(new pmmp\encoding\ByteBufferReader($itemPacketWriter->getData()));
+$snapshotEntry = null;
+foreach($decodedItemPacket->getEntries() as $entry){
+	if($entry->getStringId() === "consumer_b:snapshot"){
+		$snapshotEntry = $entry;
+		break;
+	}
+}
+if($snapshotEntry === null){
+	throw new RuntimeException("ItemRegistryPacket did not contain the registered snapshot item");
+}
+$snapshotIcon = $snapshotEntry->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("minecraft:icon");
+integrationAssert($snapshotEntry->isComponentBased() && $snapshotEntry->getVersion() === 1, "ItemRegistryPacket must preserve the component item version");
+integrationAssert($snapshotIcon?->getString("texture") === "snapshot_icon", "ItemRegistryPacket component data must be a registration-time snapshot");
 $overflowEntry = new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 	"consumer_b:out_of_range",
 	0x8000,
@@ -249,6 +278,7 @@ $savedVariant = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer
 $restoredVariant = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType($savedVariant);
 integrationAssert($restoredVariant instanceof IntegrationVariantItem && $restoredVariant->variant === 7, "Custom item metadata must survive its serializer callbacks");
 integrationAssert($variantId > 0 && $foodId !== $rewardId, "Separate consumers must receive unique server item type IDs");
+integrationAssert($snapshotId > 0 && $snapshotId !== $foodId && $snapshotId !== $rewardId, "Snapshot items must receive independent server item type IDs");
 
 $blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry();
 $blockId = $blocks->register(
