@@ -288,6 +288,11 @@ final class BlockRegistry{
 	}
 
 	public function get(string $identifier) : Block{
-		return clone ($this->prototypes[$identifier] ?? throw new \InvalidArgumentException("Unknown custom block $identifier"));
+		return $this->tryGet($identifier) ?? throw new \InvalidArgumentException("Unknown custom block $identifier");
+	}
+
+	public function tryGet(string $identifier) : ?Block{
+		$prototype = $this->prototypes[$identifier] ?? null;
+		return $prototype !== null ? clone $prototype : null;
 	}
 }

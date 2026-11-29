@@ -512,6 +512,13 @@ foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() a
 }
 integrationAssert($otherCategoryCreativeGroup !== null && $otherCategoryCreativeGroup !== $nativeSharedCreativeGroup, "Creative group identity must be scoped to its category");
 $block = $blocks->get("consumer_a:storage_block");
+$optionalBlock = $blocks->tryGet("consumer_a:storage_block");
+$anotherOptionalBlock = $blocks->tryGet("consumer_a:storage_block");
+integrationAssert(
+	$optionalBlock instanceof pocketmine\block\Block && $optionalBlock !== $anotherOptionalBlock && $optionalBlock->getTypeId() === $blockId,
+	"Block registry optional lookup must return an independent registered block"
+);
+integrationAssert($blocks->tryGet("consumer_b:unknown_block") === null, "Block registry optional lookup must return null for an unknown identifier");
 $blockStateData = pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($block->getStateId());
 integrationAssert($blockStateData->getName() === "consumer_a:storage_block", "Custom block state must serialize with its stable identifier");
 $blockStateId = pocketmine\world\format\io\GlobalBlockStateHandlers::getDeserializer()->deserialize($blockStateData);
