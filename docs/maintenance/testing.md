@@ -41,7 +41,7 @@ composer run test:phar
 
 The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Use a supported Bedrock client to verify client-side behavior, and record the client build and observed result in [`review-log.md`](review-log.md).
 
-The consumer Golem scenario requires the official Axolotl-MP server PHAR, a Customies checkout, a plugin checkout for the test subject, and the consumer PHAR paths. Set `GOLEM_SUBJECT_ROOT`, `AXOLOTL_POCKETMINE_ROOT`, and `GOLEM_WITH_PLUGINS` before running it. Golem supports Linux and macOS. Run this scenario in Linux CI or WSL on Windows.
+The consumer Golem scenario needs a Customies checkout, a plugin checkout for the test subject, and consumer PHAR paths. Set `GOLEM_SUBJECT_ROOT`, `GOLEM_WITH_PLUGINS`, and `GOLEM_POCKETMINE=axolotl-pm/PocketMine-MP@5.51.2`. Golem downloads that official release. If `GOLEM_POCKETMINE` is unset, the runner uses `PocketMine-MP.phar` under `AXOLOTL_POCKETMINE_ROOT`. Golem supports Linux and macOS. Run this scenario in Linux CI or WSL on Windows.
 
 ## Test evidence
 

@@ -5,15 +5,20 @@ declare(strict_types=1);
 $projectRoot = dirname(__DIR__);
 $subjectRoot = getenv('GOLEM_SUBJECT_ROOT');
 $serverRoot = getenv('AXOLOTL_POCKETMINE_ROOT');
+$golemPocketMine = getenv('GOLEM_POCKETMINE');
 $extraPluginsJson = getenv('GOLEM_WITH_PLUGINS');
 
-if($subjectRoot === false || $subjectRoot === '' || $serverRoot === false || $serverRoot === '' || $extraPluginsJson === false || $extraPluginsJson === ''){
-	fwrite(STDERR, "Set GOLEM_SUBJECT_ROOT, AXOLOTL_POCKETMINE_ROOT, and GOLEM_WITH_PLUGINS to run the consumer ecosystem scenario.\n");
+if($subjectRoot === false || $subjectRoot === '' || $extraPluginsJson === false || $extraPluginsJson === ''){
+	fwrite(STDERR, "Set GOLEM_SUBJECT_ROOT and GOLEM_WITH_PLUGINS to run the consumer ecosystem scenario.\n");
 	exit(2);
 }
 
 $subject = realpath($subjectRoot);
-$serverPhar = realpath($serverRoot . DIRECTORY_SEPARATOR . 'PocketMine-MP.phar');
+$serverPhar = $serverRoot === false || trim($serverRoot) === '' ? false : realpath($serverRoot . DIRECTORY_SEPARATOR . 'PocketMine-MP.phar');
+$golemPocketMine = $golemPocketMine === false ? '' : trim($golemPocketMine);
+$serverArgument = $golemPocketMine !== ''
+	? '--pocketmine=' . $golemPocketMine
+	: ($serverPhar !== false ? '--phar=' . $serverPhar : null);
 $testDirectory = realpath($projectRoot . DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR . 'scenarios' . DIRECTORY_SEPARATOR . 'consumers');
 $golem = $projectRoot . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'achedon12' . DIRECTORY_SEPARATOR . 'golem' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'golem';
 
@@ -21,8 +26,8 @@ if($subject === false || !is_file($subject . DIRECTORY_SEPARATOR . 'plugin.yml')
 	fwrite(STDERR, "GOLEM_SUBJECT_ROOT must point to a plugin checkout.\n");
 	exit(2);
 }
-if($serverPhar === false){
-	fwrite(STDERR, "Build official Axolotl-MP before running the consumer ecosystem scenario.\n");
+if($serverArgument === null){
+	fwrite(STDERR, "Set GOLEM_POCKETMINE to an official Axolotl-MP release or provide an official server PHAR through AXOLOTL_POCKETMINE_ROOT.\n");
 	exit(2);
 }
 if($testDirectory === false || !is_file($golem)){
@@ -60,7 +65,7 @@ $command = [
 	$golem,
 	'--path=' . $subject,
 	'--tests=' . $testDirectory,
-	'--phar=' . $serverPhar,
+	$serverArgument,
 	'--with=' . implode(',', $resolvedPlugins),
 	'--timeout=600'
 ];

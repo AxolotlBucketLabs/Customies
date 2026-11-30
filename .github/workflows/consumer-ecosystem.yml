@@ -22,47 +22,47 @@ jobs:
         include:
           - name: AddFoodsMods
             repository: NhanAZ-Plugins/AddFoods
-            ref: d78e453c13c68c1179b76505657fd3eac2500ff6
+            ref: d9ce928c1962a32568b713e31212b4f02e297312
             pack: true
             virions: .consumers/empty-virions
           - name: CopperVanillaMods
             repository: NhanAZ-Plugins/CopperVanillaMods
-            ref: 7a532262c9fe7fd2b07804daa3bff15d82a768a8
+            ref: 37a0b766ace4d0734095e4a10ecbdd8465264808
             pack: true
             virions: .consumers/empty-virions
           - name: Lifesteal
             repository: NhanAZ-Plugins/Lifesteal
-            ref: 149557464094e509d40ed05f753235f2245bfa01
+            ref: 35a020fd49259f9ed26df07bdcab10dff8a8a3c2
             pack: true
             virions: .consumers/empty-virions
           - name: NetherReactor
             repository: NhanAZ-Plugins/NetherReactor
-            ref: 06e1d020f561a6ea5091cf5fc86ba340e729b086
+            ref: 2d5ae5c6b7c977868956139f3fd76d13e11930bb
             pack: false
             virions: .consumers/NetherReactor/virions
           - name: NoBedrockBridging
             repository: NhanAZ-Plugins/NoBedrockBridging
-            ref: 47fcebd8a8938bf5e5967f0b698599fea162b51b
+            ref: da66309a26293a27b4e7197a2a05eb2632e2029c
             pack: true
             virions: .consumers/NoBedrockBridging/build/virions
           - name: Oceanite
             repository: NhanAZ-Plugins/Oceanite
-            ref: ee727e4967cfaf100abadda6311aa3a1eaaec013
+            ref: 4d5bb95d408b3cf06ba3ee4feaecf036350886a4
             pack: true
             virions: .consumers/empty-virions
           - name: PrismGhostBlock
             repository: NhanAZ-Plugins/PrismGhostBlock
-            ref: 2de7d1f1b658ffbcc62f7a7e834a996da0d4e0a4
+            ref: e36d2fd06efc9410d034c29ad75eb901c8dbbc1f
             pack: false
             virions: .consumers/empty-virions
           - name: SimplySickles
             repository: NhanAZ-Plugins/SimplySickles
-            ref: 70750ece4904f2d1fe4db777b25d423ae21ceeba
+            ref: b425f484d29ed179173b3a3749252667464a7cb3
             pack: false
             virions: .consumers/SimplySickles/virions
           - name: SpectreZone
             repository: NhanAZ-Plugins/SpectreZone
-            ref: 3d033eceb10702b6528c6b6c47950c23c18c5f90
+            ref: aa4d52bfb957bbb242762a1507f186ca271e7d1c
             pack: false
             virions: .consumers/SpectreZone/virions
     steps:
@@ -132,12 +132,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out official Axolotl-MP stable
+      - name: Check out NetherReactor's optional MobPlugin dependency
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: axolotl-pm/PocketMine-MP
-          ref: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
-          path: .axolotl
+          repository: IvanCraft623/MobPlugin
+          ref: ca1fa96a41b815edce7b52f36c17e44b13d61409
+          path: .dependencies/MobPlugin
           persist-credentials: false
 
       - name: Set up Axolotl-PM PHP
@@ -147,16 +147,12 @@ jobs:
           pm-version-major: "5"
           install-path: ./.php-bin
 
-      - name: Install Customies and Axolotl-MP dependencies
+      - name: Install Customies test dependencies
         run: |
           set -euo pipefail
           composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
-          composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins --ignore-platform-req=ext-webrtc
           composer check-platform-reqs
         shell: bash
-
-      - name: Build official Axolotl-MP server PHAR
-        run: composer --working-dir=.axolotl run make-server
 
       - name: Download consumer PHARs
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.1
@@ -167,7 +163,7 @@ jobs:
 
       - name: Run combined registration, resource-pack, and packet scenario
         env:
-          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          GOLEM_POCKETMINE: axolotl-pm/PocketMine-MP@5.51.2
           GOLEM_SUBJECT_ROOT: ${{ github.workspace }}
         run: |
           set -euo pipefail
@@ -176,6 +172,7 @@ jobs:
             echo "::error::Expected 9 consumer PHARs, found ${#consumer_phars[@]}"
             exit 1
           fi
-          export GOLEM_WITH_PLUGINS="$(php -r 'echo json_encode(array_slice($argv, 1), JSON_THROW_ON_ERROR);' "${consumer_phars[@]}")"
+          golem_plugins=("${consumer_phars[@]}" "${{ github.workspace }}/.dependencies/MobPlugin")
+          export GOLEM_WITH_PLUGINS="$(php -r 'echo json_encode(array_slice($argv, 1), JSON_THROW_ON_ERROR);' "${golem_plugins[@]}")"
           composer run test:consumers
         shell: bash
