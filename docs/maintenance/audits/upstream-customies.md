@@ -1,5 +1,7 @@
 # Upstream Customies issue and pull request audit
 
+> Historical architecture note: this audit records conclusions made against an earlier implementation that required a native `DynamicContentRegistry`. That implementation was replaced with official Axolotl-MP integration at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Current compatibility evidence and adapter details are in the [maintenance review log](../review-log.md).
+
 This record captures a review of the public [CustomiesDevs/Customies issues](https://github.com/CustomiesDevs/Customies/issues) and [pull requests](https://github.com/CustomiesDevs/Customies/pulls) as they appeared on 2026-11-29. It treats upstream reports and patches as evidence to check against the current Customies implementation, Axolotl-MP source, and Bedrock references.
 
 ## Scope and method

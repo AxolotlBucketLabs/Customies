@@ -34,12 +34,29 @@ if(!class_exists($mainClass)){
 	throw new RuntimeException("The PHAR main class $mainClass could not be loaded by Axolotl-MP's class loader");
 }
 
-$plugin = (new ReflectionClass($mainClass))->newInstanceWithoutConstructor();
+$serverReflection = new ReflectionClass(pocketmine\Server::class);
+$server = $serverReflection->newInstanceWithoutConstructor();
+$logger = new pocketmine\utils\MainLogger(null, false, "Customies PHAR smoke", new DateTimeZone("UTC"));
+$asyncPool = new pocketmine\scheduler\AsyncPool(1, 128, $classLoader, $logger, new pocketmine\snooze\SleeperHandler());
+$pluginManager = new pocketmine\plugin\PluginManager($server, null);
+new ReflectionProperty(pocketmine\Server::class, "logger")->setValue($server, $logger);
+new ReflectionProperty(pocketmine\Server::class, "pluginManager")->setValue($server, $pluginManager);
+new ReflectionProperty(pocketmine\Server::class, "asyncPool")->setValue($server, $asyncPool);
+pocketmine\timings\Timings::init();
+
+$plugin = new $mainClass(
+	$pluginLoader,
+	$server,
+	$description,
+	sys_get_temp_dir() . "/customies-phar-smoke-data",
+	$artifactPath,
+	new pocketmine\plugin\DiskResourceProvider(dirname($artifactPath))
+);
 if(!$plugin instanceof pocketmine\plugin\PluginBase){
 	throw new RuntimeException("The PHAR main class must extend PluginBase");
 }
 
-(new ReflectionMethod($mainClass, "onEnable"))->invoke($plugin);
+$plugin->onEnableStateChange(true);
 if(!$plugin instanceof AxolotlBucketLabs\Customies\Customies){
 	throw new RuntimeException("The PHAR did not load the Customies main class");
 }
@@ -53,3 +70,4 @@ if(count(array_unique($registryIds)) !== count($registryIds)){
 }
 
 fwrite(STDOUT, "Customies PHAR loaded and initialized through Axolotl-MP's PharPluginLoader.\n");
+$asyncPool->shutdown();

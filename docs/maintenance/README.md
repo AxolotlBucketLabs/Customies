@@ -4,7 +4,7 @@ This guide is the operating procedure for maintaining Customies. Read it before 
 
 ## Project boundaries
 
-Customies is a startup-loaded Axolotl-MP plugin that coordinates its consumer-facing API with the server's native dynamic content registry. Axolotl-MP owns server registries, runtime identifier allocation, item and block persistence, creative inventory state, and lifecycle. BedrockProtocol owns wire packet structures and serialization. Customies owns its plugin API, validation at its own boundary, and coordination of consumer registrations. Resource packs own client textures, geometry, animations, and rendering definitions.
+Customies is a startup-loaded Axolotl-MP plugin. Axolotl-MP owns runtime IDs, item and block behavior, persistence, creative inventory state, and packet sending. BedrockProtocol owns wire packet structures and serialization. Customies owns its API and coordinates shared registries through public server APIs and guarded adapters for private mappings. It adds custom block palettes and entity identifiers at the outgoing packet boundary. Resource packs own client textures, geometry, animations, and rendering definitions.
 
 ```mermaid
 flowchart LR
@@ -71,7 +71,7 @@ The `check` script validates Composer metadata, lints PHP and Markdown, runs PHP
 
 DevTools is a pinned build-time tool. Keep its workflow action and CLI revision aligned, use the supported plugin packaging flow, and validate the resulting PHAR through Axolotl-MP's plugin loader. Do not package Customies as an injected virion because shared registries and lifecycle state belong to one loaded plugin instance.
 
-The current hosted workflow requires a public 40-character Axolotl-MP revision containing the dynamic content API. The tested source baseline is recorded in the [review log](review-log.md), but it was not publicly fetchable when reviewed. Local checks do not establish hosted CI success. Record this dependency as a blocker until a compatible source revision is accessible to a clean GitHub Actions checkout.
+The hosted workflow checks out unmodified official Axolotl-MP at commit [`6726c0e`](https://github.com/axolotl-pm/PocketMine-MP/commit/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd). This baseline does not expose a unified custom-content registry. Customies uses guarded adapters for the required server mappings and synchronizes custom block handlers to async workers. Review server internals before changing the pin. Local checks do not establish hosted CI success.
 
 ## Protocol and release changes
 

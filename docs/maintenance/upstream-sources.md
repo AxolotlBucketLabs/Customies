@@ -1,6 +1,6 @@
 # Upstream source registry
 
-This registry selects sources by their ability to reveal changes that can affect Customies. Priorities and repository activity below were checked on 2026-11-29. Recheck before using them because branches, releases, and availability can change.
+This registry selects sources by their ability to reveal changes that can affect Customies. Priorities and repository activity were checked on 2026-11-30. Recheck before using them because branches, releases, and availability can change.
 
 ## Priority guide
 
@@ -15,7 +15,7 @@ This registry selects sources by their ability to reveal changes that can affect
 
 | Priority | Source and branch | Relevance and review focus | Checkpoint and limitations |
 | --- | --- | --- | --- |
-| P0 | [Axolotl-MP](https://github.com/axolotl-pm/PocketMine-MP), supported release channel and exact integration revision. | Customies directly depends on the native dynamic content registry, startup lifecycle, runtime ID allocation, item and block persistence, creative grouping, and plugin and pack loaders. Review source changes before released dependency updates. | The tested source baseline is commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. It was not publicly accessible when reviewed and is retained as research provenance, not as a fetchable CI pin. The availability blocker and source comparison are recorded in the [review log](review-log.md). |
+| P0 | [Axolotl-MP](https://github.com/axolotl-pm/PocketMine-MP), `stable`. | Customies depends on official runtime IDs, item and block persistence, creative grouping, plugin and pack loading, async chunk workers, and packet send events. Review relevant changes before updating the supported revision. | The current build pin is `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Customies uses guarded adapters for private mappings not exposed by this revision. Previous personal-fork revisions remain historical provenance only. |
 | P0 | [Axolotl BedrockProtocol](https://github.com/axolotl-pm/BedrockProtocol), revision resolved by Axolotl-MP. | Packet structures, NBT serialization, protocol versions, packet limits, and encoding or decoding behavior. Review this layer before adding Customies packet workarounds. | Axolotl-MP's lockfile pins `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). Release `64.0.1` was observed on 2026-11-14 with list-payload packet limits. Its effect on registry packets is pending investigation. |
 | P0 | [AxolotlBucketLabs DevTools](https://github.com/AxolotlBucketLabs/DevTools), pinned release or commit. | PHAR reproducibility, supported configuration, build action, CLI behavior, and artifact validation. Keep the workflow action and CLI aligned. | Current workflow and CLI pin is `ced366aefd00f3023100319bb69bc1d650a91ccc` (`v4.1.3`). The diff from `v4.1.1` was reviewed. It changes reusable workflows, metadata, and tests but not the composite action or CLI builder used by this workflow. |
 
@@ -52,8 +52,19 @@ This registry selects sources by their ability to reveal changes that can affect
 | P3 | [pixelforge-studios-PMMP/CustomiesV1](https://github.com/pixelforge-studios-PMMP/CustomiesV1) and [RedTv-Developpement/Customies](https://github.com/RedTv-Developpement/Customies). | Historical PMMP forks preserve migration and packaging approaches. | No routine polling. Inspect only when a historical behavior or migration question arises. |
 | P3 | [alvin0319/CustomItemLoader](https://github.com/alvin0319/CustomItemLoader). | Historical alternative item loader for comparison. | No routine polling. LGPL-3.0 applies to its source and must be respected if code is ever reused. |
 | P3 | [Refaltor77/CustomItemAPI](https://github.com/Refaltor77/CustomItemAPI), main. | Historical alternative item API with overlapping registration mechanisms. | No routine polling. GPL-3.0 applies. Its last observed source activity was in 2023. |
+| P2 | [PowerNukkitX](https://github.com/PowerNukkitX/PowerNukkitX), `beta`. | Active alternative server with custom item, block, entity, block-entity, enchantment, recipe, station, and trim systems. Its code, issues, and review history can expose edge cases and API patterns absent from PocketMine-based projects. | Review quarterly and when Customies touches the same capability. Read the [PNX audit](audits/powernukkitx.md) first. PNX is an independent Java server. Its APIs and behavior are evidence, not specifications for Axolotl-MP. The source is LGPL-3.0. Do not port source code into this MIT project without a separate licensing review. |
 
 The original [Customies wiki](https://github.com/CustomiesDevs/Customies/wiki) is a historical API and pack reference. It is not the documentation for this implementation. Old traits, serializers, and PocketMine-specific behavior must not be imported without fresh evidence.
+
+PowerNukkitX subprojects are tracked separately because their update cadence and technical role differ from the server source:
+
+| Source | Priority and review cadence | Areas of interest | Last reviewed |
+| --- | --- | --- | --- |
+| [PowerNukkitX Protocol](https://github.com/PowerNukkitX/Protocol) | P2, with the server review. | Packet models and serialization for content registration, crafting, entity properties, and trims. Compare wire semantics with Mojang documentation and Axolotl's BedrockProtocol. | `fede1da1de6f7efbf49dd46f1bb612714145e0d3`, 2026-11-30. |
+| [PowerNukkitX ExamplePlugin-Maven](https://github.com/PowerNukkitX/ExamplePlugin-Maven) | P3, feature-triggered. | Plugin registration timing and consumer patterns. Treat bundled examples as usage evidence, not proof of client behavior. | `e9020e8e8099d1d098b6da8080e4c49db2dc169d`, 2026-11-30. |
+| [PowerNukkitX docs](https://github.com/PowerNukkitX/docs) and [custom content guides](https://powernukkitx.org/docs/development/customs) | P2, quarterly and feature-triggered. | Public API intent, lifecycle guidance, and supported feature claims. Cross-check guides against source because the trim guide's lifecycle example conflicts with the overview. | `ef4e07bf7662705037588511bab170f0d5987db7`, 2026-11-30. |
+
+The review of these sources, relevant issues, and pull requests is recorded in the [PowerNukkitX audit](audits/powernukkitx.md).
 
 ## Consumer projects
 

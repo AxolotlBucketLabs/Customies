@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\registry;
 
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\integration\AxolotlInternalProperties;
+use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntityFactory;
-use pocketmine\network\mcpe\convert\DynamicContentRegistry;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
+use function array_key_exists;
+use function class_exists;
 
 final class EntityRegistry{
+	public function __construct(private ContentRegistry $contentRegistry){}
+
 	/**
 	 * @param class-string<Entity> $className
 	 * @param \Closure(World, CompoundTag) : Entity $creationFunction
 	 * @param list<string> $saveNames
+	 * @devtools-allow-dynamic-class $className
 	 */
 	public function register(
 		string $identifier,
@@ -38,9 +44,17 @@ final class EntityRegistry{
 			$seenSaveNames[$saveName] = true;
 		}
 
-		$dynamicContent = DynamicContentRegistry::getInstance();
-		$dynamicContent->assertRegistrationOpen();
+		$this->contentRegistry->assertRegistrationOpen();
 		$entityFactory = EntityFactory::getInstance();
+		if(!class_exists($className)){
+			throw new \InvalidArgumentException("Entity class $className is not loadable");
+		}
+		if(!is_subclass_of($className, Entity::class)){
+			throw new \InvalidArgumentException("Entity class $className must extend " . Entity::class);
+		}
+		if($entityFactory->isRegistered($className)){
+			throw new \InvalidArgumentException("Entity class $className is already registered");
+		}
 		$entityFactoryCreationFunction = static function(World $world, CompoundTag $nbt) use ($creationFunction, $className) : Entity{
 			$entity = $creationFunction($world, $nbt);
 			if(get_class($entity) !== $className){
@@ -48,15 +62,20 @@ final class EntityRegistry{
 			}
 			return $entity;
 		};
-		$entityFactory->validateRegistration($className, $entityFactoryCreationFunction, $saveNames);
 		$networkTypeId = call_user_func([$className, "getNetworkTypeId"]);
 		if($networkTypeId !== $identifier){
 			throw new \InvalidArgumentException("Entity class $className must use $identifier as its network type identifier");
 		}
-		$dynamicContent->validateActorIdentifier($identifier);
+		$this->contentRegistry->assertActorAvailable($identifier);
+		$factoryNames = AxolotlInternalProperties::readArray($entityFactory, "creationFuncs");
+		foreach($saveNames as $saveName){
+			if(array_key_exists($saveName, $factoryNames)){
+				throw new \InvalidArgumentException("Entity save name $saveName is already registered");
+			}
+		}
 
-		$dynamicContent->registerActorIdentifier($identifier, $behaviorIdentifier);
 		$entityFactory->register($className, $entityFactoryCreationFunction, $saveNames);
+		$this->contentRegistry->registerActor($identifier, $behaviorIdentifier);
 	}
 
 	/**

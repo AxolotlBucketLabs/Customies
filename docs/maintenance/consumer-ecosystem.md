@@ -6,13 +6,12 @@ Use real consumer code to find recurring API needs and integration failures. Con
 
 | Dependency | Observed state | Impact |
 | --- | --- | --- |
-| Axolotl-MP stable `5.51.2` at `208bd1202ccbda139b67b2ca9088d8eb08549b66` | Does not contain `DynamicContentRegistry`. | It cannot run this Customies implementation. |
-| Axolotl-MP `stable` branch at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | The expected `DynamicContentRegistry` source path returned 404, and GitHub code search returned no matches. | The public stable branch still does not provide the required API. |
-| Axolotl-MP test revision `62529b294e5d789db51abdb50e1d93132b0792e5` (parent `f57fce93764fc0d22ec255771e9ccc623eb175a6`) | Local source was available, but neither revision is publicly fetchable. | Clean CI and public installations cannot use this pin. Do not substitute stable `5.51.2`. |
-| AxolotlBucketLabs/Customies | The public repository returned HTTP 404 when checked. | Consumer forks cannot install the current Customies plugin from a clean public checkout. |
+| Official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Does not expose `DynamicContentRegistry`. Customies uses official public APIs and guarded adapters for item, block, and entity mappings. The integration suite exercises an actual `AsyncPool` worker. | This is the reproducible server source used by the build workflow. Review private mappings before changing the server pin. Retail-client rendering is not established by this test. |
+| Historical Axolotl-MP revisions `f57fce93764fc0d22ec255771e9ccc623eb175a6` and `62529b294e5d789db51abdb50e1d93132b0792e5` | Earlier local work depended on a personal fork and an API absent from official stable. | These SHAs are historical evidence only. They are no longer Customies dependencies. |
+| AxolotlBucketLabs/Customies | The repository is public. | Use public source pins in consumer build workflows. |
 | AxolotlBucketLabs/DevTools `4.1.3` at `ced366aefd00f3023100319bb69bc1d650a91ccc` | Public release and source are available. | Use this pin for reproducible plugin PHAR builds. |
 
-These dependencies block clean remote integration tests. Local changes and package builds are not runtime compatibility claims.
+The official source and integration fixtures now allow clean source-based checks. Consumer-specific runtime and client behavior still require their own evidence.
 
 ## Forks and use cases
 

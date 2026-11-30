@@ -22,9 +22,9 @@ Axolotl-MP currently advertises resource packs with `hasAddons: false` and `hasS
 
 ## Login and registration lifecycle
 
-Content must be registered during plugin `STARTUP`, before Axolotl-MP closes `DynamicContentRegistry` at the first pre-spawn handshake. A late registration cannot safely change registries that clients have already received.
+Register content during plugin `STARTUP`. Customies closes its local registration window when Axolotl-MP first sends a content initialization packet. Late registration cannot safely change registries that clients have already received.
 
-For the reviewed protocol, Axolotl-MP sends `StartGamePacket`, then immediately sends `ItemRegistryPacket`, followed by actor identifiers and other world data. Mojang documents the item registry packet as immediately following Start Game for primary clients. Resource pack negotiation occurs earlier in login. Axolotl marks data-driven content with the `data_driven_items` experiment in the start-game settings.
+For the reviewed protocol, Axolotl-MP sends `StartGamePacket`, then immediately sends `ItemRegistryPacket`, followed by actor identifiers and other world data. Mojang documents the item registry packet as immediately following Start Game for primary clients. Resource pack negotiation occurs earlier in login. When custom blocks or component items are registered, Customies adds the `data_driven_items` experiment to both `ResourcePackStackPacket` and `StartGamePacket`.
 
 This sequence shows the resource pack exchange and the custom-content packets. It omits unrelated packets sent during login and pre-spawn.
 
@@ -33,18 +33,20 @@ sequenceDiagram
     participant Client as Bedrock client
     participant Packs as ResourcePacksPacketHandler
     participant PreSpawn as PreSpawnPacketHandler
-    participant Dynamic as DynamicContentRegistry
+    participant Customies as Customies registration adapters
 
     Packs->>Client: ResourcePacksInfoPacket
     Client->>Packs: SEND_PACKS and chunk requests
     Packs-->>Client: Pack metadata and requested chunks
     Client->>Packs: HAVE_ALL_PACKS
+    Packs->>Customies: ResourcePackStackPacket event closes registration
     Packs->>Client: ResourcePackStackPacket
     Client->>Packs: COMPLETED
     Packs->>PreSpawn: Advance session after COMPLETED
-    PreSpawn->>Dynamic: closeRegistration()
-    PreSpawn->>Client: StartGamePacket with block palette and experiments
+    PreSpawn->>Customies: StartGamePacket event adds block palette and experiments
+    PreSpawn->>Client: StartGamePacket
     PreSpawn->>Client: ItemRegistryPacket
+    PreSpawn->>Customies: AvailableActorIdentifiersPacket event adds custom identifiers
     PreSpawn->>Client: AvailableActorIdentifiersPacket
 ```
 
@@ -69,7 +71,7 @@ Axolotl-MP sends custom block palette entries separately from its internal `Bloc
 
 Client block physics components also do not configure the server block object. For example, `minecraft:friction` in palette data does not change `Block::getFrictionFactor()`. Plugins must choose compatible client and server values when both are relevant. The client palette's collision and selection boxes similarly do not replace Axolotl-MP's server-side collision and targeting rules.
 
-Block state values must match between the server serializer and client palette. At the NBT boundary, Axolotl-MP reads boolean states from `ByteTag` values `0` or `1`, integer states from `IntTag`, and string states from `StringTag`. Customies rejects other palette NBT types before registration. Axolotl-MP enables the `data_driven_items` experiment when dynamic custom content is registered. The server's per-block state limit comes from its 11-bit runtime representation, not the Add-On palette-size guidance.
+Block state values must match between the server serializer and client palette. At the NBT boundary, Axolotl-MP reads boolean states from `ByteTag` values `0` or `1`, integer states from `IntTag`, and string states from `StringTag`. Customies rejects other palette NBT types before registration. Customies enables the `data_driven_items` experiment when a custom block or component item is registered. The server's per-block state limit comes from its 11-bit runtime representation, not the Add-On palette-size guidance.
 
 Axolotl-MP packs a block type ID and state data into its internal runtime state ID using `Block::INTERNAL_STATE_DATA_BITS = 11`. This means a block type can represent at most 2,048 runtime states. The dynamic registry also requires each custom state's metadata to match its zero-based client order and remain below `0x7fff`, which leaves a larger protocol-level range. The 2,048 server representation limit is stricter. Customies now rejects a 2,049th generated state before palette registration or packet serialization.
 
