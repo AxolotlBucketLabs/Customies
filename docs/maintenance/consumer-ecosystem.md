@@ -25,20 +25,24 @@ Local consumer checks passed on PHP 8.4.27 with PHPStan at `level: max`. Hosted 
 | Dependency | Tested revision | Use |
 | --- | --- | --- |
 | Official Axolotl-MP | `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Source integration, PHPStan, PHAR loading, and CI. |
-| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Consumer migration target used by their workflows. This commit is on open Customies PR #4. |
+| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Source revision used for consumer integration checks. It is included in public `main` at `46b916aa7637c7b4475c689a3f6e554b8391ab7b`. Consumer workflows do not pin a Customies source revision. |
 | AxolotlBucketLabs/DevTools | `ced366aefd00f3023100319bb69bc1d650a91ccc` | Reproducible plugin PHAR builds. |
 
-The Customies PHP 8.4 workflow change is open as [PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4). Its current head is `d426696b92f24ea07e100542467085dda9a6d158`, and both hosted checks pass. GitHub requires an approving review before merge. Update consumer pins to Customies `main` after that PR is approved and merged.
+The Customies integration revision is an ancestor of current `main`. The latest main workflow passed in [run 46449409196](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449409196).
 
-## Project pull request status
+## Merged project changes
 
-- [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1) updates the pinned `actions/upload-artifact` SHA to v7.0.2. Its hosted checks pass.
-- [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2) updates the pinned `actions/cache` SHA to v6.1.0. Its hosted checks pass.
-- [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3) records the NK Cosmetics review and merged as [`58678f1`](https://github.com/AxolotlBucketLabs/Customies/commit/58678f1f9632694c9d7d909bb863c6d6bab826fb).
-- [Customies PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4) contains the PHP 8.4 workflow update. Its latest PHP 8.4 checks pass.
-- [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3) records Customies in organization metadata and merged as [`4603e57`](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/commit/4603e57234b9e5ed4a893789c843aa04812b0b59).
+| Change | Merge commit | Main workflow |
+| --- | --- | --- |
+| [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1), pin `actions/upload-artifact` v7.0.2 | [`350ff655`](https://github.com/AxolotlBucketLabs/Customies/commit/350ff655f12e73b972a3914639ddbfc1ac09b35e) | [Passed](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449123747) |
+| [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2), pin `actions/cache` v6.1.0 | [`46b916aa`](https://github.com/AxolotlBucketLabs/Customies/commit/46b916aa7637c7b4475c689a3f6e554b8391ab7b) | [Passed](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449409196) |
+| [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3), NK Cosmetics review | [`58678f1f`](https://github.com/AxolotlBucketLabs/Customies/commit/58678f1f9632694c9d7d909bb863c6d6bab826fb) | [Passed](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46447765669) |
+| [Customies PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4), PHP 8.4-only validation | [`0599263e`](https://github.com/AxolotlBucketLabs/Customies/commit/0599263e6335ca479825ffd940643a06feb84d94) | [Passed](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46448558601) |
+| [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3), Customies project metadata | [`4603e572`](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/commit/4603e57234b9e5ed4a893789c843aa04812b0b59) | [Passed](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/actions/runs/46447625774) |
 
-The remaining Customies PRs contain unmerged work. The nine consumer repositories have no open migration or Dependabot pull requests.
+Both Customies Dependabot updates were reviewed and merged. The `upload-artifact` PR branch checks passed in [runs 46448935509](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46448935509) and [46448954006](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46448954006). The `cache` PR branch checks passed in [runs 46449191112](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449191112) and [46449202274](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449202274). The PHP 8.4 PR checks passed in [runs 46448355826](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46448355826) and [46448366350](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46448366350).
+
+No open pull requests remain in Customies, the organization registry repository, or the nine migrated consumer repositories. Customies and the organization registry have only their `main` remote branch. The nine migration branches were deleted after merge.
 
 ## Scope and licensing notes
 
