@@ -30,14 +30,15 @@ Local consumer checks passed on PHP 8.4.27 with PHPStan at `level: max`. Hosted 
 
 The Customies PHP 8.4 workflow change is open as [PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4). Its current head is `d426696b92f24ea07e100542467085dda9a6d158`, and both hosted checks pass. GitHub requires an approving review before merge. Update consumer pins to Customies `main` after that PR is approved and merged.
 
-## Open project pull requests
+## Project pull request status
 
-- [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1) updates the pinned `actions/upload-artifact` SHA to v7.0.2. Its PHP 8.4 checks pass. It is blocked by the required review.
-- [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2) updates the pinned `actions/cache` SHA to v6.1.0. Its PHP 8.4 checks pass. It is blocked by the required review.
-- [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3) records the NK Cosmetics review. Its hosted checks pass. It is blocked by the required review.
-- [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3) records Customies in organization metadata. Its validation check passes. It is blocked by the required review.
+- [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1) updates the pinned `actions/upload-artifact` SHA to v7.0.2. Its hosted checks pass.
+- [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2) updates the pinned `actions/cache` SHA to v6.1.0. Its hosted checks pass.
+- [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3) records the NK Cosmetics review and merged as [`58678f1`](https://github.com/AxolotlBucketLabs/Customies/commit/58678f1f9632694c9d7d909bb863c6d6bab826fb).
+- [Customies PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4) contains the PHP 8.4 workflow update. Its latest PHP 8.4 checks pass.
+- [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3) records Customies in organization metadata and merged as [`4603e57`](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/commit/4603e57234b9e5ed4a893789c843aa04812b0b59).
 
-These branches contain unmerged work and remain open. The nine consumer repositories have no open migration or Dependabot pull requests.
+The remaining Customies PRs contain unmerged work. The nine consumer repositories have no open migration or Dependabot pull requests.
 
 ## Scope and licensing notes
 
