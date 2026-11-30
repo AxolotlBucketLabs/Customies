@@ -21,7 +21,8 @@ final class ExampleContent{
 			static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Glinting Goo"),
 			static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
 				->setTag("components", CompoundTag::create()
-					->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID)))
+					->setTag("item_properties", CompoundTag::create()
+						->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID))))
 					->setTag("minecraft:glint", new ByteTag(1))
 					->setTag("minecraft:hand_equipped", new ByteTag(0)))
 				->setInt("id", $typeId)

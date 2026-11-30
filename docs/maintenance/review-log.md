@@ -285,4 +285,10 @@ On PHP 8.4.27, AddFoods `composer run check` passed against the official Axolotl
 
 The pushed changes passed hosted CI for AddFoods [`e5519d0`](https://github.com/NhanAZ-Plugins/AddFoods/commit/e5519d0509510635229881b9d1e4f82fc2723061) in [run 46497626355](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46497626355) and Customies [`1897c12`](https://github.com/AxolotlBucketLabs/Customies/commit/1897c127df48b8056017237810401aba3c3c8347) in [run 46497693691](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46497693691). Both workflows passed their PHP 8.4, PHPStan, tests, DevTools PHAR, and Axolotl-MP loader checks.
 
-The updated AddFoods PHAR is running on the test profile at `127.0.0.1:19134`. The server log confirms that Customies and AddFoods enabled on Axolotl-MP 5.51.2. A retail-client retest of the corrected icon is pending. Do not claim the rendering fix is confirmed until the client displays the icon.
+The updated AddFoods PHAR was running on the test profile at `127.0.0.1:19134`. The server log confirmed that Customies and AddFoods enabled on Axolotl-MP 5.51.2. The client still displayed an empty icon slot. This disproved the assumption that changing only the inner icon schema was sufficient.
+
+### Item icon packet nesting follow-up
+
+The first schema correction did not resolve the blank icon. Reinspection of the custom item registry encoder in [Geyser's `CustomItemRegistryPopulator`](https://github.com/GeyserMC/Geyser/blob/master/core/src/main/java/org/geysermc/geyser/registry/populator/CustomItemRegistryPopulator.java) showed that its item registry packet separates item properties from gameplay components: the icon belongs at `components.item_properties.minecraft:icon`, while food and other components remain direct children of `components`. Mojang's packet reference leaves component NBT unspecified, so this is source-level protocol evidence, not an official schema guarantee.
+
+Moved the AddFoods icon to `components.item_properties` and added integration assertions that reject the old direct placement. Updated Customies packet fixtures, examples, and the item guide to use the same structure. The texture atlas still maps the referenced identifier to the packaged PNG. The latest client retest is pending. Until the icon renders in Bedrock, this change is not considered a confirmed client-side fix.

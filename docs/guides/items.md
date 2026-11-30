@@ -18,8 +18,9 @@ $items->register(
 	static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Topaz"),
 	static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
 		->setTag("components", CompoundTag::create()
-			->setTag("minecraft:icon", CompoundTag::create()
-				->setTag("textures", CompoundTag::create()->setString("default", "example:topaz"))))
+			->setTag("item_properties", CompoundTag::create()
+				->setTag("minecraft:icon", CompoundTag::create()
+					->setTag("textures", CompoundTag::create()->setString("default", "example:topaz")))))
 		->setInt("id", $typeId)
 		->setString("name", "example:topaz")
 );
