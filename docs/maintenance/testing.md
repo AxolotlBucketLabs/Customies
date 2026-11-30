@@ -10,7 +10,6 @@ Use the narrowest suite that exercises the changed boundary. Run `composer check
 | `tests/integration/` | Axolotl-MP registry, lifecycle, persistence, and consumer interoperability checks. | `composer run test:integration` |
 | `tests/protocol/` | Packet encoding and decoding with the BedrockProtocol version loaded by Axolotl-MP. | `composer run test:protocol` |
 | `tests/scenarios/{items,blocks,entities,permutations,persistence}/` | Home for focused runtime scenarios in these domains. | Add an independent runner with each scenario. Shared multi-plugin cases remain in the integration runner until they have isolated fixtures. |
-| `tests/scenarios/consumers/` | Golem login and packet checks with the pinned consumer plugin PHARs loaded together. | `composer run test:consumers` |
 | `tests/scenarios/resource-packs/` | Resource pack archive loading and transfer metadata. | `composer run test:resource-pack` |
 
 The integration runner currently combines several registry scenarios to verify shared state and cross-plugin behavior. Keep that coverage until a focused scenario can initialize its own runtime safely. Do not copy the same setup into several suites.
@@ -29,7 +28,7 @@ $env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
 composer check
 ```
 
-`composer check` runs strict Composer validation, PHP and Markdown lint, example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Use PHP 8.4 and PHP 8.5 for compatibility checks.
+`composer check` runs strict Composer validation, PHP and Markdown lint, example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Run it with PHP 8.4.
 
 Build packs before running their loader check. Build the Customies PHAR with the pinned DevTools workflow before its plugin-loader check:
 
@@ -41,7 +40,7 @@ composer run test:phar
 
 The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Use a supported Bedrock client to verify client-side behavior, and record the client build and observed result in [`review-log.md`](review-log.md).
 
-The consumer Golem scenario needs a Customies checkout, a plugin checkout for the test subject, and consumer PHAR paths. Set `GOLEM_SUBJECT_ROOT`, `GOLEM_WITH_PLUGINS`, and `GOLEM_POCKETMINE=axolotl-pm/PocketMine-MP@5.51.2`. Golem downloads that official release. If `GOLEM_POCKETMINE` is unset, the runner uses `PocketMine-MP.phar` under `AXOLOTL_POCKETMINE_ROOT`. Golem supports Linux and macOS. Run this scenario in Linux CI or WSL on Windows.
+Use BedrockDebugProxy only to investigate a specific protocol defect that packet round trips and source integration tests cannot resolve. Record the capture, protocol version, server revision, and conclusion in the maintenance review log.
 
 ## Test evidence
 

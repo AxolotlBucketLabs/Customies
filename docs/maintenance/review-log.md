@@ -18,6 +18,14 @@ Last updated: 2026-11-30.
 
 ## Verification record
 
+### Current validation policy
+
+The active target is PHP 8.4. Required checks are Composer validation, syntax and documentation checks, PHPStan at maximum level, PHPUnit, packet round trips, official Axolotl-MP source integration, and DevTools PHAR build and load checks. Golem and GolemAgent scenarios are retired. Earlier PHP 8.5 and Golem results below are historical evidence, not current requirements. Use BedrockDebugProxy only for a specific protocol defect.
+
+### PHP 8.4 workflow simplification (2026-11-30)
+
+`composer run check` passed locally on PHP 8.4.27 against official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. PHPStan reported zero errors, PHPUnit passed three tests with twelve assertions, protocol round trips passed, and the integration runner exercised registry, persistence, worker, and consumer fixture paths. The integration runner also passed after a `--no-dev` install, matching consumer CI's production dependency mode. This working tree removes Golem dependencies and jobs and targets one PHP 8.4 workflow. The local DevTools CLI is unavailable in this checkout, so the PHAR build and loader check await hosted CI. No remote result is claimed here.
+
 ## Official Axolotl-MP compatibility correction (2026-11-30)
 
 The previous design required a native `DynamicContentRegistry` from a local server fork. That requirement was removed. Customies now integrates with unmodified official Axolotl-MP stable at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, the current public `stable` head verified with `git ls-remote`.
@@ -218,3 +226,11 @@ Added integration assertions for custom item network conversion with stack count
 An offline Golem protocol client using BedrockDebugProxy `e699ceb67175fc5b2333cb66609fd1f62a7c06ef` completed login, resource-pack negotiation with zero packs, spawn, a three-second stability interval, and disconnect against official Axolotl-PM `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. The server reports Bedrock 26.60. The Golem client used Bedrock 1.26.66 protocol 2225. Customies and the CraftingRecipes PHAR were loaded. The closed capture `0082074c-f7bb-4288-a4ee-54d6180fee18` passed capture integrity with 923 events, 454 blobs, and no write errors, dropped or truncated events, or decode errors. A local build of the capture viewer raised its decoded collection display cap from 512 to 4,096. Raw packet bytes were unchanged. The decoded `ItemRegistry` contained component item `craftingrecipes:custom_rod` with runtime ID `20326`; `CreativeContent` contained it at creative network ID `1722`; and `CraftingData` contained the shaped recipe output with item ID `20326`. A separate GolemAgent server simulation spawned the probe player and retained a custom rod with count one. These checks verify the observed server behavior and protocol contents. No resource pack was offered during this network session, and retail-client rendering remains unverified. No PNX server runtime test was performed.
 
 GitHub Actions run `46376681563` for commit `eab68d2f8929b78401e3a0fbe10c0991d2d9b1c7` passed both the PHP 8.4 and PHP 8.5 quality and PHAR jobs, including maximum-level PHPStan, tests, PHAR loading, example builds, and resource-pack validation.
+
+## Official Axolotl-MP consumer validation
+
+The nine license-reviewed consumer forks have open migration pull requests. Their workflows now use official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, Customies main `2de0ae4f1069a87796451f0d82ad6874e6ce0031`, and DevTools `ced366aefd00f3023100319bb69bc1d650a91ccc`. A root Golem scenario checks that the nine PHARs load together and publish distinct item, block, entity, and resource-pack identifiers.
+
+On PHP 8.4.27, `composer run check` passed for all nine consumer working trees with PHPStan at maximum level. DevTools 4.1.3 built all nine plugin PHARs. The official Axolotl-MP PHAR loader accepted each built artifact and its bundled pack or virion. Customies `composer run check` passed on PHP 8.4.27 with zero PHPStan errors, three PHPUnit tests and twelve assertions, protocol packet round trips, Axolotl-MP integration checks, Markdown checks, and example pack checks. DevTools 4.1.3 built Customies PHAR `3135152bbc8a04e4e03fe81c7e53ff5e78740322419d007be2be880b5f56a794`, and the official loader accepted it.
+
+The initial hosted consumer runs stopped at two infrastructure defects. PHP lint traversed the official server's `.idea` templates, and Golem received a server PHAR path relative to its temporary server directory. The fixes exclude dependency directories from source lint and pass Golem an absolute official-server PHAR path. Golem reports that Windows is unsupported, so local Golem runs cannot verify gameplay. Hosted Linux runs on the fix commits are still required before their results can be recorded. Retail-client rendering remains unverified.

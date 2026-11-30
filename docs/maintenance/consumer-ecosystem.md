@@ -2,6 +2,8 @@
 
 Use real consumer code to find recurring API needs and integration failures. Consumer plugins are evidence, not specifications. See the [machine-readable inventory](consumer-ecosystem.json) for source revisions, licenses, fork branches, and migration status.
 
+Earlier verification entries include PHP 8.5 and Golem results. Those checks are historical. Current validation targets PHP 8.4 and uses PHPUnit, packet round trips, official Axolotl-MP integration, and DevTools PHAR checks.
+
 ## Dependency readiness
 
 | Dependency | Observed state | Impact |

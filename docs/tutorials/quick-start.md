@@ -5,7 +5,7 @@ This tutorial uses the [CustomItems plugin](../../examples/plugins/CustomItems/R
 ## Requirements
 
 - Official Axolotl-MP stable at a revision supported by Customies.
-- PHP 8.4 or 8.5.
+- PHP 8.4.
 - Customies installed as a plugin.
 - A resource pack that defines the item's texture key.
 
