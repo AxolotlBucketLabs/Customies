@@ -54,7 +54,7 @@ Do not bulk-synchronize or cherry-pick upstream code. Do not repeat a full histo
 
 Use the [testing guide](testing.md) for suite locations, local commands, and evidence boundaries.
 
-Customies supports PHP 8.4 and PHP 8.5. Both versions must remain in local and hosted validation. PHPStan must stay at `level: max` with zero errors. Do not add a baseline, error suppression, misleading type assertion, or exclusion to make analysis pass.
+Customies targets PHP 8.4. PHPStan must stay at `level: max` with zero errors. Do not add a baseline, error suppression, misleading type assertion, or exclusion to make analysis pass.
 
 Install development dependencies and set the server checkout used by local analysis and integration tests:
 
@@ -67,7 +67,7 @@ composer run test:phar
 composer run build:examples
 ```
 
-The `check` script validates Composer metadata, lints PHP and Markdown, runs PHPStan at maximum level, executes PHPUnit, checks packet serialization, and runs Axolotl-MP integration tests. Resource-pack, PHAR-loader, and example packaging checks are separate scripts. Use both PHP 8.4 and PHP 8.5 binaries for compatibility verification. Consult [`composer.json`](../../composer.json) and [the build workflow](../../.github/workflows/build.yml) when a command or workflow changes.
+The `check` script validates Composer metadata, lints PHP and Markdown, runs PHPStan at maximum level, executes PHPUnit, checks packet serialization, and runs Axolotl-MP integration tests. Resource-pack, PHAR-loader, and example packaging checks are separate scripts. Run the checks with PHP 8.4. Consult [`composer.json`](../../composer.json) and [the build workflow](../../.github/workflows/build.yml) when a command or workflow changes.
 
 DevTools is a pinned build-time tool. Keep its workflow action and CLI revision aligned, use the supported plugin packaging flow, and validate the resulting PHAR through Axolotl-MP's plugin loader. Do not package Customies as an injected virion because shared registries and lifecycle state belong to one loaded plugin instance.
 

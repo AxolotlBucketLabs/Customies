@@ -1,59 +1,55 @@
 # Consumer ecosystem
 
-Use real consumer code to find recurring API needs and integration failures. Consumer plugins are evidence, not specifications. See the [machine-readable inventory](consumer-ecosystem.json) for source revisions, licenses, fork branches, and migration status.
+Use consumer plugins to identify recurring API needs and integration problems. Treat their design choices as evidence, not specifications. The [JSON inventory](consumer-ecosystem.json) records source revisions, licenses, commits, and review history.
 
-## Dependency readiness
+## Merged migrations
 
-| Dependency | Observed state | Impact |
+The nine licensed, eligible direct consumers have merged migration PRs. Their migration branches were removed after merge. Their local checkouts are synchronized with their default branches.
+
+| Consumer | PR | Default branch | Merge commit | Post-merge workflow |
+| --- | --- | --- | --- | --- |
+| AddFoods | [#1 merged](https://github.com/NhanAZ-Plugins/AddFoods/pull/1) | `main` | [`4c9731ff`](https://github.com/NhanAZ-Plugins/AddFoods/commit/4c9731ff629659312af50cb3fbb3a6fdd1b89de2) | [Passed](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46441463761) |
+| CopperVanillaMods | [#1 merged](https://github.com/NhanAZ-Plugins/CopperVanillaMods/pull/1) | `main` | [`229094ae`](https://github.com/NhanAZ-Plugins/CopperVanillaMods/commit/229094ae8fa489c8f1ab184834ef64548ca1eaa0) | [Passed](https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46441479450) |
+| Lifesteal | [#1 merged](https://github.com/NhanAZ-Plugins/Lifesteal/pull/1) | `main` | [`d1a35ee3`](https://github.com/NhanAZ-Plugins/Lifesteal/commit/d1a35ee3acf17852e4a73a88508412295b65bb59) | [Passed](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46441498652) |
+| NetherReactor | [#1 merged](https://github.com/NhanAZ-Plugins/NetherReactor/pull/1) | `main` | [`fa4e732a`](https://github.com/NhanAZ-Plugins/NetherReactor/commit/fa4e732abfa91f49221d0302c1b5b4690cc35143) | [Passed](https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46441516503) |
+| NoBedrockBridging | [#1 merged](https://github.com/NhanAZ-Plugins/NoBedrockBridging/pull/1) | `master` | [`9b1be80d`](https://github.com/NhanAZ-Plugins/NoBedrockBridging/commit/9b1be80d8587a55fe7eb096d359eb42ed3ac9238) | [Passed](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46441538264) |
+| Oceanite | [#1 merged](https://github.com/NhanAZ-Plugins/Oceanite/pull/1) | `master` | [`f1d54fbf`](https://github.com/NhanAZ-Plugins/Oceanite/commit/f1d54fbf8be13aaf185c2ea8bfc9d5e4b1438259) | [Passed](https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46441553989) |
+| PrismGhostBlock | [#1 merged](https://github.com/NhanAZ-Plugins/PrismGhostBlock/pull/1) | `main` | [`e08900ad`](https://github.com/NhanAZ-Plugins/PrismGhostBlock/commit/e08900ad6321f525011ea44c65f5dbde15a19913) | [Passed](https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46441569816) |
+| SimplySickles | [#1 merged](https://github.com/NhanAZ-Plugins/SimplySickles/pull/1) | `stable` | [`23670116`](https://github.com/NhanAZ-Plugins/SimplySickles/commit/23670116e6d0cb3ca9040f3541b912a5bd09d806) | [Passed](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46441585683) |
+| SpectreZone | [#1 merged](https://github.com/NhanAZ-Plugins/SpectreZone/pull/1) | `API5` | [`8d2f9089`](https://github.com/NhanAZ-Plugins/SpectreZone/commit/8d2f90899b2c5ac62dba68f13cb43c1a5cf051fe) | [Passed](https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46441605568) |
+
+Local consumer checks passed on PHP 8.4.27 with PHPStan at `level: max`. Hosted workflows passed on the post-merge default-branch commits shown above.
+
+## Dependency pins
+
+| Dependency | Tested revision | Use |
 | --- | --- | --- |
-| Official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Does not expose `DynamicContentRegistry`. Customies uses official public APIs and guarded adapters for item, block, and entity mappings. The integration suite exercises an actual `AsyncPool` worker. | This is the reproducible server source used by the build workflow. Review private mappings before changing the server pin. Retail-client rendering is not established by this test. |
-| Historical Axolotl-MP revisions `f57fce93764fc0d22ec255771e9ccc623eb175a6` and `62529b294e5d789db51abdb50e1d93132b0792e5` | Earlier local work depended on a personal fork and an API absent from official stable. | These SHAs are historical evidence only. They are no longer Customies dependencies. |
-| AxolotlBucketLabs/Customies | The repository is public. | Use public source pins in consumer build workflows. |
-| AxolotlBucketLabs/DevTools `4.1.3` at `ced366aefd00f3023100319bb69bc1d650a91ccc` | Public release and source are available. | Use this pin for reproducible plugin PHAR builds. |
+| Official Axolotl-MP | `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Source integration, PHPStan, PHAR loading, and CI. |
+| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Consumer migration target used by their workflows. This commit is on open Customies PR #4. |
+| AxolotlBucketLabs/DevTools | `ced366aefd00f3023100319bb69bc1d650a91ccc` | Reproducible plugin PHAR builds. |
 
-The official source and integration fixtures now allow clean source-based checks. Consumer-specific runtime and client behavior still require their own evidence.
+The Customies PHP 8.4 workflow change is open as [PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4). Its current head is `d426696b92f24ea07e100542467085dda9a6d158`, and both hosted checks pass. GitHub requires an approving review before merge. Update consumer pins to Customies `main` after that PR is approved and merged.
 
-## Forks and use cases
+## Project pull request status
 
-Ten projects with a declared root source license were forked to [NhanAZ-Plugins](https://github.com/NhanAZ-Plugins). Fork creation preserved each source history. Integration changes remain on local `customies-integration` branches and have not been pushed.
+- [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1) updates the pinned `actions/upload-artifact` SHA to v7.0.2. Its hosted checks pass.
+- [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2) updates the pinned `actions/cache` SHA to v6.1.0. Its hosted checks pass.
+- [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3) records the NK Cosmetics review and merged as [`58678f1`](https://github.com/AxolotlBucketLabs/Customies/commit/58678f1f9632694c9d7d909bb863c6d6bab826fb).
+- [Customies PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4) contains the PHP 8.4 workflow update. Its latest PHP 8.4 checks pass.
+- [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3) records Customies in organization metadata and merged as [`4603e57`](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/commit/4603e57234b9e5ed4a893789c843aa04812b0b59).
 
-| Priority | Project | Custom content use | Current status |
-| --- | --- | --- | --- |
-| P2 | [Lifesteal](https://github.com/GabBiswajit/Lifesteal) | Heart item, crafting, persistence, and required resource pack. | Locally migrated to the current item registry. PHP 8.4 and 8.5 lint and PHAR checks pass. Axolotl-MP runtime was not tested. |
-| P2 | [PrismGhostBlock](https://github.com/pm-pl/PrismGhostBlock) | Custom blocks, block items, collision, and a resource pack. | Locally migrated to `BlockRegistry`. PHP 8.4 and 8.5 tests, integration checks, maximum-level PHPStan, and DevTools PHAR checks pass. Axolotl-MP plugin startup and client rendering are unverified. |
-| P2 | [AxolotlBucketLabs/NPC](https://github.com/AxolotlBucketLabs/NPC) | Axolotl-MP actor synchronization and persistence. | Useful for entity boundary comparisons. It does not register content through Customies. |
-| P2 | [Oceanite](https://github.com/Azvyl/Oceanite) | Items, tools, armor, recipes, and pack integration. | Migrated locally to `ItemRegistry`. PHP 8.4 and 8.5 integration, PHPStan max, and DevTools PHAR checks pass. The migration is not pushed. Its bundled pack has no verified file-level license, which blocks publication. |
-| P3 | [SpectreZone](https://github.com/jasonw4331/SpectreZone) | Items, blocks, and dimension integration. | Upstream is archived. |
-| P3 | [NoBedrockBridging](https://github.com/Endermanbugzjfc/NoBedrockBridging) | Custom entity, animations, and pack integration. | Migrated on a local fork branch. PHP 8.4 and 8.5 checks, consumer integration, DevTools builds, and PHAR loading pass. Full plugin startup and client rendering remain unverified. The PHAR includes GPL-3.0-only NpcDialogue. |
-| P3 | [CopperVanillaMods](https://github.com/Refaltor77/CopperVanillaMods) | Copper blocks, tools, armor, items, and recipes. | Migrated locally with normalized shaped recipes. Golem and BedrockDebugProxy confirmed server and protocol behavior. Retail-client rendering is unverified. |
-| P2 | [NetherReactor](https://github.com/IvanCraft623/NetherReactor) | Block permutations, structure activation, recipes, persistence, and optional entity spawning. | Locally migrated to Customies registries. PHP 8.4 and 8.5 checks, server restart scenario, and resource-pack protocol exchange pass. The migration branch is unpublished, retained pack asset rights are unresolved, and pigman behavior was not tested. |
-| P3 | [AddFoods](https://github.com/Refaltor77/AddFoods) | Food items, components, and a resource pack. | Migrated locally to `ItemRegistry`. PHP 8.4 and 8.5 checks, component and persistence integration, DevTools builds, and a Golem server scenario pass. Retail-client rendering and hosted CI remain unverified. |
-| P3 | [MagicCrates](https://github.com/Hebbinkpro/MagicCrates) | Optional Customies dependency. | Archived. Source inspection found no Customies registry calls, so it is not a confirmed direct consumer. |
-| P3 | [SimplySickles](https://github.com/SourceCode-Nichi/SimplySickles) | Tools, recipes, and a resource pack. | Targets API 4. Its sweep sound files need provenance review. |
+The remaining Customies PRs contain unmerged work. The nine consumer repositories have no open migration or Dependabot pull requests.
 
-P2 means a focused review each quarter or when Customies touches the same capability. P3 sources are historical references and need review only when a concrete change makes them useful. Reevaluate activity and technical value at each maintenance cycle.
+## Scope and licensing notes
 
-## Excluded projects and asset rules
+- `MagicCrates` is archived and declares Customies as an optional dependency. Source inspection found no registry calls, so it is not a confirmed direct consumer. Its redundant local branch was removed because it pointed to the same commit as `main`.
+- The `Oceanite` and `NetherReactor` resource packs now use Microsoft Minecraft Samples assets under MIT. Each pack includes the license text, and each repository records attribution and adaptations.
+- `NoBedrockBridging` bundles GPL-3.0-only NpcDialogue. Its PHAR includes the dependency license and third-party notice. Redistribution of that PHAR must follow the dependency license.
+- `BDCustomBackPacks` and `IronChests` remain unforked because their source repositories declare no license.
+- `SimplySickles` targets an older server API. Its asset attribution is recorded in the JSON inventory.
 
-`BDCustomBackPacks` and `IronChests` were not forked because neither declares a source license. The IronChests README also attributes textures and mechanics to a separate Java mod. They may be inspected read-only for a concrete technical question. Do not copy or redistribute their source or assets.
+The consumer workflows verify PHP analysis, tests, packaging, and source integration. They do not establish retail-client rendering.
 
-Root code licenses do not automatically cover third-party artwork, sounds, or models. Review file-level provenance before modifying, repackaging, or distributing assets. Keep the source path, revision, license, and required notices with any reused files.
-
-## Migration and verification
-
-Lifesteal replaces reflection into Axolotl-MP's resource-pack manager with the public setter, registers the heart through `Customies::getItems()`, moves registration to `STARTUP`, fixes an invalid Poggit library entry, and uses the DevTools `4.1.3` build workflow. Its local commits are listed in the JSON inventory.
-
-PrismGhostBlock replaces reflection and the legacy item factory with the public block registry and resource-pack APIs. It adds unit tests for session overlay ownership and view-area pruning, plus integration checks for block registration, collision, palettes, packet round trips, and pack loading. PHPStan runs at maximum level. Lifesteal's PHAR and PrismGhostBlock's PHAR were built and inspected on PHP 8.4 and 8.5.
-
-Lifesteal, PrismGhostBlock, Oceanite, NoBedrockBridging, AddFoods, CopperVanillaMods, and NetherReactor have local migration commits. These consumer checks use local Customies and Axolotl-MP source. They do not establish clean public dependency installation or retail-client rendering. Exact commits and results are recorded in the JSON inventory and [review log](review-log.md).
-
-Do not call a project migrated until it uses the current public API, builds with the pinned DevTools release, and passes applicable server integration tests. Mark client visuals separately from server and protocol results. Do not add consumer support claims to public Customies documentation before the relevant behavior is verified.
-
-### CopperVanillaMods
-
-The migration replaces the legacy item factory and registers nine minimal shaped recipes. See the [review record](review-log.md#coppervanillamods-consumer-migration-and-recipe-correction-2026-11-30) for commits, protocol evidence, licensing notes, and dependency blockers.
 ## Maintenance
 
-For each consumer review, update the JSON record only after checking the source branch, relevant diffs, plugin metadata, Customies call sites, and pack assets. Record exact source commits. Review changed issues and pull requests when a proposed fix or API request affects Customies. Do not move a checkpoint past material that was not read.
-
-Keep locally committed fork changes separate from upstream observations. Preserve upstream history, declared licenses, and third-party notices. Never push integration branches or change remote repositories without authorization.
+Before changing a migration status, inspect the remote branch, current pull request, source and asset licenses, workflow checks, and exact dependency pins. Record current results separately from historical evidence. Do not mark a migration complete while its pull request or distribution obligations remain unresolved.

@@ -28,7 +28,7 @@ $env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
 composer check
 ```
 
-`composer check` runs strict Composer validation, PHP and Markdown lint, example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Use PHP 8.4 and PHP 8.5 for compatibility checks.
+`composer check` runs strict Composer validation, PHP and Markdown lint, example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Run it with PHP 8.4.
 
 Build packs before running their loader check. Build the Customies PHAR with the pinned DevTools workflow before its plugin-loader check:
 
@@ -39,6 +39,8 @@ composer run test:phar
 ```
 
 The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Use a supported Bedrock client to verify client-side behavior, and record the client build and observed result in [`review-log.md`](review-log.md).
+
+Use BedrockDebugProxy only to investigate a specific protocol defect that packet round trips and source integration tests cannot resolve. Record the capture, protocol version, server revision, and conclusion in the maintenance review log.
 
 ## Test evidence
 
