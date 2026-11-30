@@ -52,8 +52,19 @@ This registry selects sources by their ability to reveal changes that can affect
 | P3 | [pixelforge-studios-PMMP/CustomiesV1](https://github.com/pixelforge-studios-PMMP/CustomiesV1) and [RedTv-Developpement/Customies](https://github.com/RedTv-Developpement/Customies). | Historical PMMP forks preserve migration and packaging approaches. | No routine polling. Inspect only when a historical behavior or migration question arises. |
 | P3 | [alvin0319/CustomItemLoader](https://github.com/alvin0319/CustomItemLoader). | Historical alternative item loader for comparison. | No routine polling. LGPL-3.0 applies to its source and must be respected if code is ever reused. |
 | P3 | [Refaltor77/CustomItemAPI](https://github.com/Refaltor77/CustomItemAPI), main. | Historical alternative item API with overlapping registration mechanisms. | No routine polling. GPL-3.0 applies. Its last observed source activity was in 2023. |
+| P2 | [PowerNukkitX](https://github.com/PowerNukkitX/PowerNukkitX), `beta`. | Active alternative server with custom item, block, entity, block-entity, enchantment, recipe, station, and trim systems. Its code, issues, and review history can expose edge cases and API patterns absent from PocketMine-based projects. | Review quarterly and when Customies touches the same capability. Read the [PNX audit](audits/powernukkitx.md) first. PNX is an independent Java server. Its APIs and behavior are evidence, not specifications for Axolotl-MP. The source is LGPL-3.0. Do not port source code into this MIT project without a separate licensing review. |
 
 The original [Customies wiki](https://github.com/CustomiesDevs/Customies/wiki) is a historical API and pack reference. It is not the documentation for this implementation. Old traits, serializers, and PocketMine-specific behavior must not be imported without fresh evidence.
+
+PowerNukkitX subprojects are tracked separately because their update cadence and technical role differ from the server source:
+
+| Source | Priority and review cadence | Areas of interest | Last reviewed |
+| --- | --- | --- | --- |
+| [PowerNukkitX Protocol](https://github.com/PowerNukkitX/Protocol) | P2, with the server review. | Packet models and serialization for content registration, crafting, entity properties, and trims. Compare wire semantics with Mojang documentation and Axolotl's BedrockProtocol. | `fede1da1de6f7efbf49dd46f1bb612714145e0d3`, 2026-11-30. |
+| [PowerNukkitX ExamplePlugin-Maven](https://github.com/PowerNukkitX/ExamplePlugin-Maven) | P3, feature-triggered. | Plugin registration timing and consumer patterns. Treat bundled examples as usage evidence, not proof of client behavior. | `e9020e8e8099d1d098b6da8080e4c49db2dc169d`, 2026-11-30. |
+| [PowerNukkitX docs](https://github.com/PowerNukkitX/docs) and [custom content guides](https://powernukkitx.org/docs/development/customs) | P2, quarterly and feature-triggered. | Public API intent, lifecycle guidance, and supported feature claims. Cross-check guides against source because the trim guide's lifecycle example conflicts with the overview. | `ef4e07bf7662705037588511bab170f0d5987db7`, 2026-11-30. |
+
+The review of these sources, relevant issues, and pull requests is recorded in the [PowerNukkitX audit](audits/powernukkitx.md).
 
 ## Consumer projects
 
