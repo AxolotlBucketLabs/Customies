@@ -5,7 +5,7 @@ Customies registers custom Bedrock items, blocks, and entity identifiers for Axo
 ```mermaid
 flowchart LR
     Consumer["Consumer plugin"] -->|registers content| Customies["Customies API"]
-    Customies -->|native APIs| Server["Axolotl-MP"]
+    Customies -->|public APIs and guarded adapters| Server["Official Axolotl-MP"]
     Server -->|protocol data| Client["Bedrock client"]
     Pack["Matching resource pack"] -->|textures and models| Client
 ```
@@ -20,11 +20,11 @@ flowchart LR
 
 ## Requirements
 
-- Axolotl-MP with the native dynamic content registry API.
+- Official Axolotl-MP stable. CI pins and validates [commit `6726c0e`](https://github.com/axolotl-pm/PocketMine-MP/commit/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd).
 - PHP 8.4 or PHP 8.5.
 - Customies and consumer plugins loaded during `STARTUP`.
 
-The required API is not included in a public Axolotl-MP release. Use a compatible source checkout.
+Customies uses public server APIs and guarded adapters for registration structures that have no public API. Use the revision pinned by the [build workflow](.github/workflows/build.yml) until a later official release is validated.
 
 ## Install
 

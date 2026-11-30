@@ -6,7 +6,7 @@ Customies clones the factory result before using it as the internal prototype. I
 
 ## Component-based and legacy entries
 
-Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Data-driven items cause Axolotl-MP to enable the data-driven item experiment at startup.
+Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Customies enables the data-driven item experiment at startup when a component item is registered.
 
 Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. Check component behavior against the Bedrock clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
 
@@ -24,7 +24,7 @@ $items->register(
 );
 ```
 
-The registration callbacks run synchronously before Axolotl-MP closes its content window. Axolotl-MP sends the resulting item entries later during the pre-spawn handshake.
+The registration callbacks run synchronously during plugin startup. Customies closes its registration window when Axolotl-MP first sends a content initialization packet. The server sends item entries later in the startup sequence.
 
 ```mermaid
 sequenceDiagram

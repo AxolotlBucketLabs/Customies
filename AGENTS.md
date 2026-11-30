@@ -10,7 +10,7 @@ Keep public docs focused on usage, API contracts, requirements, and consumer-fac
 
 Before maintenance work, read [`docs/maintenance/README.md`](docs/maintenance/README.md), [`docs/maintenance/upstream-sources.md`](docs/maintenance/upstream-sources.md), [`docs/maintenance/review-log.md`](docs/maintenance/review-log.md), and the relevant audit records linked there. Inspect the current Customies source and the exact Axolotl-MP and BedrockProtocol revisions. Treat repository records as provenance, then verify prior conclusions against current source.
 
-Keep server registration and protocol responsibilities in Axolotl-MP and BedrockProtocol. Register custom content during `STARTUP`, before Axolotl-MP closes registration and loads worlds. Fix dependency defects in their owning layer.
+Target unmodified official Axolotl-MP. Use its public extension points first. When a required registration API is private or absent, use a narrowly scoped adapter that checks the expected official server internals and fails clearly when they drift. Do not require a personal server fork or remove Customies capabilities to avoid integration work. Keep wire packet structures and serialization in BedrockProtocol. Register content during `STARTUP` and finish before startup content packets are sent.
 
 Support PHP 8.4 and 8.5. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects. Run relevant tests, Composer checks, DevTools packaging checks, and CI-equivalent checks before committing. Keep examples independently usable. Use Mermaid when it clarifies behavior and preserve third-party asset attribution.
 

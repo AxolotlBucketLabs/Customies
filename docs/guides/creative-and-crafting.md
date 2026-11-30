@@ -23,4 +23,6 @@ flowchart TB
 
 Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.
 
+Custom crafting stations are not supported on official Axolotl-MP. Bedrock recipe packets carry a station tag, but Axolotl-MP currently sends shaped recipes as `crafting_table` recipes and does not validate the open station when processing a craft request. Registering a custom block with a `minecraft:crafting_table` client component does not add server-side station handling.
+
 The [CreativeInventory example](../../examples/plugins/CreativeInventory/README.md) adds an item to a named group. The [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md) registers a shaped recipe with a custom output.

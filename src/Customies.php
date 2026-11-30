@@ -8,28 +8,28 @@ use AxolotlBucketLabs\Customies\registry\BlockRegistry;
 use AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry;
 use AxolotlBucketLabs\Customies\registry\EntityRegistry;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
-use pocketmine\network\mcpe\convert\DynamicContentRegistry;
+use AxolotlBucketLabs\Customies\integration\ContentPacketListener;
+use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use pocketmine\plugin\PluginBase;
-use pocketmine\plugin\PluginException;
 
 final class Customies extends PluginBase{
 	private ItemRegistry $items;
 	private BlockRegistry $blocks;
 	private EntityRegistry $entities;
 	private CreativeGroupRegistry $creativeGroups;
+	private ContentRegistry $content;
 
 	protected function onEnable() : void{
 		$this->creativeGroups = new CreativeGroupRegistry();
-		if(!class_exists(DynamicContentRegistry::class)){
-			throw new PluginException("Customies requires Axolotl-MP with the dynamic content registry API");
-		}
-
-		$this->items = new ItemRegistry($this->creativeGroups);
-		$this->blocks = new BlockRegistry($this->creativeGroups);
-		$this->entities = new EntityRegistry();
+		$this->content = new ContentRegistry($this->getServer()->getAsyncPool());
+		$this->items = new ItemRegistry($this->creativeGroups, $this->content);
+		$this->blocks = new BlockRegistry($this->creativeGroups, $this->content);
+		$this->entities = new EntityRegistry($this->content);
+		$this->getServer()->getPluginManager()->registerEvents(new ContentPacketListener($this->content), $this);
 	}
 
 	protected function onDisable() : void{
+		$this->content->closeRegistration();
 		$this->creativeGroups->close();
 	}
 

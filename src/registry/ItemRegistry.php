@@ -6,6 +6,8 @@ namespace AxolotlBucketLabs\Customies\registry;
 
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\integration\ContentRegistry;
+use AxolotlBucketLabs\Customies\integration\ItemDataHandlersAdapter;
 use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\item\Durable;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
@@ -13,8 +15,6 @@ use pocketmine\item\Item;
 use pocketmine\item\ItemBlock;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\item\StringToItemParser;
-use pocketmine\network\mcpe\convert\DynamicContentRegistry;
-use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
@@ -28,7 +28,7 @@ final class ItemRegistry{
 	/** @var array<string, Item> */
 	private array $prototypes = [];
 
-	public function __construct(private CreativeGroupRegistry $creativeGroups){}
+	public function __construct(private CreativeGroupRegistry $creativeGroups, private ContentRegistry $contentRegistry){}
 
 	/**
 	 * @param \Closure(int) : Item $factory
@@ -45,8 +45,7 @@ final class ItemRegistry{
 		?\Closure $deserializeData = null
 	) : int{
 		Identifier::assertValid($identifier);
-		$dynamicContent = DynamicContentRegistry::getInstance();
-		$dynamicContent->assertRegistrationOpen();
+		$this->contentRegistry->assertRegistrationOpen();
 		$componentBased = $componentDataFactory !== null;
 		if(($serializeData === null) !== ($deserializeData === null)){
 			throw new \InvalidArgumentException("Custom item data serialization requires both serialize and deserialize callbacks");
@@ -76,14 +75,11 @@ final class ItemRegistry{
 			$componentBased ? self::DATA_DRIVEN_ITEM_VERSION : self::LEGACY_ITEM_VERSION,
 			new CacheableNbt(clone $componentData)
 		);
-		$typeConverter = TypeConverter::getInstance();
-		$typeConverter->validateCustomItemType($entry);
+		$this->contentRegistry->assertItemTypeAvailable($entry);
 		$itemSerializer = GlobalItemDataHandlers::getSerializer();
 		$itemDeserializer = GlobalItemDataHandlers::getDeserializer();
 		$parser = StringToItemParser::getInstance();
-		if($itemSerializer->isRegistered($prototype)){
-			throw new \InvalidArgumentException("An item serializer is already registered for type ID $typeId");
-		}
+		(new ItemDataHandlersAdapter())->assertItemSerializerAvailable($itemSerializer, $typeId, $identifier);
 		if($itemDeserializer->getDeserializerForId($identifier) !== null){
 			throw new \InvalidArgumentException("An item deserializer is already registered for $identifier");
 		}
@@ -113,7 +109,7 @@ final class ItemRegistry{
 			);
 		});
 		$parser->register($identifier, static fn(string $input) : Item => clone $prototype);
-		$typeConverter->registerCustomItemType($entry);
+		$this->contentRegistry->registerItemType($entry);
 		if($creativeInfo !== null){
 			$this->creativeGroups->add($creativeInfo, $prototype, $creativeGroup);
 		}

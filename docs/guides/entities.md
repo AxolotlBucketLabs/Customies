@@ -20,8 +20,8 @@ An empty behavior identifier means the framework is not registering a Bedrock be
 flowchart TB
     Plugin["Consumer PHP plugin"] -->|register class and factory| Registry["Customies EntityRegistry"]
     Registry -->|register save factory| Factory["Axolotl-MP EntityFactory"]
-    Registry -->|register actor identifier| Dynamic["DynamicContentRegistry"]
-    Dynamic -->|AvailableActorIdentifiersPacket| Client["Bedrock client"]
+    Registry -->|append registered identifiers| PacketAdapter["Startup packet adapter"]
+    PacketAdapter -->|AvailableActorIdentifiersPacket| Client["Bedrock client"]
     Pack["Resource pack client_entity"] -->|geometry, textures, animation| Client
     Registry -.->|identifier must match| Pack
 ```
