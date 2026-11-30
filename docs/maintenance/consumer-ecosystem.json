@@ -31,9 +31,9 @@
         "https://github.com/AxolotlBucketLabs/Customies/actions/runs/46435010797",
         "https://github.com/AxolotlBucketLabs/Customies/actions/runs/46434999526"
       ],
-      "status": "passed and merged",
-      "current_main_commit": "46b916aa7637c7b4475c689a3f6e554b8391ab7b",
-      "current_main_run": "https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449409196"
+      "status": "passed",
+      "pull_request_state": "merged",
+      "merge_commit": "0599263e6335ca479825ffd940643a06feb84d94"
     }
   },
   "projects": [
