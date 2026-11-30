@@ -4,12 +4,12 @@ This file records evidence and checkpoints that future maintainers can resume. E
 
 ## Current baseline
 
-Last updated: 2026-11-29.
+Last updated: 2026-11-30.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies repository | Source reviewed during cleanup: `main` at commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`. Test suite layout baseline: `main` at commit `8b284563d0f15d36158bf6c90bed344edff1955e`. Final release review: `main` at commit `912bb3a517bdf5679d0eff1cd54f497c2323aefc`. | The public target [AxolotlBucketLabs/Customies](https://github.com/AxolotlBucketLabs/Customies) returned HTTP 404 on 2026-11-29. Preserve the existing repository history when publication is authorized. |
-| Axolotl-MP | Source baseline commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` from the [public source repository](https://github.com/axolotl-pm/PocketMine-MP). | This source was used for Customies integration and protocol comparisons. The commit was not accessible through the public upstream when checked. It is preserved as research provenance, not as a fetchable dependency. A clean public CI checkout cannot use it. Do not substitute a released server version that lacks the native API. |
+| Customies repository | Public `main` at the previously committed baseline `182934e3c5aa12df7613543fcb14e8f6355b0e75`. | Official Axolotl-PM compatibility changes are in progress. Record the resulting commit after it is created. |
+| Axolotl-MP | Official `stable` at commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, verified against the public branch head. | This revision is publicly fetchable and is the CI source pin. It has no unified custom-content registry. Customies uses public APIs, packet send events, and guarded adapters for private mappings. Older personal-fork revisions below are historical evidence only. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
 | Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. | Mojang's stable protocol documentation showed `1.26.66`, also protocol `2225`, on 2026-11-29. Compare versioned schema and packet changes before claiming compatibility. The prior 1.26.65 client probe verified only connection and creative search visibility for a probe item. |
@@ -17,6 +17,22 @@ Last updated: 2026-11-29.
 | Microsoft Minecraft Samples | Example asset source commit `5e04b6f719c316b0611f569af0cab7d6e9a2fb26`, recorded in pack attribution. | Existing examples cite their asset inputs and notices. Do not auto-sync. Recheck individual file licenses and source paths for each asset change. |
 
 ## Verification record
+
+## Official Axolotl-MP compatibility correction (2026-11-30)
+
+The previous design required a native `DynamicContentRegistry` from a local server fork. That requirement was removed. Customies now integrates with unmodified official Axolotl-MP stable at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, the current public `stable` head verified with `git ls-remote`.
+
+The implementation preserves item, block, entity, component, permutation, creative inventory, and example APIs. It uses official public APIs for runtime item and block IDs, item and block serializers, item parsing, creative inventory entries, and `EntityFactory`. Guarded adapters update the official item type dictionary, block item mappings, block state dictionary, and startup actor identifier packet. Outgoing packet interception appends block palettes and enables `data_driven_items`. Custom block serializers, deserializers, and network state mappings are synchronized to real Axolotl-MP async workers before subsequent tasks run.
+
+Verified locally on PHP 8.4.27 with the official Axolotl-MP checkout: PHP syntax checks, PHPStan `level: max` with zero errors, the source integration suite, and a real `AsyncPool` worker registration probe passed. The worker test checks runtime block registration, saved state serialization and deserialization, and Bedrock network state translation. Other mandatory quality checks and hosted CI are pending. No retail Bedrock client rendering test was performed in this change.
+
+### Official-server integration verification follow-up (2026-11-30)
+
+The pinned Axolotl-MP revision still matches the public `stable` branch head. The full `composer run check` passed on PHP 8.4.27 and PHP 8.5.13 with that source checkout. This includes syntax and Markdown checks, example metadata and pack validation, PHPStan `level: max` with zero errors, PHPUnit, packet serialization checks, and the integration runner. The integration runner exercised the official `AsyncPool`, including a block registered after a worker had started and a multistate block with state persistence and network mappings.
+
+DevTools `4.1.3` built the main PHAR and all 13 example plugin PHARs on PHP 8.4.27 and PHP 8.5.13. The main artifact hash matched across versions: `3135152bbc8a04e4e03fe81c7e53ff5e78740322419d007be2be880b5f56a794`. The official `PharPluginLoader` loaded the main plugin and all 13 examples on each version. All 13 resource packs were packaged and loaded through Axolotl-MP's resource-pack path. Protocol round trips covered `ResourcePackStackPacket`, `StartGamePacket` with custom block palette data and experiments, populated `ItemRegistryPacket`, actor identifiers, and a custom crafting result.
+
+These are local source, worker, packet, loader, and packaging results. The full server startup wizard was not completed, no Golem or BedrockDebugProxy session was run, and no retail client session was captured. Hosted GitHub Actions remain pending until the changes are pushed and their run is inspected. Retail-client rendering, interaction, and consumer gameplay are therefore still unverified.
 
 These results come from earlier implementation reviews. They describe the checks and client behavior observed at that time, not a release certification.
 

@@ -1,6 +1,6 @@
 # Upstream source registry
 
-This registry selects sources by their ability to reveal changes that can affect Customies. Priorities and repository activity below were checked on 2026-11-29. Recheck before using them because branches, releases, and availability can change.
+This registry selects sources by their ability to reveal changes that can affect Customies. Priorities and repository activity were checked on 2026-11-30. Recheck before using them because branches, releases, and availability can change.
 
 ## Priority guide
 
@@ -15,7 +15,7 @@ This registry selects sources by their ability to reveal changes that can affect
 
 | Priority | Source and branch | Relevance and review focus | Checkpoint and limitations |
 | --- | --- | --- | --- |
-| P0 | [Axolotl-MP](https://github.com/axolotl-pm/PocketMine-MP), supported release channel and exact integration revision. | Customies directly depends on the native dynamic content registry, startup lifecycle, runtime ID allocation, item and block persistence, creative grouping, and plugin and pack loaders. Review source changes before released dependency updates. | The tested source baseline is commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. It was not publicly accessible when reviewed and is retained as research provenance, not as a fetchable CI pin. The availability blocker and source comparison are recorded in the [review log](review-log.md). |
+| P0 | [Axolotl-MP](https://github.com/axolotl-pm/PocketMine-MP), `stable`. | Customies depends on official runtime IDs, item and block persistence, creative grouping, plugin and pack loading, async chunk workers, and packet send events. Review relevant changes before updating the supported revision. | The current build pin is `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Customies uses guarded adapters for private mappings not exposed by this revision. Previous personal-fork revisions remain historical provenance only. |
 | P0 | [Axolotl BedrockProtocol](https://github.com/axolotl-pm/BedrockProtocol), revision resolved by Axolotl-MP. | Packet structures, NBT serialization, protocol versions, packet limits, and encoding or decoding behavior. Review this layer before adding Customies packet workarounds. | Axolotl-MP's lockfile pins `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). Release `64.0.1` was observed on 2026-11-14 with list-payload packet limits. Its effect on registry packets is pending investigation. |
 | P0 | [AxolotlBucketLabs DevTools](https://github.com/AxolotlBucketLabs/DevTools), pinned release or commit. | PHAR reproducibility, supported configuration, build action, CLI behavior, and artifact validation. Keep the workflow action and CLI aligned. | Current workflow and CLI pin is `ced366aefd00f3023100319bb69bc1d650a91ccc` (`v4.1.3`). The diff from `v4.1.1` was reviewed. It changes reusable workflows, metadata, and tests but not the composite action or CLI builder used by this workflow. |
 

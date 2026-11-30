@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      axolotl_ref:
-        description: Public Axolotl-MP commit SHA containing the native dynamic content registry API.
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -35,24 +30,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Resolve the Axolotl-MP API revision
-        id: axolotl-ref
-        env:
-          INPUT_AXOLOTL_REF: ${{ github.event.inputs.axolotl_ref || '62529b294e5d789db51abdb50e1d93132b0792e5' }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$INPUT_AXOLOTL_REF" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Provide a public 40-character Axolotl-MP commit SHA to workflow_dispatch."
-            exit 1
-          fi
-          printf 'commit=%s\n' "$INPUT_AXOLOTL_REF" >> "$GITHUB_OUTPUT"
-        shell: bash
-
-      - name: Check out the Axolotl-MP API revision
+      - name: Check out official Axolotl-MP stable
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: NhanAZ/PocketMine-MP
-          ref: ${{ steps.axolotl-ref.outputs.commit }}
+          repository: axolotl-pm/PocketMine-MP
+          ref: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
           path: .axolotl
           persist-credentials: false
 

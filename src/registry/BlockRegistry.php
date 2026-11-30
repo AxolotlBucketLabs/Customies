@@ -6,17 +6,16 @@ namespace AxolotlBucketLabs\Customies\registry;
 
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\integration\ContentRegistry;
+use AxolotlBucketLabs\Customies\integration\WorkerBlockDefinition;
 use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
-use pocketmine\data\bedrock\item\BlockItemIdMap;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\ItemTypeIds;
-use pocketmine\network\mcpe\convert\DynamicContentRegistry;
-use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\ByteTag;
@@ -33,7 +32,7 @@ final class BlockRegistry{
 	/** @var array<string, Block> */
 	private array $prototypes = [];
 
-	public function __construct(private CreativeGroupRegistry $creativeGroups){}
+	public function __construct(private CreativeGroupRegistry $creativeGroups, private ContentRegistry $contentRegistry){}
 
 	/**
 	 * @param \Closure(int) : Block $factory
@@ -51,14 +50,15 @@ final class BlockRegistry{
 		?CreativeInventoryInfo $creativeInfo = null
 	) : int{
 		Identifier::assertValid($identifier);
-		$dynamicContent = DynamicContentRegistry::getInstance();
-		$dynamicContent->assertRegistrationOpen();
+		$this->contentRegistry->assertRegistrationOpen();
 		$blockTypeId = BlockTypeIds::newId();
 		$prototype = clone self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
 
 		$runtimeRegistry = RuntimeBlockStateRegistry::getInstance();
-		if($runtimeRegistry->hasTypeId($blockTypeId)){
-			throw new \InvalidArgumentException("Block type ID $blockTypeId is already registered");
+		foreach($runtimeRegistry->getAllKnownStates() as $registeredBlock){
+			if($registeredBlock->getTypeId() === $blockTypeId){
+				throw new \InvalidArgumentException("Block type ID $blockTypeId is already registered");
+			}
 		}
 		$generatedStates = [];
 		$stateIds = [];
@@ -117,17 +117,12 @@ final class BlockRegistry{
 		foreach($states as $meta => $state){
 			$networkStates[] = [$state, $meta];
 		}
-		$dynamicContent->validateCustomBlock($networkStates, $paletteEntry);
-		$typeConverter = TypeConverter::getInstance();
 		$itemEntry = new ItemTypeEntry($identifier, ItemTypeIds::newId(), false, 2, new CacheableNbt(new CompoundTag()));
-		$typeConverter->validateCustomItemType($itemEntry);
-		$blockItemIdMap = BlockItemIdMap::getInstance();
+		$this->contentRegistry->assertBlockAvailable($identifier, $networkStates, $paletteEntry, $itemEntry);
+		$workerDefinition = new WorkerBlockDefinition($identifier, $blockTypeId, $factory, $serializeState, $deserializeState, $networkStates);
 		$runtimeSerializer = GlobalBlockStateHandlers::getSerializer();
 		$runtimeDeserializer = GlobalBlockStateHandlers::getDeserializer();
 		$parser = StringToItemParser::getInstance();
-		if($blockItemIdMap->lookupItemId($identifier) !== null || $blockItemIdMap->lookupBlockId($identifier) !== null){
-			throw new \InvalidArgumentException("Block item mapping for $identifier is already registered");
-		}
 		if($runtimeSerializer->isRegistered($prototype)){
 			throw new \InvalidArgumentException("A block state serializer is already registered for type ID $blockTypeId");
 		}
@@ -144,10 +139,8 @@ final class BlockRegistry{
 		$runtimeRegistry->register($prototype);
 		$runtimeSerializer->map($prototype, $serializeState);
 		$runtimeDeserializer->map($identifier, static fn(BlockStateReader $reader) : Block => $deserializeState($blockTypeId, $reader));
-		$blockItemIdMap->register($identifier, $identifier);
-		$typeConverter->registerCustomItemType($itemEntry);
 		$parser->registerBlock($identifier, static fn(string $input) : Block => clone $prototype);
-		$dynamicContent->registerCustomBlock($networkStates, $paletteEntry);
+		$this->contentRegistry->registerBlock($identifier, $networkStates, $paletteEntry, $itemEntry, $workerDefinition);
 		if($creativeInfo !== null){
 			$this->creativeGroups->add($creativeInfo, $prototype->asItem(), $creativeGroup);
 		}

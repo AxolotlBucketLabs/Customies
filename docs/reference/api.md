@@ -40,7 +40,7 @@ classDiagram
     EntityRegistry --> AxolotlNativeAPIs
 ```
 
-The native API boundary includes Axolotl-MP's item type converter and saved-data handlers, runtime block state and block item registries, `DynamicContentRegistry`, and `EntityFactory`. The diagram shows ownership and dependencies. It does not imply that Customies replaces those native registries.
+The integration boundary uses Axolotl-MP's item and saved-data handlers, runtime block state registry, item parser, creative inventory, and `EntityFactory`. Customies uses guarded adapters for private item dictionaries, block item mappings, block state dictionaries, and actor identifier packet data because official Axolotl-MP does not expose a unified custom-content registry. It listens for startup packet sends to add custom palettes and close its registration lifecycle. The adapters do not modify Axolotl-MP files and reject unsupported internal shapes.
 
 ## ItemRegistry
 
@@ -80,4 +80,4 @@ The constructor accepts `CreativeCategory`, optional `groupName`, and optional `
 
 ## Registration lifecycle
 
-All registration methods require Axolotl-MP dynamic content registration to remain open. The API is for synchronous startup code. Registrations after the server closes the content registry throw `LogicException`.
+All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.

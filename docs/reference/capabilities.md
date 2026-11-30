@@ -4,11 +4,11 @@ This page describes Customies' server API and client data boundaries. Bedrock Ad
 
 ## Requirements
 
-- Axolotl-MP with its native `DynamicContentRegistry` API.
+- Official Axolotl-MP stable at the revision pinned by the [build workflow](../../.github/workflows/build.yml).
 - PHP 8.4 or PHP 8.5.
 - Bedrock integration target 1.26.60, protocol 2225.
 
-No public Axolotl-MP release currently includes the required native API. Use a source revision that provides `DynamicContentRegistry`. See the [maintenance review log](../maintenance/review-log.md) for the dependency record.
+Customies uses the official server's public APIs and guarded adapters for private registration structures that do not have public extension points. The adapters check property types and fail with an explicit compatibility error if server internals change. Do not substitute a modified server build.
 
 ## API support
 

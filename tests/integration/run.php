@@ -5,6 +5,9 @@ declare(strict_types=1);
 require dirname(__DIR__, 2) . "/vendor/autoload.php";
 require dirname(__DIR__, 2) . "/tools/axolotl-server-bootstrap.php";
 require_once __DIR__ . "/ConsumerIntegrationFixture.php";
+require_once __DIR__ . "/WorkerIntegrationBlock.php";
+require_once __DIR__ . "/WorkerBlockRegistrationProbeTask.php";
+require_once __DIR__ . "/WorkerPermutationIntegrationBlock.php";
 
 final class IntegrationFoodItem extends pocketmine\item\Item{
 	public function __construct(int $typeId){
@@ -209,7 +212,8 @@ function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistr
 }
 
 $creativeGroups = new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry();
-$items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups);
+$contentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry();
+$items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups, $contentRegistry);
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
 /** @var list<IntegrationVariantItem> $retainedItemPrototypes */
@@ -386,7 +390,7 @@ try{
 }catch(InvalidArgumentException){
 }
 
-$entries = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeEntries();
+$entries = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries();
 $foodEntry = null;
 $rewardEntry = null;
 foreach($entries as $entry){
@@ -425,7 +429,7 @@ $overflowEntry = new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 );
 $overflowRejected = false;
 try{
-	pocketmine\network\mcpe\convert\TypeConverter::getInstance()->validateCustomItemType($overflowEntry);
+	$contentRegistry->assertItemTypeAvailable($overflowEntry);
 }catch(InvalidArgumentException){
 	$overflowRejected = true;
 }
@@ -467,7 +471,7 @@ integrationAssert($restoredVariant instanceof IntegrationVariantItem && $restore
 integrationAssert($variantId > 0 && $foodId !== $rewardId, "Separate consumers must receive unique server item type IDs");
 integrationAssert($snapshotId > 0 && $snapshotId !== $foodId && $snapshotId !== $rewardId, "Snapshot items must receive independent server item type IDs");
 
-$blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry($creativeGroups);
+$blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry($creativeGroups, $contentRegistry);
 $tooManyStatesIdentifier = "consumer_b:too_many_states";
 $tooManyStatesSerializerCalls = 0;
 $tooManyStatesRejected = false;
@@ -776,7 +780,7 @@ try{
 }
 integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
 
-$entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry();
+$entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry($contentRegistry);
 $dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);
 $entityIdentifierMismatchRejected = false;
 try{
@@ -890,7 +894,7 @@ integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->g
 pocketmine\timings\Timings::init();
 $craftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($exampleCraftingManager);
 integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom shaped recipe must be included in the client crafting packet");
-$expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeRuntimeId($rodIdentifier);
+$expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->fromStringId($rodIdentifier);
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $craftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
@@ -899,16 +903,115 @@ $decodedCraftingDataPacket = new pocketmine\network\mcpe\protocol\CraftingDataPa
 $decodedCraftingDataPacket->decode(new pmmp\encoding\ByteBufferReader($craftingPacketWriter->getData()));
 $decodedCraftingOutput = $decodedCraftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($decodedCraftingOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $decodedCraftingOutput->getId() === $expectedCraftingOutputId, "CraftingDataPacket must round trip the custom example recipe output over BedrockProtocol");
-pocketmine\network\mcpe\convert\DynamicContentRegistry::getInstance()->closeRegistration();
+$packetListener = new AxolotlBucketLabs\Customies\integration\ContentPacketListener($contentRegistry);
+$vanillaPaletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
+$levelSettings = new pocketmine\network\mcpe\protocol\types\LevelSettings();
+$levelSettings->seed = -1;
+$levelSettings->spawnSettings = new pocketmine\network\mcpe\protocol\types\SpawnSettings(
+	pocketmine\network\mcpe\protocol\types\SpawnSettings::BIOME_TYPE_DEFAULT,
+	"",
+	pocketmine\network\mcpe\protocol\types\DimensionIds::OVERWORLD
+);
+$levelSettings->worldGamemode = pocketmine\network\mcpe\protocol\types\GameMode::SURVIVAL;
+$levelSettings->difficulty = 1;
+$levelSettings->spawnPosition = new pocketmine\network\mcpe\protocol\types\BlockPosition(0, 64, 0);
+$levelSettings->rainLevel = 0.0;
+$levelSettings->lightningLevel = 0.0;
+$levelSettings->commandsEnabled = true;
+$levelSettings->experiments = new pocketmine\network\mcpe\protocol\types\Experiments([], false);
+$startGame = pocketmine\network\mcpe\protocol\StartGamePacket::create(
+	1,
+	1,
+	pocketmine\network\mcpe\protocol\types\GameMode::SURVIVAL,
+	new pocketmine\math\Vector3(0, 64, 0),
+	0.0,
+	0.0,
+	new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create()),
+	$levelSettings,
+	"",
+	"Customies integration",
+	"",
+	false,
+	new pocketmine\network\mcpe\protocol\types\PlayerMovementSettings(0, true),
+	0,
+	0,
+	"",
+	true,
+	"Axolotl-MP integration test",
+	Ramsey\Uuid\Uuid::fromString(Ramsey\Uuid\Uuid::NIL),
+	false,
+	false,
+	new pocketmine\network\mcpe\protocol\types\NetworkPermissions(true),
+	null,
+	new pocketmine\network\mcpe\protocol\types\ServerTelemetryData("", "", "", ""),
+	$vanillaPaletteEntries,
+	0
+);
+$resourcePackStack = pocketmine\network\mcpe\protocol\ResourcePackStackPacket::create(
+	[],
+	false,
+	pocketmine\network\mcpe\protocol\ProtocolInfo::MINECRAFT_VERSION_NETWORK,
+	new pocketmine\network\mcpe\protocol\types\Experiments([], false),
+	false
+);
+$vanillaActorPacket = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getAvailableActorIdentifiers();
+$contentPacketEvent = new pocketmine\event\server\DataPacketSendEvent([], [$resourcePackStack, $startGame, $vanillaActorPacket]);
+$packetListener->onDataPacketSend($contentPacketEvent);
+$sentPackets = $contentPacketEvent->getPackets();
+$sentResourcePackStack = $sentPackets[0] ?? null;
+$sentStartGame = $sentPackets[1] ?? null;
+$sentActorPacket = $sentPackets[2] ?? null;
+if(!$sentResourcePackStack instanceof pocketmine\network\mcpe\protocol\ResourcePackStackPacket || !$sentStartGame instanceof pocketmine\network\mcpe\protocol\StartGamePacket || !$sentActorPacket instanceof pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket){
+	throw new RuntimeException("Customies packet listener did not preserve the startup packet sequence");
+}
+integrationAssert($contentRegistry->isRegistrationClosed(), "Custom content registration must close before startup content packets are sent");
+integrationAssert($sentResourcePackStack->experiments->getExperiments()["data_driven_items"] ?? false, "ResourcePackStackPacket must enable the data_driven_items experiment for registered content");
+integrationAssert($sentStartGame->levelSettings->experiments->getExperiments()["data_driven_items"] ?? false, "StartGamePacket must enable the data_driven_items experiment for registered content");
+$resourcePackStackWriter = new pmmp\encoding\ByteBufferWriter();
+$sentResourcePackStack->encode($resourcePackStackWriter);
+$decodedResourcePackStack = new pocketmine\network\mcpe\protocol\ResourcePackStackPacket();
+$decodedResourcePackStack->decode(new pmmp\encoding\ByteBufferReader($resourcePackStackWriter->getData()));
+integrationAssert($decodedResourcePackStack->experiments->getExperiments()["data_driven_items"] ?? false, "ResourcePackStackPacket must preserve the custom-content experiment through BedrockProtocol serialization");
+$startGameWriter = new pmmp\encoding\ByteBufferWriter();
+$sentStartGame->encode($startGameWriter);
+$decodedStartGame = new pocketmine\network\mcpe\protocol\StartGamePacket();
+$decodedStartGame->decode(new pmmp\encoding\ByteBufferReader($startGameWriter->getData()));
+integrationAssert($decodedStartGame->levelSettings->experiments->getExperiments()["data_driven_items"] ?? false, "StartGamePacket must preserve the custom-content experiment through BedrockProtocol serialization");
+$decodedStartGameBlock = null;
+foreach($decodedStartGame->blockPalette as $entry){
+	if($entry->getName() === "consumer_a:storage_block"){
+		$decodedStartGameBlock = $entry;
+		break;
+	}
+}
+$decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt("block_id", -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
+$registeredItemPacket = pocketmine\network\mcpe\protocol\ItemRegistryPacket::create(pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries());
+$registeredItemWriter = new pmmp\encoding\ByteBufferWriter();
+$registeredItemPacket->encode($registeredItemWriter);
+$decodedRegisteredItemPacket = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();
+$decodedRegisteredItemPacket->decode(new pmmp\encoding\ByteBufferReader($registeredItemWriter->getData()));
+$decodedRegisteredItemIds = [];
+foreach($decodedRegisteredItemPacket->getEntries() as $entry){
+	$decodedRegisteredItemIds[$entry->getStringId()] = $entry;
+}
+$decodedRegisteredComponentItem = $decodedRegisteredItemIds["consumer_a:food"] ?? null;
+integrationAssert($decodedRegisteredComponentItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry && $decodedRegisteredComponentItem->isComponentBased(), "ItemRegistryPacket must preserve registered component items through BedrockProtocol serialization");
+integrationAssert(isset($decodedRegisteredItemIds["consumer_a:storage_block"]), "ItemRegistryPacket must preserve registered custom block items through BedrockProtocol serialization");
 $lateItemRegistrationRejected = false;
 try{
 	$items->register("consumer_b:late_item", static fn(int $typeId) => new IntegrationFoodItem($typeId));
 }catch(LogicException){
 	$lateItemRegistrationRejected = true;
 }
-integrationAssert($lateItemRegistrationRejected, "Custom content registration must fail after Axolotl-MP closes the registry");
+integrationAssert($lateItemRegistrationRejected, "Custom content registration must fail after Customies closes its startup registration window");
 integrationAssert($items->tryGet("consumer_b:late_item") === null, "Late registration must not add an item after registry closure");
-$actorPacket = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getAvailableActorIdentifiers();
+$actorPacket = $sentActorPacket;
+$actorPacketWriter = new pmmp\encoding\ByteBufferWriter();
+$actorPacket->encode($actorPacketWriter);
+$decodedActorPacket = new pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket();
+$decodedActorPacket->decode(new pmmp\encoding\ByteBufferReader($actorPacketWriter->getData()));
+$actorPacket = $decodedActorPacket;
 $actorList = $actorPacket->identifiers->getRoot()->getListTag("idlist");
 if($actorList === null){
 	throw new RuntimeException("AvailableActorIdentifiersPacket did not contain an idlist");
@@ -920,6 +1023,21 @@ foreach($actorList as $entry){
 	}
 }
 integrationAssert($foundActor, "Custom entity identifier must be included in AvailableActorIdentifiersPacket");
+$conflictingActorRoot = clone $vanillaActorPacket->identifiers->getRoot();
+$conflictingActorList = $conflictingActorRoot->getListTag("idlist");
+if($conflictingActorList === null){
+	throw new RuntimeException("Vanilla actor identifier data did not contain an idlist");
+}
+$conflictingActorList = clone $conflictingActorList;
+$conflictingActorList->push(pocketmine\nbt\tag\CompoundTag::create()->setString("id", "consumer_b:dialogue_entity")->setInt("rid", 20000));
+$conflictingActorRoot->setTag("idlist", $conflictingActorList);
+$actorPacketConflictRejected = false;
+try{
+	$contentRegistry->appendActorIdentifiers(pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket::create(new pocketmine\network\mcpe\protocol\types\CacheableNbt($conflictingActorRoot)));
+}catch(LogicException){
+	$actorPacketConflictRejected = true;
+}
+integrationAssert($actorPacketConflictRejected, "Custom entity registration must reject identifiers already contributed by another startup packet listener");
 $foundExampleActor = false;
 foreach($actorList as $entry){
 	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::ENTITY_ID){
@@ -937,7 +1055,86 @@ foreach($consumerEntityIdentifiers as $consumerEntityIdentifier){
 	}
 	integrationAssert($foundConsumerActor, "Consumer entity identifier $consumerEntityIdentifier must be included in AvailableActorIdentifiersPacket");
 }
-$paletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
+$workerLogger = new pocketmine\utils\MainLogger(null, false, "Customies integration", new DateTimeZone("UTC"));
+$workerClassLoader = new pocketmine\thread\ThreadSafeClassLoader();
+$workerClassLoader->addPath("AxolotlBucketLabs\\Customies", dirname(__DIR__, 2) . "/src");
+$workerClassLoader->addPath("AxolotlBucketLabs\\Customies\\Tests\\Integration", __DIR__);
+$workerPool = new pocketmine\scheduler\AsyncPool(1, 256, $workerClassLoader, $workerLogger, new pocketmine\snooze\SleeperHandler());
+try{
+	$workerContentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry($workerPool);
+	$workerBlockRegistry = new AxolotlBucketLabs\Customies\registry\BlockRegistry(new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry(), $workerContentRegistry);
+	$workerBlockIdentifier = "customies_test:worker_block";
+	$workerBlockTypeId = $workerBlockRegistry->register(
+		$workerBlockIdentifier,
+		static fn(int $typeId) => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($workerBlockIdentifier, []),
+		static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+	);
+	$workerBlock = $workerBlockRegistry->get($workerBlockIdentifier);
+	$runWorkerProbe = static function(AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask $task) use ($workerPool) : void{
+		$workerPool->submitTask($task);
+		$workerDeadline = microtime(true) + 20.0;
+		while(!$task->isFinished() && microtime(true) < $workerDeadline){
+			$workerPool->collectTasks();
+			usleep(10000);
+		}
+		$workerPool->collectTasks();
+		integrationAssert($task->isFinished() && $task->getResult() === true, "Official Axolotl-MP worker must receive custom block states, persistence handlers, and network palette mappings");
+	};
+	$runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
+		$workerBlockTypeId,
+		[$workerBlock->getStateId()],
+		$workerBlockIdentifier,
+		null
+	));
+
+	$workerPermutationIdentifier = "customies_test:worker_permutation_block";
+	$workerPowerProperty = "customies_test:powered";
+	$workerPowerStates = [
+		pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(0)]),
+		pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(1)])
+	];
+	$powerProperty = pocketmine\nbt\tag\CompoundTag::create()
+		->setString("name", $workerPowerProperty)
+		->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]));
+	$workerPermutationPalette = pocketmine\nbt\tag\CompoundTag::create()
+		->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+		->setTag("properties", new pocketmine\nbt\tag\ListTag([$powerProperty]));
+	$workerPermutationTypeId = $workerBlockRegistry->register(
+		$workerPermutationIdentifier,
+		static fn(int $typeId) => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+		static function(pocketmine\block\Block $block) use ($workerPermutationIdentifier, $workerPowerProperty) : pocketmine\data\bedrock\block\BlockStateData{
+			if(!$block instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock){
+				throw new LogicException("Worker permutation serializer received the wrong block type");
+			}
+			return pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag($block->isPowered() ? 1 : 0)]);
+		},
+		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($workerPowerProperty) : pocketmine\block\Block{
+			$block = new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId));
+			$block->setPowered($reader->readBool($workerPowerProperty));
+			return $block;
+		},
+		$workerPermutationPalette,
+		$workerPowerStates
+	);
+	$workerPermutationPrototype = $workerBlockRegistry->get($workerPermutationIdentifier);
+	if(!$workerPermutationPrototype instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock){
+		throw new RuntimeException("Worker permutation block has an unexpected class");
+	}
+	$workerPoweredState = clone $workerPermutationPrototype;
+	$workerPoweredState->setPowered(true);
+	$runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
+		$workerPermutationTypeId,
+		[$workerPermutationPrototype->getStateId(), $workerPoweredState->getStateId()],
+		$workerPermutationIdentifier,
+		$workerPowerProperty
+	));
+}finally{
+	$workerPool->shutdown();
+}
+
+$paletteEntries = $sentStartGame->blockPalette;
 $foundBlockPalette = false;
 $foundExampleBlockPalette = false;
 $foundRedDiePalette = false;
@@ -983,4 +1180,4 @@ $decodedBlockItem = pocketmine\network\mcpe\convert\TypeConverter::getInstance()
 );
 integrationAssert($decodedBlockItem instanceof pocketmine\item\ItemBlock && $decodedBlockItem->getBlock()->getTypeId() === $blockId, "Custom block item must round trip through network item translation");
 
-echo "PASS: independent example registrations, consumer interoperability, creative groups, crafting, custom item persistence, block states and item translation, entity and palette registration", PHP_EOL;
+echo "PASS: independent example registrations, consumer interoperability, creative groups, crafting, custom item persistence, block states and item translation, entity and palette registration, async worker block registration", PHP_EOL;
