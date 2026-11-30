@@ -23,6 +23,15 @@
     "devtools": {
       "version": "4.1.3",
       "commit": "ced366aefd00f3023100319bb69bc1d650a91ccc"
+    },
+    "customies_test_commit": {
+      "commit": "24520c59bad23156485c09896224998a41f1fdfe",
+      "pull_request": "https://github.com/AxolotlBucketLabs/Customies/pull/4",
+      "hosted_runs": [
+        "https://github.com/AxolotlBucketLabs/Customies/actions/runs/46435010797",
+        "https://github.com/AxolotlBucketLabs/Customies/actions/runs/46434999526"
+      ],
+      "status": "passed"
     }
   },
   "projects": [
@@ -36,19 +45,69 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "MIT",
-      "customies_use": ["items", "tools", "armor", "recipes"],
+      "customies_use": [
+        "items",
+        "tools",
+        "armor",
+        "recipes"
+      ],
       "priority": "P2",
-      "migration": "locally_migrated_not_pushed",
-      "local_commits": ["3aa930d48d0632dc0dad1c69eacdffc9eee26ef4"],
-      "verification": [
+      "migration": "merged",
+      "local_commits": [
+        "3aa930d48d0632dc0dad1c69eacdffc9eee26ef4",
+        "04f89156dd98a3ed788fe7b45dc3397d50590a03"
+      ],
+      "limitations": "Plugin-manager startup, live network capture, retail-client rendering, hosted CI, and pack redistribution rights remain unverified. The required Customies and Axolotl-MP revisions are not publicly fetchable.",
+      "asset_review": "The former unlicensed MCPEDL pack was replaced. The current resource pack uses item and armor textures from Microsoft Minecraft Samples at commit 5e04b6f719c316b0611f569af0cab7d6e9a2fb26 under MIT. The pack contains Microsoft's license text, and the repository's ASSET_ATTRIBUTION.md records source paths and adaptations.",
+      "historical_verification": [
         "PHP 8.4.27 and 8.5.13 syntax checks passed for all 16 PHP files.",
         "Axolotl-MP source integration checks passed on PHP 8.4 and 8.5 for item registration, creative inventory, component data, network item translation, durability persistence, ten recipes, the shovel query, pack loading, and texture atlas references.",
         "PHPStan at maximum level reported zero errors on PHP 8.4 and 8.5.",
         "DevTools 4.1.3 doctor, build, and artifact inspection passed on PHP 8.4 and 8.5. Both PHARs had SHA-256 ebbbccad7b62a0a58a567fb2d40c151e28c385175960c7218cd5ae2ba388b78e.",
         "GitHub Actions workflow YAML parsed on PHP 8.4 and 8.5."
       ],
-      "limitations": "Plugin-manager startup, live network capture, retail-client rendering, hosted CI, and pack redistribution rights remain unverified. The required Customies and Axolotl-MP revisions are not publicly fetchable.",
-      "asset_review": "The PHP source declares MIT. The unchanged pack resources/Oceanite V1.1.mcpack has SHA-256 3E719A1BDF4DE51B28E3D29CE768E2DDF26894DAFC9C0C37FABD8775A164F83F. The original README cites the MCPEDL listing https://mcpedl.com/oceanite/, which identifies TrueCowboy and a 2024 publication date. The fork source tip is dated 2023-06-02. No file-level asset license or provenance for this exact pack was found. Do not publish the migrated fork or a build until rights are confirmed or the pack is replaced with licensed assets."
+      "latest_integration_commit": "04f89156dd98a3ed788fe7b45dc3397d50590a03",
+      "pull_request": "https://github.com/NhanAZ-Plugins/Oceanite/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46437046842",
+            "status": "passed"
+          },
+          {
+            "id": "46437035378",
+            "status": "passed"
+          }
+        ],
+        "superseded_failed_runs": [
+          {
+            "id": "46436235497",
+            "status": "failed",
+            "reason": "A staging step referenced a nonexistent Customies build output. Removed in commit 04f8915."
+          },
+          {
+            "id": "46436224706",
+            "status": "failed",
+            "reason": "A staging step referenced a nonexistent Customies build output. Removed in commit 04f8915."
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "master",
+      "merge_commit": "f1d54fbf8be13aaf185c2ea8bfc9d5e4b1438259",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "f1d54fbf8be13aaf185c2ea8bfc9d5e4b1438259",
+        "run_id": "46441553989",
+        "url": "https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46441553989"
+      },
+      "historical_asset_review": [
+        "The PHP source declares MIT. The unchanged pack resources/Oceanite V1.1.mcpack has SHA-256 3E719A1BDF4DE51B28E3D29CE768E2DDF26894DAFC9C0C37FABD8775A164F83F. The original README cites the MCPEDL listing https://mcpedl.com/oceanite/, which identifies TrueCowboy and a 2024 publication date. The fork source tip is dated 2023-06-02. No file-level asset license or provenance for this exact pack was found. Do not publish the migrated fork or a build until rights are confirmed or the pack is replaced with licensed assets."
+      ]
     },
     {
       "upstream": "https://github.com/GabBiswajit/Lifesteal",
@@ -61,21 +120,65 @@
       "fork_branch": "customies-integration",
       "fork_source_commit": "508744b1e3c3c7f8b2ed710e418ce0f68c750ad6",
       "license": "Apache-2.0",
-      "customies_use": ["item", "recipe", "resource pack"],
+      "customies_use": [
+        "item",
+        "recipe",
+        "resource pack"
+      ],
       "priority": "P2",
-      "migration": "locally_migrated_not_pushed",
+      "migration": "merged",
       "local_commits": [
         "1bd16eab0e6f06612ede81d48e573e87546b9780",
         "1d24e17a2312e12cad93b2a76b04e503f475da34",
         "413d1d7f30ce99e9e64619278a7b9c080173edc2",
-        "4619cd61835b59a1a0cf83171dab1fccbdd5a795"
+        "4619cd61835b59a1a0cf83171dab1fccbdd5a795",
+        "3be618cf830ef390f901bb35bd9620e303c46376"
       ],
-      "verification": [
+      "limitations": "Axolotl-MP runtime and Bedrock client behavior were not tested. Static analysis and unit tests are not configured.",
+      "historical_verification": [
         "PHP 8.4 and 8.5 syntax checks passed.",
         "DevTools 4.1.3 built and inspected the PHAR on PHP 8.4 and 8.5.",
         "DevTools extraction confirmed the bundled resource pack is present."
       ],
-      "limitations": "Axolotl-MP runtime and Bedrock client behavior were not tested. Static analysis and unit tests are not configured."
+      "latest_integration_commit": "3be618cf830ef390f901bb35bd9620e303c46376",
+      "pull_request": "https://github.com/NhanAZ-Plugins/Lifesteal/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46437047244",
+            "status": "passed"
+          },
+          {
+            "id": "46437035095",
+            "status": "passed"
+          }
+        ],
+        "superseded_failed_runs": [
+          {
+            "id": "46436216758",
+            "status": "failed",
+            "reason": "A staging step referenced a nonexistent Customies build output. Removed in commit 3be618c."
+          },
+          {
+            "id": "46436200354",
+            "status": "failed",
+            "reason": "A staging step referenced a nonexistent Customies build output. Removed in commit 3be618c."
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "main",
+      "merge_commit": "d1a35ee3acf17852e4a73a88508412295b65bb59",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "d1a35ee3acf17852e4a73a88508412295b65bb59",
+        "run_id": "46441498652",
+        "url": "https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46441498652"
+      }
     },
     {
       "upstream": "https://github.com/pm-pl/PrismGhostBlock",
@@ -87,20 +190,53 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "GPL-3.0",
-      "customies_use": ["blocks", "block items", "collision", "resource pack"],
-      "priority": "P2",
-      "migration": "locally_migrated_not_pushed",
-      "local_commits": [
-        "3e9db1c398cb05a20f2c0514e1671c81f122c2ea"
+      "customies_use": [
+        "blocks",
+        "block items",
+        "collision",
+        "resource pack"
       ],
-      "verification": [
+      "priority": "P2",
+      "migration": "merged",
+      "local_commits": [
+        "3e9db1c398cb05a20f2c0514e1671c81f122c2ea",
+        "f237236c87e589730777da20c78b8e5006acc0ea"
+      ],
+      "limitations": "The local Axolotl-MP source revision is not publicly fetchable. Plugin-manager startup and retail-client rendering were not tested.",
+      "asset_review": "The source declares GPL-3.0. Review asset-level notices before editing or repackaging the resource pack.",
+      "historical_verification": [
         "PHP 8.4 and PHP 8.5 syntax checks and unit tests passed.",
         "PHPStan at maximum level reported zero errors on PHP 8.4 and PHP 8.5.",
         "Customies and Axolotl-MP integration checks passed on PHP 8.4 and PHP 8.5.",
         "DevTools 4.1.3 doctor, PHAR build, and artifact inspection passed on PHP 8.4 and PHP 8.5. Both artifacts had SHA-256 096f091870d85b77212e1a2b4517c243ad4873f01168cb2a266959fb3eb66211."
       ],
-      "limitations": "The local Axolotl-MP source revision is not publicly fetchable. Plugin-manager startup and retail-client rendering were not tested.",
-      "asset_review": "The source declares GPL-3.0. Review asset-level notices before editing or repackaging the resource pack."
+      "latest_integration_commit": "f237236c87e589730777da20c78b8e5006acc0ea",
+      "pull_request": "https://github.com/NhanAZ-Plugins/PrismGhostBlock/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436244145",
+            "status": "passed"
+          },
+          {
+            "id": "46436231553",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "main",
+      "merge_commit": "e08900ad6321f525011ea44c65f5dbde15a19913",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Build and validate",
+        "head_sha": "e08900ad6321f525011ea44c65f5dbde15a19913",
+        "run_id": "46441569816",
+        "url": "https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46441569816"
+      }
     },
     {
       "upstream": "https://github.com/jasonw4331/SpectreZone",
@@ -112,19 +248,51 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "LGPL-3.0-or-later",
-      "customies_use": ["items", "blocks", "dimension integration"],
-      "priority": "P3",
-      "migration": "locally_migrated_not_pushed",
-      "local_commits": [
-        "16e4b83e752cf8f623b534d330d66e3b84689b15"
+      "customies_use": [
+        "items",
+        "blocks",
+        "dimension integration"
       ],
-      "verification": [
+      "priority": "P3",
+      "migration": "merged",
+      "local_commits": [
+        "16e4b83e752cf8f623b534d330d66e3b84689b15",
+        "900dee6c458373a218f02a4049fd63f05a605518"
+      ],
+      "limitations": "The test used offline protocol authentication and did not verify retail-client rendering. Hosted CI was not run. The tested Customies and Axolotl-MP source revisions are not publicly fetchable.",
+      "asset_review": "The resource pack was retained from the upstream repository, whose README identifies it as Apache-2.0 licensed.",
+      "historical_verification": [
         "PHP 8.4 and 8.5 syntax checks, PHPStan at maximum level, PHPUnit, resource-pack validation, Customies integration checks, and DevTools 4.1.3 PHAR builds passed.",
         "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin and verified its content registration and server-side behavior.",
         "A BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, input, and disconnect. Packet capture checks passed."
       ],
-      "limitations": "The test used offline protocol authentication and did not verify retail-client rendering. Hosted CI was not run. The tested Customies and Axolotl-MP source revisions are not publicly fetchable.",
-      "asset_review": "The resource pack was retained from the upstream repository, whose README identifies it as Apache-2.0 licensed."
+      "latest_integration_commit": "900dee6c458373a218f02a4049fd63f05a605518",
+      "pull_request": "https://github.com/NhanAZ-Plugins/SpectreZone/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436261442",
+            "status": "passed"
+          },
+          {
+            "id": "46436251580",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "API5",
+      "merge_commit": "8d2f90899b2c5ac62dba68f13cb43c1a5cf051fe",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "8d2f90899b2c5ac62dba68f13cb43c1a5cf051fe",
+        "run_id": "46441605568",
+        "url": "https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46441605568"
+      }
     },
     {
       "upstream": "https://github.com/Endermanbugzjfc/NoBedrockBridging",
@@ -136,20 +304,17 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "Apache-2.0",
-      "customies_use": ["entity", "animation", "resource pack"],
+      "customies_use": [
+        "entity",
+        "animation",
+        "resource pack"
+      ],
       "priority": "P3",
-      "migration": "locally_migrated_not_pushed",
+      "migration": "merged",
       "local_commits": [
         "014f1cb2ae69956780c91624167da6b68fddd0b5",
-        "ba4b7c6021ea2130e25349db0770ecfcc21ac3a8"
-      ],
-      "verification": [
-        "Composer validation, PHP lint, PHPStan at level max, PHPUnit, resource-pack checks, and Customies integration checks passed on PHP 8.4.27 and 8.5.13.",
-        "DevTools 4.1.3 built and inspected the plugin PHAR on both PHP versions. The final server-loaded PHAR has SHA-256 41551f07798e0f9d90a3a5f3f8a30d838c8ed237f4ae2b2a899541ee818b5f7a.",
-        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin and passed headless interaction scenarios on PHP 8.4 and 8.5. Checks include real BlockPlaceEvent cancellation, wrong-actor close rejection, matching NPC close, movement-lock cleanup, damage, quit, permission bypass, and flight bypass.",
-        "A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, 100 input packets, and clean disconnect. Capture verification passed with 834 events, 369 blobs, and no issues. The capture includes the resource-pack archive and the dialogue actor identifier.",
-        "Axolotl-MP commit 62529b294e5d789db51abdb50e1d93132b0792e5 removes a PHP 8.5-deprecated ECDH key-length argument. Its focused regression test passed on PHP 8.4.27 and 8.5.13 with 3 assertions.",
-        "Both local commits have valid OpenPGP signatures. Git reports unknown owner trust. Hosted CI was not run."
+        "ba4b7c6021ea2130e25349db0770ecfcc21ac3a8",
+        "42c798aa425191d1e0326328e03e2b72514f91b5"
       ],
       "third_party_dependencies": [
         {
@@ -168,7 +333,42 @@
         }
       ],
       "limitations": "The capture used offline authentication and verifies protocol exchange, not retail-client rendering. Hosted CI was not run. Customies and Axolotl-MP revisions required for a clean public install remain unpublished.",
-      "asset_review": "The resource pack is unchanged. The upstream README includes the pack under Apache-2.0."
+      "asset_review": "The resource pack is unchanged. The upstream README includes the pack under Apache-2.0.",
+      "historical_verification": [
+        "Composer validation, PHP lint, PHPStan at level max, PHPUnit, resource-pack checks, and Customies integration checks passed on PHP 8.4.27 and 8.5.13.",
+        "DevTools 4.1.3 built and inspected the plugin PHAR on both PHP versions. The final server-loaded PHAR has SHA-256 41551f07798e0f9d90a3a5f3f8a30d838c8ed237f4ae2b2a899541ee818b5f7a.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin and passed headless interaction scenarios on PHP 8.4 and 8.5. Checks include real BlockPlaceEvent cancellation, wrong-actor close rejection, matching NPC close, movement-lock cleanup, damage, quit, permission bypass, and flight bypass.",
+        "A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, 100 input packets, and clean disconnect. Capture verification passed with 834 events, 369 blobs, and no issues. The capture includes the resource-pack archive and the dialogue actor identifier.",
+        "Axolotl-MP commit 62529b294e5d789db51abdb50e1d93132b0792e5 removes a PHP 8.5-deprecated ECDH key-length argument. Its focused regression test passed on PHP 8.4.27 and 8.5.13 with 3 assertions.",
+        "Both local commits have valid OpenPGP signatures. Git reports unknown owner trust. Hosted CI was not run."
+      ],
+      "latest_integration_commit": "42c798aa425191d1e0326328e03e2b72514f91b5",
+      "pull_request": "https://github.com/NhanAZ-Plugins/NoBedrockBridging/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436231216",
+            "status": "passed"
+          },
+          {
+            "id": "46436216335",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "master",
+      "merge_commit": "9b1be80d8587a55fe7eb096d359eb42ed3ac9238",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "NoBedrockBridging quality and build",
+        "head_sha": "9b1be80d8587a55fe7eb096d359eb42ed3ac9238",
+        "run_id": "46441538264",
+        "url": "https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46441538264"
+      }
     },
     {
       "upstream": "https://github.com/Refaltor77/CopperVanillaMods",
@@ -180,21 +380,55 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "GPL-3.0",
-      "customies_use": ["blocks", "items", "tools", "armor", "recipes"],
+      "customies_use": [
+        "blocks",
+        "items",
+        "tools",
+        "armor",
+        "recipes"
+      ],
       "priority": "P3",
-      "migration": "locally_migrated_not_pushed",
+      "migration": "merged",
       "local_commits": [
         "cf4805fe430186d21958a244cc9840234871e148",
-        "84ae6c9fabfb764c853f3f83300f35b5371eb587"
+        "84ae6c9fabfb764c853f3f83300f35b5371eb587",
+        "28ea0fac2bb6eb042edc228bd4098876cc564e49"
       ],
-      "verification": [
+      "limitations": "The local Customies and Axolotl-MP revisions required for this run are unpublished, so clean public CI cannot install them. Hosted CI and retail-client rendering were not verified. The unchanged resource pack is distributed under the upstream repository's GPL-3.0 declaration.",
+      "asset_review": "Resource-pack assets are unchanged from the licensed upstream repository. No separate asset-level provenance notice was found.",
+      "historical_verification": [
         "Composer checks, PHP 8.4.27 and PHP 8.5.13 lint, PHPStan at maximum level, PHPUnit with 156 assertions, resource-pack validation, and Customies/Axolotl-MP integration checks passed on both PHP versions.",
         "DevTools 4.1.3 doctor, build, and inspection passed on PHP 8.4 and 8.5. The 69-file PHAR hash matched across both builds: 273eb46da139260bcd0d1251df8168ea1093feee19d3e26069ad32e5eccb2a25.",
         "Golem 0.7.0 with GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM 5.51.3+dev under PHP 8.5.13. It verified nine registered items, nine crafting matches, resource-pack registration, durability persistence, and a held copper pickaxe.",
         "A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, stability, and disconnect. Raw packet decoding on PHP 8.4 confirmed nine custom item registry entries, nine creative items, and nine normalized shaped recipes."
       ],
-      "limitations": "The local Customies and Axolotl-MP revisions required for this run are unpublished, so clean public CI cannot install them. Hosted CI and retail-client rendering were not verified. The unchanged resource pack is distributed under the upstream repository's GPL-3.0 declaration.",
-      "asset_review": "Resource-pack assets are unchanged from the licensed upstream repository. No separate asset-level provenance notice was found."
+      "latest_integration_commit": "28ea0fac2bb6eb042edc228bd4098876cc564e49",
+      "pull_request": "https://github.com/NhanAZ-Plugins/CopperVanillaMods/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436204895",
+            "status": "passed"
+          },
+          {
+            "id": "46436192784",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "main",
+      "merge_commit": "229094ae8fa489c8f1ab184834ef64548ca1eaa0",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "229094ae8fa489c8f1ab184834ef64548ca1eaa0",
+        "run_id": "46441479450",
+        "url": "https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46441479450"
+      }
     },
     {
       "upstream": "https://github.com/IvanCraft623/NetherReactor",
@@ -206,21 +440,59 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "LGPL-3.0-or-later",
-      "customies_use": ["block", "block permutations", "entity", "recipes", "resource pack", "persistence"],
+      "customies_use": [
+        "block",
+        "block permutations",
+        "entity",
+        "recipes",
+        "resource pack",
+        "persistence"
+      ],
       "priority": "P2",
-      "migration": "locally_migrated_not_pushed",
+      "migration": "merged",
       "local_commits": [
         "cbb329c5b55b60e59955d0da0d96be2c8a047f40",
-        "be72a225895fbef55d3b55ef9a78072e0b65faa9"
+        "be72a225895fbef55d3b55ef9a78072e0b65faa9",
+        "c19d91281d7eed663726268109d72ba413f2c7e1"
       ],
-      "verification": [
+      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean public CI and installation are blocked. Hosted CI and retail-client rendering were not verified. MobPlugin was absent during the scenario, so pigman AI and spawning were not tested.",
+      "asset_review": "The unlicensed zombie-pigman art and former pack assets were replaced. Current block and robot assets come from Microsoft Minecraft Samples at commit 5e04b6f719c316b0611f569af0cab7d6e9a2fb26 under MIT. The pack contains Microsoft's license text, and the repository's ASSET_ATTRIBUTION.md records source paths and adaptations.",
+      "historical_verification": [
         "Composer validation, PHP syntax checks, resource-pack validation, PHPStan at level max, five PHPUnit tests, and consumer integration checks passed on PHP 8.4.27 and 8.5.13.",
         "DevTools 4.1.3 built the plugin PHAR. Axolotl-MP loaded it with the resource pack and shaded libCustomPack virion. SHA-256: 8c2ec2fa6447e0ec868328af401322a3374f247077db775c1cc1adfdb2bc8e38.",
         "Golem 0.7.0 and GolemAgent 0.2.0 verified activation, permission denial, three block states, progress persistence across restart, and completion to the used state on Axolotl-PM 5.51.3+dev with PHP 8.5.13.",
         "A BedrockDebugProxy network client completed resource-pack negotiation. Captured StartGame block data contains the nether reactor identifier and its inactive, active, and used states."
       ],
-      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean public CI and installation are blocked. Hosted CI and retail-client rendering were not verified. MobPlugin was absent during the scenario, so pigman AI and spawning were not tested.",
-      "asset_review": "The unlicensed zombie-pigman texture was removed. The retained block textures, geometry, and localization have no file-level license evidence. Do not publish the resource pack until redistribution rights are confirmed or those assets are replaced with licensed material."
+      "latest_integration_commit": "c19d91281d7eed663726268109d72ba413f2c7e1",
+      "pull_request": "https://github.com/NhanAZ-Plugins/NetherReactor/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436222083",
+            "status": "passed"
+          },
+          {
+            "id": "46436207481",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "main",
+      "merge_commit": "fa4e732abfa91f49221d0302c1b5b4690cc35143",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "fa4e732abfa91f49221d0302c1b5b4690cc35143",
+        "run_id": "46441516503",
+        "url": "https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46441516503"
+      },
+      "historical_asset_review": [
+        "The unlicensed zombie-pigman texture was removed. The retained block textures, geometry, and localization have no file-level license evidence. Do not publish the resource pack until redistribution rights are confirmed or those assets are replaced with licensed material."
+      ]
     },
     {
       "upstream": "https://github.com/Refaltor77/AddFoods",
@@ -232,21 +504,53 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "GPL-3.0",
-      "customies_use": ["food items", "components", "resource pack"],
-      "priority": "P3",
-      "migration": "locally_migrated_not_pushed",
-      "local_commits": [
-        "d2a866155440793bfa9edd953a4361a3a9e9c6b8"
+      "customies_use": [
+        "food items",
+        "components",
+        "resource pack"
       ],
-      "verification": [
+      "priority": "P3",
+      "migration": "merged",
+      "local_commits": [
+        "d2a866155440793bfa9edd953a4361a3a9e9c6b8",
+        "49a87e29f49da456ad86db9e96814a37aba1ff6f"
+      ],
+      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean remote CI cannot install the tested dependencies. No retail Bedrock client was used, so item rendering and eating animation remain unverified.",
+      "asset_review": "The source repository declares GPL-3.0. The resource pack is unchanged from upstream. No separate pack or asset provenance notice was found.",
+      "historical_verification": [
         "Composer validation, PHP lint, PHPStan at level max, five PHPUnit tests with seven assertions, resource-pack validation, and Customies consumer integration passed on PHP 8.4.27 and 8.5.13.",
         "The consumer integration checked all nine registered foods, server nutrition and saturation values, food component NBT, texture keys, and item persistence.",
         "DevTools 4.1.3 doctor, PHAR build, and inspection passed on PHP 8.4 and 8.5. Both builds had SHA-256 10ab9db486edd7f544702eafe16a95dd16807a37124dd1ccb3a6745a9a49d4.",
         "Golem 0.7.0 and GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM 5.51.3+dev with PHP 8.5.13. The headless scenario checked all nine foods, resource-pack registration, and a simulated player holding a custom food item.",
         "The commit has a valid OpenPGP signature. Git reports unknown owner trust. Hosted CI was not run."
       ],
-      "limitations": "The Customies and Axolotl-MP revisions are not publicly fetchable, so clean remote CI cannot install the tested dependencies. No retail Bedrock client was used, so item rendering and eating animation remain unverified.",
-      "asset_review": "The source repository declares GPL-3.0. The resource pack is unchanged from upstream. No separate pack or asset provenance notice was found."
+      "latest_integration_commit": "49a87e29f49da456ad86db9e96814a37aba1ff6f",
+      "pull_request": "https://github.com/NhanAZ-Plugins/AddFoods/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436201170",
+            "status": "passed"
+          },
+          {
+            "id": "46436186304",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "main",
+      "merge_commit": "4c9731ff629659312af50cb3fbb3a6fdd1b89de2",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "4c9731ff629659312af50cb3fbb3a6fdd1b89de2",
+        "run_id": "46441463761",
+        "url": "https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46441463761"
+      }
     },
     {
       "upstream": "https://github.com/Hebbinkpro/MagicCrates",
@@ -258,10 +562,13 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "GPL-3.0",
-      "customies_use": ["optional dependency declaration"],
+      "customies_use": [
+        "optional dependency declaration"
+      ],
       "priority": "P3",
       "migration": "not_started",
-      "technical_note": "Source inspection found no Customies registry call. Treat it as an optional interoperability case, not a confirmed Customies consumer."
+      "technical_note": "Source inspection found no Customies registry call. Treat it as an optional interoperability case, not a confirmed Customies consumer.",
+      "fork_branch_status": "The local-only branch pointed to the same commit as main and was deleted. No remote migration branch existed."
     },
     {
       "upstream": "https://github.com/SourceCode-Nichi/SimplySickles",
@@ -273,16 +580,17 @@
       "fork_created": true,
       "fork_branch": "customies-integration",
       "license": "MIT",
-      "customies_use": ["tools", "items", "recipes", "resource pack"],
-      "priority": "P3",
-      "migration": "locally_migrated_not_pushed",
-      "local_commits": [
-        "bf748e21405346045139d1879fe99722101062af"
+      "customies_use": [
+        "tools",
+        "items",
+        "recipes",
+        "resource pack"
       ],
-      "verification": [
-        "Composer validation, PHP 8.4.27 and PHP 8.5.13 syntax checks, PHPStan at maximum level, PHPUnit, resource-pack validation, and Customies consumer integration checks passed on both PHP versions.",
-        "DevTools 4.1.3 built the 34-file PHAR. Axolotl-MP loaded its metadata and plugin source through PharPluginLoader on PHP 8.4 and 8.5. SHA-256: 8f27cc3760e6e2482af537924c3c649e08c2b7631b49236aa911ad5950dfc8fa.",
-        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin on Axolotl-MP 5.51.3+dev and verified four registered sickles, three shaped recipes, resource-pack registration, attack damage, durability loss, and durability persistence after serialization."
+      "priority": "P3",
+      "migration": "merged",
+      "local_commits": [
+        "bf748e21405346045139d1879fe99722101062af",
+        "270640973cfaf8a714203b609cf5e87afd2123db"
       ],
       "third_party_dependencies": [
         {
@@ -294,7 +602,43 @@
         }
       ],
       "limitations": "The migration is local and has not been pushed. The tested Customies and Axolotl-MP source revisions are not publicly fetchable, so clean hosted CI cannot resolve them. Hosted CI and retail-client rendering were not verified.",
-      "asset_review": "Textures, sweep particle, sound definitions, and audio are attributed to source commit c884751a48f855a1a85780725bd03ae8640d0ef5. The upstream MIT license was included in the pack and matches the repository license. Assets are unchanged."
+      "asset_review": "Textures, sweep particle, sound definitions, and audio are attributed to source commit c884751a48f855a1a85780725bd03ae8640d0ef5. The upstream MIT license was included in the pack and matches the repository license. Assets are unchanged.",
+      "historical_verification": [
+        "Composer validation, PHP 8.4.27 and PHP 8.5.13 syntax checks, PHPStan at maximum level, PHPUnit, resource-pack validation, and Customies consumer integration checks passed on both PHP versions.",
+        "DevTools 4.1.3 built the 34-file PHAR. Axolotl-MP loaded its metadata and plugin source through PharPluginLoader on PHP 8.4 and 8.5. SHA-256: 8f27cc3760e6e2482af537924c3c649e08c2b7631b49236aa911ad5950dfc8fa.",
+        "Golem 0.7.0 with GolemAgent 0.2.0 loaded the plugin on Axolotl-MP 5.51.3+dev and verified four registered sickles, three shaped recipes, resource-pack registration, attack damage, durability loss, and durability persistence after serialization."
+      ],
+      "latest_integration_commit": "270640973cfaf8a714203b609cf5e87afd2123db",
+      "pull_request": "https://github.com/NhanAZ-Plugins/SimplySickles/pull/1",
+      "current_verification": {
+        "php": "8.4.27",
+        "local_quality": "passed",
+        "hosted_checks": [
+          {
+            "id": "46436251045",
+            "status": "passed"
+          },
+          {
+            "id": "46436239717",
+            "status": "passed"
+          },
+          {
+            "id": "46436251050",
+            "status": "passed"
+          }
+        ]
+      },
+      "pull_request_state": "merged",
+      "merged_into_branch": "stable",
+      "merge_commit": "23670116e6d0cb3ca9040f3541b912a5bd09d806",
+      "migration_branch_status": "Deleted from the remote and local clone after merge.",
+      "post_merge_verification": {
+        "status": "passed",
+        "workflow": "Quality and build",
+        "head_sha": "23670116e6d0cb3ca9040f3541b912a5bd09d806",
+        "run_id": "46441585683",
+        "url": "https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46441585683"
+      }
     },
     {
       "upstream": "https://github.com/bobyD3V/BDCustomBackPacks",
@@ -343,7 +687,12 @@
       "license": null,
       "priority": "P3",
       "migration": "historical_reference",
-      "customies_use": ["items", "blocks", "entities", "recipes"],
+      "customies_use": [
+        "items",
+        "blocks",
+        "entities",
+        "recipes"
+      ],
       "technical_note": "Large direct consumer discovered through public source search. Source is unlicensed and last pushed in 2024. Use as read-only evidence, not as code or asset material."
     },
     {
@@ -360,5 +709,12 @@
       "source_type": "alternative_framework",
       "technical_note": "Alternative item API with overlapping Customies mechanisms. Last pushed in 2023. Compare only when its API surface or design becomes relevant."
     }
-  ]
+  ],
+  "validation_policy": {
+    "php": "8.4 only",
+    "php_8_5": "historical verification only; not required",
+    "runtime_test_system": "PHPUnit and source-based Axolotl-MP integration",
+    "bedrock_debug_proxy": "Use only for specific protocol defects",
+    "golem": "Removed from active dependencies, scenarios, automation, and required checks"
+  }
 }
