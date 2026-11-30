@@ -2,13 +2,15 @@
 
 This file records evidence and checkpoints that future maintainers can resume. Entries state what was actually inspected. An observed version, API response, or branch tip is not automatically a reviewed code checkpoint.
 
+Later entries supersede earlier status statements. PHP 8.5 and Golem results are retained as historical evidence only.
+
 ## Current baseline
 
 Last updated: 2026-11-30.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies repository | Public `main` at the previously committed baseline `182934e3c5aa12df7613543fcb14e8f6355b0e75`. | Official Axolotl-PM compatibility changes are in progress. Record the resulting commit after it is created. |
+| Customies repository | Public `main` at `2de0ae4f1069a87796451f0d82ad6874e6ce0031`. Open PR #4 has head `24520c59bad23156485c09896224998a41f1fdfe`. | The PR changes required validation to PHP 8.4 and removes Golem from active checks. Both hosted quality and PHAR runs passed. |
 | Axolotl-MP | Official `stable` at commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, verified against the public branch head. | This revision is publicly fetchable and is the CI source pin. It has no unified custom-content registry. Customies uses public APIs, packet send events, and guarded adapters for private mappings. Older personal-fork revisions below are historical evidence only. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
@@ -24,7 +26,7 @@ The active target is PHP 8.4. Required checks are Composer validation, syntax an
 
 ### PHP 8.4 workflow simplification (2026-11-30)
 
-`composer run check` passed locally on PHP 8.4.27 against official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. PHPStan reported zero errors, PHPUnit passed three tests with twelve assertions, protocol round trips passed, and the integration runner exercised registry, persistence, worker, and consumer fixture paths. The integration runner also passed after a `--no-dev` install, matching consumer CI's production dependency mode. This working tree removes Golem dependencies and jobs and targets one PHP 8.4 workflow. The local DevTools CLI is unavailable in this checkout, so the PHAR build and loader check await hosted CI. No remote result is claimed here.
+`composer run check` passed locally on PHP 8.4.27 against official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. PHPStan reported zero errors, PHPUnit passed three tests with twelve assertions, protocol round trips passed, and the integration runner exercised registry, persistence, worker, and consumer fixture paths. The integration runner also passed after a `--no-dev` install, matching consumer CI's production dependency mode. The local DevTools CLI is unavailable in this checkout. Hosted Customies runs [46435010797](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46435010797) and [46434999526](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46434999526) passed the PHP 8.4 quality, DevTools PHAR build, and PHAR load job. Retail-client rendering is unverified.
 
 ## Official Axolotl-MP compatibility correction (2026-11-30)
 
@@ -227,10 +229,22 @@ An offline Golem protocol client using BedrockDebugProxy `e699ceb67175fc5b2333cb
 
 GitHub Actions run `46376681563` for commit `eab68d2f8929b78401e3a0fbe10c0991d2d9b1c7` passed both the PHP 8.4 and PHP 8.5 quality and PHAR jobs, including maximum-level PHPStan, tests, PHAR loading, example builds, and resource-pack validation.
 
-## Official Axolotl-MP consumer validation
+## Historical: initial consumer validation before migration pushes
+
+This entry records an earlier local stage. Its push, dependency, PHP 8.5, and Golem statements are superseded by the current validation entry below.
 
 The nine license-reviewed consumer forks have open migration pull requests. Their workflows now use official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, Customies main `2de0ae4f1069a87796451f0d82ad6874e6ce0031`, and DevTools `ced366aefd00f3023100319bb69bc1d650a91ccc`. A root Golem scenario checks that the nine PHARs load together and publish distinct item, block, entity, and resource-pack identifiers.
 
 On PHP 8.4.27, `composer run check` passed for all nine consumer working trees with PHPStan at maximum level. DevTools 4.1.3 built all nine plugin PHARs. The official Axolotl-MP PHAR loader accepted each built artifact and its bundled pack or virion. Customies `composer run check` passed on PHP 8.4.27 with zero PHPStan errors, three PHPUnit tests and twelve assertions, protocol packet round trips, Axolotl-MP integration checks, Markdown checks, and example pack checks. DevTools 4.1.3 built Customies PHAR `3135152bbc8a04e4e03fe81c7e53ff5e78740322419d007be2be880b5f56a794`, and the official loader accepted it.
 
-The initial hosted consumer runs stopped at two infrastructure defects. PHP lint traversed the official server's `.idea` templates, and Golem received a server PHAR path relative to its temporary server directory. The fixes exclude dependency directories from source lint and pass Golem an absolute official-server PHAR path. Golem reports that Windows is unsupported, so local Golem runs cannot verify gameplay. Hosted Linux runs on the fix commits are still required before their results can be recorded. Retail-client rendering remains unverified.
+The initial hosted consumer runs stopped at two infrastructure defects. PHP lint traversed the official server's `.idea` templates, and Golem received a server PHAR path relative to its temporary server directory. These details are retained as history. Golem is no longer part of validation. Retail-client rendering remains unverified.
+
+## PHP 8.4 consumer migration and hosted checks
+
+Nine license-reviewed direct consumers now have pushed `customies-integration` branches and open migration PRs. All workflows pin official Axolotl-MP `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, Customies PR #4 head `24520c59bad23156485c09896224998a41f1fdfe`, and DevTools `ced366aefd00f3023100319bb69bc1d650a91ccc`. Each local quality suite passed on PHP 8.4.27 with PHPStan at `level: max`. The local suites include PHPUnit or the configured test runner, resource-pack validation, and source-based Customies integration. Customies' own local suite passed with zero PHPStan errors, three tests and twelve assertions, protocol round trips, and official Axolotl-MP integration.
+
+Hosted Actions passed for AddFoods [46436201170](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46436201170), CopperVanillaMods [46436204895](https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46436204895), Lifesteal [46437047244](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46437047244), NetherReactor [46436222083](https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46436222083), NoBedrockBridging [46436231216](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46436231216), Oceanite [46437046842](https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46437046842), PrismGhostBlock [46436244145](https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46436244145), SimplySickles [46436251045](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46436251045), and SpectreZone [46436261442](https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46436261442). Duplicate PR-triggered runs also passed. SimplySickles' dependency review passed at [46436251050](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46436251050).
+
+The first Lifesteal and Oceanite runs failed because a workflow step referenced the nonexistent `steps.customies.outputs.phar`. Their PHAR tests already validate each consumer's own artifact, so the unused staging steps were removed. Both reruns passed. No test or runtime feature was removed.
+
+The headless Golem requirement and integration were removed from active CI by request. Historical Golem captures and results above remain evidence of prior tests only. BedrockDebugProxy is reserved for a specific protocol defect. These CI results verify quality checks, source integration, PHAR packaging, and server plugin-loader behavior. They do not verify retail-client rendering or a full gameplay session.
