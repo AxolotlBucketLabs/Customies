@@ -1,0 +1,181 @@
+name: Consumer ecosystem
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-consumers:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: AddFoodsMods
+            repository: NhanAZ-Plugins/AddFoods
+            ref: d78e453c13c68c1179b76505657fd3eac2500ff6
+            pack: true
+            virions: .consumers/empty-virions
+          - name: CopperVanillaMods
+            repository: NhanAZ-Plugins/CopperVanillaMods
+            ref: 7a532262c9fe7fd2b07804daa3bff15d82a768a8
+            pack: true
+            virions: .consumers/empty-virions
+          - name: Lifesteal
+            repository: NhanAZ-Plugins/Lifesteal
+            ref: 149557464094e509d40ed05f753235f2245bfa01
+            pack: true
+            virions: .consumers/empty-virions
+          - name: NetherReactor
+            repository: NhanAZ-Plugins/NetherReactor
+            ref: 06e1d020f561a6ea5091cf5fc86ba340e729b086
+            pack: false
+            virions: .consumers/NetherReactor/virions
+          - name: NoBedrockBridging
+            repository: NhanAZ-Plugins/NoBedrockBridging
+            ref: 47fcebd8a8938bf5e5967f0b698599fea162b51b
+            pack: true
+            virions: .consumers/NoBedrockBridging/build/virions
+          - name: Oceanite
+            repository: NhanAZ-Plugins/Oceanite
+            ref: ee727e4967cfaf100abadda6311aa3a1eaaec013
+            pack: true
+            virions: .consumers/empty-virions
+          - name: PrismGhostBlock
+            repository: NhanAZ-Plugins/PrismGhostBlock
+            ref: 2de7d1f1b658ffbcc62f7a7e834a996da0d4e0a4
+            pack: false
+            virions: .consumers/empty-virions
+          - name: SimplySickles
+            repository: NhanAZ-Plugins/SimplySickles
+            ref: 70750ece4904f2d1fe4db777b25d423ae21ceeba
+            pack: false
+            virions: .consumers/SimplySickles/virions
+          - name: SpectreZone
+            repository: NhanAZ-Plugins/SpectreZone
+            ref: 3d033eceb10702b6528c6b6c47950c23c18c5f90
+            pack: false
+            virions: .consumers/SpectreZone/virions
+    steps:
+      - name: Check out consumer plugin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: .consumers/${{ matrix.name }}
+          persist-credentials: false
+
+      - name: Check out libCustomPack for NetherReactor
+        if: matrix.name == 'NetherReactor'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jasonw4331/libCustomPack
+          ref: 4a5eb7cdc659797239c8a633bb27207148b6e4a4
+          path: .consumers/NetherReactor/virions/libCustomPack
+          persist-credentials: false
+
+      - name: Set up Axolotl-PM PHP
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: "8.4"
+          pm-version-major: "5"
+          install-path: ./.php-bin
+
+      - name: Install locked consumer build dependencies
+        run: composer install --working-dir=".consumers/${{ matrix.name }}" --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+
+      - name: Build consumer resource pack
+        if: matrix.pack
+        run: composer --working-dir=".consumers/${{ matrix.name }}" run build:pack
+
+      - name: Prepare consumer virions
+        if: matrix.name == 'NoBedrockBridging'
+        run: composer --working-dir=.consumers/NoBedrockBridging run build:virions
+
+      - name: Prepare empty virion directory
+        run: mkdir -p .consumers/empty-virions
+
+      - name: Build consumer PHAR with DevTools
+        id: build
+        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+        with:
+          project: .consumers/${{ matrix.name }}
+          virions: ${{ matrix.virions }}
+          output: build/consumers/${{ matrix.name }}
+          type: plugin
+          prepare-dependencies: false
+          phpstan: off
+
+      - name: Upload consumer PHAR
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: consumer-${{ matrix.name }}
+          path: ${{ steps.build.outputs.phar }}
+          if-no-files-found: error
+
+  combined-runtime:
+    name: Load consumers together on official Axolotl-MP
+    needs: build-consumers
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Customies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out official Axolotl-MP stable
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: axolotl-pm/PocketMine-MP
+          ref: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
+          path: .axolotl
+          persist-credentials: false
+
+      - name: Set up Axolotl-PM PHP
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: "8.4"
+          pm-version-major: "5"
+          install-path: ./.php-bin
+
+      - name: Install Customies and Axolotl-MP dependencies
+        run: |
+          set -euo pipefail
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins --ignore-platform-req=ext-webrtc
+          composer check-platform-reqs
+        shell: bash
+
+      - name: Build official Axolotl-MP server PHAR
+        run: composer --working-dir=.axolotl run make-server
+
+      - name: Download consumer PHARs
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.1
+        with:
+          pattern: consumer-*
+          path: build/consumers
+          merge-multiple: true
+
+      - name: Run combined registration, resource-pack, and packet scenario
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
+          GOLEM_SUBJECT_ROOT: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          mapfile -t consumer_phars < <(find build/consumers -maxdepth 1 -type f -name '*.phar' -print | sort)
+          if [[ "${#consumer_phars[@]}" -ne 9 ]]; then
+            echo "::error::Expected 9 consumer PHARs, found ${#consumer_phars[@]}"
+            exit 1
+          fi
+          export GOLEM_WITH_PLUGINS="$(php -r 'echo json_encode(array_slice($argv, 1), JSON_THROW_ON_ERROR);' "${consumer_phars[@]}")"
+          composer run test:consumers
+        shell: bash

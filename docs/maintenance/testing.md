@@ -10,6 +10,7 @@ Use the narrowest suite that exercises the changed boundary. Run `composer check
 | `tests/integration/` | Axolotl-MP registry, lifecycle, persistence, and consumer interoperability checks. | `composer run test:integration` |
 | `tests/protocol/` | Packet encoding and decoding with the BedrockProtocol version loaded by Axolotl-MP. | `composer run test:protocol` |
 | `tests/scenarios/{items,blocks,entities,permutations,persistence}/` | Home for focused runtime scenarios in these domains. | Add an independent runner with each scenario. Shared multi-plugin cases remain in the integration runner until they have isolated fixtures. |
+| `tests/scenarios/consumers/` | Golem login and packet checks with the pinned consumer plugin PHARs loaded together. | `composer run test:consumers` |
 | `tests/scenarios/resource-packs/` | Resource pack archive loading and transfer metadata. | `composer run test:resource-pack` |
 
 The integration runner currently combines several registry scenarios to verify shared state and cross-plugin behavior. Keep that coverage until a focused scenario can initialize its own runtime safely. Do not copy the same setup into several suites.
@@ -39,6 +40,8 @@ composer run test:phar
 ```
 
 The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Use a supported Bedrock client to verify client-side behavior, and record the client build and observed result in [`review-log.md`](review-log.md).
+
+The consumer Golem scenario requires the official Axolotl-MP server PHAR, a Customies checkout, a plugin checkout for the test subject, and the consumer PHAR paths. Set `GOLEM_SUBJECT_ROOT`, `AXOLOTL_POCKETMINE_ROOT`, and `GOLEM_WITH_PLUGINS` before running it. Golem supports Linux and macOS. Run this scenario in Linux CI or WSL on Windows.
 
 ## Test evidence
 
