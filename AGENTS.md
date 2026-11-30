@@ -1,19 +1,25 @@
 # Customies agent instructions
 
-Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/blob/main/SKILL.md) for Axolotl-PM and PocketMine-MP plugin, virion, and PHP library work. Read its [writing style](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/blob/main/references/writing-style.md) before writing human-facing prose.
+Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/blob/main/SKILL.md) for Axolotl-PM and PocketMine-MP work. Read its [writing style](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/blob/main/references/writing-style.md) before editing human-facing text.
 
-Write natural, complete sentences. Do not use em dash or en dash punctuation or semicolons in prose. Avoid unnecessary `Label: content` phrasing. Use Markdown inline code for technical names and paths.
+## Architecture
 
-Keep documentation concise and task-focused. Give each sentence one main idea. Put essential steps first, link to deeper detail, and keep each fact in one canonical location. Separate tutorials, how-to guides, explanations, references, and maintenance records. Keep examples correct, runnable, minimal, and clear about prerequisites and expected results. Update the changelog for user-visible changes.
+- Target unmodified official Axolotl-MP. Prefer public extension points. Use narrow, guarded adapters only where required to preserve supported Customies capabilities.
+- Keep packet structures and serialization in BedrockProtocol. Do not require personal forks, local branches, or unpublished server APIs.
+- Register custom content during `STARTUP`, before Axolotl-MP sends startup content packets.
+- Read [`docs/maintenance/README.md`](docs/maintenance/README.md), [`upstream-sources.md`](docs/maintenance/upstream-sources.md), [`review-log.md`](docs/maintenance/review-log.md), and relevant audit records before maintenance work.
 
-Keep public docs focused on usage, API contracts, requirements, and consumer-facing limitations. Do not narrate development checks or repeat test-status caveats. Record verification results, unverified behavior, and testing limits in `docs/maintenance/review-log.md`. Keep warnings only when they change consumer setup or use.
+## Quality and workflow
 
-Before maintenance work, read [`docs/maintenance/README.md`](docs/maintenance/README.md), [`docs/maintenance/upstream-sources.md`](docs/maintenance/upstream-sources.md), [`docs/maintenance/review-log.md`](docs/maintenance/review-log.md), and the relevant audit records linked there. Inspect the current Customies source and the exact Axolotl-MP and BedrockProtocol revisions. Treat repository records as provenance, then verify prior conclusions against current source.
+- Target PHP 8.4. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects.
+- Use PHPUnit, protocol round trips, and source-based Axolotl-MP integration tests. Use BedrockDebugProxy only to investigate a specific protocol defect.
+- Build and inspect PHARs with the pinned AxolotlBucketLabs/DevTools workflow. Keep development tools out of production dependencies.
+- Validate the affected boundary before committing. Record static, unit, protocol, server runtime, PHAR, client, and hosted CI evidence separately. Do not claim remote CI passed without checking the run.
+- Make focused Conventional Commits after each validated unit. Preserve unrelated work and existing history. Push only when authorized.
 
-Target unmodified official Axolotl-MP. Use its public extension points first. When a required registration API is private or absent, use a narrowly scoped adapter that checks the expected official server internals and fails clearly when they drift. Do not require a personal server fork or remove Customies capabilities to avoid integration work. Keep wire packet structures and serialization in BedrockProtocol. Register content during `STARTUP` and finish before startup content packets are sent.
+## Documentation and examples
 
-Support PHP 8.4 and 8.5. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects. Run relevant tests, Composer checks, DevTools packaging checks, and CI-equivalent checks before committing. Keep examples independently usable. Use Mermaid when it clarifies behavior and preserve third-party asset attribution.
-
-Place PHPUnit unit tests in `tests/unit/`, Axolotl-MP integration tests in `tests/integration/`, packet round trips in `tests/protocol/`, and focused feature scenarios in `tests/scenarios/`. Follow [`docs/maintenance/testing.md`](docs/maintenance/testing.md) for suite boundaries and local commands. Keep public docs focused on usage and API contracts. Record verification details in the maintenance review log.
-
-Keep cross-repository dependency revisions explicit and consistent. Review maintenance records before upstream work. Make focused Conventional Commits after validating each unit, in dependency order. Inspect changed files across affected repositories. Preserve other work and history. Do not push without authorization.
+- Keep public docs concise and focused on usage, API contracts, requirements, and real limitations. Put verification history and unverified behavior in maintenance records.
+- Keep plugins and resource packs independently usable. Use public APIs and preserve asset licenses and attribution.
+- Use GitHub-compatible Mermaid where a diagram improves understanding.
+- Update examples, docs, tests, and maintenance records with affected API or behavior changes.

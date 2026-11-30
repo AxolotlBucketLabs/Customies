@@ -5,7 +5,7 @@ This page describes Customies' server API and client data boundaries. Bedrock Ad
 ## Requirements
 
 - Official Axolotl-MP stable at the revision pinned by the [build workflow](../../.github/workflows/build.yml).
-- PHP 8.4 or PHP 8.5.
+- PHP 8.4.
 - Bedrock integration target 1.26.60, protocol 2225.
 
 Customies uses the official server's public APIs and guarded adapters for private registration structures that do not have public extension points. The adapters check property types and fail with an explicit compatibility error if server internals change. Do not substitute a modified server build.
@@ -19,6 +19,7 @@ Customies uses the official server's public APIs and guarded adapters for privat
 | Custom blocks | Registers block IDs, state serializers, deserializers, placeable item mappings, and palette entries. | Keep server behavior and client palette data aligned. Axolotl-MP's internal state ID supports at most 2,048 states per block. |
 | Block components | Sends caller-provided palette NBT after outer validation. | Customies does not provide typed builders for every component. Client palette data does not set server collision, friction, or interaction behavior. |
 | Custom entities | Registers actor identifiers and Axolotl-MP entity factories. | The consumer supplies server behavior and a matching client entity definition for visuals. Customies does not implement behavior-pack AI or entity-property synchronization. |
+| Player skin composition | Not provided by Customies. | Axolotl-MP's legacy `Skin` value and adapter do not preserve Persona fields. The adapter setter is global, so a consumer that replaces it must coordinate with other plugins and preserve both player-list and skin-update data. Bedrock carries custom geometry in skin packets, but that does not provide Customies with a stable appearance API. |
 | Custom block entities | Customies does not provide a block-entity registry. | Axolotl-MP's `TileFactory` can register server-side tile classes and persistence names. It does not provide Customies with a custom client block-actor registration or rendering contract. |
 | Custom enchantments | Customies does not provide a custom enchantment API. | Axolotl-MP exposes `EnchantmentIdMap` and `AvailableEnchantmentRegistry` for server-side extensions. Enchantment IDs are global numeric values that consumers must coordinate. Customies does not guarantee that a client displays unknown enchantment IDs or names. |
 | Creative inventory | Adds item or block entries through `CreativeInventoryInfo`. | The resource pack supplies client translations. Use the same category and group name to share a group across plugins. |

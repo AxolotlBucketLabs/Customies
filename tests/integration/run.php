@@ -9,6 +9,25 @@ require_once __DIR__ . "/WorkerIntegrationBlock.php";
 require_once __DIR__ . "/WorkerBlockRegistrationProbeTask.php";
 require_once __DIR__ . "/WorkerPermutationIntegrationBlock.php";
 
+$examplePluginsRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . "examples" . DIRECTORY_SEPARATOR . "plugins";
+spl_autoload_register(static function(string $class) use ($examplePluginsRoot) : void{
+	$prefix = "AxolotlBucketLabs\\Customies\\Examples\\";
+	if(!str_starts_with($class, $prefix)){
+		return;
+	}
+	$relativeClass = substr($class, strlen($prefix));
+	$namespaceSeparator = strpos($relativeClass, "\\");
+	if($namespaceSeparator === false){
+		return;
+	}
+	$plugin = substr($relativeClass, 0, $namespaceSeparator);
+	$classPath = substr($relativeClass, $namespaceSeparator + 1);
+	$sourcePath = $examplePluginsRoot . DIRECTORY_SEPARATOR . $plugin . DIRECTORY_SEPARATOR . "src" . DIRECTORY_SEPARATOR . str_replace("\\", DIRECTORY_SEPARATOR, $classPath) . ".php";
+	if(is_file($sourcePath)){
+		require_once $sourcePath;
+	}
+});
+
 final class IntegrationFoodItem extends pocketmine\item\Item{
 	public function __construct(int $typeId){
 		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Food");

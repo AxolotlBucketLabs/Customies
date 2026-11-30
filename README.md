@@ -21,7 +21,7 @@ flowchart LR
 ## Requirements
 
 - Official Axolotl-MP stable. CI pins and validates [commit `6726c0e`](https://github.com/axolotl-pm/PocketMine-MP/commit/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd).
-- PHP 8.4 or PHP 8.5.
+- PHP 8.4.
 - Customies and consumer plugins loaded during `STARTUP`.
 
 Customies uses public server APIs and guarded adapters for registration structures that have no public API. Use the revision pinned by the [build workflow](.github/workflows/build.yml) until a later official release is validated.

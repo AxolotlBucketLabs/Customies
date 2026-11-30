@@ -14,16 +14,10 @@ concurrency:
 
 jobs:
   quality:
-    name: PHP ${{ matrix.php-version }} quality and PHAR
+    name: PHP 8.4 quality and PHAR
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version:
-          - "8.4"
-          - "8.5"
     steps:
       - name: Check out Customies
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,13 +35,13 @@ jobs:
       - name: Set up Axolotl-PM PHP
         uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
         with:
-          php-version: ${{ matrix.php-version }}
+          php-version: 8.4
           pm-version-major: "5"
           install-path: ./.php-bin
 
       - name: Check selected PHP version
         env:
-          EXPECTED_PHP: ${{ matrix.php-version }}
+          EXPECTED_PHP: 8.4
         run: |
           php -r 'if(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("EXPECTED_PHP")){fwrite(STDERR, "Unexpected PHP version: " . PHP_VERSION . PHP_EOL); exit(1);}'
         shell: bash
@@ -56,9 +50,9 @@ jobs:
         uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
         with:
           path: ~/.cache/composer
-          key: composer-${{ runner.os }}-php${{ matrix.php-version }}-${{ hashFiles('composer.lock', '.axolotl/composer.lock') }}
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock', '.axolotl/composer.lock') }}
           restore-keys: |
-            composer-${{ runner.os }}-php${{ matrix.php-version }}-
+            composer-${{ runner.os }}-php8.4-
 
       - name: Validate Composer manifest and lock
         run: composer validate --strict
@@ -168,6 +162,6 @@ jobs:
       - name: Upload validated PHAR artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Customies-PHP${{ matrix.php-version }}-${{ github.sha }}
+          name: Customies-PHP8.4-${{ github.sha }}
           path: ${{ runner.temp }}/customies-artifact/
           if-no-files-found: error
