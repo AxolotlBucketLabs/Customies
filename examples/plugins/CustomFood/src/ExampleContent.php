@@ -21,7 +21,7 @@ final class ExampleContent{
 			static fn(int $typeId) : Item => new HardBiscuit(new ItemIdentifier($typeId)),
 			static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
 				->setTag("components", CompoundTag::create()
-					->setTag("minecraft:icon", CompoundTag::create()->setString("texture", self::ITEM_ID))
+					->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID)))
 					->setTag("minecraft:food", CompoundTag::create()
 						->setInt("nutrition", 5)
 						->setFloat("saturation_modifier", 0.6)

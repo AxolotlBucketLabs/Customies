@@ -220,7 +220,7 @@ function registerFoodConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry 
 		"consumer_a:food",
 		static fn(int $typeId) => new IntegrationFoodItem($typeId),
 		static fn(int $typeId, pocketmine\item\Item $item) => pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create()->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()->setString("texture", "consumer_food")))
+			->setTag("components", pocketmine\nbt\tag\CompoundTag::create()->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()->setTag("textures", pocketmine\nbt\tag\CompoundTag::create()->setString("default", "consumer_food"))))
 			->setInt("id", $typeId)
 			->setString("name", "consumer_a:food")
 	);
@@ -382,7 +382,7 @@ $variantId = $items->register(
 	deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationVariantItem($typeId, $data->getMeta())
 );
 $sharedComponentPayload = pocketmine\nbt\tag\CompoundTag::create()
-	->setTag("components", pocketmine\nbt\tag\CompoundTag::create()->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()->setString("texture", "snapshot_icon")));
+	->setTag("components", pocketmine\nbt\tag\CompoundTag::create()->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()->setTag("textures", pocketmine\nbt\tag\CompoundTag::create()->setString("default", "snapshot_icon"))));
 $snapshotId = $items->register(
 	"consumer_b:snapshot",
 	static fn(int $typeId) => new IntegrationFoodItem($typeId),
@@ -392,7 +392,7 @@ $snapshotId = $items->register(
 			->setString("name", "consumer_b:snapshot");
 	}
 );
-$sharedComponentPayload->getCompoundTag("components")?->getCompoundTag("minecraft:icon")?->setString("texture", "mutated_after_registration");
+$sharedComponentPayload->getCompoundTag("components")?->getCompoundTag("minecraft:icon")?->getCompoundTag("textures")?->setString("default", "mutated_after_registration");
 
 $food = $items->get("consumer_a:food");
 $foodClone = $items->tryGet("consumer_a:food", 3);
@@ -438,7 +438,7 @@ if($snapshotEntry === null){
 }
 $snapshotIcon = $snapshotEntry->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("minecraft:icon");
 integrationAssert($snapshotEntry->isComponentBased() && $snapshotEntry->getVersion() === 1, "ItemRegistryPacket must preserve the component item version");
-integrationAssert($snapshotIcon?->getString("texture") === "snapshot_icon", "ItemRegistryPacket component data must be a registration-time snapshot");
+integrationAssert($snapshotIcon?->getCompoundTag("textures")?->getString("default") === "snapshot_icon", "ItemRegistryPacket component data must preserve the current icon shape in its registration-time snapshot");
 $overflowEntry = new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 	"consumer_b:out_of_range",
 	0x8000,

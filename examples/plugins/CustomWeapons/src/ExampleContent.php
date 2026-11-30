@@ -26,7 +26,7 @@ final class ExampleContent{
 				}
 				return CompoundTag::create()
 					->setTag("components", CompoundTag::create()
-						->setTag("minecraft:icon", CompoundTag::create()->setString("texture", self::ITEM_ID))
+						->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID)))
 						->setTag("minecraft:hand_equipped", new ByteTag(1))
 						->setTag("minecraft:durability", CompoundTag::create()->setInt("max_durability", $item->getMaxDurability())))
 					->setInt("id", $typeId)

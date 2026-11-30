@@ -21,7 +21,7 @@ final class ExampleContent{
 			static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Elixir"),
 			static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
 				->setTag("components", CompoundTag::create()
-					->setTag("minecraft:icon", CompoundTag::create()->setString("texture", self::ITEM_ID)))
+					->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID))))
 				->setInt("id", $typeId)
 				->setString("name", self::ITEM_ID),
 			new CreativeInventoryInfo(CreativeCategory::NATURE, self::GROUP_NAME)

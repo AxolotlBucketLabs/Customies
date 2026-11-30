@@ -25,7 +25,7 @@ final class ExampleContent{
 				}
 				return CompoundTag::create()
 					->setTag("components", CompoundTag::create()
-						->setTag("minecraft:icon", CompoundTag::create()->setString("texture", self::ITEM_ID))
+						->setTag("minecraft:icon", CompoundTag::create()->setTag("textures", CompoundTag::create()->setString("default", self::ITEM_ID)))
 						->setTag("minecraft:max_stack_size", new \pocketmine\nbt\tag\IntTag(1))
 						->setTag("minecraft:durability", CompoundTag::create()->setInt("max_durability", $item->getMaxDurability()))
 						->setTag("minecraft:wearable", CompoundTag::create()

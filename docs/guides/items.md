@@ -10,7 +10,7 @@ Pass `componentDataFactory` to emit the registry entry as a data-driven item. Th
 
 Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. Check component behavior against the Bedrock clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
 
-Inside a helper that receives `ItemRegistry $items`, register an item as follows. See the [complete CustomItems example](../../examples/plugins/CustomItems/src/ExampleContent.php) for startup wiring, imports, and the matching pack key.
+Inside a helper that receives `ItemRegistry $items`, register an item as follows. `textures.default` must match a key in the resource pack's `textures/item_texture.json`. See the [complete CustomItems example](../../examples/plugins/CustomItems/src/ExampleContent.php) for startup wiring, imports, and the matching pack key.
 
 ```php
 $items->register(
@@ -18,7 +18,8 @@ $items->register(
 	static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Topaz"),
 	static fn(int $typeId, Item $item) : CompoundTag => CompoundTag::create()
 		->setTag("components", CompoundTag::create()
-			->setTag("minecraft:icon", CompoundTag::create()->setString("texture", "example:topaz")))
+			->setTag("minecraft:icon", CompoundTag::create()
+				->setTag("textures", CompoundTag::create()->setString("default", "example:topaz"))))
 		->setInt("id", $typeId)
 		->setString("name", "example:topaz")
 );
