@@ -2,47 +2,52 @@
 
 Use consumer plugins to identify recurring API needs and integration problems. Treat their design choices as evidence, not specifications. The [JSON inventory](consumer-ecosystem.json) records source revisions, licenses, commits, and review history.
 
-## Current migration set
+## Merged migrations
 
-Nine licensed, active or technically useful direct consumers have migration branches and open pull requests. Their CI uses PHP 8.4, official Axolotl-MP `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, Customies `24520c59bad23156485c09896224998a41f1fdfe`, and DevTools `4.1.3` at `ced366aefd00f3023100319bb69bc1d650a91ccc`.
+The nine licensed, eligible direct consumers have merged migration PRs. Their migration branches were removed after merge. Their local checkouts are synchronized with their default branches.
 
-| Consumer | Fork and migration PR | Head commit | Hosted checks |
-| --- | --- | --- | --- |
-| AddFoods | [Fork](https://github.com/NhanAZ-Plugins/AddFoods), [PR #1](https://github.com/NhanAZ-Plugins/AddFoods/pull/1) | `49a87e29` | [Passed](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46436201170) |
-| CopperVanillaMods | [Fork](https://github.com/NhanAZ-Plugins/CopperVanillaMods), [PR #1](https://github.com/NhanAZ-Plugins/CopperVanillaMods/pull/1) | `28ea0fac` | [Passed](https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46436204895) |
-| Lifesteal | [Fork](https://github.com/NhanAZ-Plugins/Lifesteal), [PR #1](https://github.com/NhanAZ-Plugins/Lifesteal/pull/1) | `3be618cf` | [Passed](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46437047244) |
-| NetherReactor | [Fork](https://github.com/NhanAZ-Plugins/NetherReactor), [PR #1](https://github.com/NhanAZ-Plugins/NetherReactor/pull/1) | `c19d9128` | [Passed](https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46436222083) |
-| NoBedrockBridging | [Fork](https://github.com/NhanAZ-Plugins/NoBedrockBridging), [PR #1](https://github.com/NhanAZ-Plugins/NoBedrockBridging/pull/1) | `42c798aa` | [Passed](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46436231216) |
-| Oceanite | [Fork](https://github.com/NhanAZ-Plugins/Oceanite), [PR #1](https://github.com/NhanAZ-Plugins/Oceanite/pull/1) | `04f89156` | [Passed](https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46437046842) |
-| PrismGhostBlock | [Fork](https://github.com/NhanAZ-Plugins/PrismGhostBlock), [PR #1](https://github.com/NhanAZ-Plugins/PrismGhostBlock/pull/1) | `f237236c` | [Passed](https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46436244145) |
-| SimplySickles | [Fork](https://github.com/NhanAZ-Plugins/SimplySickles), [PR #1](https://github.com/NhanAZ-Plugins/SimplySickles/pull/1) | `27064097` | [Passed](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46436251045) |
-| SpectreZone | [Fork](https://github.com/NhanAZ-Plugins/SpectreZone), [PR #1](https://github.com/NhanAZ-Plugins/SpectreZone/pull/1) | `900dee6c` | [Passed](https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46436261442) |
+| Consumer | PR | Default branch | Merge commit | Post-merge workflow |
+| --- | --- | --- | --- | --- |
+| AddFoods | [#1 merged](https://github.com/NhanAZ-Plugins/AddFoods/pull/1) | `main` | [`4c9731ff`](https://github.com/NhanAZ-Plugins/AddFoods/commit/4c9731ff629659312af50cb3fbb3a6fdd1b89de2) | [Passed](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46441463761) |
+| CopperVanillaMods | [#1 merged](https://github.com/NhanAZ-Plugins/CopperVanillaMods/pull/1) | `main` | [`229094ae`](https://github.com/NhanAZ-Plugins/CopperVanillaMods/commit/229094ae8fa489c8f1ab184834ef64548ca1eaa0) | [Passed](https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46441479450) |
+| Lifesteal | [#1 merged](https://github.com/NhanAZ-Plugins/Lifesteal/pull/1) | `main` | [`d1a35ee3`](https://github.com/NhanAZ-Plugins/Lifesteal/commit/d1a35ee3acf17852e4a73a88508412295b65bb59) | [Passed](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46441498652) |
+| NetherReactor | [#1 merged](https://github.com/NhanAZ-Plugins/NetherReactor/pull/1) | `main` | [`fa4e732a`](https://github.com/NhanAZ-Plugins/NetherReactor/commit/fa4e732abfa91f49221d0302c1b5b4690cc35143) | [Passed](https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46441516503) |
+| NoBedrockBridging | [#1 merged](https://github.com/NhanAZ-Plugins/NoBedrockBridging/pull/1) | `master` | [`9b1be80d`](https://github.com/NhanAZ-Plugins/NoBedrockBridging/commit/9b1be80d8587a55fe7eb096d359eb42ed3ac9238) | [Passed](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46441538264) |
+| Oceanite | [#1 merged](https://github.com/NhanAZ-Plugins/Oceanite/pull/1) | `master` | [`f1d54fbf`](https://github.com/NhanAZ-Plugins/Oceanite/commit/f1d54fbf8be13aaf185c2ea8bfc9d5e4b1438259) | [Passed](https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46441553989) |
+| PrismGhostBlock | [#1 merged](https://github.com/NhanAZ-Plugins/PrismGhostBlock/pull/1) | `main` | [`e08900ad`](https://github.com/NhanAZ-Plugins/PrismGhostBlock/commit/e08900ad6321f525011ea44c65f5dbde15a19913) | [Passed](https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46441569816) |
+| SimplySickles | [#1 merged](https://github.com/NhanAZ-Plugins/SimplySickles/pull/1) | `stable` | [`23670116`](https://github.com/NhanAZ-Plugins/SimplySickles/commit/23670116e6d0cb3ca9040f3541b912a5bd09d806) | [Passed](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46441585683) |
+| SpectreZone | [#1 merged](https://github.com/NhanAZ-Plugins/SpectreZone/pull/1) | `API5` | [`8d2f9089`](https://github.com/NhanAZ-Plugins/SpectreZone/commit/8d2f90899b2c5ac62dba68f13cb43c1a5cf051fe) | [Passed](https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46441605568) |
 
-All nine local checks passed on PHP 8.4.27 with PHPStan at maximum level. PHPUnit, resource-pack checks, source-based Customies integration, and DevTools PHAR loading ran where configured. Hosted runs use the same PHP version and pinned public revisions. These checks do not establish retail-client rendering.
+Local consumer checks passed on PHP 8.4.27 with PHPStan at `level: max`. Hosted workflows passed on the post-merge default-branch commits shown above.
 
-The first Lifesteal and Oceanite runs failed because obsolete workflow steps referenced a missing Customies PHAR output. The staging steps were removed because their PHAR tests load the consumer artifact directly. Both reruns pass.
+## Dependency pins
 
-## Dependency boundary
-
-| Dependency | Revision | Use |
+| Dependency | Tested revision | Use |
 | --- | --- | --- |
 | Official Axolotl-MP | `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Source integration, PHPStan, PHAR loading, and CI. |
-| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Consumer migration target and CI dependency. The source commit is on the open Customies PR branch. |
+| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Consumer migration target used by their workflows. This commit is on open Customies PR #4. |
 | AxolotlBucketLabs/DevTools | `ced366aefd00f3023100319bb69bc1d650a91ccc` | Reproducible plugin PHAR builds. |
 
-Customies must not depend on a personal Axolotl-MP fork or unpublished server API. Its official-server adapters are validated against the pinned source revision. Update downstream pins after the Customies PR is merged.
+The Customies PHP 8.4 workflow change is open as [PR #4](https://github.com/AxolotlBucketLabs/Customies/pull/4). Its current head is `d426696b92f24ea07e100542467085dda9a6d158`, and both hosted checks pass. GitHub requires an approving review before merge. Update consumer pins to Customies `main` after that PR is approved and merged.
 
-## Scope and known limits
+## Open project pull requests
 
-- `MagicCrates` is archived and declares an optional Customies dependency, but source inspection found no registry calls. It is not a confirmed direct consumer.
-- The archived `SpectreZone` remains useful as a historical block and dimension example.
-- `AxolotlBucketLabs/NPC` exercises entity synchronization and persistence but does not register custom content.
-- `Oceanite` retains an upstream resource pack without a file-level redistribution license. Do not publish that pack until rights are established or the assets are replaced.
-- `NetherReactor` retains pack assets without file-level licensing evidence. Do not redistribute that pack until rights are established or those assets are replaced.
-- `NoBedrockBridging` bundles the GPL-3.0-only NpcDialogue dependency. Review the combined distribution obligations before publishing a PHAR.
-- `SimplySickles` targets an older server API. Its pack attribution is recorded in the JSON inventory.
+- [Customies PR #1](https://github.com/AxolotlBucketLabs/Customies/pull/1) updates the pinned `actions/upload-artifact` SHA to v7.0.2. Its PHP 8.4 checks pass. It is blocked by the required review.
+- [Customies PR #2](https://github.com/AxolotlBucketLabs/Customies/pull/2) updates the pinned `actions/cache` SHA to v6.1.0. Its PHP 8.4 checks pass. It is blocked by the required review.
+- [Customies PR #3](https://github.com/AxolotlBucketLabs/Customies/pull/3) records the NK Cosmetics review. Its hosted checks pass. It is blocked by the required review.
+- [AxolotlBucketLabs project registry PR #3](https://github.com/AxolotlBucketLabs/axolotl-bucket-labs/pull/3) records Customies in organization metadata. Its validation check passes. It is blocked by the required review.
 
-Earlier PHP 8.5 and Golem results remain in the JSON inventory and review log as historical evidence. They are not current compatibility targets or required checks. BedrockDebugProxy is reserved for specific protocol investigations.
+These branches contain unmerged work and remain open. The nine consumer repositories have no open migration or Dependabot pull requests.
+
+## Scope and licensing notes
+
+- `MagicCrates` is archived and declares Customies as an optional dependency. Source inspection found no registry calls, so it is not a confirmed direct consumer. Its redundant local branch was removed because it pointed to the same commit as `main`.
+- The `Oceanite` and `NetherReactor` resource packs now use Microsoft Minecraft Samples assets under MIT. Each pack includes the license text, and each repository records attribution and adaptations.
+- `NoBedrockBridging` bundles GPL-3.0-only NpcDialogue. Its PHAR includes the dependency license and third-party notice. Redistribution of that PHAR must follow the dependency license.
+- `BDCustomBackPacks` and `IronChests` remain unforked because their source repositories declare no license.
+- `SimplySickles` targets an older server API. Its asset attribution is recorded in the JSON inventory.
+
+The consumer workflows verify PHP analysis, tests, packaging, and source integration. They do not establish retail-client rendering.
 
 ## Maintenance
 
