@@ -897,6 +897,15 @@ integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom s
 $expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->fromStringId($rodIdentifier);
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
+$typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
+foreach([1, 2] as $count){
+	$customItemStack = clone $items->get($rodIdentifier);
+	$customItemStack->setCount($count);
+	$networkItemStack = $typeConverter->coreItemStackToNet($customItemStack);
+	$restoredItemStack = $typeConverter->netItemStackToCore($networkItemStack);
+	integrationAssert($restoredItemStack->getTypeId() === $customItemStack->getTypeId(), "Custom item inventory stacks must preserve their registered type");
+	integrationAssert($restoredItemStack->getCount() === $count, "Custom item inventory stacks must preserve counts of one and multiple items");
+}
 $craftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
 $craftingDataPacket->encode($craftingPacketWriter);
 $decodedCraftingDataPacket = new pocketmine\network\mcpe\protocol\CraftingDataPacket();
