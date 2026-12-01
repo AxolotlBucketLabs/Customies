@@ -7,11 +7,23 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\DiggerComponent;
 use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\ItemComponents;
+use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class ItemComponentsTest extends TestCase{
+	public function testWearableDefaultsToOneItemPerStack(): void{
+		$components = ItemComponents::create()
+			->wearable(WearableSlot::ARMOR_HEAD)
+			->toItemData("test:helmet", 45)
+			->getCompoundTag("components");
+
+		self::assertNotNull($components);
+		self::assertSame(1, $components->getInt("minecraft:max_stack_size"));
+		self::assertSame("slot.armor.head", $components->getCompoundTag("minecraft:wearable")?->getString("slot"));
+	}
+
 	public function testTypedToolHelpersBuildExpectedBedrockTags(): void{
 		$data = ItemComponents::create()
 			->attackDamage(7)

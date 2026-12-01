@@ -113,7 +113,11 @@ final class ItemComponents{
 		if($protection < 0){
 			throw new InvalidArgumentException("Item wearable protection value must be non-negative");
 		}
-		return $this->component("minecraft:wearable", CompoundTag::create()
+		$components = $this;
+		if($components->components->getTag("minecraft:max_stack_size") === null){
+			$components = $components->maxStackSize(self::MIN_STACK_SIZE);
+		}
+		return $components->component("minecraft:wearable", CompoundTag::create()
 			->setInt("protection", $protection)
 			->setString("slot", $slot->value));
 	}
