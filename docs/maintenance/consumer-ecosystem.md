@@ -46,6 +46,7 @@ No open pull requests remain in Customies, the organization registry repository,
 
 ## Scope and licensing notes
 
+- FARMING is active but bundles Customies 1.5 under `context/Customies-1.5` and uses the original `customiesdevs` namespace. It does not consume the AxolotlBucketLabs registry API. Keep it outside current API migrations until a separate migration can preserve its crop and permutation behavior.
 - `MagicCrates` is archived and declares Customies as an optional dependency. Source inspection found no registry calls, so it is not a confirmed direct consumer. Its redundant local branch was removed because it pointed to the same commit as `main`.
 - The `Oceanite` and `NetherReactor` resource packs now use Microsoft Minecraft Samples assets under MIT. Each pack includes the license text, and each repository records attribution and adaptations.
 - `NoBedrockBridging` bundles GPL-3.0-only NpcDialogue. Its PHAR includes the dependency license and third-party notice. Redistribution of that PHAR must follow the dependency license.

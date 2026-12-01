@@ -58,7 +58,8 @@ new ItemDefinition(
 - The item factory accepts the assigned integer ID and returns an `Item` with that exact ID.
 - Customies clones the factory result before retaining it. Custom item classes with mutable object properties should implement `__clone()` to isolate those values too.
 - `components` may be an `ItemComponents` builder or a closure that receives a clone of the item prototype and returns `ItemComponents`. The closure is useful for deriving durability and other values from the item class.
-- `ItemComponents` offers typed helpers for common fields and `component()` and `itemProperty()` methods for advanced NBT tags. Customies assembles the registry envelope.
+- `ItemComponents` offers typed helpers for common fields. `WearableSlot` provides `ARMOR_HEAD`, `ARMOR_CHEST`, `ARMOR_LEGS`, `ARMOR_FEET`, `ARMOR_BODY`, `WEAPON_MAINHAND`, and `WEAPON_OFFHAND`. Its backed values match Bedrock's serialized slot names. The open-ended `useAnimation()` value remains a string. Use `component()` and `itemProperty()` for advanced NBT tags. Customies assembles the registry envelope.
+- `maxStackSize()` accepts values from 1 through 99. `useModifiers()` requires a positive duration and accepts a movement modifier from 0 through 1. The movement modifier defaults to 0.35.
 - Omit `components` to register an item without data-driven component data.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.

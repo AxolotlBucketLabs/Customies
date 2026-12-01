@@ -13,6 +13,11 @@ use pocketmine\nbt\tag\Tag;
 use InvalidArgumentException;
 
 final class ItemComponents{
+	public const MIN_STACK_SIZE = 1;
+	public const MAX_STACK_SIZE = 99;
+	public const MAX_MOVEMENT_MODIFIER = 1.0;
+	public const DEFAULT_MOVEMENT_MODIFIER = 0.35;
+
 	private function __construct(
 		private CompoundTag $components,
 		private CompoundTag $itemProperties
@@ -31,8 +36,8 @@ final class ItemComponents{
 	}
 
 	public function maxStackSize(int $size) : self{
-		if($size < 1 || $size > 99){
-			throw new \InvalidArgumentException("Item max stack size must be between 1 and 99");
+		if($size < self::MIN_STACK_SIZE || $size > self::MAX_STACK_SIZE){
+			throw new \InvalidArgumentException("Item max stack size must be between " . self::MIN_STACK_SIZE . " and " . self::MAX_STACK_SIZE);
 		}
 		return $this->component("minecraft:max_stack_size", new IntTag($size));
 	}
@@ -59,22 +64,13 @@ final class ItemComponents{
 		return $this->component("minecraft:use_animation", new StringTag($animation));
 	}
 
-	public function wearable(string $slot, int $protection = 0) : self{
-		$validSlots = [
-			"slot.armor.head",
-			"slot.armor.chest",
-			"slot.armor.legs",
-			"slot.armor.feet",
-			"slot.armor.body",
-			"slot.weapon.mainhand",
-			"slot.weapon.offhand"
-		];
-		if(!in_array($slot, $validSlots, true) || $protection < 0){
-			throw new InvalidArgumentException("Item wearable slot or protection value is invalid");
+	public function wearable(WearableSlot $slot, int $protection = 0) : self{
+		if($protection < 0){
+			throw new InvalidArgumentException("Item wearable protection value must be non-negative");
 		}
 		return $this->component("minecraft:wearable", CompoundTag::create()
 			->setInt("protection", $protection)
-			->setString("slot", $slot));
+			->setString("slot", $slot->value));
 	}
 
 	public function food(int $nutrition, float $saturationModifier, bool $canAlwaysEat = false) : self{
@@ -87,9 +83,9 @@ final class ItemComponents{
 			->setTag("can_always_eat", new ByteTag($canAlwaysEat ? 1 : 0)));
 	}
 
-	public function useModifiers(float $duration, float $movementModifier = 0.35) : self{
-		if(!is_finite($duration) || $duration <= 0 || !is_finite($movementModifier) || $movementModifier < 0){
-			throw new \InvalidArgumentException("Item use duration must be positive and movement modifier must be non-negative");
+	public function useModifiers(float $duration, float $movementModifier = self::DEFAULT_MOVEMENT_MODIFIER) : self{
+		if(!is_finite($duration) || $duration <= 0 || !is_finite($movementModifier) || $movementModifier < 0 || $movementModifier > self::MAX_MOVEMENT_MODIFIER){
+			throw new \InvalidArgumentException("Item use duration must be positive and movement modifier must be between 0 and " . self::MAX_MOVEMENT_MODIFIER);
 		}
 		return $this->component("minecraft:use_modifiers", CompoundTag::create()
 			->setTag("use_duration", new FloatTag($duration))

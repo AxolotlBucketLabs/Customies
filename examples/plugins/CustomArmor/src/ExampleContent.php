@@ -7,6 +7,7 @@ namespace AxolotlBucketLabs\Customies\Examples\CustomArmor;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\WearableSlot;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;
@@ -23,7 +24,7 @@ final class ExampleContent{
 				->icon(self::ITEM_ID)
 				->maxStackSize(1)
 				->maxDurability($item->getMaxDurability())
-				->wearable("slot.armor.chest", $item->getDefensePoints()),
+				->wearable(WearableSlot::ARMOR_CHEST, $item->getDefensePoints()),
 			creativeInfo: new CreativeInventoryInfo(CreativeCategory::EQUIPMENT)
 		));
 	}

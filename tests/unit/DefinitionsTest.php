@@ -9,6 +9,7 @@ use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\block\Block;
@@ -24,7 +25,8 @@ final class DefinitionsTest extends TestCase{
 			->maxStackSize(16)
 			->food(2, 0.3, true)
 			->useModifiers(1.6)
-			->useAnimation("eat");
+			->useAnimation("eat")
+			->wearable(WearableSlot::ARMOR_CHEST);
 
 		$data = $components->toItemData("test:pearl", 1234);
 		self::assertSame("test:pearl", $data->getString("name"));
@@ -34,6 +36,11 @@ final class DefinitionsTest extends TestCase{
 		self::assertNotNull($componentData);
 		self::assertSame(16, $componentData->getInt("minecraft:max_stack_size"));
 		self::assertSame("eat", $componentData->getString("minecraft:use_animation"));
+		self::assertSame("slot.armor.chest", $componentData->getCompoundTag("minecraft:wearable")?->getString("slot"));
+		self::assertSame(
+			ItemComponents::DEFAULT_MOVEMENT_MODIFIER,
+			$componentData->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier")
+		);
 
 		$itemProperties = $componentData->getCompoundTag("item_properties");
 		self::assertNotNull($itemProperties);
@@ -57,6 +64,22 @@ final class DefinitionsTest extends TestCase{
 	public function testItemComponentsRejectRepeatedComponentIdentifiers(): void{
 		self::expectException(InvalidArgumentException::class);
 		ItemComponents::create()->glint()->glint(false);
+	}
+
+	public function testItemUseMovementModifierCannotExceedBedrockRange(): void{
+		$this->expectException(InvalidArgumentException::class);
+		ItemComponents::create()->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER + 0.01);
+	}
+
+	public function testMaximumItemUseMovementModifierIsAccepted(): void{
+		$data = ItemComponents::create()
+			->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER)
+			->toItemData("test:item", 1234);
+
+		self::assertSame(
+			ItemComponents::MAX_MOVEMENT_MODIFIER,
+			$data->getCompoundTag("components")?->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier")
+		);
 	}
 
 	public function testItemComponentsCloneInputTags(): void{

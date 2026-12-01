@@ -31,7 +31,7 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-`ItemComponents` provides typed helpers for icons, stack size, durability, food, use timing, use animation, glint, hand rendering, and wearable slots. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+`ItemComponents` provides typed helpers for icons, stack size, durability, food, use timing, use animation, glint, hand rendering, and wearable slots. Wearable slots use the `WearableSlot` enum because Bedrock defines a fixed set. `useAnimation()` remains a string because Bedrock defines its value as an open string. A component factory can derive values from the created item prototype, such as a tool's actual durability:
 
 ```php
 $items->register(new ItemDefinition(
