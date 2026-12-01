@@ -55,6 +55,27 @@ $block = VanillaBlocks::STONE();
 
 Use custom identifiers for persistent Customies content. Do not replace a saved identifier with a transient runtime ID.
 
+## Let ResourcePackManager own pack compilation
+
+Keep each plugin's pack source in `resources/<PluginName>/`, where `<PluginName>` matches the `name` in `plugin.yml`. Put `manifest.json` at the folder root and follow Bedrock's standard subfolders such as `textures/items/` and `attachables/`. Declare ResourcePackManager in `devtools.yml` and use its lifecycle methods instead of copying pack files or building a ZIP in plugin code.
+
+```php
+protected function onEnable() : void{
+	ResourcePackManager::compileAndRegister(
+		$this,
+		forceRequired: $this->getServer()->getResourcePackManager()->resourcePacksRequired()
+	);
+}
+
+protected function onDisable() : void{
+	ResourcePackManager::unregister($this);
+}
+```
+
+Pass `forceRequired: true` when clients must accept the pack. Use the server's current setting when the plugin should preserve it. The default pack folder and output name use the plugin name.
+
+Use `compile()` directly instead of `compileAndRegister()` when code must inspect the pack before adding it to the global stack, or when another API must offer it per player. AddFoods checks that a pack with the same UUID has matching version and content before reusing it. CustomJoinSound compiles a content-versioned pack and offers it with Axolotl-MP's per-player resource-pack event.
+
 ## Define recipes as ingredient grids
 
 Use `ShapedRecipeFactory::fromGrid()` to pass ingredients directly. Write each standard recipe as a complete 3×3 grid, including rows and columns that contain only empty slots. Use `VanillaItems::AIR()` in every empty cell. The factory also accepts vanilla or custom `Item` and `Block` objects, native `RecipeIngredient` values, and `null`. It trims empty outer rows and columns before creating Axolotl-MP's native `ShapedRecipe`, preserving recipe placement and mirroring behavior.
