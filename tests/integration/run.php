@@ -884,18 +884,18 @@ try{
 	$entityIdentifierMismatchRejected = true;
 }
 integrationAssert($entityIdentifierMismatchRejected, "Registered entity identifiers must match the class network type identifier");
-$associativeSaveNamesRejected = false;
+$duplicateSaveNamesRejected = false;
 try{
 	$entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
 		identifier: "consumer_b:dialogue_entity",
 		className: IntegrationDialogueEntity::class,
 		factory: $dialogueEntityFactory,
-		saveNames: ["primary" => "consumer_b:dialogue_entity"]
+		saveNames: ["consumer_b:dialogue_entity", "consumer_b:dialogue_entity"]
 	));
 }catch(InvalidArgumentException){
-	$associativeSaveNamesRejected = true;
+	$duplicateSaveNamesRejected = true;
 }
-integrationAssert($associativeSaveNamesRejected, "Entity save names must be a list so the canonical save identifier is deterministic");
+integrationAssert($duplicateSaveNamesRejected, "Entity save names must not contain repeated aliases");
 $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
 	identifier: "consumer_b:dialogue_entity",
 	className: IntegrationDialogueEntity::class,
@@ -1143,6 +1143,7 @@ $foundExampleActor = false;
 foreach($actorList as $entry){
 	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::ENTITY_ID){
 		$foundExampleActor = true;
+		integrationAssert($entry->getString("bid", "") === "", "Omitted behavior identifiers must retain the empty Bedrock actor field");
 	}
 }
 integrationAssert($foundExampleActor, "The custom robot identifier must be included in AvailableActorIdentifiersPacket");

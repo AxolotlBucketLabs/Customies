@@ -103,9 +103,10 @@ final class DefinitionsTest extends TestCase{
 		self::assertNull($block->deserializeState);
 		self::assertNull($block->clientStateOrder);
 
-		$entity = new EntityDefinition("test:entity", Entity::class);
+		$entity = new EntityDefinition(identifier: "test:entity", className: Entity::class);
 		self::assertSame(["test:entity"], $entity->saveNames);
-		self::assertSame("", $entity->behaviorIdentifier);
+		self::assertNull($entity->behaviorIdentifier);
+		self::assertNull((new EntityDefinition(identifier: "test:entity", className: Entity::class, behaviorIdentifier: ""))->behaviorIdentifier);
 
 		$item = new ItemDefinition(
 			identifier: "test:item",

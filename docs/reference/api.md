@@ -83,8 +83,8 @@ new ItemDefinition(
 
 - `className` must be an `Entity` class whose `getNetworkTypeId()` returns the exact identifier.
 - The default factory uses Axolotl-MP's location parser and the entity constructor. Supply a custom factory for a different constructor.
-- `saveNames` defaults to the identifier. It must otherwise be a nonempty list of unique valid names. Its first entry is the canonical save name.
-- `behaviorIdentifier` defaults to empty. A nonempty value must be a valid namespaced identifier.
+- `saveNames` defaults to a one-entry list containing the identifier. A supplied value must be a nonempty list of unique valid names. Its first entry is the canonical save name.
+- `behaviorIdentifier` defaults to `null`. When present, it must be a valid namespaced identifier. `null` keeps the existing empty Bedrock `bid` field.
 
 ## CreativeInventoryInfo
 

@@ -76,7 +76,7 @@ final class ContentRegistry{
 		$this->actors->assertAvailable($identifier);
 	}
 
-	public function registerActor(string $identifier, string $behaviorIdentifier) : void{
+	public function registerActor(string $identifier, ?string $behaviorIdentifier) : void{
 		$this->assertActorAvailable($identifier);
 		$this->actors->register($identifier, $behaviorIdentifier);
 	}

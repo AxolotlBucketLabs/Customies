@@ -16,7 +16,7 @@ use function max;
 use const SORT_STRING;
 
 final class ActorIdentifierRegistry{
-	/** @var array<string, string> */
+	/** @var array<string, ?string> */
 	private array $identifiers = [];
 
 	/** @var array<string, true> */
@@ -41,7 +41,7 @@ final class ActorIdentifierRegistry{
 		}
 	}
 
-	public function register(string $identifier, string $behaviorIdentifier) : void{
+	public function register(string $identifier, ?string $behaviorIdentifier) : void{
 		$this->assertAvailable($identifier);
 		$this->identifiers[$identifier] = $behaviorIdentifier;
 	}
@@ -75,7 +75,7 @@ final class ActorIdentifierRegistry{
 				throw new \LogicException("Actor identifier $identifier is already present in the outgoing packet");
 			}
 			$list->push(CompoundTag::create()
-				->setTag("bid", new StringTag($behaviorIdentifier))
+				->setTag("bid", new StringTag($behaviorIdentifier ?? ""))
 				->setTag("hasspawnegg", new ByteTag(0))
 				->setTag("id", new StringTag($identifier))
 				->setTag("rid", new IntTag(++$nextRuntimeId))

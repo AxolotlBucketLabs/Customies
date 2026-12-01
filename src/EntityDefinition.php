@@ -16,18 +16,21 @@ final class EntityDefinition{
 	/**
 	 * @param class-string<TEntity> $className
 	 * @param (\Closure(World, CompoundTag) : TEntity)|null $factory
-	 * @param array<array-key, mixed>|null $saveNames
+	 * @param non-empty-list<string>|null $saveNames
 	 */
 	public function __construct(
 		public readonly string $identifier,
 		public readonly string $className,
-		public readonly string $behaviorIdentifier = "",
+		?string $behaviorIdentifier = null,
 		?\Closure $factory = null,
 		?array $saveNames = null
 	){
+		$this->behaviorIdentifier = $behaviorIdentifier !== "" ? $behaviorIdentifier : null;
 		$this->factory = $factory ?? static fn(World $world, CompoundTag $nbt) : Entity => self::createDefaultEntity($className, $world, $nbt);
 		$this->saveNames = $saveNames ?? [$identifier];
 	}
+
+	public readonly ?string $behaviorIdentifier;
 
 	/**
 	 * @var \Closure(World, CompoundTag) : TEntity
@@ -35,7 +38,7 @@ final class EntityDefinition{
 	public readonly \Closure $factory;
 
 	/**
-	 * @var array<array-key, mixed>
+	 * @var non-empty-list<string>
 	 */
 	public readonly array $saveNames;
 

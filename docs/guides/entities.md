@@ -17,7 +17,7 @@ $entities->register(new EntityDefinition(
 ));
 ```
 
-Provide `behaviorIdentifier`, `factory`, or `saveNames` only when the entity needs non-default behavior. Customies validates actor identifier uniqueness, class registration, exact factory return class, and unique save names. The first save name is canonical when saving. Later names are load aliases.
+Provide `behaviorIdentifier`, `factory`, or `saveNames` only when the entity needs non-default behavior. `behaviorIdentifier` is `null` when omitted. Customies serializes that absence using Bedrock's existing empty `bid` value. Customies validates actor identifier uniqueness, class registration, exact factory return class, and unique save names. The first save name is canonical when saving. Later names are load aliases.
 
 An empty behavior identifier means the framework is not registering a Bedrock behavior-pack entity. The PHP entity factory is not an AI definition, spawn egg, or client model. A matching client resource pack can provide geometry, texture, render controller, and localization. The Microsoft client-entity format describes the visual side separately from behavior-pack entity definitions.
 

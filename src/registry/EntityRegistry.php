@@ -30,7 +30,7 @@ final class EntityRegistry{
 		$creationFunction = $definition->factory;
 		$saveNames = $definition->saveNames;
 		Identifier::assertValid($identifier);
-		if($behaviorIdentifier !== ""){
+		if($behaviorIdentifier !== null){
 			Identifier::assertValid($behaviorIdentifier, allowVanillaNamespace: true);
 		}
 		$saveNames = self::validateSaveNames($saveNames);
