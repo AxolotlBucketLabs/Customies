@@ -23,7 +23,7 @@ final class ExampleContent{
 			components: static fn(AmethystChestplate $item) : ItemComponents => ItemComponents::create()
 				->icon(self::ITEM_ID)
 				->maxStackSize(1)
-				->maxDurability($item->getMaxDurability())
+				->maxDurability(durability: $item->getMaxDurability())
 				->wearable(WearableSlot::ARMOR_CHEST, $item->getDefensePoints()),
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));

@@ -65,7 +65,7 @@ protected function onEnable() : void{
 		$this,
 		forceRequired: $this->getServer()->getResourcePackManager()->resourcePacksRequired()
 	)){
-		return;
+		throw new \pocketmine\plugin\DisablePluginException();
 	}
 }
 
@@ -76,7 +76,7 @@ protected function onDisable() : void{
 
 Pass `forceRequired: true` when clients must accept the pack. Use the server's current setting when the plugin should preserve it. The default pack folder and output name use the plugin name.
 
-`compileAndRegister()` returns `false` when compilation or registration fails. Check the result before registering content that depends on the pack. ResourcePackManager checks UUID, version, and content hash before sharing an existing pack. Use `compile()` when code must inspect a pack before registering it or offer it to selected players, as CustomJoinSound does with Axolotl-MP's per-player resource-pack event.
+`compileAndRegister()` returns `false` when compilation or registration fails. In `onEnable()`, throw `DisablePluginException` on `false` so Axolotl-MP stops initialization before pack-dependent content or listeners are registered. ResourcePackManager checks UUID, version, and content hash before sharing an existing pack. Use `compile()` when code must inspect a pack before registering it or offer it to selected players, as CustomJoinSound does with Axolotl-MP's per-player resource-pack event.
 
 ## Define recipes as ingredient grids
 

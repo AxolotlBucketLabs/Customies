@@ -21,8 +21,8 @@ final class ExampleContent{
 			components: static fn(AmethystSword $item) : ItemComponents => ItemComponents::create()
 				->icon(self::ITEM_ID)
 				->handEquipped()
-				->attackDamage($item->getAttackPoints())
-				->maxDurability($item->getMaxDurability()),
+				->attackDamage(damage: $item->getAttackPoints())
+				->maxDurability(durability: $item->getMaxDurability()),
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));
 	}

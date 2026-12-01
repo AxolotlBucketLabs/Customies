@@ -23,12 +23,12 @@ final class ExampleContent{
 			components: static fn(IronWrench $item) : ItemComponents => ItemComponents::create()
 				->icon(self::ITEM_ID)
 				->handEquipped()
-				->maxDurability($item->getMaxDurability())
+				->maxDurability(durability: $item->getMaxDurability())
 				->digger(new DiggerComponent(
 					destroySpeeds: [
 						DiggerDestroySpeed::matchingTags(
-							["stone", "metal", "cobblestone", "bricks", "iron_pick_diggable"],
-							(int) $item->getMiningEfficiency(true)
+							tags: ["stone", "metal", "cobblestone", "bricks", "iron_pick_diggable"],
+							speed: (int) $item->getMiningEfficiency(true)
 						)
 					]
 				)),

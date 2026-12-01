@@ -21,8 +21,8 @@ final class ExampleContent{
 			factory: static fn(int $typeId) : Item => new HardBiscuit(new ItemIdentifier($typeId)),
 			components: ItemComponents::create()
 				->icon(self::ITEM_ID)
-				->food(5, 0.6)
-				->useModifiers(1.6)
+				->food(nutrition: 5, saturationModifier: 0.6)
+				->useModifiers(duration: 1.6)
 				->useAnimation("eat"),
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS, groupName: "itemGroup.name.miscFood")
 		));
