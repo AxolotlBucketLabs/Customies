@@ -101,12 +101,13 @@ See [creative inventory and crafting](../guides/creative-and-crafting.md) for ca
 
 ## ShapedRecipeFactory
 
-`ShapedRecipeFactory::fromGrid(array $grid, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from a rectangular grid with one to three rows and columns. Each cell accepts an `Item`, `Block`, `RecipeIngredient`, or `null`. `VanillaItems::AIR()` and `null` are empty slots. Item and block cells become native `ExactRecipeIngredient` instances. A supplied `RecipeIngredient` is preserved. Empty outer rows and columns are trimmed before constructing the native recipe. The grid must contain at least one ingredient and have equal-width rows.
+`ShapedRecipeFactory::fromGrid(array $grid, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from a rectangular grid with one to three rows and columns. Standard recipes should provide all nine cells and use `VanillaItems::AIR()` for each empty slot. Each cell also accepts an `Item`, `Block`, `RecipeIngredient`, or `null`. Item and block cells become native `ExactRecipeIngredient` instances. A supplied `RecipeIngredient` is preserved. Empty outer rows and columns are trimmed before constructing the native recipe. The grid must contain at least one ingredient and have equal-width rows.
 
 ```php
 $recipe = ShapedRecipeFactory::fromGrid([
-	[VanillaItems::IRON_INGOT(), VanillaItems::AIR()],
-	[VanillaBlocks::STONE(), null]
+	[VanillaItems::AIR(), VanillaItems::IRON_INGOT(), VanillaItems::AIR()],
+	[VanillaItems::AIR(), VanillaBlocks::STONE(), VanillaItems::AIR()],
+	[VanillaItems::AIR(), VanillaItems::AIR(), VanillaItems::AIR()]
 ], [$customOutput]);
 $craftingManager->registerShapedRecipe($recipe);
 ```

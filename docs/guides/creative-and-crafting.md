@@ -49,6 +49,8 @@ $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
 
 Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients. Existing `RecipeIngredient` objects keep their matching behavior. `VanillaItems::AIR()` and `null` represent empty slots. The factory trims empty outer rows and columns, then lets Axolotl-MP handle recipe matching and mirrored patterns. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
 
+Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
+
 The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.
 
 Custom crafting stations are not supported on official Axolotl-MP. Bedrock recipe packets carry a station tag, but Axolotl-MP currently sends shaped recipes as `crafting_table` recipes and does not validate the open station when processing a craft request. Registering a custom block with a `minecraft:crafting_table` client component does not add server-side station handling.

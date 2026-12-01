@@ -925,7 +925,7 @@ AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items
 AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::register($items);
-AxolotlBucketLabs\Customies\Examples\CreativeInventory\ExampleContent::register($items);
+AxolotlBucketLabs\Customies\Examples\CreativeInventory\ExampleContent::register($items, $blocks);
 $exampleCraftingManager = new pocketmine\crafting\CraftingManager();
 AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::register($items, $exampleCraftingManager);
 AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::register($items);

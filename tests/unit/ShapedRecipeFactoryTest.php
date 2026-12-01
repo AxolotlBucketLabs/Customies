@@ -59,6 +59,25 @@ final class ShapedRecipeFactoryTest extends TestCase{
 		self::assertTrue($recipe->matchesCraftingGrid($mirroredGrid));
 	}
 
+	public function testFullThreeByThreeGridTrimsBordersAndKeepsPlacementFlexible() : void{
+		$recipe = ShapedRecipeFactory::fromGrid([
+			[VanillaItems::AIR(), VanillaItems::AIR(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::IRON_INGOT(), VanillaItems::AIR()]
+		], [VanillaItems::DIAMOND()]);
+
+		self::assertSame(1, $recipe->getWidth());
+		self::assertSame(2, $recipe->getHeight());
+		self::assertTrue($recipe->matchesCraftingGrid($this->craftingGrid([
+			1 => VanillaItems::STICK(),
+			4 => VanillaItems::IRON_INGOT()
+		])));
+		self::assertTrue($recipe->matchesCraftingGrid($this->craftingGrid([
+			4 => VanillaItems::STICK(),
+			7 => VanillaItems::IRON_INGOT()
+		])));
+	}
+
 	public function testRejectsRaggedAndEmptyIngredientGrids() : void{
 		$this->expectException(InvalidArgumentException::class);
 		ShapedRecipeFactory::fromGrid([
@@ -70,8 +89,9 @@ final class ShapedRecipeFactoryTest extends TestCase{
 	public function testRejectsGridsWithoutIngredients() : void{
 		$this->expectException(InvalidArgumentException::class);
 		ShapedRecipeFactory::fromGrid([
-			[VanillaItems::AIR(), null],
-			[VanillaItems::AIR(), null]
+			[VanillaItems::AIR(), VanillaItems::AIR(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::AIR(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::AIR(), VanillaItems::AIR()]
 		], [VanillaItems::DIAMOND()]);
 	}
 

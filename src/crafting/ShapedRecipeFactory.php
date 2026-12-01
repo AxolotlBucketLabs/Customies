@@ -18,6 +18,7 @@ use function ord;
 final class ShapedRecipeFactory{
 	/**
 	 * Creates Axolotl-MP's native shaped recipe from a grid of items, blocks, or native ingredients.
+	 * Standard recipes should provide all nine cells and use VanillaItems::AIR() for each empty cell.
 	 * Items and blocks become exact item ingredients. Empty items, including VanillaItems::AIR(), and null cells become
 	 * recipe holes. Empty outer rows and columns are trimmed before the native recipe is constructed.
 	 *

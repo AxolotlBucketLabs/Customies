@@ -57,7 +57,7 @@ Use custom identifiers for persistent Customies content. Do not replace a saved 
 
 ## Define recipes as ingredient grids
 
-Use `ShapedRecipeFactory::fromGrid()` to pass ingredients directly. It accepts vanilla or custom `Item` and `Block` objects, native `RecipeIngredient` values, and `null`. Use `VanillaItems::AIR()` for empty cells in examples. The factory trims empty outer rows and columns and returns Axolotl-MP's native `ShapedRecipe`.
+Use `ShapedRecipeFactory::fromGrid()` to pass ingredients directly. Write each standard recipe as a complete 3×3 grid, including rows and columns that contain only empty slots. Use `VanillaItems::AIR()` in every empty cell. The factory also accepts vanilla or custom `Item` and `Block` objects, native `RecipeIngredient` values, and `null`. It trims empty outer rows and columns before creating Axolotl-MP's native `ShapedRecipe`, preserving recipe placement and mirroring behavior.
 
 CopperVanillaMods now describes its copper axe recipe directly with vanilla objects:
 
