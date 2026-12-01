@@ -63,7 +63,13 @@ protocolAssert($component !== null && $component->isComponentBased() && $compone
 $decodedIcon = $component?->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties")?->getCompoundTag("minecraft:icon");
 protocolAssert($decodedIcon?->getCompoundTag("textures")?->getString("default") === "customies:protocol_probe", "ItemRegistryPacket must preserve the current icon component data");
 $decodedComponents = $component?->getComponentNbt()->getRoot()->getCompoundTag("components");
-protocolAssert($decodedComponents?->getInt("minecraft:damage") === 7, "ItemRegistryPacket must preserve typed attack damage");
+$decodedProperties = $decodedComponents?->getCompoundTag("item_properties");
+protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
+protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
+protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
+protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getByte("value") === 7, "ItemRegistryPacket must encode attack damage as a compound byte component");
+protocolAssert($decodedProperties?->getByte("can_destroy_in_creative") === 1, "ItemRegistryPacket must include the default Creative destruction property");
+protocolAssert($decodedComponents?->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value") === 1, "ItemRegistryPacket must encode the default Creative destruction component");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:digger")?->getListTag("destroy_speeds")?->count() === 2, "ItemRegistryPacket must preserve typed digger data");
 
 fwrite(STDOUT, "PASS: ItemRegistryPacket legacy and typed data-driven component round trips\n");

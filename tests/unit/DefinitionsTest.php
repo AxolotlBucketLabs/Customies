@@ -35,8 +35,8 @@ final class DefinitionsTest extends TestCase{
 
 		$componentData = $data->getCompoundTag("components");
 		self::assertNotNull($componentData);
-		self::assertSame(16, $componentData->getInt("minecraft:max_stack_size"));
-		self::assertSame("eat", $componentData->getString("minecraft:use_animation"));
+		self::assertSame(16, $componentData->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+		self::assertSame("eat", $componentData->getCompoundTag("minecraft:use_animation")?->getString("value"));
 		self::assertSame("slot.armor.chest", $componentData->getCompoundTag("minecraft:wearable")?->getString("slot"));
 		self::assertSame(
 			ItemComponents::DEFAULT_MOVEMENT_MODIFIER,
@@ -45,6 +45,10 @@ final class DefinitionsTest extends TestCase{
 
 		$itemProperties = $componentData->getCompoundTag("item_properties");
 		self::assertNotNull($itemProperties);
+		self::assertSame(16, $itemProperties->getInt("max_stack_size"));
+		self::assertSame(1, $itemProperties->getInt("use_animation"));
+		self::assertSame(32, $itemProperties->getInt("use_duration"));
+		self::assertSame(1, $itemProperties->getByte("can_destroy_in_creative"));
 		$icon = $itemProperties->getCompoundTag("minecraft:icon");
 		self::assertNotNull($icon);
 		$textures = $icon->getCompoundTag("textures");
@@ -55,6 +59,7 @@ final class DefinitionsTest extends TestCase{
 		self::assertNotNull($food);
 		self::assertSame(2, $food->getInt("nutrition"));
 		self::assertSame(1, $food->getByte("can_always_eat"));
+		self::assertNotNull($food->getCompoundTag("using_converts_to"));
 	}
 
 	public function testItemComponentsRejectInvalidAndRepeatedValues(): void{
@@ -73,15 +78,31 @@ final class DefinitionsTest extends TestCase{
 	}
 
 	public function testKnownUseAnimationsSerializeTheirBedrockIdentifiers(): void{
-		foreach(ItemUseAnimation::cases() as $animation){
+		$animations = [
+			[ItemUseAnimation::NONE, 0],
+			[ItemUseAnimation::EAT, 1],
+			[ItemUseAnimation::DRINK, 2],
+			[ItemUseAnimation::BLOCK, 3],
+			[ItemUseAnimation::BOW, 4],
+			[ItemUseAnimation::CAMERA, 5],
+			[ItemUseAnimation::SPEAR, 6],
+			[ItemUseAnimation::CROSSBOW, 9],
+			[ItemUseAnimation::SPYGLASS, 10],
+			[ItemUseAnimation::BRUSH, 12]
+		];
+		foreach($animations as [$animation, $networkId]){
 			$data = ItemComponents::create()
 				->useAnimation($animation)
 				->toItemData("test:item", 1234);
 
-			self::assertSame(
-				$animation->value,
-				$data->getCompoundTag("components")?->getString("minecraft:use_animation")
-			);
+			$components = $data->getCompoundTag("components");
+			self::assertNotNull($components);
+			$itemProperties = $components->getCompoundTag("item_properties");
+			$useAnimation = $components->getCompoundTag("minecraft:use_animation");
+			self::assertNotNull($itemProperties);
+			self::assertNotNull($useAnimation);
+			self::assertSame($networkId, $itemProperties->getInt("use_animation"));
+			self::assertSame($animation->value, $useAnimation->getString("value"));
 		}
 	}
 

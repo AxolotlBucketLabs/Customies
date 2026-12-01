@@ -6,22 +6,143 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\DiggerComponent;
 use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
+use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use pocketmine\inventory\CreativeCategory;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class ItemComponentsTest extends TestCase{
 	public function testWearableDefaultsToOneItemPerStack(): void{
-		$components = ItemComponents::create()
+		$data = ItemComponents::create()
 			->wearable(WearableSlot::ARMOR_HEAD)
-			->toItemData("test:helmet", 45)
+			->toItemData("test:helmet", 45);
+		$components = $data->getCompoundTag("components");
+		$properties = $components?->getCompoundTag("item_properties");
+
+		self::assertNotNull($components);
+		self::assertSame(1, $properties?->getInt("max_stack_size"));
+		self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+		self::assertSame("slot.armor.head", $components->getCompoundTag("minecraft:wearable")?->getString("slot"));
+	}
+
+	public function testItemDataDefaultsToTheNativeMaxStackSize(): void{
+		$data = ItemComponents::create()
+			->food(nutrition: 4, saturationModifier: 0.6)
+			->toItemData("test:food", 45, nativeMaxStackSize: 16);
+		$components = $data->getCompoundTag("components");
+
+		self::assertNotNull($components);
+		$properties = $components->getCompoundTag("item_properties");
+		self::assertNotNull($properties);
+		self::assertSame(16, $properties->getInt("max_stack_size"));
+		self::assertSame(16, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+		self::assertSame(1, $properties->getByte("can_destroy_in_creative"));
+		self::assertSame(1, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
+	}
+
+	public function testHandEquippedAndGlintUseTheirBedrockNetworkLayouts(): void{
+		$components = ItemComponents::create()
+			->handEquipped()
+			->glint()
+			->toItemData("test:tool", 45)
+			->getCompoundTag("components");
+		self::assertNotNull($components);
+		$properties = $components->getCompoundTag("item_properties");
+		self::assertNotNull($properties);
+
+		self::assertSame(1, $properties->getByte("hand_equipped"));
+		self::assertSame(1, $properties->getByte("foil"));
+		self::assertNull($components->getTag("minecraft:hand_equipped"));
+		self::assertSame(1, $components->getCompoundTag("minecraft:glint")?->getByte("value"));
+	}
+
+	public function testItemDataRejectsAStackSizeAboveTheNativeItemMaximum(): void{
+		$this->expectException(InvalidArgumentException::class);
+		ItemComponents::create()
+			->maxStackSize(16)
+			->toItemData("test:tool", 45, nativeMaxStackSize: 1);
+	}
+
+	public function testItemDataAllowsAStackSizeBelowTheNativeItemMaximum(): void{
+		$properties = ItemComponents::create()
+			->maxStackSize(1)
+			->toItemData("test:key", 45, nativeMaxStackSize: 64)
+			->getCompoundTag("components")
+			?->getCompoundTag("item_properties");
+
+		self::assertSame(1, $properties?->getInt("max_stack_size"));
+	}
+
+	public function testRawNetworkStackComponentIsValidatedAndNormalized(): void{
+		$components = ItemComponents::create()
+			->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(1)))
+			->toItemData("test:key", 45, nativeMaxStackSize: 64)
 			->getCompoundTag("components");
 
 		self::assertNotNull($components);
-		self::assertSame(1, $components->getInt("minecraft:max_stack_size"));
-		self::assertSame("slot.armor.head", $components->getCompoundTag("minecraft:wearable")?->getString("slot"));
+		self::assertSame(1, $components->getCompoundTag("item_properties")?->getInt("max_stack_size"));
+		self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+	}
+
+	public function testRawNetworkStackComponentMustMatchTheProperty(): void{
+		$this->expectException(InvalidArgumentException::class);
+		ItemComponents::create()
+			->maxStackSize(16)
+			->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(32)))
+			->toItemData("test:key", 45, nativeMaxStackSize: 64);
+	}
+
+	public function testItemPropertyAcceptsUnnamespacedBedrockNetworkKeys(): void{
+		$components = ItemComponents::create()
+			->itemProperty("custom_property", new \pocketmine\nbt\tag\StringTag("value"))
+			->toItemData("test:item", 45)
+			->getCompoundTag("components");
+
+		self::assertNotNull($components);
+		self::assertSame("value", $components->getCompoundTag("item_properties")?->getString("custom_property"));
+	}
+
+	public function testItemDataIncludesCreativeCategoryAndGroupProperties(): void{
+		$categories = [
+			[CreativeCategory::CONSTRUCTION, 1],
+			[CreativeCategory::NATURE, 2],
+			[CreativeCategory::EQUIPMENT, 3],
+			[CreativeCategory::ITEMS, 4]
+		];
+		foreach($categories as [$category, $bedrockCategory]){
+			$data = ItemComponents::create()
+				->icon("test:item")
+				->toItemData(
+					"test:item",
+					45,
+					creativeInfo: new CreativeInventoryInfo($category, "itemGroup.name.pickaxe")
+				);
+			$properties = $data->getCompoundTag("components")?->getCompoundTag("item_properties");
+
+			self::assertNotNull($properties);
+			self::assertSame($bedrockCategory, $properties->getInt("creative_category"));
+			self::assertSame("itemGroup.name.pickaxe", $properties->getString("creative_group"));
+			self::assertSame("test:item", $properties->getCompoundTag("minecraft:icon")?->getCompoundTag("textures")?->getString("default"));
+		}
+	}
+
+	public function testItemDataUsesNoCreativeGroupWhenNoneIsConfigured(): void{
+		$properties = ItemComponents::create()
+			->toItemData(
+				"test:item",
+				45,
+				creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS)
+			)
+			->getCompoundTag("components")
+			?->getCompoundTag("item_properties");
+
+		self::assertNotNull($properties);
+		self::assertSame(4, $properties->getInt("creative_category"));
+		self::assertSame("none", $properties->getString("creative_group"));
 	}
 
 	public function testTypedToolHelpersBuildExpectedBedrockTags(): void{
@@ -48,8 +169,12 @@ final class ItemComponentsTest extends TestCase{
 
 		$components = $data->getCompoundTag("components");
 		self::assertNotNull($components);
-		self::assertSame(7, $components->getInt("minecraft:damage"));
-		self::assertSame(0, $components->getByte("minecraft:can_destroy_in_creative"));
+		$properties = $components->getCompoundTag("item_properties");
+		self::assertNotNull($properties);
+		self::assertSame(7, $properties->getInt("damage"));
+		self::assertSame(7, $components->getCompoundTag("minecraft:damage")?->getByte("value"));
+		self::assertSame(0, $properties->getByte("can_destroy_in_creative"));
+		self::assertSame(0, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
 		self::assertSame(1, $components->getCompoundTag("minecraft:throwable")?->getByte("do_swing_animation"));
 		$throwable = $components->getCompoundTag("minecraft:throwable");
 		self::assertSame(1.5, $throwable->getFloat("launch_power_scale"));

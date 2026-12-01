@@ -63,7 +63,12 @@ final class ItemRegistry{
 			}
 		}
 
-		$componentData = $components?->toItemData($identifier, $typeId) ?? new CompoundTag();
+		$componentData = $components?->toItemData(
+			$identifier,
+			$typeId,
+			nativeMaxStackSize: $prototype->getMaxStackSize(),
+			creativeInfo: $creativeInfo
+		) ?? new CompoundTag();
 		if($componentBased){
 			$componentData = self::assertComponentData($componentData, $typeId, $identifier);
 		}

@@ -272,7 +272,11 @@ function registerFoodConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry 
 		$items,
 		"consumer_a:food",
 		static fn(int $typeId) => new IntegrationFoodItem($typeId),
-		AxolotlBucketLabs\Customies\ItemComponents::create()->icon("consumer_food")
+		components: AxolotlBucketLabs\Customies\ItemComponents::create()->icon("consumer_food"),
+		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+			pocketmine\inventory\CreativeCategory::ITEMS,
+			"itemGroup.name.miscFood"
+		)
 	);
 }
 
@@ -482,8 +486,17 @@ foreach($entries as $entry){
 		$rewardEntry = $entry;
 	}
 }
-integrationAssert($foodEntry !== null && $foodEntry->isComponentBased() && $foodEntry->getVersion() === 1, "Component items must use Bedrock's data driven item version");
+if($foodEntry === null){
+	throw new RuntimeException("The registered component food item is missing from the item type dictionary");
+}
+integrationAssert($foodEntry->isComponentBased() && $foodEntry->getVersion() === 1, "Component items must use Bedrock's data driven item version");
 integrationAssert($rewardEntry !== null && !$rewardEntry->isComponentBased() && $rewardEntry->getVersion() === 0, "Items without components must use Bedrock's legacy item version");
+$foodItemProperties = $foodEntry->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties");
+$foodNetworkComponents = $foodEntry->getComponentNbt()->getRoot()->getCompoundTag("components");
+integrationAssert($foodItemProperties?->getInt("creative_category") === 4, "Component item registration must include the Bedrock creative category metadata");
+integrationAssert($foodItemProperties?->getString("creative_group") === "itemGroup.name.miscFood", "Component item registration must include the Bedrock creative group metadata");
+integrationAssert($foodItemProperties?->getInt("max_stack_size") === 64, "Component item registration must include the native max stack size as an item property");
+integrationAssert($foodNetworkComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "Component item registration must include the network max stack size byte component");
 $itemPacketWriter = new pmmp\encoding\ByteBufferWriter();
 pocketmine\network\mcpe\protocol\ItemRegistryPacket::create($entries)->encode($itemPacketWriter);
 $decodedItemPacket = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();

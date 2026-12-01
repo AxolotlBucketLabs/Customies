@@ -16,4 +16,19 @@ enum ItemUseAnimation : string{
 	case BRUSH = "brush";
 	case SPEAR = "spear";
 	case SPYGLASS = "spyglass";
+
+	public function networkId() : int{
+		return match($this){
+			self::NONE => 0,
+			self::EAT => 1,
+			self::DRINK => 2,
+			self::BLOCK => 3,
+			self::BOW => 4,
+			self::CAMERA => 5,
+			self::SPEAR => 6,
+			self::CROSSBOW => 9,
+			self::SPYGLASS => 10,
+			self::BRUSH => 12
+		};
+	}
 }

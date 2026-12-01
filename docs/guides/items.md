@@ -75,7 +75,11 @@ $components = ItemComponents::create()->throwable(
 
 The component does not create a projectile on the server. Bedrock's Add-On schema also needs `minecraft:projectile` and a client entity definition for a thrown entity. See the [Bedrock throwable component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_throwable?view=minecraft-bedrock-stable) and [digger component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_digger?view=minecraft-bedrock-stable).
 
-Use `component($identifier, $tag)` for schemas without a typed helper and `itemProperty($identifier, $tag)` for `item_properties` entries. These methods preserve the NBT tag type and reject duplicate keys, but they do not validate every Bedrock schema. Add-On JSON is not a substitute for the packet NBT schema.
+Use `component($identifier, $tag)` for schemas without a typed helper and `itemProperty($name, $tag)` for `item_properties` entries. Component names are namespaced identifiers. Network property names such as `max_stack_size` and `hand_equipped` are unnamespaced. Both methods preserve the NBT tag type and reject duplicate keys, but they do not validate every Bedrock schema. Add-On JSON is not a substitute for the packet NBT schema.
+
+`maxStackSize()` accepts a value from 1 through 99. When omitted, Customies derives it from the native item. A declared value can lower the native maximum but cannot exceed it.
+
+Use `maxStackSize()` instead of adding `minecraft:max_stack_size` manually. If you provide that low-level component, Customies validates its compound-byte value and requires it to match the `max_stack_size` item property.
 
 Omit `components` to register an item without data-driven component data. When components are present, Customies builds the required `name`, `id`, and `components` envelope and enables the data-driven item experiment.
 
