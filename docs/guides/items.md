@@ -31,7 +31,9 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-`ItemComponents` provides typed helpers for icons, stack size, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. Wearable slots use the `WearableSlot` enum because Bedrock defines a fixed set. `useAnimation()` remains a string because Bedrock defines its value as an open string. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+`ItemComponents` provides typed helpers for icons, stack size, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. `WearableSlot` and `ItemUseAnimation` provide IDE-discoverable values for known Bedrock identifiers. Microsoft documents the animation field as a string, so use `component()` with a `StringTag` if a newer client value is missing from the enum. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+
+Bedrock Wiki reports that `bow`, `block`, `camera`, `crossbow`, and `none` can show broken third-person animations. Prefer `eat`, `drink`, `brush`, `spear`, or `spyglass` when you need a visible animation.
 
 ```php
 $items->register(new ItemDefinition(

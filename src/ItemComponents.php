@@ -105,11 +105,8 @@ final class ItemComponents{
 		return $this->component("minecraft:hand_equipped", new ByteTag($enabled ? 1 : 0));
 	}
 
-	public function useAnimation(string $animation) : self{
-		if(trim($animation) === ""){
-			throw new InvalidArgumentException("Item use animation cannot be empty");
-		}
-		return $this->component("minecraft:use_animation", new StringTag($animation));
+	public function useAnimation(ItemUseAnimation $animation) : self{
+		return $this->component("minecraft:use_animation", new StringTag($animation->value));
 	}
 
 	public function wearable(WearableSlot $slot, int $protection = 0) : self{

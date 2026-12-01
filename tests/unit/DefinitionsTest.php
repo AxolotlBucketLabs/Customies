@@ -9,6 +9,7 @@ use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\ItemUseAnimation;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,7 @@ final class DefinitionsTest extends TestCase{
 			->maxStackSize(16)
 			->food(2, 0.3, true)
 			->useModifiers(1.6)
-			->useAnimation("eat")
+			->useAnimation(ItemUseAnimation::EAT)
 			->wearable(WearableSlot::ARMOR_CHEST);
 
 		$data = $components->toItemData("test:pearl", 1234);
@@ -69,6 +70,19 @@ final class DefinitionsTest extends TestCase{
 	public function testItemUseMovementModifierCannotExceedBedrockRange(): void{
 		$this->expectException(InvalidArgumentException::class);
 		ItemComponents::create()->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER + 0.01);
+	}
+
+	public function testKnownUseAnimationsSerializeTheirBedrockIdentifiers(): void{
+		foreach(ItemUseAnimation::cases() as $animation){
+			$data = ItemComponents::create()
+				->useAnimation($animation)
+				->toItemData("test:item", 1234);
+
+			self::assertSame(
+				$animation->value,
+				$data->getCompoundTag("components")?->getString("minecraft:use_animation")
+			);
+		}
 	}
 
 	public function testMaximumItemUseMovementModifierIsAccepted(): void{

@@ -39,7 +39,7 @@ $components = ItemComponents::create()
 	->icon($food->identifier)
 	->food($food->properties->nutrition, $food->properties->getSaturationModifier())
 	->useModifiers(1.6)
-	->useAnimation("eat");
+	->useAnimation(ItemUseAnimation::EAT);
 ```
 
 Keep the authoritative gameplay behavior in the native item class. The Bedrock food component describes client behavior and does not replace `Food` methods.
@@ -96,7 +96,7 @@ Use a native `RecipeIngredient` when the recipe needs matching behavior beyond a
 
 ## Keep open values open
 
-Use enums for closed sets such as `WearableSlot`. Keep extension values such as custom identifiers, texture keys, creative group keys, and `useAnimation()` strings open. Vanilla creative group names such as `itemGroup.name.sword` are Bedrock localization keys. Pass the exact key as a string. Define a consumer constant only when that consumer reuses the key. A library enum would be an incomplete, client-version-bound list.
+Use enums for known Bedrock values such as `WearableSlot` and `ItemUseAnimation`. Keep extension values such as custom identifiers, texture keys, and creative group keys as strings. Vanilla creative group names such as `itemGroup.name.sword` are Bedrock localization keys. Pass the exact key as a string. Define a consumer constant only when that consumer reuses the key. `ItemUseAnimation` covers known identifiers. Use `component()` with a `StringTag` if a newer Bedrock client introduces another animation value.
 
 Use typed helpers for common item components. `attackDamage()`, `canDestroyInCreative()`, `throwable()`, `maxDurability()`, and `digger()` encode the known component names and field structure. Pass a list of block tags to `DiggerDestroySpeed::matchingTags()` instead of writing a Molang string. Use `matchingQuery()` only for custom query logic and `component()` for schemas without a typed helper. Preserve the protocol's NBT tag types.
 
