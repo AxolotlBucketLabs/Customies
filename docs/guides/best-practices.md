@@ -19,7 +19,7 @@ Use `EntityDefinition`'s default factory and save name for the common entity con
 
 ## Prefer static components when item data is static
 
-AddFoods used a component callback even though each food's properties were already in its catalog entry. Pass an `ItemComponents` object when the components do not depend on the created item. Use a closure when values such as durability or tool damage must come from the actual item instance. See the [AddFoods catalog](https://github.com/NhanAZ-Plugins/AddFoods/blob/main/src/refaltor/addfoodsmods/FoodCatalog.php).
+Pass an `ItemComponents` object when its values already exist in the consumer's catalog. Use a closure when a value such as durability must come from the created item instance. The [AddFoods catalog](https://github.com/NhanAZ-Plugins/AddFoods/blob/main/src/refaltor/addfoodsmods/FoodCatalog.php) keeps native food properties and client component data together in each typed catalog entry.
 
 Before:
 
@@ -61,10 +61,12 @@ Keep each plugin's pack source in `resources/<PluginName>/`, where `<PluginName>
 
 ```php
 protected function onEnable() : void{
-	ResourcePackManager::compileAndRegister(
+	if(!ResourcePackManager::compileAndRegister(
 		$this,
 		forceRequired: $this->getServer()->getResourcePackManager()->resourcePacksRequired()
-	);
+	)){
+		return;
+	}
 }
 
 protected function onDisable() : void{
@@ -74,7 +76,7 @@ protected function onDisable() : void{
 
 Pass `forceRequired: true` when clients must accept the pack. Use the server's current setting when the plugin should preserve it. The default pack folder and output name use the plugin name.
 
-Use `compile()` directly instead of `compileAndRegister()` when code must inspect the pack before adding it to the global stack, or when another API must offer it per player. AddFoods checks that a pack with the same UUID has matching version and content before reusing it. CustomJoinSound compiles a content-versioned pack and offers it with Axolotl-MP's per-player resource-pack event.
+`compileAndRegister()` returns `false` when compilation or registration fails. Check the result before registering content that depends on the pack. ResourcePackManager checks UUID, version, and content hash before sharing an existing pack. Use `compile()` when code must inspect a pack before registering it or offer it to selected players, as CustomJoinSound does with Axolotl-MP's per-player resource-pack event.
 
 ## Define recipes as ingredient grids
 
@@ -94,7 +96,19 @@ Use a native `RecipeIngredient` when the recipe needs matching behavior beyond a
 
 ## Keep open values open
 
-Use enums for closed sets such as `WearableSlot`. Keep values such as Bedrock component identifiers, texture keys, persistent identifiers, and `useAnimation()` strings open where consumers or client versions may add values. Use `ItemComponents::component()` and `itemProperty()` for supported advanced data, and preserve the expected NBT tag type.
+Use enums for closed sets such as `WearableSlot`. Keep extension values such as custom identifiers, texture keys, creative group keys, and `useAnimation()` strings open. Vanilla creative group names such as `itemGroup.name.sword` are Bedrock localization keys. Pass the exact key as a string. Define a consumer constant only when that consumer reuses the key. A library enum would be an incomplete, client-version-bound list.
+
+Use typed helpers for common item components. `attackDamage()`, `canDestroyInCreative()`, `throwable()`, `maxDurability()`, and `digger()` encode the known component names and field structure. Pass a list of block tags to `DiggerDestroySpeed::matchingTags()` instead of writing a Molang string. Use `matchingQuery()` only for custom query logic and `component()` for schemas without a typed helper. Preserve the protocol's NBT tag types.
+
+Use named arguments for native constructors whose numeric values have different meanings. Axolotl-MP's `ArmorTypeInfo` names them `defensePoints`, `maxDurability`, `armorSlot`, `toughness`, and `fireProof`:
+
+```php
+new ArmorTypeInfo(
+	defensePoints: 1,
+	maxDurability: 130,
+	armorSlot: ArmorInventory::SLOT_FEET
+);
+```
 
 See [items and components](items.md), [entities](entities.md), and [creative inventory and crafting](creative-and-crafting.md) for full contracts.
 

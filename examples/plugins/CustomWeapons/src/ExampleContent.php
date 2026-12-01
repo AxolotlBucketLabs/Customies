@@ -9,8 +9,6 @@ use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
-use pocketmine\item\Durable;
-use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 
 final class ExampleContent{
@@ -23,6 +21,7 @@ final class ExampleContent{
 			components: static fn(AmethystSword $item) : ItemComponents => ItemComponents::create()
 				->icon(self::ITEM_ID)
 				->handEquipped()
+				->attackDamage($item->getAttackPoints())
 				->maxDurability($item->getMaxDurability()),
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));

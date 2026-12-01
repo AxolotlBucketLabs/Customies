@@ -31,7 +31,7 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-`ItemComponents` provides typed helpers for icons, stack size, durability, food, use timing, use animation, glint, hand rendering, and wearable slots. Wearable slots use the `WearableSlot` enum because Bedrock defines a fixed set. `useAnimation()` remains a string because Bedrock defines its value as an open string. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+`ItemComponents` provides typed helpers for icons, stack size, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. Wearable slots use the `WearableSlot` enum because Bedrock defines a fixed set. `useAnimation()` remains a string because Bedrock defines its value as an open string. A component factory can derive values from the created item prototype, such as a tool's actual durability:
 
 ```php
 $items->register(new ItemDefinition(
@@ -44,7 +44,36 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-Use `component($identifier, $tag)` for other item components and `itemProperty($identifier, $tag)` for `item_properties` entries. These methods preserve the NBT tag type and reject duplicate keys. They do not validate every Bedrock component schema. Add-On JSON is not a substitute for the packet NBT schema.
+Use the typed helpers for common item data. `maxDurability()` accepts optional damage-chance bounds, and `DiggerComponent` describes block speeds without hand-building Bedrock NBT keys:
+
+```php
+$components = ItemComponents::create()
+	->attackDamage(7)
+	->canDestroyInCreative()
+	->maxDurability(130, damageChanceMin: 80, damageChanceMax: 100)
+	->digger(new DiggerComponent(
+		destroySpeeds: [
+			DiggerDestroySpeed::forBlock("minecraft:stone", 12),
+			DiggerDestroySpeed::matchingTags(["stone", "metal"], 8)
+		]
+	));
+```
+
+`matchingTags()` builds the Bedrock Molang tag query from the tag list. Use `matchingQuery()` only when a custom query needs logic beyond `query.any_tag()`.
+
+`throwable()` exposes the client component's swing, launch power, and draw duration fields:
+
+```php
+$components = ItemComponents::create()->throwable(
+	doSwingAnimation: true,
+	launchPowerScale: 1.5,
+	maxLaunchPower: 1.5
+);
+```
+
+The component does not create a projectile on the server. Bedrock's Add-On schema also needs `minecraft:projectile` and a client entity definition for a thrown entity. See the [Bedrock throwable component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_throwable?view=minecraft-bedrock-stable) and [digger component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_digger?view=minecraft-bedrock-stable).
+
+Use `component($identifier, $tag)` for schemas without a typed helper and `itemProperty($identifier, $tag)` for `item_properties` entries. These methods preserve the NBT tag type and reject duplicate keys, but they do not validate every Bedrock schema. Add-On JSON is not a substitute for the packet NBT schema.
 
 Omit `components` to register an item without data-driven component data. When components are present, Customies builds the required `name`, `id`, and `components` envelope and enables the data-driven item experiment.
 
@@ -69,7 +98,7 @@ sequenceDiagram
     Native->>Client: ItemRegistryPacket during startup
 ```
 
-Use native Axolotl-MP item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client component does not implement a server effect. For example, a cooldown component alone does not enforce a server cooldown.
+Use native Axolotl-MP item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client component does not implement a server effect. `throwable()` describes client launch behavior, but does not register a projectile entity or implement server-side projectile behavior. The consumer must provide those separately.
 
 ## Lookup and creative inventory
 

@@ -11,13 +11,25 @@ function protocolAssert(bool $condition, string $message) : void{
 }
 
 $identifier = "customies:protocol_probe";
-$components = pocketmine\nbt\tag\CompoundTag::create()
-	->setString("name", $identifier)
-	->setInt("id", 4202)
-	->setTag("components", pocketmine\nbt\tag\CompoundTag::create()
-		->setTag("item_properties", pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("minecraft:icon", pocketmine\nbt\tag\CompoundTag::create()
-				->setTag("textures", pocketmine\nbt\tag\CompoundTag::create()->setString("default", "customies:protocol_probe")))));
+$components = AxolotlBucketLabs\Customies\ItemComponents::create()
+	->icon("customies:protocol_probe")
+	->attackDamage(7)
+	->throwable(
+		doSwingAnimation: true,
+		launchPowerScale: 1.5,
+		maxDrawDuration: 2.0,
+		maxLaunchPower: 1.5,
+		minDrawDuration: 0.25,
+		scalePowerByDrawDuration: true
+	)
+	->maxDurability(120, damageChanceMin: 75, damageChanceMax: 100)
+	->digger(new AxolotlBucketLabs\Customies\DiggerComponent(
+		destroySpeeds: [
+			AxolotlBucketLabs\Customies\DiggerDestroySpeed::forBlock("minecraft:stone", 8),
+			AxolotlBucketLabs\Customies\DiggerDestroySpeed::matchingTags(["stone"], 4)
+		]
+	))
+	->toItemData($identifier, 4202);
 $entries = [
 	new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 		"customies:legacy_probe",
@@ -50,5 +62,8 @@ protocolAssert($legacy !== null && !$legacy->isComponentBased() && $legacy->getV
 protocolAssert($component !== null && $component->isComponentBased() && $component->getVersion() === 1, "ItemRegistryPacket must preserve a data-driven item entry");
 $decodedIcon = $component?->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties")?->getCompoundTag("minecraft:icon");
 protocolAssert($decodedIcon?->getCompoundTag("textures")?->getString("default") === "customies:protocol_probe", "ItemRegistryPacket must preserve the current icon component data");
+$decodedComponents = $component?->getComponentNbt()->getRoot()->getCompoundTag("components");
+protocolAssert($decodedComponents?->getInt("minecraft:damage") === 7, "ItemRegistryPacket must preserve typed attack damage");
+protocolAssert($decodedComponents?->getCompoundTag("minecraft:digger")?->getListTag("destroy_speeds")?->count() === 2, "ItemRegistryPacket must preserve typed digger data");
 
-fwrite(STDOUT, "PASS: ItemRegistryPacket legacy and data-driven entry round trips\n");
+fwrite(STDOUT, "PASS: ItemRegistryPacket legacy and typed data-driven component round trips\n");

@@ -42,11 +42,59 @@ final class ItemComponents{
 		return $this->component("minecraft:max_stack_size", new IntTag($size));
 	}
 
-	public function maxDurability(int $durability) : self{
+	public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null) : self{
 		if($durability < 1){
 			throw new \InvalidArgumentException("Item max durability must be positive");
 		}
-		return $this->component("minecraft:durability", CompoundTag::create()->setInt("max_durability", $durability));
+		if(($damageChanceMin === null) !== ($damageChanceMax === null)){
+			throw new InvalidArgumentException("Item damage chance minimum and maximum must be supplied together");
+		}
+
+		$component = CompoundTag::create()->setInt("max_durability", $durability);
+		if($damageChanceMin !== null && $damageChanceMax !== null){
+			if($damageChanceMin < 0 || $damageChanceMax > 100 || $damageChanceMin > $damageChanceMax){
+				throw new InvalidArgumentException("Item damage chance must be an ordered range between 0 and 100");
+			}
+			$component->setTag("damage_chance", CompoundTag::create()
+				->setInt("min", $damageChanceMin)
+				->setInt("max", $damageChanceMax));
+		}
+		return $this->component("minecraft:durability", $component);
+	}
+
+	public function attackDamage(int $damage) : self{
+		if($damage < 0){
+			throw new InvalidArgumentException("Item attack damage must be non-negative");
+		}
+		return $this->component("minecraft:damage", new IntTag($damage));
+	}
+
+	public function canDestroyInCreative(bool $enabled = true) : self{
+		return $this->component("minecraft:can_destroy_in_creative", new ByteTag($enabled ? 1 : 0));
+	}
+
+	public function digger(DiggerComponent $digger) : self{
+		return $this->component("minecraft:digger", $digger->toTag());
+	}
+
+	public function throwable(
+		bool $doSwingAnimation = false,
+		float $launchPowerScale = 1.0,
+		float $maxDrawDuration = 0.0,
+		float $maxLaunchPower = 1.0,
+		float $minDrawDuration = 0.0,
+		bool $scalePowerByDrawDuration = false
+	) : self{
+		if(!is_finite($launchPowerScale) || $launchPowerScale < 0 || !is_finite($maxDrawDuration) || $maxDrawDuration < 0 || !is_finite($maxLaunchPower) || $maxLaunchPower < 0 || !is_finite($minDrawDuration) || $minDrawDuration < 0 || $minDrawDuration > $maxDrawDuration){
+			throw new InvalidArgumentException("Throwable values must be finite, non-negative, and use an ordered draw-duration range");
+		}
+		return $this->component("minecraft:throwable", CompoundTag::create()
+			->setTag("do_swing_animation", new ByteTag($doSwingAnimation ? 1 : 0))
+			->setTag("launch_power_scale", new FloatTag($launchPowerScale))
+			->setTag("max_draw_duration", new FloatTag($maxDrawDuration))
+			->setTag("max_launch_power", new FloatTag($maxLaunchPower))
+			->setTag("min_draw_duration", new FloatTag($minDrawDuration))
+			->setTag("scale_power_by_draw_duration", new ByteTag($scalePowerByDrawDuration ? 1 : 0)));
 	}
 
 	public function glint(bool $enabled = true) : self{

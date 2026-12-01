@@ -1,6 +1,6 @@
 # Custom weapons
 
-Registers `customweapons:amethyst_sword` with server-side sword behavior.
+Registers `customweapons:amethyst_sword` with server-side sword behavior and client attack damage, durability, and hand rendering data.
 
 ## Install
 
@@ -12,4 +12,4 @@ Find Amethyst Sword in Equipment creative inventory.
 
 ## API
 
-The example uses Axolotl-MP's `Sword` item type and durability. See the [item guide](../../../docs/guides/items.md).
+The example uses Axolotl-MP's `Sword` item type and supplies its attack damage and durability to the client. See the [item guide](../../../docs/guides/items.md).

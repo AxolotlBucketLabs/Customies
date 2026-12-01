@@ -8,6 +8,9 @@ use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;
 
 final class CreativeInventoryInfo{
+	/**
+	 * @param string|null $groupName Bedrock group key, such as a vanilla group key or a shared custom group key.
+	 */
 	public function __construct(
 		public readonly CreativeCategory $category,
 		public readonly ?string $groupName = null,

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\Examples\CustomTools;
 
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\DiggerComponent;
+use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
-use pocketmine\item\Durable;
-use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 
 final class ExampleContent{
@@ -23,7 +23,15 @@ final class ExampleContent{
 			components: static fn(IronWrench $item) : ItemComponents => ItemComponents::create()
 				->icon(self::ITEM_ID)
 				->handEquipped()
-				->maxDurability($item->getMaxDurability()),
+				->maxDurability($item->getMaxDurability())
+				->digger(new DiggerComponent(
+					destroySpeeds: [
+						DiggerDestroySpeed::matchingTags(
+							["stone", "metal", "cobblestone", "bricks", "iron_pick_diggable"],
+							(int) $item->getMiningEfficiency(true)
+						)
+					]
+				)),
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));
 	}
