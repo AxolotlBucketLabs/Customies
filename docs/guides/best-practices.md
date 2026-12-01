@@ -49,37 +49,27 @@ Keep the authoritative gameplay behavior in the native item class. The Bedrock f
 Use `VanillaItems::DIAMOND()` and `VanillaBlocks::STONE()` for fixed vanilla content. These methods return current server objects and avoid hand-maintained type IDs or name tables. CopperVanillaMods uses `VanillaBlocks::getAll()` when it needs to build tool components from the server's block registry. Axolotl-MP's `StringToItemParser` is appropriate when an operator chooses a vanilla item through configuration, as in Lifesteal.
 
 ```php
-$ingredient = new ExactRecipeIngredient(VanillaItems::COPPER_INGOT());
-$blockItem = VanillaBlocks::STONE()->asItem();
+$ingredient = VanillaItems::COPPER_INGOT();
+$block = VanillaBlocks::STONE();
 ```
 
 Use custom identifiers for persistent Customies content. Do not replace a saved identifier with a transient runtime ID.
 
-## Keep shaped recipes aligned with Axolotl-MP
+## Define recipes as ingredient grids
 
-Axolotl-MP's `ShapedRecipe` API requires one-character symbols in the shape and a matching symbol-to-`RecipeIngredient` map. Keep those symbols limited to each recipe's actual ingredients. In [CopperVanillaMods](https://github.com/NhanAZ-Plugins/CopperVanillaMods/blob/main/src/refaltor/coppervanillamods/recipes/RecipesManager.php), an enum names the allowed recipe symbols and returns the matching native vanilla ingredient. This removes a separate string scan and makes the ingredient choices discoverable in the IDE.
+Use `ShapedRecipeFactory::fromGrid()` to pass ingredients directly. It accepts vanilla or custom `Item` and `Block` objects, native `RecipeIngredient` values, and `null`. Use `VanillaItems::AIR()` for empty cells in examples. The factory trims empty outer rows and columns and returns Axolotl-MP's native `ShapedRecipe`.
 
-Before, the manager inferred the ingredient map by searching each shape string:
-
-```php
-$pattern = "III";
-$ingredients = [];
-if(str_contains($pattern, "I")){
-	$ingredients["I"] = $ingot;
-}
-```
-
-After, each pattern lists its typed ingredients:
+CopperVanillaMods now describes its copper axe recipe directly with vanilla objects:
 
 ```php
-$recipe = new CopperRecipePattern(
-	outputIdentifier: IdsCustom::COPPER_PICKAXE,
-	shape: ["III", " S ", " S "],
-	ingredients: [CopperRecipeIngredient::COPPER_INGOT, CopperRecipeIngredient::STICK]
-);
+$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
+	[VanillaItems::COPPER_INGOT(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
+	[VanillaItems::STICK(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
+	[VanillaItems::STICK(), VanillaItems::AIR(), VanillaItems::AIR()]
+], [$items->get(IdsCustom::COPPER_AXE)]));
 ```
 
-Keep the symbol map when calling `ShapedRecipe`. It is part of the native recipe API, not a Customies content registry. Prefer native `VanillaItems` and `VanillaBlocks` objects to string parsing or numeric IDs for fixed inputs.
+Use a native `RecipeIngredient` when the recipe needs matching behavior beyond an exact item. Keep ingredient grids with the consumer recipe. Customies handles the native shape representation without a symbol enum or a second recipe API.
 
 ## Keep open values open
 

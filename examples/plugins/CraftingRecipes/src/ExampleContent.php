@@ -7,10 +7,9 @@ namespace AxolotlBucketLabs\Customies\Examples\CraftingRecipes;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\crafting\CraftingManager;
-use pocketmine\crafting\ExactRecipeIngredient;
-use pocketmine\crafting\ShapedRecipe;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
@@ -26,13 +25,10 @@ final class ExampleContent{
 			components: ItemComponents::create()->icon(self::ITEM_ID),
 			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
 		));
-		$craftingManager->registerShapedRecipe(new ShapedRecipe(
-			[" A ", " S ", " S "],
-			[
-				"A" => new ExactRecipeIngredient(VanillaItems::AMETHYST_SHARD()),
-				"S" => new ExactRecipeIngredient(VanillaItems::STICK())
-			],
-			[$items->get(self::ITEM_ID)]
-		));
+		$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
+			[VanillaItems::AIR(), VanillaItems::AMETHYST_SHARD(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
+			[VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()]
+		], [$items->get(self::ITEM_ID)]));
 	}
 }

@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AxolotlBucketLabs\Customies\Tests;
+
+use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
+use PHPUnit\Framework\TestCase;
+use pocketmine\crafting\CraftingGrid;
+use pocketmine\crafting\ExactRecipeIngredient;
+use pocketmine\crafting\ShapedRecipe;
+use pocketmine\item\Item;
+use pocketmine\item\VanillaItems;
+use pocketmine\block\VanillaBlocks;
+use InvalidArgumentException;
+
+final class ShapedRecipeFactoryTest extends TestCase{
+	public function testConvertsItemsBlocksAndNativeIngredientsAndTrimsAirBorders() : void{
+		$nativeIngredient = new ExactRecipeIngredient(VanillaItems::EMERALD());
+		$recipe = ShapedRecipeFactory::fromGrid([
+			[VanillaItems::AIR(), VanillaBlocks::STONE(), null],
+			[VanillaBlocks::AIR(), null, VanillaItems::AIR()],
+			[null, $nativeIngredient, VanillaItems::AIR()]
+		], [VanillaItems::DIAMOND()]);
+
+		self::assertInstanceOf(ShapedRecipe::class, $recipe);
+		self::assertSame(1, $recipe->getWidth());
+		self::assertSame(3, $recipe->getHeight());
+		$blockIngredient = $recipe->getIngredient(0, 0);
+		self::assertInstanceOf(ExactRecipeIngredient::class, $blockIngredient);
+		self::assertSame(VanillaBlocks::STONE()->asItem()->getTypeId(), $blockIngredient->getItem()->getTypeId());
+		self::assertNull($recipe->getIngredient(0, 1));
+		self::assertTrue($recipe->getIngredient(0, 2)?->accepts(VanillaItems::EMERALD()) ?? false);
+	}
+
+	public function testPreservesNativeMatchingAndMirroringSemantics() : void{
+		$recipe = ShapedRecipeFactory::fromGrid([
+			[VanillaItems::COPPER_INGOT(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
+			[VanillaItems::STICK(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
+			[VanillaItems::STICK(), null, VanillaItems::AIR()]
+		], [VanillaItems::IRON_PICKAXE()]);
+
+		$directGrid = $this->craftingGrid([
+			0 => VanillaItems::COPPER_INGOT(),
+			1 => VanillaItems::COPPER_INGOT(),
+			3 => VanillaItems::STICK(),
+			4 => VanillaItems::COPPER_INGOT(),
+			6 => VanillaItems::STICK()
+		]);
+		$mirroredGrid = $this->craftingGrid([
+			0 => VanillaItems::COPPER_INGOT(),
+			1 => VanillaItems::COPPER_INGOT(),
+			3 => VanillaItems::COPPER_INGOT(),
+			4 => VanillaItems::STICK(),
+			7 => VanillaItems::STICK()
+		]);
+
+		self::assertTrue($recipe->matchesCraftingGrid($directGrid));
+		self::assertTrue($recipe->matchesCraftingGrid($mirroredGrid));
+	}
+
+	public function testRejectsRaggedAndEmptyIngredientGrids() : void{
+		$this->expectException(InvalidArgumentException::class);
+		ShapedRecipeFactory::fromGrid([
+			[VanillaItems::STICK()],
+			[VanillaItems::STICK(), VanillaItems::STICK()]
+		], [VanillaItems::DIAMOND()]);
+	}
+
+	public function testRejectsGridsWithoutIngredients() : void{
+		$this->expectException(InvalidArgumentException::class);
+		ShapedRecipeFactory::fromGrid([
+			[VanillaItems::AIR(), null],
+			[VanillaItems::AIR(), null]
+		], [VanillaItems::DIAMOND()]);
+	}
+
+	/** @param array<int, Item> $itemsBySlot */
+	private function craftingGrid(array $itemsBySlot) : CraftingGrid{
+		$grid = new class(CraftingGrid::SIZE_BIG) extends CraftingGrid{};
+		foreach($itemsBySlot as $slot => $item){
+			$grid->setItem($slot, $item);
+		}
+		return $grid;
+	}
+}

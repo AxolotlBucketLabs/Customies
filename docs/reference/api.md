@@ -90,6 +90,18 @@ new ItemDefinition(
 
 The constructor accepts `CreativeCategory`, optional `groupName`, and optional `groupIcon`. An icon requires a group name. If no group exists, the first item registered into the group supplies the default icon.
 
+## ShapedRecipeFactory
+
+`ShapedRecipeFactory::fromGrid(array $grid, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from a rectangular grid with one to three rows and columns. Each cell accepts an `Item`, `Block`, `RecipeIngredient`, or `null`. `VanillaItems::AIR()` and `null` are empty slots. Item and block cells become native `ExactRecipeIngredient` instances. A supplied `RecipeIngredient` is preserved. Empty outer rows and columns are trimmed before constructing the native recipe. The grid must contain at least one ingredient and have equal-width rows.
+
+```php
+$recipe = ShapedRecipeFactory::fromGrid([
+	[VanillaItems::IRON_INGOT(), VanillaItems::AIR()],
+	[VanillaBlocks::STONE(), null]
+], [$customOutput]);
+$craftingManager->registerShapedRecipe($recipe);
+```
+
 ## Registration lifecycle
 
 All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.
