@@ -2,11 +2,27 @@
 
 ## Creative inventory entries
 
-`CreativeInventoryInfo` associates an item or block item with a native `CreativeCategory`, optional group name, and optional group icon. The shared `CreativeGroupRegistry` reuses an existing group with the same category and exact group name. If the existing inventory has multiple group objects with that same identity, registration fails because the intended icon and group identity are ambiguous.
+`CreativeInventoryInfo` associates an item or block item with a native `CreativeCategory`, optional group name, and optional group icon. Omit `groupName` to list an entry without a group. Choose the category that matches the content: building blocks use `CONSTRUCTION`, natural blocks use `NATURE`, tools and armor use `EQUIPMENT`, and food or other items use `ITEMS`.
 
-A supplied group icon must match the existing group icon. For a new group, the first registered item's icon is the default. Register items that should share a group through the same Customies instance. For a group spanning multiple independent plugins, give them the same category and group name and do not supply conflicting icons.
+Use an existing Bedrock group when it fits, such as `itemGroup.name.miscFood` for custom food or `itemGroup.name.sword` for swords. Match the native category and exact localization key. Omit `groupIcon` to reuse the existing group and its icon.
 
-The server creative inventory data is not the same thing as client localization. Resource pack text can name custom items and entities. A custom group name may be a vanilla localization key or a key recognized by the client. Check the finished creative UI with the target client.
+Use a custom group for a coherent set that has no suitable vanilla group. Provide a localized group key in the resource pack. When `groupIcon` is omitted, the first item or block registered to that group supplies its icon. To share a custom group across items, blocks, or independent plugins, use the same category and exact group key everywhere. If you provide an icon, it must match the existing group's icon.
+
+```php
+$items->register(new ItemDefinition(
+	identifier: "example:hard_biscuit",
+	factory: static fn(int $typeId) : HardBiscuit => new HardBiscuit(new ItemIdentifier($typeId)),
+	components: ItemComponents::create()->icon("example:hard_biscuit"),
+	creativeInfo: new CreativeInventoryInfo(
+		category: CreativeCategory::ITEMS,
+		groupName: "itemGroup.name.miscFood"
+	)
+));
+```
+
+The [CustomFood example](../../examples/plugins/CustomFood/README.md) uses the vanilla food group. The [CreativeInventory example](../../examples/plugins/CreativeInventory/README.md) uses a localized custom group shared by an item and a block, with an explicit honey bottle icon.
+
+The server sends creative categories and group keys separately from client localization. The client resolves item, block, and group labels from its active language and resource packs. Add translations for custom identifiers and group keys. Existing vanilla keys already have translations.
 
 ```mermaid
 flowchart TB
@@ -37,4 +53,4 @@ The server recipe registration and client recipe packet are separate integration
 
 Custom crafting stations are not supported on official Axolotl-MP. Bedrock recipe packets carry a station tag, but Axolotl-MP currently sends shaped recipes as `crafting_table` recipes and does not validate the open station when processing a craft request. Registering a custom block with a `minecraft:crafting_table` client component does not add server-side station handling.
 
-The [CreativeInventory example](../../examples/plugins/CreativeInventory/README.md) adds an item to a named group. The [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md) registers a shaped recipe with a custom output.
+The [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md) registers a shaped recipe with a custom output.

@@ -24,7 +24,7 @@ final class SerializationExampleContent{
 			identifier: self::ITEM_ID,
 			factory: static fn(int $typeId) : MarkedPear => new MarkedPear(new ItemIdentifier($typeId), 3),
 			components: ItemComponents::create()->icon(self::ITEM_ID),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE),
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS),
 			serializeData: static function(Item $item) : SavedItemData{
 				if(!$item instanceof MarkedPear){
 					throw new LogicException("The marked pear serializer received the wrong item class");

@@ -6,4 +6,4 @@ api: [5.0.0]
 load: STARTUP
 depend:
   - Customies
-description: Adds a custom item to a named creative inventory group.
+description: Adds a custom item and block to a shared creative inventory group.

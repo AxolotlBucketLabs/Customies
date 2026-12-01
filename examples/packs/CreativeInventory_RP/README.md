@@ -1,6 +1,6 @@
 # CreativeInventory_RP
 
-Provides an item icon and localization for `creativeinventory:elixir`.
+Provides the `creativeinventory:elixir` icon and names for the elixir, herb planter, and shared Herbalism group. The herb planter uses Axolotl-MP's vanilla `moss_block` texture key.
 
 ## Install
 

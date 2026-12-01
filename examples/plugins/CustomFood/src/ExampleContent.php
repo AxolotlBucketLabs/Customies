@@ -24,7 +24,7 @@ final class ExampleContent{
 				->food(5, 0.6)
 				->useModifiers(1.6)
 				->useAnimation("eat"),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS, groupName: "itemGroup.name.miscFood")
 		));
 	}
 }

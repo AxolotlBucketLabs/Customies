@@ -21,8 +21,8 @@ flowchart LR
 | Tools | [CustomTools](plugins/CustomTools/README.md) | [CustomTools_RP](packs/CustomTools_RP/README.md) | Native pickaxe behavior and durability. |
 | Weapons | [CustomWeapons](plugins/CustomWeapons/README.md) | [CustomWeapons_RP](packs/CustomWeapons_RP/README.md) | Native sword behavior and durability. |
 | Armor | [CustomArmor](plugins/CustomArmor/README.md) | [CustomArmor_RP](packs/CustomArmor_RP/README.md) | Native armor behavior and client attachable. |
-| Food | [CustomFood](plugins/CustomFood/README.md) | [CustomFood_RP](packs/CustomFood_RP/README.md) | Server food values and item components. |
-| Creative inventory | [CreativeInventory](plugins/CreativeInventory/README.md) | [CreativeInventory_RP](packs/CreativeInventory_RP/README.md) | Shared creative group and localization. |
+| Food | [CustomFood](plugins/CustomFood/README.md) | [CustomFood_RP](packs/CustomFood_RP/README.md) | Server food values and the vanilla Miscellaneous Foods group. |
+| Creative inventory | [CreativeInventory](plugins/CreativeInventory/README.md) | [CreativeInventory_RP](packs/CreativeInventory_RP/README.md) | Custom group, explicit icon, and shared item/block registration. |
 | Recipes | [CraftingRecipes](plugins/CraftingRecipes/README.md) | [CraftingRecipes_RP](packs/CraftingRecipes_RP/README.md) | Shaped recipe with a custom output. |
 | Persistence | [SerializationAndPersistence](plugins/SerializationAndPersistence/README.md) | [SerializationAndPersistence_RP](packs/SerializationAndPersistence_RP/README.md) | Custom item data serialization. |
 | Geometry | [CustomGeometry](plugins/CustomGeometry/README.md) | [CustomGeometry_RP](packs/CustomGeometry_RP/README.md) | Item attachable and 3D model. |

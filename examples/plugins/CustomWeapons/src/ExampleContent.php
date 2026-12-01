@@ -24,7 +24,7 @@ final class ExampleContent{
 				->icon(self::ITEM_ID)
 				->handEquipped()
 				->maxDurability($item->getMaxDurability()),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::EQUIPMENT)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));
 	}
 }

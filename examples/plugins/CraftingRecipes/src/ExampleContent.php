@@ -23,7 +23,7 @@ final class ExampleContent{
 			identifier: self::ITEM_ID,
 			factory: static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Custom Rod"),
 			components: ItemComponents::create()->icon(self::ITEM_ID),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS)
 		));
 		$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
 			[VanillaItems::AIR(), VanillaItems::AMETHYST_SHARD(), VanillaItems::AIR()],

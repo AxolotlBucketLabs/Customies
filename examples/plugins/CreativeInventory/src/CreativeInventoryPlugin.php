@@ -14,6 +14,6 @@ final class CreativeInventoryPlugin extends PluginBase{
 		if(!$customies instanceof Customies){
 			throw new PluginException("CustomiesCreativeInventory requires the Customies plugin");
 		}
-		ExampleContent::register($customies->getItems());
+		ExampleContent::register($customies->getItems(), $customies->getBlocks());
 	}
 }

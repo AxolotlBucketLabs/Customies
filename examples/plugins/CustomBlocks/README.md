@@ -8,7 +8,7 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Red Die in Nature creative inventory and place it.
+Find Red Die in the Construction creative category and place it. It remains ungrouped as a single example block.
 
 ## API
 

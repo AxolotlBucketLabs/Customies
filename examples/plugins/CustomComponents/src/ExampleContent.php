@@ -20,7 +20,7 @@ final class ExampleContent{
 			identifier: self::ITEM_ID,
 			factory: static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Glinting Goo"),
 			components: ItemComponents::create()->icon(self::ITEM_ID)->glint()->handEquipped(false),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS)
 		));
 	}
 }

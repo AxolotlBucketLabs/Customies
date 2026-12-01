@@ -8,7 +8,7 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Iron Key in Nature creative inventory. The icon requires the matching resource pack.
+Find Iron Key in the Items creative category. It has no group because the example contains one unique item. The icon requires the matching resource pack.
 
 ## API
 

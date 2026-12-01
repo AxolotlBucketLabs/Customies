@@ -88,7 +88,16 @@ new ItemDefinition(
 
 ## CreativeInventoryInfo
 
-The constructor accepts `CreativeCategory`, optional `groupName`, and optional `groupIcon`. An icon requires a group name. If no group exists, the first item registered into the group supplies the default icon.
+`CreativeInventoryInfo` accepts a native `CreativeCategory`, an optional Bedrock group localization key, and an optional `Item` icon. An icon requires a group name. The registry reuses an existing group with the same category and exact key, including vanilla groups. For a new group without an explicit icon, the first registered item or block supplies the icon. Shared registrations must use the same category and key. A supplied icon must match the existing group icon.
+
+```php
+new CreativeInventoryInfo(
+	category: CreativeCategory::ITEMS,
+	groupName: "itemGroup.name.miscFood"
+);
+```
+
+See [creative inventory and crafting](../guides/creative-and-crafting.md) for category selection, custom translations, and shared item/block groups.
 
 ## ShapedRecipeFactory
 

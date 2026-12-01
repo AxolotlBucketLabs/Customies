@@ -44,7 +44,7 @@ final class ExampleContent{
 			),
 			palette: BlockPalette::fromNbt(self::paletteData()),
 			clientStateOrder: $states,
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::CONSTRUCTION)
 		));
 	}
 

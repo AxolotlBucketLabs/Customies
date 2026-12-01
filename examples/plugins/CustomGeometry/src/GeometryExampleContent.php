@@ -20,7 +20,7 @@ final class GeometryExampleContent{
 			identifier: self::ITEM_ID,
 			factory: static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Model Wrench"),
 			components: ItemComponents::create()->icon(self::ITEM_ID),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::EQUIPMENT)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT)
 		));
 	}
 }

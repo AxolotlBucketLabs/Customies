@@ -76,3 +76,14 @@ Use a native `RecipeIngredient` when the recipe needs matching behavior beyond a
 Use enums for closed sets such as `WearableSlot`. Keep values such as Bedrock component identifiers, texture keys, persistent identifiers, and `useAnimation()` strings open where consumers or client versions may add values. Use `ItemComponents::component()` and `itemProperty()` for supported advanced data, and preserve the expected NBT tag type.
 
 See [items and components](items.md), [entities](entities.md), and [creative inventory and crafting](creative-and-crafting.md) for full contracts.
+
+## Use creative groups deliberately
+
+Choose the native category that matches the entry. Reuse a vanilla group when it fits, such as `itemGroup.name.miscFood` for food. Leave unique entries ungrouped. Group related items and blocks with the same category and exact key. Localize custom group keys in the resource pack, and use one consistent icon when a group is shared.
+
+```php
+new CreativeInventoryInfo(
+	category: CreativeCategory::ITEMS,
+	groupName: "itemGroup.name.miscFood"
+);
+```

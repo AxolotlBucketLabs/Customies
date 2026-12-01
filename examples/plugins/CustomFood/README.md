@@ -8,7 +8,7 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Find Hard Biscuit in Nature creative inventory. The server item restores five food points and six saturation points.
+Find Hard Biscuit in the vanilla Miscellaneous Foods group under Items. The server item restores five food points and six saturation points.
 
 ## API
 

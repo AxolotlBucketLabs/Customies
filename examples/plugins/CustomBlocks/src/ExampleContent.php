@@ -20,7 +20,7 @@ final class ExampleContent{
 			identifier: self::BLOCK_ID,
 			factory: static fn(int $typeId) : RedDieBlock => new RedDieBlock(new BlockIdentifier($typeId)),
 			palette: BlockPalette::fullCube(self::BLOCK_ID),
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::CONSTRUCTION)
 		));
 	}
 }

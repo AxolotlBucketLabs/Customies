@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "Creative Inventory",
-    "description": "Client resources for the Customies Creative Inventory example.",
+    "description": "Names the Creative Inventory example block and shared group.",
     "uuid": "224cd958-61af-4844-8045-3b74d857146b",
     "version": [
       1,
