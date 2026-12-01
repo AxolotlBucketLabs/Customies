@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\BlockPermutations;
 
+use AxolotlBucketLabs\Customies\BlockDefinition;
+use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use LogicException;
 use pocketmine\block\Block;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\data\bedrock\block\BlockStateData;
@@ -24,25 +27,25 @@ final class ExampleContent{
 			BlockStateData::current(self::BLOCK_ID, [self::CHARGED_PROPERTY => new ByteTag(0)]),
 			BlockStateData::current(self::BLOCK_ID, [self::CHARGED_PROPERTY => new ByteTag(1)])
 		];
-		$blocks->register(
-			self::BLOCK_ID,
-			static fn(int $typeId) : Block => new NumberedDie(new BlockIdentifier($typeId)),
-			static function(Block $block) : BlockStateData{
+		$blocks->register(new BlockDefinition(
+			identifier: self::BLOCK_ID,
+			factory: static fn(int $typeId) : NumberedDie => new NumberedDie(new BlockIdentifier($typeId)),
+			serializeState: static function(Block $block) : BlockStateData{
 				if(!$block instanceof NumberedDie){
-					throw new \LogicException("The numbered die serializer received the wrong block class");
+					throw new LogicException("The numbered die serializer received the wrong block class");
 				}
 				return BlockStateData::current(self::BLOCK_ID, [
 					self::CHARGED_PROPERTY => new ByteTag($block->isCharged() ? 1 : 0)
 				]);
 			},
-			static fn(int $typeId, BlockStateReader $state) : Block => new NumberedDie(
+			deserializeState: static fn(int $typeId, BlockStateReader $state) : NumberedDie => new NumberedDie(
 				new BlockIdentifier($typeId),
 				$state->readBool(self::CHARGED_PROPERTY)
 			),
-			self::paletteData(),
-			$states,
-			new CreativeInventoryInfo(CreativeCategory::NATURE)
-		);
+			palette: BlockPalette::fromNbt(self::paletteData()),
+			clientStateOrder: $states,
+			creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+		));
 	}
 
 	private static function paletteData() : CompoundTag{

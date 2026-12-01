@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\registry;
 
+use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\integration\AxolotlInternalProperties;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
@@ -18,18 +19,16 @@ final class EntityRegistry{
 	public function __construct(private ContentRegistry $contentRegistry){}
 
 	/**
-	 * @param class-string<Entity> $className
-	 * @param \Closure(World, CompoundTag) : Entity $creationFunction
-	 * @param list<string> $saveNames
+	 * @template TEntity of Entity
+	 * @param EntityDefinition<TEntity> $definition
 	 * @devtools-allow-dynamic-class $className
 	 */
-	public function register(
-		string $identifier,
-		string $behaviorIdentifier,
-		string $className,
-		\Closure $creationFunction,
-		array $saveNames
-	) : void{
+	public function register(EntityDefinition $definition) : void{
+		$identifier = $definition->identifier;
+		$behaviorIdentifier = $definition->behaviorIdentifier;
+		$className = $definition->className;
+		$creationFunction = $definition->factory;
+		$saveNames = $definition->saveNames;
 		Identifier::assertValid($identifier);
 		if($behaviorIdentifier !== ""){
 			Identifier::assertValid($behaviorIdentifier, allowVanillaNamespace: true);

@@ -44,35 +44,46 @@ The integration boundary uses Axolotl-MP's item and saved-data handlers, runtime
 
 ## ItemRegistry
 
-`register(string $identifier, Closure $factory, ?Closure $componentDataFactory = null, ?CreativeInventoryInfo $creativeInfo = null, ?Closure $serializeData = null, ?Closure $deserializeData = null) : int` registers the identifier and returns the allocated type ID.
+`register(ItemDefinition $definition) : int` registers an item and returns the allocated type ID. Named constructor arguments keep the common fields readable:
+
+```php
+new ItemDefinition(
+	identifier: "example:topaz",
+	factory: static fn(int $typeId) : Item => new Topaz(new ItemIdentifier($typeId)),
+	components: ItemComponents::create()->icon("example:topaz"),
+	creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+);
+```
 
 - The item factory accepts the assigned integer ID and returns an `Item` with that exact ID.
 - Customies clones the factory result before retaining it. Custom item classes with mutable object properties should implement `__clone()` to isolate those values too.
-- The optional component factory accepts the ID and a clone of the default item, then returns a `CompoundTag` with `name`, `id`, and `components`.
+- `components` may be an `ItemComponents` builder or a closure that receives a clone of the item prototype and returns `ItemComponents`. The closure is useful for deriving durability and other values from the item class.
+- `ItemComponents` offers typed helpers for common fields and `component()` and `itemProperty()` methods for advanced NBT tags. Customies assembles the registry envelope.
+- Omit `components` to register an item without data-driven component data.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.
 - `tryGet()` returns a cloned item or `null`.
 
 ## BlockRegistry
 
-`register()` takes the identifier, block factory, block state serializer, block state deserializer, palette data, optional client state order, and optional creative information. The returned integer is the server block type ID.
+`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. A simple block needs only its identifier, factory, and `BlockPalette`. `BlockPalette::fullCube($textureKey)` creates the standard full-cube palette. Use `BlockPalette::fromNbt()` when client palette data needs custom fields.
 
 - The factory accepts the assigned ID and returns a default block state.
 - Customies clones the factory result before registering it. Custom block classes with mutable object properties should implement `__clone()` to isolate those values too.
-- The serializer maps each generated server state to `BlockStateData` with the registered identifier.
-- The deserializer accepts the assigned ID and a `BlockStateReader`.
+- A single-state block can omit state callbacks. Customies supplies the standard serializer and deserializer.
+- A stateful block must provide both `serializeState` and `deserializeState`. The serializer maps each generated server state to `BlockStateData` with the registered identifier. The deserializer accepts the assigned ID and a `BlockStateReader`.
 - Palette data must contain a components compound. Palette properties must match the complete generated state space.
 - A single-state block can omit client state order. Multi-state blocks must provide each serialized state exactly once in client order.
 - `get()` returns a clone of the default block. `tryGet()` returns a clone or `null`.
 
 ## EntityRegistry
 
-`register(string $identifier, string $behaviorIdentifier, string $className, Closure $creationFunction, array $saveNames) : void` registers a network actor identifier and a server entity save factory.
+`register(EntityDefinition $definition) : void` registers a network actor identifier and a server entity save factory. The common case is `new EntityDefinition(identifier: "example:guide", className: GuideEntity::class)`.
 
 - `className` must be an `Entity` class whose `getNetworkTypeId()` returns the exact identifier.
-- The factory accepts `World` and entity NBT and returns the exact registered class.
-- `saveNames` must be a nonempty list of unique valid names. Its first entry is the save name used for new data.
-- `behaviorIdentifier` may be empty. A nonempty value must be a valid namespaced identifier.
+- The default factory uses Axolotl-MP's location parser and the entity constructor. Supply a custom factory for a different constructor.
+- `saveNames` defaults to the identifier. It must otherwise be a nonempty list of unique valid names. Its first entry is the canonical save name.
+- `behaviorIdentifier` defaults to empty. A nonempty value must be a valid namespaced identifier.
 
 ## CreativeInventoryInfo
 

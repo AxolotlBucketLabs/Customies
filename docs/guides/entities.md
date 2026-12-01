@@ -2,17 +2,22 @@
 
 Entity registration has two distinct parts. Axolotl-MP needs a server entity class and factory for behavior and world persistence. The client needs a resource pack `client_entity` definition and visual assets if the entity should render as a custom model.
 
-Register a class that extends `Entity`, implement `getNetworkTypeId()` with the same identifier, and provide a factory that restores a world entity from its NBT. `EntityRegistry` validates actor identifier uniqueness, save name lists, class registration, and exact factory return class. The first save name is canonical when saving. Later names are load aliases.
+Register a class that extends `Entity` and implement `getNetworkTypeId()` with the same identifier. Previously, the common case repeated a factory and save-name list:
 
 ```php
-$entities->register(
-	identifier: "example:guide",
-	behaviorIdentifier: "",
-	className: GuideEntity::class,
-	creationFunction: static fn(World $world, CompoundTag $nbt) : Entity => new GuideEntity(EntityDataHelper::parseLocation($nbt, $world), $nbt),
-	saveNames: ["example:guide"]
-);
+$entities->register($identifier, "", GuideEntity::class, $factory, [$identifier]);
 ```
+
+For the standard constructor, `EntityDefinition` supplies the world-location factory and uses the identifier as its save name.
+
+```php
+$entities->register(new EntityDefinition(
+	identifier: "example:guide",
+	className: GuideEntity::class
+));
+```
+
+Provide `behaviorIdentifier`, `factory`, or `saveNames` only when the entity needs non-default behavior. Customies validates actor identifier uniqueness, class registration, exact factory return class, and unique save names. The first save name is canonical when saving. Later names are load aliases.
 
 An empty behavior identifier means the framework is not registering a Bedrock behavior-pack entity. The PHP entity factory is not an AI definition, spawn egg, or client model. A matching client resource pack can provide geometry, texture, render controller, and localization. The Microsoft client-entity format describes the visual side separately from behavior-pack entity definitions.
 

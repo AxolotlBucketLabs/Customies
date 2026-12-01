@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\registry;
 
+use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
@@ -35,22 +36,19 @@ final class BlockRegistry{
 	public function __construct(private CreativeGroupRegistry $creativeGroups, private ContentRegistry $contentRegistry){}
 
 	/**
-	 * @param \Closure(int) : Block $factory
-	 * @param \Closure(Block) : BlockStateData $serializeState
-	 * @param \Closure(int, BlockStateReader) : Block $deserializeState
-	 * @param list<BlockStateData>|null $clientStateOrder
+	 * @template TBlock of Block
+	 * @param BlockDefinition<TBlock> $definition
 	 */
-	public function register(
-		string $identifier,
-		\Closure $factory,
-		\Closure $serializeState,
-		\Closure $deserializeState,
-		CompoundTag $paletteData,
-		?array $clientStateOrder = null,
-		?CreativeInventoryInfo $creativeInfo = null
-	) : int{
+	public function register(BlockDefinition $definition) : int{
+		$identifier = $definition->identifier;
 		Identifier::assertValid($identifier);
 		$this->contentRegistry->assertRegistrationOpen();
+		$factory = $definition->factory;
+		$serializeState = $definition->serializeState ?? static fn(Block $block) : BlockStateData => BlockStateData::current($identifier, []);
+		$deserializeState = $definition->deserializeState ?? static fn(int $typeId, BlockStateReader $reader) : Block => $factory($typeId);
+		$clientStateOrder = $definition->clientStateOrder;
+		$creativeInfo = $definition->creativeInfo;
+		$paletteData = $definition->palette->toNbt();
 		$blockTypeId = BlockTypeIds::newId();
 		$prototype = clone self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
 

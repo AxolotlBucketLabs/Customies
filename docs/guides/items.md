@@ -1,18 +1,15 @@
 # Custom items
 
-`ItemRegistry::register()` assigns a server item type ID, registers a prototype, connects parser and saved-data handlers, and optionally sends component data to Bedrock. The prototype factory must return an `Item` with the assigned ID and a stable class.
+`ItemRegistry::register()` accepts an `ItemDefinition`. Customies allocates the item ID, registers parser and saved-data handlers, and optionally adds Bedrock component data. The factory receives the allocated ID and must always return the same item class.
 
-Customies clones the factory result before using it as the internal prototype. If a custom item stores mutable object properties, implement `__clone()` to copy those properties when item instances are cloned.
+Customies clones the factory result before retaining it. If an item stores mutable object properties, implement `__clone()` to copy them.
 
-## Component-based and legacy entries
+## Register an item
 
-Pass `componentDataFactory` to emit the registry entry as a data-driven item. The callback must return a compound containing the same `name` and `id` values plus a `components` compound. Without it, Customies emits a legacy item registry entry. Customies enables the data-driven item experiment at startup when a component item is registered.
-
-Customies validates this outer packet shape. It does not implement or validate every Bedrock item component schema. Check component behavior against the Bedrock clients you support. Add-On component JSON cannot be copied wholesale into packet NBT.
-
-Inside a helper that receives `ItemRegistry $items`, register an item as follows. `textures.default` must match a key in the resource pack's `textures/item_texture.json`. See the [complete CustomItems example](../../examples/plugins/CustomItems/src/ExampleContent.php) for startup wiring, imports, and the matching pack key.
+The previous API required consumers to build the entire item-registry NBT envelope. The definition API keeps the identifier, factory, components, creative placement, and persistence callbacks together.
 
 ```php
+// Before: the consumer assembled registry metadata and nested icon NBT.
 $items->register(
 	"example:topaz",
 	static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Topaz"),
@@ -24,9 +21,34 @@ $items->register(
 		->setInt("id", $typeId)
 		->setString("name", "example:topaz")
 );
+
+// Now: Customies assembles the registry envelope.
+$items->register(new ItemDefinition(
+	identifier: "example:topaz",
+	factory: static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Topaz"),
+	components: ItemComponents::create()->icon("example:topaz"),
+	creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+));
 ```
 
-The registration callbacks run synchronously during plugin startup. Customies closes its registration window when Axolotl-MP first sends a content initialization packet. The server sends item entries later in the startup sequence.
+`ItemComponents` provides typed helpers for icons, stack size, durability, food, use timing, use animation, glint, hand rendering, and wearable slots. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+
+```php
+$items->register(new ItemDefinition(
+	identifier: "example:wrench",
+	factory: static fn(int $typeId) : IronWrench => new IronWrench(new ItemIdentifier($typeId)),
+	components: static fn(IronWrench $item) : ItemComponents => ItemComponents::create()
+		->icon("example:wrench")
+		->handEquipped()
+		->maxDurability($item->getMaxDurability())
+));
+```
+
+Use `component($identifier, $tag)` for other item components and `itemProperty($identifier, $tag)` for `item_properties` entries. These methods preserve the NBT tag type and reject duplicate keys. They do not validate every Bedrock component schema. Add-On JSON is not a substitute for the packet NBT schema.
+
+Omit `components` to register an item without data-driven component data. When components are present, Customies builds the required `name`, `id`, and `components` envelope and enables the data-driven item experiment.
+
+The component callback runs synchronously during startup, after the item factory. Customies closes registration when Axolotl-MP first sends a content initialization packet.
 
 ```mermaid
 sequenceDiagram
@@ -35,28 +57,24 @@ sequenceDiagram
     participant Native as Axolotl-MP item APIs
     participant Client as Bedrock client
 
-    Consumer->>Registry: register(identifier, factory, componentDataFactory, creativeInfo)
+    Consumer->>Registry: register(ItemDefinition)
     Registry->>Consumer: factory(typeId)
     Consumer-->>Registry: Item prototype
-    opt Data-driven item
-        Registry->>Consumer: componentDataFactory(typeId, prototype)
-        Consumer-->>Registry: name, id, and components NBT
+    opt Component data requested
+        Registry->>Consumer: components(prototype)
+        Consumer-->>Registry: ItemComponents
+        Registry->>Registry: Build name, id, and components NBT
     end
-    Registry->>Native: validate entry and register native mappings
-    Registry-->>Consumer: assigned type ID
-    Native->>Client: ItemRegistryPacket during pre-spawn
+    Registry->>Native: Validate and register item mappings
+    Native->>Client: ItemRegistryPacket during startup
 ```
 
-Use native Axolotl item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client item component does not implement a server effect. For example, a cooldown component alone does not enforce a server cooldown, and a food component alone does not update hunger on the server.
+Use native Axolotl-MP item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client component does not implement a server effect. For example, a cooldown component alone does not enforce a server cooldown.
 
-## Lookup and identity
+## Lookup and creative inventory
 
-`get($identifier, $amount)` throws for an unknown name. `tryGet()` returns `null`. Both return a fresh clone, and the amount must be positive. Keep identifiers stable because item saves are keyed by them.
+`get($identifier, $amount)` throws for an unknown item. `tryGet()` returns `null`. Both methods return a clone, and the amount must be positive. Keep identifiers stable because saved items use them.
 
-Item identifiers must be lowercase namespaced identifiers. Let Axolotl-MP allocate the numeric type ID. Do not reserve or hard-code one.
+Pass `CreativeInventoryInfo` to add the item to creative inventory. Reuse a category and group identity to combine related items from independent plugins. Client localization or resource pack data may also be needed. See [creative groups and recipes](creative-and-crafting.md).
 
-## Creative inventory
-
-Pass `CreativeInventoryInfo` to register the item in the server creative inventory. Reuse an existing category and group identity when you want multiple plugins' content together. The client may also require matching client component or localization data. See [creative groups and recipes](creative-and-crafting.md).
-
-Start with the [CustomItems example](../../examples/plugins/CustomItems/README.md). Separate examples cover [components](../../examples/plugins/CustomComponents/README.md), [tools](../../examples/plugins/CustomTools/README.md), [weapons](../../examples/plugins/CustomWeapons/README.md), [armor](../../examples/plugins/CustomArmor/README.md), and [food](../../examples/plugins/CustomFood/README.md). Each page links to its matching resource pack.
+Start with the [CustomItems example](../../examples/plugins/CustomItems/README.md). Separate examples cover [components](../../examples/plugins/CustomComponents/README.md), [tools](../../examples/plugins/CustomTools/README.md), [weapons](../../examples/plugins/CustomWeapons/README.md), [armor](../../examples/plugins/CustomArmor/README.md), and [food](../../examples/plugins/CustomFood/README.md).

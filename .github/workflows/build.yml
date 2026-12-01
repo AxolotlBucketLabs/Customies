@@ -75,6 +75,8 @@ jobs:
         run: composer run analyse
 
       - name: Run PHPUnit tests
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
         run: composer run test
 
       - name: Run BedrockProtocol packet serialization tests

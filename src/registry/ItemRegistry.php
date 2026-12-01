@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\registry;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\ItemDataHandlersAdapter;
 use pocketmine\data\bedrock\item\SavedItemData;
@@ -31,29 +32,28 @@ final class ItemRegistry{
 	public function __construct(private CreativeGroupRegistry $creativeGroups, private ContentRegistry $contentRegistry){}
 
 	/**
-	 * @param \Closure(int) : Item $factory
-	 * @param (\Closure(int, Item) : CompoundTag)|null $componentDataFactory
-	 * @param (\Closure(Item) : SavedItemData)|null $serializeData
-	 * @param (\Closure(int, SavedItemData) : Item)|null $deserializeData
+	 * @template TItem of Item
+	 * @param ItemDefinition<TItem> $definition
 	 */
-	public function register(
-		string $identifier,
-		\Closure $factory,
-		?\Closure $componentDataFactory = null,
-		?CreativeInventoryInfo $creativeInfo = null,
-		?\Closure $serializeData = null,
-		?\Closure $deserializeData = null
-	) : int{
+	public function register(ItemDefinition $definition) : int{
+		$identifier = $definition->identifier;
 		Identifier::assertValid($identifier);
 		$this->contentRegistry->assertRegistrationOpen();
-		$componentBased = $componentDataFactory !== null;
-		if(($serializeData === null) !== ($deserializeData === null)){
-			throw new \InvalidArgumentException("Custom item data serialization requires both serialize and deserialize callbacks");
-		}
+		$components = $definition->components;
+		$serializeData = $definition->serializeData;
+		$deserializeData = $definition->deserializeData;
+		$creativeInfo = $definition->creativeInfo;
 
 		$typeId = ItemTypeIds::newId();
-		$prototype = clone self::assertItem($factory($typeId), $typeId, null, "Item factory must return an Item using the assigned type ID");
+		$factory = $definition->factory;
+		$factoryResult = $factory($typeId);
+		self::assertItem($factoryResult, $typeId, null, "Item factory must return an Item using the assigned type ID");
+		$prototype = clone $factoryResult;
 		$prototypeClass = get_class($prototype);
+		if($components instanceof \Closure){
+			$components = self::assertItemComponents($components(clone $prototype));
+		}
+		$componentBased = $components !== null;
 		if($serializeData !== null && $deserializeData !== null){
 			$defaultData = self::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
 			$restoredDefault = self::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
@@ -63,9 +63,9 @@ final class ItemRegistry{
 			}
 		}
 
-		$componentData = new CompoundTag();
-		if($componentDataFactory !== null){
-			$componentData = self::assertComponentData($componentDataFactory($typeId, clone $prototype), $typeId, $identifier);
+		$componentData = $components?->toItemData($identifier, $typeId) ?? new CompoundTag();
+		if($componentBased){
+			$componentData = self::assertComponentData($componentData, $typeId, $identifier);
 		}
 
 		$entry = new ItemTypeEntry(
@@ -161,6 +161,13 @@ final class ItemRegistry{
 		}
 		if($value->getCompoundTag("components") === null){
 			throw new \InvalidArgumentException("Item component data must include a components compound");
+		}
+		return $value;
+	}
+
+	private static function assertItemComponents(mixed $value) : ItemComponents{
+		if(!$value instanceof ItemComponents){
+			throw new \UnexpectedValueException("Custom item component factory must return ItemComponents");
 		}
 		return $value;
 	}

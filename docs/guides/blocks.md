@@ -1,14 +1,37 @@
 # Custom blocks and permutations
 
-`BlockRegistry::register()` connects a server block class to Axolotl-MP's runtime state registry, block item mapping, saved-state handlers, item parser, block palette, and block translator. The Bedrock palette data and server `Block` implementation serve different responsibilities and must describe compatible states.
+`BlockRegistry::register()` accepts a `BlockDefinition`. Customies connects the server block class to Axolotl-MP's runtime state registry, block item mapping, saved-state handlers, item parser, block palette, and block translator. The Bedrock palette and server `Block` must describe compatible states.
 
 Customies clones the factory result before using it as the internal prototype. If a custom block stores mutable object properties, implement `__clone()` so cloned parser items and registry lookups do not share those values.
+
+## Single-state blocks
+
+Previously, even a single-state block required separate state callbacks and palette data:
+
+```php
+$blocks->register($identifier, $factory, $serializeState, $deserializeState, $paletteNbt, null, $creativeInfo);
+```
+
+`BlockDefinition` keeps those values together and supplies default state callbacks when they are unnecessary.
+
+For a single-state full cube, use `BlockPalette::fullCube()` and omit state callbacks. Customies supplies the single-state serializer and deserializer.
+
+```php
+$blocks->register(new BlockDefinition(
+	identifier: "example:red_die",
+	factory: static fn(int $typeId) : RedDieBlock => new RedDieBlock(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube("example:red_die"),
+	creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
+));
+```
+
+Use `BlockPalette::fromNbt()` for custom geometry, materials, collision data, or palette properties.
 
 ## State model
 
 Implement `generateStatePermutations()` so every valid server state is generated from the initial block. Your `serializeState` callback must return unique `BlockStateData` for each permutation. `deserializeState` must reconstruct the state using the assigned block type ID. The initial block factory must return one of the generated states.
 
-The palette `properties` list must declare exactly the same properties and values as the generated server states. Each Cartesian combination must exist once. When there is more than one state, pass `clientStateOrder` with every serialized state in the desired client metadata order. Customies validates uniqueness and order before it modifies the native registries.
+The palette `properties` list must declare exactly the same properties and values as the generated server states. Each Cartesian combination must exist once. For a multi-state block, pass `serializeState`, `deserializeState`, and `clientStateOrder` to `BlockDefinition`. The order must include every serialized state exactly once. Customies validates uniqueness and order before changing native registries.
 
 ```mermaid
 flowchart TD
