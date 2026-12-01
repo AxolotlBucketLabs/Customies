@@ -715,7 +715,7 @@
   "validation_policy": {
     "php": "8.4 only",
     "php_8_5": "historical verification only; not required",
-    "runtime_test_system": "PHPUnit and source-based Axolotl-MP integration",
+    "runtime_test_system": "Customies core owns PHPUnit and source-based Axolotl-MP integration. Consumer tests are optional and limited to nontrivial plugin-owned behavior or demonstrated regressions.",
     "bedrock_debug_proxy": "Use only for specific protocol defects",
     "golem": "Removed from active dependencies, scenarios, automation, and required checks"
   }

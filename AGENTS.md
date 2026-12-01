@@ -12,7 +12,7 @@ Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-b
 ## Quality and workflow
 
 - Target PHP 8.4. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects.
-- Use PHPUnit, protocol round trips, and source-based Axolotl-MP integration tests. Use BedrockDebugProxy only to investigate a specific protocol defect.
+- Keep meaningful PHPUnit unit and regression tests for Customies-owned behavior. Do not duplicate Customies API checks or static content declarations in consumer test suites. Use protocol round trips and source-based Axolotl-MP integration tests for core changes. Use BedrockDebugProxy only to investigate a specific protocol defect.
 - Build and inspect PHARs with the pinned AxolotlBucketLabs/DevTools workflow. Keep development tools out of production dependencies.
 - Validate the affected boundary before committing. Record static, unit, protocol, server runtime, PHAR, client, and hosted CI evidence separately. Do not claim remote CI passed without checking the run.
 - Make focused Conventional Commits after each validated unit. Preserve unrelated work and existing history. Push only when authorized.

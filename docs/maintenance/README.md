@@ -67,7 +67,9 @@ composer run test:phar
 composer run build:examples
 ```
 
-The `check` script validates Composer metadata, lints PHP and Markdown, runs PHPStan at maximum level, executes PHPUnit, checks packet serialization, and runs Axolotl-MP integration tests. Resource-pack, PHAR-loader, and example packaging checks are separate scripts. Run the checks with PHP 8.4. Consult [`composer.json`](../../composer.json) and [the build workflow](../../.github/workflows/build.yml) when a command or workflow changes.
+The core `check` script validates Composer metadata, lints PHP and Markdown, runs PHPStan at maximum level, executes PHPUnit, checks packet serialization, and runs Axolotl-MP integration tests. Resource-pack, PHAR-loader, and example packaging checks are separate scripts. Run the checks with PHP 8.4. Consult [`composer.json`](../../composer.json) and [the build workflow](../../.github/workflows/build.yml) when a command or workflow changes.
+
+Consumer plugin CI does not need a PHPUnit or Customies API conformance suite. Keep consumer tests only for nontrivial plugin-owned logic or demonstrated regressions. Consumer quality gates are PHP 8.4, PHPStan at maximum level, and the DevTools PHAR build.
 
 DevTools is a pinned build-time tool. Keep its workflow action and CLI revision aligned, use the supported plugin packaging flow, and validate the resulting PHAR through Axolotl-MP's plugin loader. Do not package Customies as an injected virion because shared registries and lifecycle state belong to one loaded plugin instance.
 
