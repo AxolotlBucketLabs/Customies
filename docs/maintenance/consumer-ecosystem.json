@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-30",
+  "reviewed_at": "2026-12-01",
   "dependency_status": {
     "axolotl_mp_stable": {
       "version": "official stable",

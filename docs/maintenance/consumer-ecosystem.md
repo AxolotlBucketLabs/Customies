@@ -25,10 +25,10 @@ Local consumer checks passed on PHP 8.4.27 with PHPStan at `level: max`. Hosted 
 | Dependency | Tested revision | Use |
 | --- | --- | --- |
 | Official Axolotl-MP | `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Source integration, PHPStan, PHAR loading, and CI. |
-| Customies | `24520c59bad23156485c09896224998a41f1fdfe` | Source revision used for consumer integration checks. It is included in public `main` history. Consumer workflows do not pin a Customies source revision. |
+| Customies | `f5be6d464acc2f665f744b11b3f534c162f624ba` | Typed API revision used by consumer workflows and integration checks. |
 | AxolotlBucketLabs/DevTools | `ced366aefd00f3023100319bb69bc1d650a91ccc` | Reproducible plugin PHAR builds. |
 
-The Customies integration revision is an ancestor of public `main`. The merge of Customies PR #2 passed in [run 46449409196](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46449409196).
+The pinned Customies revision is available from public `main`. Its API workflow passed in [run 46579265768](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46579265768).
 
 ## Merged project changes
 
