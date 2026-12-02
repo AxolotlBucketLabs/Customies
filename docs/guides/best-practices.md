@@ -114,7 +114,7 @@ See [items and components](items.md), [entities](entities.md), and [creative inv
 
 ## Use creative groups deliberately
 
-Choose the native category that matches the entry. Reuse a vanilla group when it fits, such as `itemGroup.name.miscFood` for food. Leave unique entries ungrouped. Group related items and blocks with the same category and exact key. Localize custom group keys in the resource pack, and use one consistent icon when a group is shared.
+Choose the native category that matches the entry. Reuse a vanilla group when it fits, such as `itemGroup.name.miscFood` for food. Leave unique entries ungrouped. Group related items and blocks with the same category and exact key. Vanilla keys are Bedrock localization keys, so do not add a `minecraft:` prefix. Localize custom group keys in the resource pack, and use one consistent icon when a group is shared.
 
 ```php
 new CreativeInventoryInfo(

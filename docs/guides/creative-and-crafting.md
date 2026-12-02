@@ -4,7 +4,7 @@
 
 `CreativeInventoryInfo` associates an item or block item with a native `CreativeCategory`, optional group name, and optional group icon. Omit `groupName` to list an entry without a group. Choose the category that matches the content: building blocks use `CONSTRUCTION`, natural blocks use `NATURE`, tools and armor use `EQUIPMENT`, and food or other items use `ITEMS`.
 
-Use an existing Bedrock group when it fits, such as `itemGroup.name.miscFood` for custom food or `itemGroup.name.sword` for swords. Match the native category and exact localization key. Omit `groupIcon` to reuse the existing group and its icon.
+Use an existing Bedrock group when it fits, such as `itemGroup.name.miscFood` for custom food or `itemGroup.name.sword` for swords. Match the native category and exact localization key. These are Bedrock localization keys, not namespaced identifiers. For example, use `itemGroup.name.sword`, not `minecraft:itemGroup.name.sword`. A different category or key creates a separate group. Omit `groupIcon` to reuse the existing group and its icon.
 
 Use a custom group for a coherent set that has no suitable vanilla group. Provide a localized group key in the resource pack. When `groupIcon` is omitted, the first item or block registered to that group supplies its icon. To share a custom group across items, blocks, or independent plugins, use the same category and exact group key everywhere. If you provide an icon, it must match the existing group's icon.
 
