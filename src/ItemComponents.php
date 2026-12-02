@@ -9,7 +9,7 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\StringTag;
+use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\Tag;
 use InvalidArgumentException;
 
@@ -65,12 +65,12 @@ final class ItemComponents{
 	}
 
 	public function attackDamage(int $damage) : self{
-		if($damage < 0 || $damage > 127){
-			throw new InvalidArgumentException("Item attack damage must fit the Bedrock network byte range 0-127");
+		if($damage < 0 || $damage > 32767){
+			throw new InvalidArgumentException("Item attack damage must be between 0 and 32767");
 		}
 		return $this
 			->itemProperty("damage", new IntTag($damage))
-			->component("minecraft:damage", CompoundTag::create()->setTag("value", new ByteTag($damage)));
+			->component("minecraft:damage", CompoundTag::create()->setTag("value", new ShortTag($damage)));
 	}
 
 	public function canDestroyInCreative(bool $enabled = true) : self{

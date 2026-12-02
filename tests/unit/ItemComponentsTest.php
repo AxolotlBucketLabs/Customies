@@ -14,8 +14,28 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\ShortTag;
 
 final class ItemComponentsTest extends TestCase{
+	public function testAttackDamageUsesProtocolShortRange(): void{
+		$components = ItemComponents::create()
+			->attackDamage(32767)
+			->toItemData("test:high_damage", 45)
+			->getCompoundTag("components");
+
+		self::assertNotNull($components);
+		$damage = $components->getCompoundTag("minecraft:damage");
+		self::assertNotNull($damage);
+		self::assertInstanceOf(ShortTag::class, $damage->getTag("value"));
+		self::assertSame(32767, $damage->getShort("value"));
+		self::assertSame(32767, $components->getCompoundTag("item_properties")?->getInt("damage"));
+	}
+
+	public function testAttackDamageRejectsValuesOutsideProtocolRange(): void{
+		$this->expectException(InvalidArgumentException::class);
+		ItemComponents::create()->attackDamage(32768);
+	}
+
 	public function testWearableDefaultsToOneItemPerStack(): void{
 		$data = ItemComponents::create()
 			->wearable(WearableSlot::ARMOR_HEAD)
@@ -172,7 +192,7 @@ final class ItemComponentsTest extends TestCase{
 		$properties = $components->getCompoundTag("item_properties");
 		self::assertNotNull($properties);
 		self::assertSame(7, $properties->getInt("damage"));
-		self::assertSame(7, $components->getCompoundTag("minecraft:damage")?->getByte("value"));
+		self::assertSame(7, $components->getCompoundTag("minecraft:damage")?->getShort("value"));
 		self::assertSame(0, $properties->getByte("can_destroy_in_creative"));
 		self::assertSame(0, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
 		self::assertSame(1, $components->getCompoundTag("minecraft:throwable")?->getByte("do_swing_animation"));
