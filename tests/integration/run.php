@@ -821,6 +821,20 @@ $blocks->register(AxolotlBucketLabs\Customies\TrapdoorBlockDefinitionFactory::cr
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($trapdoorIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\TrapdoorBlockState::all(),
 ));
+$leverIdentifier = "consumer_a:integration_lever";
+$blocks->register(AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::create(
+    identifier: $leverIdentifier,
+    directionPropertyName: "consumer_a:lever_direction",
+    activatedPropertyName: "consumer_a:lever_activated",
+    className: pocketmine\block\Lever::class,
+    factory: static fn(int $typeId): pocketmine\block\Lever => new pocketmine\block\Lever(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Lever",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($leverIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\LeverBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1721,6 +1735,36 @@ integrationAssert(
         && $decodedTrapdoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_open"
         && $decodedTrapdoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, half, and open states for a native trapdoor archetype",
+);
+$decodedLeverPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $leverIdentifier) {
+        $decodedLeverPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedLeverProperties = $decodedLeverPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedLeverDirection = $decodedLeverProperties[0] ?? null;
+$decodedLeverActivated = $decodedLeverProperties[1] ?? null;
+integrationAssert(
+    count($decodedLeverProperties ?? []) === 2
+        && $decodedLeverDirection instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLeverDirection->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lever_direction"
+        && $decodedLeverDirection->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_UP_EAST_WEST,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_UP_NORTH_SOUTH,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_DOWN_EAST_WEST,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_DOWN_NORTH_SOUTH,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_NORTH,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_EAST,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_SOUTH,
+            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_WEST,
+        ]
+        && $decodedLeverActivated instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLeverActivated->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lever_activated"
+        && $decodedLeverActivated->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include the captured lever facing strings and boolean activation state",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
