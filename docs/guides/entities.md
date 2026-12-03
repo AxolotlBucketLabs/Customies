@@ -19,6 +19,8 @@ $entities->register(new EntityDefinition(
 
 Provide `behaviorIdentifier`, `factory`, or `saveNames` only when the entity needs non-default behavior. `behaviorIdentifier` is `null` when omitted. Customies serializes that absence using Bedrock's existing empty `bid` value. Customies validates actor identifier uniqueness, class registration, exact factory return class, and unique save names. The first save name is canonical when saving. Later names are load aliases.
 
+Use a custom factory when the entity has constructor data that must be restored from its saved NBT. The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) stores a sample serial and reads it when Axolotl-MP loads the entity.
+
 An empty behavior identifier means the framework is not registering a Bedrock behavior-pack entity. The PHP entity factory is not an AI definition, spawn egg, or client model. A matching client resource pack can provide geometry, texture, render controller, and localization. The Microsoft client-entity format describes the visual side separately from behavior-pack entity definitions.
 
 To add server-side spawn egg behavior, use `EntitySpawnEggFactory` as the item factory after registering the entity:

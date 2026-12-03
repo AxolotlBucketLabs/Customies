@@ -245,7 +245,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Add factories, typed entity definitions, and constants only where they reduce repeated consumer code and Axolotl-MP exposes the required registration or runtime behavior.
 - Inventory the branch's typed properties, save behavior, optional client synchronization, groups, events, filters, and spawn eggs. Add only the portions that map to public Axolotl-MP entity and packet APIs. A native spawn egg item factory is implemented. Typed behavior-pack properties, groups, events, and filters remain unsupported by this server API.
 - Keep server entity behavior in consumer entity classes unless Axolotl-MP provides a reusable implementation. Keep AI, navigation, pathfinding, server Molang, and other unsupported behavior-pack systems out of scope.
-- Add examples for a basic custom entity, a custom creation factory, and the client resource-pack definition needed for visuals.
+- [x] Add examples for a basic custom entity, a custom creation factory, and the client resource-pack definition needed for visuals.
 
 **Exit:** Entity identifiers and creation factories use the public Customies API. Any unsupported property, AI, persistence, or client visual behavior is documented with its owning layer.
 
