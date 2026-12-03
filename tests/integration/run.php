@@ -849,6 +849,20 @@ $blocks->register(AxolotlBucketLabs\Customies\AgeableBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ageableIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\AgeableBlockState::all(pocketmine\block\Crops::MAX_AGE),
 ));
+$buttonIdentifier = "consumer_a:integration_button";
+$blocks->register(AxolotlBucketLabs\Customies\ButtonBlockDefinitionFactory::create(
+    identifier: $buttonIdentifier,
+    facingPropertyName: "consumer_a:button_facing",
+    pressedPropertyName: "consumer_a:button_pressed",
+    className: pocketmine\block\StoneButton::class,
+    factory: static fn(int $typeId): pocketmine\block\StoneButton => new pocketmine\block\StoneButton(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Button",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($buttonIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\ButtonBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1796,6 +1810,27 @@ integrationAssert(
         && $decodedWheatGrowth->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:wheat_growth"
         && $decodedWheatGrowth->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5, 6, 7],
     "StartGamePacket must include the ageable growth values as IntTags",
+);
+$decodedButtonPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $buttonIdentifier) {
+        $decodedButtonPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedButtonProperties = $decodedButtonPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedButtonFacing = $decodedButtonProperties[0] ?? null;
+$decodedButtonPressed = $decodedButtonProperties[1] ?? null;
+integrationAssert(
+    count($decodedButtonProperties ?? []) === 2
+        && $decodedButtonFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedButtonFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:button_facing"
+        && $decodedButtonFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5]
+        && $decodedButtonPressed instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedButtonPressed->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:button_pressed"
+        && $decodedButtonPressed->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include the six-way button facing and byte pressed states",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
