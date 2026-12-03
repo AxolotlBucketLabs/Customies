@@ -863,6 +863,20 @@ $blocks->register(AxolotlBucketLabs\Customies\ButtonBlockDefinitionFactory::crea
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($buttonIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\ButtonBlockState::all(),
 ));
+$hopperIdentifier = "consumer_a:integration_hopper";
+$blocks->register(AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory::create(
+    identifier: $hopperIdentifier,
+    facingPropertyName: "consumer_a:hopper_facing",
+    poweredPropertyName: "consumer_a:hopper_powered",
+    className: pocketmine\block\Hopper::class,
+    factory: static fn(int $typeId): pocketmine\block\Hopper => new pocketmine\block\Hopper(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Hopper",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($hopperIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\HopperBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1831,6 +1845,27 @@ integrationAssert(
         && $decodedButtonPressed->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:button_pressed"
         && $decodedButtonPressed->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the six-way button facing and byte pressed states",
+);
+$decodedHopperPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $hopperIdentifier) {
+        $decodedHopperPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedHopperProperties = $decodedHopperPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedHopperFacing = $decodedHopperProperties[0] ?? null;
+$decodedHopperPowered = $decodedHopperProperties[1] ?? null;
+integrationAssert(
+    count($decodedHopperProperties ?? []) === 2
+        && $decodedHopperFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedHopperFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:hopper_facing"
+        && $decodedHopperFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 2, 3, 4, 5]
+        && $decodedHopperPowered instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedHopperPowered->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:hopper_powered"
+        && $decodedHopperPowered->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include the hopper's five legal facing values and byte power state",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
