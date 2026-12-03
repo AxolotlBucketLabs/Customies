@@ -19,6 +19,7 @@ use pocketmine\inventory\ArmorInventory;
 use pocketmine\item\Armor;
 use pocketmine\item\Durable;
 use pocketmine\item\Food;
+use pocketmine\item\Tool;
 use InvalidArgumentException;
 
 final class ItemComponents
@@ -79,6 +80,11 @@ final class ItemComponents
     {
         $components = self::create()->maxDurability($item->getMaxDurability());
         return $item->isFireProof() ? $components->fireResistant() : $components;
+    }
+
+    public static function forTool(Tool $tool): self
+    {
+        return self::forDurable($tool)->attackDamage($tool->getAttackPoints());
     }
 
     public function icon(string $textureKey): self

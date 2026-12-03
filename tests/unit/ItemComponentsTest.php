@@ -27,6 +27,8 @@ use pocketmine\item\Armor;
 use pocketmine\item\ArmorTypeInfo;
 use pocketmine\item\Food;
 use pocketmine\item\ItemIdentifier;
+use pocketmine\item\Pickaxe;
+use pocketmine\item\ToolTier;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -63,8 +65,29 @@ final class ItemComponentsTestFood extends Food
     }
 }
 
+final class ItemComponentsTestPickaxe extends Pickaxe
+{
+    public function __construct(ItemIdentifier $identifier, ToolTier $tier)
+    {
+        parent::__construct($identifier, "Test Pickaxe", $tier);
+    }
+}
+
 final class ItemComponentsTest extends TestCase
 {
+    public function testToolPresetDerivesAttackDamageDurabilityAndFireResistance(): void
+    {
+        $data = ItemComponents::forTool(new ItemComponentsTestPickaxe(new ItemIdentifier(45), ToolTier::NETHERITE))
+            ->toItemData("test:tool", 45);
+        $components = $data->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        self::assertSame(7, $components->getCompoundTag(ItemComponentId::DAMAGE)?->getShort(ItemDataKey::VALUE));
+        self::assertSame(2032, $components->getCompoundTag(ItemComponentId::DURABILITY)?->getInt(ItemDataKey::MAX_DURABILITY));
+        self::assertSame(1, $components->getCompoundTag(ItemComponentId::FIRE_RESISTANT)?->getByte(ItemDataKey::VALUE));
+        self::assertSame(7, $components->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)?->getInt(ItemPropertyId::DAMAGE));
+    }
+
     public function testDurablePresetCopiesMaxDurabilityAndFireResistance(): void
     {
         $components = ItemComponents::forDurable(new Armor(
