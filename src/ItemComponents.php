@@ -197,6 +197,27 @@ final class ItemComponents
             ->setInt(ItemDataKey::WEIGHT_IN_STORAGE_ITEM, $weightInStorageItem));
     }
 
+    /**
+     * @param array<array-key, mixed> $allowedItems
+     * @param array<array-key, mixed> $bannedItems
+     */
+    public function storageItem(
+        int $maxSlots,
+        bool $allowNestedStorageItems,
+        array $allowedItems = [],
+        array $bannedItems = [],
+    ): self {
+        if ($maxSlots < 0) {
+            throw new InvalidArgumentException("Item storage slot count must be non-negative");
+        }
+
+        return $this->component(ItemComponentId::STORAGE_ITEM, CompoundTag::create()
+            ->setTag(ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS, new ByteTag($allowNestedStorageItems ? 1 : 0))
+            ->setTag(ItemDataKey::ALLOWED_ITEMS, self::itemDescriptorList($allowedItems, "allowed"))
+            ->setTag(ItemDataKey::BANNED_ITEMS, self::itemDescriptorList($bannedItems, "banned"))
+            ->setInt(ItemDataKey::MAX_SLOTS, $maxSlots));
+    }
+
     public function repairable(RepairItem ...$repairItems): self
     {
         if ($repairItems === []) {
@@ -519,6 +540,30 @@ final class ItemComponents
         $destination = $target === $this->components ? $copy->components : $copy->itemProperties;
         $destination->setTag($name, clone $value);
         return $copy;
+    }
+
+    /** @param array<array-key, mixed> $itemNames */
+    private static function itemDescriptorList(array $itemNames, string $filterName): ListTag
+    {
+        if (!array_is_list($itemNames)) {
+            throw new InvalidArgumentException("Storage $filterName items must be a list of identifiers");
+        }
+
+        $itemTags = [];
+        $validatedItemNames = [];
+        foreach ($itemNames as $itemName) {
+            if (!is_string($itemName)) {
+                throw new InvalidArgumentException("Storage $filterName items must contain only identifiers");
+            }
+            Identifier::assertValid($itemName, allowVanillaNamespace: true);
+            if (in_array($itemName, $validatedItemNames, true)) {
+                throw new InvalidArgumentException("Storage $filterName item $itemName is already defined");
+            }
+            $validatedItemNames[] = $itemName;
+            $itemTags[] = CompoundTag::create()->setString(ItemDataKey::NAME, $itemName);
+        }
+
+        return new ListTag($itemTags, $itemTags === [] ? NBT::TAG_End : NBT::TAG_Compound);
     }
 
     private static function synchronizeBooleanPropertyAndComponent(

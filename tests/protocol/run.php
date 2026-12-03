@@ -27,6 +27,11 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->bundleInteraction(12)
     ->storageWeightLimit(64)
     ->storageWeightModifier(4)
+    ->storageItem(
+        maxSlots: 64,
+        allowNestedStorageItems: true,
+        bannedItems: ["minecraft:shulker_box", "minecraft:undyed_shulker_box"],
+    )
     ->repairable(
         AxolotlBucketLabs\Customies\RepairItem::forItem(
             "minecraft:copper_ingot",
@@ -111,6 +116,9 @@ $decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Custo
 $decodedBundleInteraction = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::BUNDLE_INTERACTION);
 $decodedStorageWeightLimit = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_LIMIT);
 $decodedStorageWeightModifier = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_MODIFIER);
+$decodedStorageItem = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_ITEM);
+$decodedStorageAllowedItems = $decodedStorageItem?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ALLOWED_ITEMS);
+$decodedStorageBannedItems = $decodedStorageItem?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::BANNED_ITEMS, pocketmine\nbt\tag\CompoundTag::class);
 $decodedRepairable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::REPAIRABLE);
 $decodedSeed = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SEED);
 $decodedRepairItems = $decodedRepairable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::REPAIR_ITEMS, pocketmine\nbt\tag\CompoundTag::class);
@@ -141,6 +149,7 @@ protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_I
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedBundleInteraction?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUM_VIEWABLE_SLOTS) === 12, "ItemRegistryPacket must preserve bundle viewable slots as an integer component");
 protocolAssert($decodedStorageWeightLimit?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::MAX_WEIGHT_LIMIT) === 64 && $decodedStorageWeightModifier?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::WEIGHT_IN_STORAGE_ITEM) === 4, "ItemRegistryPacket must preserve bundle storage weight fields as integers");
+protocolAssert($decodedStorageItem?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS) === 1 && $decodedStorageItem->getInt(AxolotlBucketLabs\Customies\ItemDataKey::MAX_SLOTS) === 64 && $decodedStorageAllowedItems?->getTagType() === pocketmine\nbt\NBT::TAG_End && $decodedStorageBannedItems?->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:shulker_box", "ItemRegistryPacket must preserve storage flags, slots, and empty End-typed allowed item lists");
 protocolAssert($decodedRepairName === "minecraft:copper_ingot" && $decodedRepairAmountQuery === AxolotlBucketLabs\Customies\RepairAmountQuery::QUARTER_MAX_DURABILITY, "ItemRegistryPacket must preserve nested repair item names and query strings");
 protocolAssert($decodedSeed?->getString(AxolotlBucketLabs\Customies\ItemDataKey::CROP_RESULT) === "minecraft:carrots" && $decodedSeedPlantAt?->getAllValues() === ["minecraft:farmland"] && $decodedSeed->getByte(AxolotlBucketLabs\Customies\ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE) === 0 && $decodedSeedPlantFace === AxolotlBucketLabs\Customies\SeedPlantingFace::UP, "ItemRegistryPacket must preserve seed string-list and byte fields");
 protocolAssert($decodedRecord?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::COMPARATOR_SIGNAL) === 15 && $decodedRecord->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 71.0 && $decodedRecord->getString(AxolotlBucketLabs\Customies\ItemDataKey::SOUND_EVENT) === "record.11", "ItemRegistryPacket must preserve record integer, float, and string fields");

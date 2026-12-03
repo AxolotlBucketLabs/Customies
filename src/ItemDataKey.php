@@ -9,6 +9,9 @@ final class ItemDataKey
     public const COMPONENTS = "components";
     public const ATTACK_HIT = "attack_hit";
     public const ATTACK_MISS = "attack_miss";
+    public const ALLOW_NESTED_STORAGE_ITEMS = "allow_nested_storage_items";
+    public const ALLOWED_ITEMS = "allowed_items";
+    public const BANNED_ITEMS = "banned_items";
     public const CAN_ALWAYS_EAT = "can_always_eat";
     public const CATEGORY = "category";
     public const COMPARATOR_SIGNAL = "comparator_signal";
@@ -37,6 +40,7 @@ final class ItemDataKey
     public const MOVEMENT_MODIFIER = "movement_modifier";
     public const NUM_VIEWABLE_SLOTS = "num_viewable_slots";
     public const MAX_WEIGHT_LIMIT = "max_weight_limit";
+    public const MAX_SLOTS = "max_slots";
     public const NUTRITION = "nutrition";
     public const NAME = "name";
     public const ON_USE_ACTION = "on_use_action";

@@ -506,6 +506,61 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->storageWeightModifier(-1);
     }
 
+    public function testStorageItemBuildsCapturedFilterAndSlotTypes(): void
+    {
+        $component = ItemComponents::create()
+            ->storageItem(
+                maxSlots: 64,
+                allowNestedStorageItems: true,
+                bannedItems: ["minecraft:shulker_box", "minecraft:undyed_shulker_box"],
+            )
+            ->toItemData("test:bundle", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::STORAGE_ITEM);
+
+        self::assertNotNull($component);
+        self::assertSame(1, $component->getByte(ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS));
+        self::assertSame(64, $component->getInt(ItemDataKey::MAX_SLOTS));
+        $allowedItems = $component->getListTag(ItemDataKey::ALLOWED_ITEMS);
+        self::assertNotNull($allowedItems);
+        self::assertSame(NBT::TAG_End, $allowedItems->getTagType());
+        self::assertSame([], $allowedItems->getAllValues());
+        $bannedItems = $component->getListTag(ItemDataKey::BANNED_ITEMS, CompoundTag::class);
+        self::assertNotNull($bannedItems);
+        self::assertSame(NBT::TAG_Compound, $bannedItems->getTagType());
+        self::assertSame("minecraft:shulker_box", $bannedItems->get(0)->getString(ItemDataKey::NAME));
+        self::assertSame("minecraft:undyed_shulker_box", $bannedItems->get(1)->getString(ItemDataKey::NAME));
+    }
+
+    public function testStorageItemPreservesFalseAndEmptyLimits(): void
+    {
+        $component = ItemComponents::create()
+            ->storageItem(maxSlots: 0, allowNestedStorageItems: false)
+            ->toItemData("test:empty_storage", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::STORAGE_ITEM);
+
+        self::assertNotNull($component);
+        self::assertSame(0, $component->getByte(ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS));
+        self::assertSame(0, $component->getInt(ItemDataKey::MAX_SLOTS));
+    }
+
+    public function testStorageItemRejectsNegativeSlots(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->storageItem(maxSlots: -1, allowNestedStorageItems: false);
+    }
+
+    public function testStorageItemRejectsDuplicateFilters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->storageItem(
+            maxSlots: 1,
+            allowNestedStorageItems: false,
+            allowedItems: ["minecraft:stone", "minecraft:stone"],
+        );
+    }
+
     public function testRepairableBuildsCapturedItemNameAndQueryFields(): void
     {
         $component = ItemComponents::create()
