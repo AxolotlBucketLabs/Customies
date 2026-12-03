@@ -671,6 +671,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
         ->redstoneConductivity(true, false)
+        ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1377,6 +1378,14 @@ integrationAssert(
         && $decodedRedstoneConductivity->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) instanceof pocketmine\nbt\tag\ByteTag
         && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) === 0,
     "StartGamePacket must preserve captured redstone conductivity byte fields",
+);
+$decodedPrecipitationBehavior = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::PRECIPITATION_INTERACTIONS)
+    ?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::PRECIPITATION_BEHAVIOR);
+integrationAssert(
+    $decodedPrecipitationBehavior === AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING->value,
+    "StartGamePacket must preserve the captured precipitation behavior string",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
