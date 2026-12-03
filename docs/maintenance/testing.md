@@ -11,7 +11,7 @@ Test Customies contracts and demonstrated regressions. Run the core check before
 | `tests/protocol/` | Packet encoding and decoding with the BedrockProtocol version used by Axolotl-MP. | `composer run test:protocol` |
 | `tests/scenarios/resource-packs/` | Resource pack archive loading and transfer metadata. | `composer run test:resource-pack` |
 
-`composer check` runs strict Composer validation, PHP and Markdown lint, example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Run it with PHP 8.4.
+`composer check` runs strict Composer validation, PER-CS formatting checks, PHP syntax checks, Markdown and example validation, PHPStan at maximum level, PHPUnit, protocol round trips, and the Axolotl-MP integration runner. Run it with PHP 8.4.
 
 Keep unit and integration coverage focused on behavior owned by Customies. A consumer fixture is appropriate when it exposes a concrete core regression or interoperability case that the existing examples cannot represent. Do not add fixtures just to prove a consumer can call a dependency API or declare static content.
 
@@ -28,8 +28,11 @@ Install development dependencies and point tests at an Axolotl-MP source checkou
 ```powershell
 composer install
 $env:AXOLOTL_POCKETMINE_ROOT = "C:/path/to/Axolotl-MP"
+composer run style:check
 composer check
 ```
+
+Use `composer run style:fix` after editing PHP to apply the configured PER-CS 3.0 rules. Review the resulting diff before committing.
 
 Build example packs before running their loader check. Build the Customies PHAR with the pinned DevTools workflow before its plugin-loader check:
 

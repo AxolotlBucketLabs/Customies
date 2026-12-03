@@ -39,10 +39,13 @@
 	},
 	"scripts": {
 		"check:composer": "@composer validate --strict",
+		"style:check": "@php vendor/bin/php-cs-fixer check --config=.php-cs-fixer.dist.php --diff --using-cache=no",
+		"style:fix": "@php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php",
 		"lint:markdown": "@php tools/lint-markdown.php",
 		"lint:examples": "@php tools/lint-examples.php",
 		"lint": [
 			"@php tools/lint.php",
+			"@style:check",
 			"@lint:markdown",
 			"@lint:examples"
 		],

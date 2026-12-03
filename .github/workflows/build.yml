@@ -66,7 +66,7 @@ jobs:
       - name: Install Axolotl-MP production dependencies
         run: composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
 
-      - name: Lint PHP and README examples
+      - name: Lint PHP style, Markdown, and examples
         run: composer run lint
 
       - name: Analyze all first-party PHP at maximum level
