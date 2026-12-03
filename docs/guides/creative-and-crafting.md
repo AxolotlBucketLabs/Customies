@@ -60,6 +60,15 @@ $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredient
 
 Use `ShapelessRecipeType` to select a native recipe type such as `CRAFTING` or `STONECUTTER`. Each input requires one item in a separate slot. Air items, empty lists, sparse lists, and more than nine ingredients are rejected. The native recipe matcher remains responsible for matching and recipe registration.
 
+For furnace recipes, use the same `CraftingManager` and choose its native furnace manager. `FurnaceRecipeFactory` converts item or block inputs to exact ingredients and preserves a supplied native `RecipeIngredient`:
+
+```php
+$recipe = FurnaceRecipeFactory::fromIngredient(VanillaItems::RAW_COPPER(), $customOutput);
+$craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recipe);
+```
+
+Integration coverage verifies server matching and the furnace recipe data in an encoded and decoded `CraftingDataPacket`. Retail-client recipe display remains unverified.
+
 Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
 The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.

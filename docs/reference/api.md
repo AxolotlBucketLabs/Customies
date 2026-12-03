@@ -177,6 +177,17 @@ $craftingManager->registerShapedRecipe($recipe);
 
 `ShapelessRecipeFactory::fromIngredients(array $ingredients, array $results, ShapelessRecipeType $type = ShapelessRecipeType::CRAFTING) : ShapelessRecipe` creates Axolotl-MP's native shapeless recipe. Ingredients must be a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values. Items and blocks become exact ingredients. Results must be a nonempty list of non-air items. Use the native recipe type enum for supported recipe categories. Matching and registration remain in Axolotl-MP's `CraftingManager`.
 
+## FurnaceRecipeFactory
+
+`FurnaceRecipeFactory::fromIngredient(Item|Block|RecipeIngredient $ingredient, Item $result) : FurnaceRecipe` creates Axolotl-MP's native furnace recipe. Items and blocks become exact ingredients, supplied native ingredients keep their matching behavior, and the result must not be air. Register it with the native manager for the intended furnace type:
+
+```php
+$recipe = FurnaceRecipeFactory::fromIngredient(VanillaItems::RAW_COPPER(), $customOutput);
+$craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recipe);
+```
+
+Customies integration tests cover Axolotl-MP server matching and the `CraftingDataPacket` round trip. Retail-client recipe display has not been tested.
+
 ## Registration lifecycle
 
 All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.
