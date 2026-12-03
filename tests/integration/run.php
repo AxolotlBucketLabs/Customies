@@ -682,6 +682,10 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         )
         ->replaceable()
         ->selectionBox(true, new pocketmine\math\Vector3(-5.0, 8.0, 1.0), new pocketmine\math\Vector3(10.0, 3.0, 7.0))
+        ->collisionBox(true, new AxolotlBucketLabs\Customies\BlockPaletteCollisionBox(
+            new pocketmine\math\Vector3(3.0, 4.0, 9.0),
+            new pocketmine\math\Vector3(13.0, 11.0, 16.0),
+        ))
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1434,6 +1438,37 @@ integrationAssert(
         && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ORIGIN, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [-5.0, 8.0, 1.0]
         && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::SIZE, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [10.0, 3.0, 7.0],
     "StartGamePacket must preserve the captured selection box byte and float lists",
+);
+$decodedCollisionBoxComponent = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::COLLISION_BOX);
+$decodedCollisionBoxes = $decodedCollisionBoxComponent?->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::BOXES, pocketmine\nbt\tag\CompoundTag::class);
+$decodedCollisionBox = $decodedCollisionBoxes?->getValue()[0] ?? null;
+$decodedCollisionBoxValues = [];
+foreach ([
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_X => 3.0,
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_X => 13.0,
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Y => 4.0,
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Y => 11.0,
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Z => 9.0,
+    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Z => 16.0,
+] as $key => $expectedValue) {
+    $value = $decodedCollisionBox instanceof pocketmine\nbt\tag\CompoundTag ? $decodedCollisionBox->getTag($key) : null;
+    $decodedCollisionBoxValues[$key] = $value instanceof pocketmine\nbt\tag\FloatTag ? $value->getValue() : null;
+}
+integrationAssert(
+    $decodedCollisionBoxComponent?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedCollisionBoxComponent->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) === 1
+        && $decodedCollisionBoxes?->getTagType() === pocketmine\nbt\NBT::TAG_Compound
+        && $decodedCollisionBoxValues === [
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_X => 3.0,
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_X => 13.0,
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Y => 4.0,
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Y => 11.0,
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Z => 9.0,
+            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Z => 16.0,
+        ],
+    "StartGamePacket must preserve the captured collision box float compounds",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
