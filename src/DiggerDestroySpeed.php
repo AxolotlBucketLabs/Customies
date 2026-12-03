@@ -52,11 +52,11 @@ final readonly class DiggerDestroySpeed{
 	public function toTag() : CompoundTag{
 		$destroySpeed = CompoundTag::create();
 		if($this->blockTagsQuery === null){
-			$destroySpeed->setTag("block", new StringTag($this->blockName));
+			$destroySpeed->setTag(ItemDataKey::BLOCK, new StringTag($this->blockName));
 		}else{
-			$destroySpeed->setTag("block", CompoundTag::create()->setString("tags", $this->blockTagsQuery));
+			$destroySpeed->setTag(ItemDataKey::BLOCK, CompoundTag::create()->setString(ItemDataKey::TAGS, $this->blockTagsQuery));
 		}
-		return $destroySpeed->setInt("speed", $this->speed);
+		return $destroySpeed->setInt(ItemDataKey::SPEED, $this->speed);
 	}
 
 	private static function validateSpeed(int $speed) : void{

@@ -7,6 +7,9 @@ namespace AxolotlBucketLabs\Customies\registry;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\ItemComponents;
+use AxolotlBucketLabs\Customies\ItemDataKey;
+use AxolotlBucketLabs\Customies\ItemVersion;
+use AxolotlBucketLabs\Customies\LegacyItemComponents;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\ItemDataHandlersAdapter;
 use pocketmine\data\bedrock\item\SavedItemData;
@@ -22,10 +25,6 @@ use pocketmine\world\format\io\GlobalItemDataHandlers;
 use function min;
 
 final class ItemRegistry{
-	// Bedrock ItemVersion values: Legacy = 0 and DataDriven = 1.
-	private const LEGACY_ITEM_VERSION = 0;
-	private const DATA_DRIVEN_ITEM_VERSION = 1;
-
 	/** @var array<string, Item> */
 	private array $prototypes = [];
 
@@ -53,7 +52,7 @@ final class ItemRegistry{
 		if($components instanceof \Closure){
 			$components = self::assertItemComponents($components(clone $prototype));
 		}
-		$componentBased = $components !== null;
+		$componentBased = $components instanceof ItemComponents;
 		if($serializeData !== null && $deserializeData !== null){
 			$defaultData = self::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
 			$restoredDefault = self::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
@@ -63,12 +62,18 @@ final class ItemRegistry{
 			}
 		}
 
-		$componentData = $components?->toItemData(
-			$identifier,
-			$typeId,
-			nativeMaxStackSize: $prototype->getMaxStackSize(),
-			creativeInfo: $creativeInfo
-		) ?? new CompoundTag();
+		$componentData = match(true){
+			$components instanceof ItemComponents => $components->toItemData(
+				$identifier,
+				$typeId,
+				nativeMaxStackSize: $prototype->getMaxStackSize(),
+				creativeInfo: $creativeInfo
+			),
+			$components instanceof LegacyItemComponents => $components->toNetworkData(
+				nativeMaxStackSize: $prototype->getMaxStackSize()
+			),
+			default => new CompoundTag()
+		};
 		if($componentBased){
 			$componentData = self::assertComponentData($componentData, $typeId, $identifier);
 		}
@@ -77,7 +82,7 @@ final class ItemRegistry{
 			$identifier,
 			$typeId,
 			$componentBased,
-			$componentBased ? self::DATA_DRIVEN_ITEM_VERSION : self::LEGACY_ITEM_VERSION,
+			($componentBased ? ItemVersion::DATA_DRIVEN : ItemVersion::LEGACY)->value,
 			new CacheableNbt(clone $componentData)
 		);
 		$this->contentRegistry->assertItemTypeAvailable($entry);
@@ -161,10 +166,10 @@ final class ItemRegistry{
 		if(!$value instanceof CompoundTag){
 			throw new \InvalidArgumentException("Item component data factory must return a CompoundTag");
 		}
-		if($value->getString("name", "") !== $identifier || $value->getInt("id", -1) !== $typeId){
+		if($value->getString(ItemDataKey::NAME, "") !== $identifier || $value->getInt(ItemDataKey::ID, -1) !== $typeId){
 			throw new \InvalidArgumentException("Item component data must declare the registered name and type ID");
 		}
-		if($value->getCompoundTag("components") === null){
+		if($value->getCompoundTag(ItemDataKey::COMPONENTS) === null){
 			throw new \InvalidArgumentException("Item component data must include a components compound");
 		}
 		return $value;

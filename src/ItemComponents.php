@@ -33,15 +33,15 @@ final class ItemComponents{
 		if(trim($textureKey) === ""){
 			throw new \InvalidArgumentException("Item icon texture key cannot be empty");
 		}
-		return $this->itemProperty("minecraft:icon", CompoundTag::create()
-			->setTag("textures", CompoundTag::create()->setString("default", $textureKey)));
+		return $this->itemProperty(ItemPropertyId::ICON, CompoundTag::create()
+			->setTag(ItemDataKey::TEXTURES, CompoundTag::create()->setString(ItemDataKey::DEFAULT, $textureKey)));
 	}
 
 	public function maxStackSize(int $size) : self{
 		if($size < self::MIN_STACK_SIZE || $size > self::MAX_STACK_SIZE){
 			throw new \InvalidArgumentException("Item max stack size must be between " . self::MIN_STACK_SIZE . " and " . self::MAX_STACK_SIZE);
 		}
-		return $this->itemProperty("max_stack_size", new IntTag($size));
+		return $this->itemProperty(ItemPropertyId::MAX_STACK_SIZE, new IntTag($size));
 	}
 
 	public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null) : self{
@@ -52,16 +52,16 @@ final class ItemComponents{
 			throw new InvalidArgumentException("Item damage chance minimum and maximum must be supplied together");
 		}
 
-		$component = CompoundTag::create()->setInt("max_durability", $durability);
+		$component = CompoundTag::create()->setInt(ItemDataKey::MAX_DURABILITY, $durability);
 		if($damageChanceMin !== null && $damageChanceMax !== null){
 			if($damageChanceMin < 0 || $damageChanceMax > 100 || $damageChanceMin > $damageChanceMax){
 				throw new InvalidArgumentException("Item damage chance must be an ordered range between 0 and 100");
 			}
-			$component->setTag("damage_chance", CompoundTag::create()
-				->setInt("min", $damageChanceMin)
-				->setInt("max", $damageChanceMax));
+			$component->setTag(ItemDataKey::DAMAGE_CHANCE, CompoundTag::create()
+				->setInt(ItemDataKey::MIN, $damageChanceMin)
+				->setInt(ItemDataKey::MAX, $damageChanceMax));
 		}
-		return $this->component("minecraft:durability", $component);
+		return $this->component(ItemComponentId::DURABILITY, $component);
 	}
 
 	public function attackDamage(int $damage) : self{
@@ -69,19 +69,19 @@ final class ItemComponents{
 			throw new InvalidArgumentException("Item attack damage must be between 0 and 32767");
 		}
 		return $this
-			->itemProperty("damage", new IntTag($damage))
-			->component("minecraft:damage", CompoundTag::create()->setTag("value", new ShortTag($damage)));
+			->itemProperty(ItemPropertyId::DAMAGE, new IntTag($damage))
+			->component(ItemComponentId::DAMAGE, CompoundTag::create()->setTag(ItemDataKey::VALUE, new ShortTag($damage)));
 	}
 
 	public function canDestroyInCreative(bool $enabled = true) : self{
 		return $this
-			->itemProperty("can_destroy_in_creative", new ByteTag($enabled ? 1 : 0))
-			->component("minecraft:can_destroy_in_creative", CompoundTag::create()
-				->setTag("value", new ByteTag($enabled ? 1 : 0)));
+			->itemProperty(ItemPropertyId::CAN_DESTROY_IN_CREATIVE, new ByteTag($enabled ? 1 : 0))
+			->component(ItemComponentId::CAN_DESTROY_IN_CREATIVE, CompoundTag::create()
+				->setTag(ItemDataKey::VALUE, new ByteTag($enabled ? 1 : 0)));
 	}
 
 	public function digger(DiggerComponent $digger) : self{
-		return $this->component("minecraft:digger", $digger->toTag());
+		return $this->component(ItemComponentId::DIGGER, $digger->toTag());
 	}
 
 	public function throwable(
@@ -95,31 +95,31 @@ final class ItemComponents{
 		if(!is_finite($launchPowerScale) || $launchPowerScale < 0 || !is_finite($maxDrawDuration) || $maxDrawDuration < 0 || !is_finite($maxLaunchPower) || $maxLaunchPower < 0 || !is_finite($minDrawDuration) || $minDrawDuration < 0 || $minDrawDuration > $maxDrawDuration){
 			throw new InvalidArgumentException("Throwable values must be finite, non-negative, and use an ordered draw-duration range");
 		}
-		return $this->component("minecraft:throwable", CompoundTag::create()
-			->setTag("do_swing_animation", new ByteTag($doSwingAnimation ? 1 : 0))
-			->setTag("launch_power_scale", new FloatTag($launchPowerScale))
-			->setTag("max_draw_duration", new FloatTag($maxDrawDuration))
-			->setTag("max_launch_power", new FloatTag($maxLaunchPower))
-			->setTag("min_draw_duration", new FloatTag($minDrawDuration))
-			->setTag("scale_power_by_draw_duration", new ByteTag($scalePowerByDrawDuration ? 1 : 0)));
+		return $this->component(ItemComponentId::THROWABLE, CompoundTag::create()
+			->setTag(ItemDataKey::DO_SWING_ANIMATION, new ByteTag($doSwingAnimation ? 1 : 0))
+			->setTag(ItemDataKey::LAUNCH_POWER_SCALE, new FloatTag($launchPowerScale))
+			->setTag(ItemDataKey::MAX_DRAW_DURATION, new FloatTag($maxDrawDuration))
+			->setTag(ItemDataKey::MAX_LAUNCH_POWER, new FloatTag($maxLaunchPower))
+			->setTag(ItemDataKey::MIN_DRAW_DURATION, new FloatTag($minDrawDuration))
+			->setTag(ItemDataKey::SCALE_POWER_BY_DRAW_DURATION, new ByteTag($scalePowerByDrawDuration ? 1 : 0)));
 	}
 
 	public function glint(bool $enabled = true) : self{
 		return $this
-			->itemProperty("foil", new ByteTag($enabled ? 1 : 0))
-			->component("minecraft:glint", CompoundTag::create()
-				->setTag("value", new ByteTag($enabled ? 1 : 0)));
+			->itemProperty(ItemPropertyId::FOIL, new ByteTag($enabled ? 1 : 0))
+			->component(ItemComponentId::GLINT, CompoundTag::create()
+				->setTag(ItemDataKey::VALUE, new ByteTag($enabled ? 1 : 0)));
 	}
 
 	public function handEquipped(bool $enabled = true) : self{
-		return $this->itemProperty("hand_equipped", new ByteTag($enabled ? 1 : 0));
+		return $this->itemProperty(ItemPropertyId::HAND_EQUIPPED, new ByteTag($enabled ? 1 : 0));
 	}
 
 	public function useAnimation(ItemUseAnimation $animation) : self{
 		return $this
-			->itemProperty("use_animation", new IntTag($animation->networkId()))
-			->component("minecraft:use_animation", CompoundTag::create()
-				->setString("value", $animation->value));
+			->itemProperty(ItemPropertyId::USE_ANIMATION, new IntTag($animation->networkId()))
+			->component(ItemComponentId::USE_ANIMATION, CompoundTag::create()
+				->setString(ItemDataKey::VALUE, $animation->value));
 	}
 
 	public function wearable(WearableSlot $slot, int $protection = 0) : self{
@@ -127,23 +127,23 @@ final class ItemComponents{
 			throw new InvalidArgumentException("Item wearable protection value must be non-negative");
 		}
 		$components = $this;
-		if($components->itemProperties->getTag("max_stack_size") === null){
+		if($components->itemProperties->getTag(ItemPropertyId::MAX_STACK_SIZE) === null){
 			$components = $components->maxStackSize(self::MIN_STACK_SIZE);
 		}
-		return $components->component("minecraft:wearable", CompoundTag::create()
-			->setInt("protection", $protection)
-			->setString("slot", $slot->value));
+		return $components->component(ItemComponentId::WEARABLE, CompoundTag::create()
+			->setInt(ItemDataKey::PROTECTION, $protection)
+			->setString(ItemDataKey::SLOT, $slot->value));
 	}
 
 	public function food(int $nutrition, float $saturationModifier, bool $canAlwaysEat = false) : self{
 		if($nutrition < 0 || !is_finite($saturationModifier) || $saturationModifier < 0){
 			throw new \InvalidArgumentException("Food nutrition and saturation modifier must be non-negative");
 		}
-		return $this->component("minecraft:food", CompoundTag::create()
-			->setInt("nutrition", $nutrition)
-			->setFloat("saturation_modifier", $saturationModifier)
-			->setTag("can_always_eat", new ByteTag($canAlwaysEat ? 1 : 0))
-			->setTag("using_converts_to", CompoundTag::create()));
+		return $this->component(ItemComponentId::FOOD, CompoundTag::create()
+			->setInt(ItemDataKey::NUTRITION, $nutrition)
+			->setFloat(ItemDataKey::SATURATION_MODIFIER, $saturationModifier)
+			->setTag(ItemDataKey::CAN_ALWAYS_EAT, new ByteTag($canAlwaysEat ? 1 : 0))
+			->setTag(ItemDataKey::USING_CONVERTS_TO, CompoundTag::create()));
 	}
 
 	public function useModifiers(float $duration, float $movementModifier = self::DEFAULT_MOVEMENT_MODIFIER) : self{
@@ -151,15 +151,15 @@ final class ItemComponents{
 			throw new \InvalidArgumentException("Item use duration must be positive and movement modifier must be between 0 and " . self::MAX_MOVEMENT_MODIFIER);
 		}
 		return $this
-			->itemProperty("use_duration", new IntTag((int) ($duration * 20)))
-			->component("minecraft:use_modifiers", CompoundTag::create()
-				->setTag("use_duration", new FloatTag($duration))
-				->setTag("movement_modifier", new FloatTag($movementModifier)));
+			->itemProperty(ItemPropertyId::USE_DURATION, new IntTag((int) ($duration * 20)))
+			->component(ItemComponentId::USE_MODIFIERS, CompoundTag::create()
+				->setTag(ItemDataKey::USE_DURATION, new FloatTag($duration))
+				->setTag(ItemDataKey::MOVEMENT_MODIFIER, new FloatTag($movementModifier)));
 	}
 
 	public function component(string $identifier, Tag $value) : self{
 		Identifier::assertValid($identifier, allowVanillaNamespace: true);
-		if($identifier === "minecraft:icon" || $identifier === "item_properties"){
+		if($identifier === ItemPropertyId::ICON || $identifier === ItemDataKey::ITEM_PROPERTIES){
 			throw new \InvalidArgumentException("Item icons and the item_properties compound must be registered with their dedicated methods");
 		}
 		return $this->withTag($this->components, $identifier, $value);
@@ -169,7 +169,7 @@ final class ItemComponents{
 		if(preg_match('/^[a-z0-9_.-]+$/D', $identifier) !== 1){
 			Identifier::assertValid($identifier, allowVanillaNamespace: true);
 		}
-		if($identifier === "item_properties"){
+		if($identifier === ItemDataKey::ITEM_PROPERTIES){
 			throw new \InvalidArgumentException("The item_properties compound is managed by Customies");
 		}
 		return $this->withTag($this->itemProperties, $identifier, $value);
@@ -184,14 +184,14 @@ final class ItemComponents{
 		Identifier::assertValid($identifier);
 		$components = clone $this->components;
 		$itemProperties = clone $this->itemProperties;
-		$stackSize = $itemProperties->getTag("max_stack_size");
-		$networkStackSize = $components->getTag("minecraft:max_stack_size");
+		$stackSize = $itemProperties->getTag(ItemPropertyId::MAX_STACK_SIZE);
+		$networkStackSize = $components->getTag(ItemComponentId::MAX_STACK_SIZE);
 		$networkStackSizeValue = null;
 		if($networkStackSize !== null){
 			if(!$networkStackSize instanceof CompoundTag){
 				throw new InvalidArgumentException("The minecraft:max_stack_size component must be a compound");
 			}
-			$networkStackSizeTag = $networkStackSize->getTag("value");
+			$networkStackSizeTag = $networkStackSize->getTag(ItemDataKey::VALUE);
 			if(!$networkStackSizeTag instanceof ByteTag || $networkStackSizeTag->getValue() < self::MIN_STACK_SIZE || $networkStackSizeTag->getValue() > self::MAX_STACK_SIZE){
 				throw new InvalidArgumentException("The minecraft:max_stack_size component must contain a byte value between " . self::MIN_STACK_SIZE . " and " . self::MAX_STACK_SIZE);
 			}
@@ -213,29 +213,29 @@ final class ItemComponents{
 		if($nativeMaxStackSize !== null && $stackSizeValue > $nativeMaxStackSize){
 			throw new InvalidArgumentException("Item max stack size cannot exceed the registered item's native max stack size");
 		}
-		$itemProperties->setInt("max_stack_size", $stackSizeValue);
+		$itemProperties->setInt(ItemPropertyId::MAX_STACK_SIZE, $stackSizeValue);
 		if($networkStackSize === null){
-			$components->setTag("minecraft:max_stack_size", CompoundTag::create()
-				->setTag("value", new ByteTag($stackSizeValue)));
+			$components->setTag(ItemComponentId::MAX_STACK_SIZE, CompoundTag::create()
+				->setTag(ItemDataKey::VALUE, new ByteTag($stackSizeValue)));
 		}
-		self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, "can_destroy_in_creative", "minecraft:can_destroy_in_creative", true);
-		self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, "foil", "minecraft:glint", null);
+		self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::CAN_DESTROY_IN_CREATIVE, ItemComponentId::CAN_DESTROY_IN_CREATIVE, true);
+		self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::FOIL, ItemComponentId::GLINT, null);
 		if($creativeInfo !== null){
-			$itemProperties->setInt("creative_category", match($creativeInfo->category){
+			$itemProperties->setInt(ItemPropertyId::CREATIVE_CATEGORY, match($creativeInfo->category){
 				CreativeCategory::CONSTRUCTION => 1,
 				CreativeCategory::NATURE => 2,
 				CreativeCategory::EQUIPMENT => 3,
 				CreativeCategory::ITEMS => 4
 			});
-			$itemProperties->setString("creative_group", $creativeInfo->groupName ?? "none");
+			$itemProperties->setString(ItemPropertyId::CREATIVE_GROUP, $creativeInfo->groupName ?? "none");
 		}
 		if($itemProperties->getValue() !== []){
-			$components->setTag("item_properties", $itemProperties);
+			$components->setTag(ItemDataKey::ITEM_PROPERTIES, $itemProperties);
 		}
 		return CompoundTag::create()
-			->setTag("components", $components)
-			->setInt("id", $typeId)
-			->setString("name", $identifier);
+			->setTag(ItemDataKey::COMPONENTS, $components)
+			->setInt(ItemDataKey::ID, $typeId)
+			->setString(ItemDataKey::NAME, $identifier);
 	}
 
 	private function withTag(CompoundTag $target, string $name, Tag $value) : self{
@@ -284,7 +284,7 @@ final class ItemComponents{
 		}
 		if(!$componentTag instanceof CompoundTag){
 			$components->setTag($componentName, CompoundTag::create()
-				->setTag("value", new ByteTag($enabled ? 1 : 0)));
+				->setTag(ItemDataKey::VALUE, new ByteTag($enabled ? 1 : 0)));
 		}
 	}
 

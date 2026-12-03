@@ -34,4 +34,23 @@ final class BlockDefinition{
 			throw new \InvalidArgumentException("A single-state block does not need a client state order");
 		}
 	}
+
+	/**
+	 * @template TFullCube of Block
+	 * @param \Closure(int) : TFullCube $factory
+	 * @return self<TFullCube>
+	 */
+	public static function fullCube(
+		string $identifier,
+		\Closure $factory,
+		?CreativeInventoryInfo $creativeInfo = null,
+		?string $textureKey = null
+	) : self{
+		return new self(
+			identifier: $identifier,
+			factory: $factory,
+			palette: BlockPalette::fullCube($textureKey ?? $identifier),
+			creativeInfo: $creativeInfo
+		);
+	}
 }

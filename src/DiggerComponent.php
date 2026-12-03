@@ -39,7 +39,7 @@ final readonly class DiggerComponent{
 		}
 
 		return CompoundTag::create()
-			->setTag("use_efficiency", new ByteTag($this->useEfficiency ? 1 : 0))
-			->setTag("destroy_speeds", new ListTag($destroySpeeds, NBT::TAG_Compound));
+			->setTag(ItemDataKey::USE_EFFICIENCY, new ByteTag($this->useEfficiency ? 1 : 0))
+			->setTag(ItemDataKey::DESTROY_SPEEDS, new ListTag($destroySpeeds, NBT::TAG_Compound));
 	}
 }

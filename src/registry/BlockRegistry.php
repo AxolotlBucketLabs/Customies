@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\registry;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
+use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\WorkerBlockDefinition;
 use pocketmine\block\Block;
@@ -106,7 +108,7 @@ final class BlockRegistry{
 			$states = $this->validateClientStateOrder($clientStateOrder, $identifier, $generatedStates, $stateKeys);
 		}
 
-		if($paletteData->getCompoundTag("components") === null){
+		if($paletteData->getCompoundTag(BlockPaletteKey::COMPONENTS) === null){
 			throw new \InvalidArgumentException("Block palette data must include a components compound");
 		}
 		$this->validatePaletteStateProperties($identifier, $generatedStates, $paletteData);
@@ -115,7 +117,7 @@ final class BlockRegistry{
 		foreach($states as $meta => $state){
 			$networkStates[] = [$state, $meta];
 		}
-		$itemEntry = new ItemTypeEntry($identifier, ItemTypeIds::newId(), false, 2, new CacheableNbt(new CompoundTag()));
+		$itemEntry = new ItemTypeEntry($identifier, ItemTypeIds::newId(), false, ItemVersion::NONE->value, new CacheableNbt(new CompoundTag()));
 		$this->contentRegistry->assertBlockAvailable($identifier, $networkStates, $paletteEntry, $itemEntry);
 		$workerDefinition = new WorkerBlockDefinition($identifier, $blockTypeId, $factory, $serializeState, $deserializeState, $networkStates);
 		$runtimeSerializer = GlobalBlockStateHandlers::getSerializer();
@@ -192,7 +194,7 @@ final class BlockRegistry{
 	 * @param list<BlockStateData> $generatedStates
 	 */
 	private function validatePaletteStateProperties(string $identifier, array $generatedStates, CompoundTag $paletteData) : void{
-		$propertiesTag = $paletteData->getTag("properties");
+		$propertiesTag = $paletteData->getTag(BlockPaletteKey::PROPERTIES);
 		if($propertiesTag !== null && !$propertiesTag instanceof ListTag){
 			throw new \InvalidArgumentException("Block palette properties for $identifier must be a list");
 		}
@@ -204,8 +206,8 @@ final class BlockRegistry{
 				if(!$property instanceof CompoundTag){
 					throw new \InvalidArgumentException("Block palette properties for $identifier must contain compounds");
 				}
-				$nameTag = $property->getTag("name");
-				$enumTag = $property->getTag("enum");
+				$nameTag = $property->getTag(BlockPaletteKey::NAME);
+				$enumTag = $property->getTag(BlockPaletteKey::ENUM);
 				if(!$nameTag instanceof StringTag || !$enumTag instanceof ListTag || count($enumTag) === 0){
 					throw new \InvalidArgumentException("Each block palette property for $identifier must have a name and nonempty enum list");
 				}

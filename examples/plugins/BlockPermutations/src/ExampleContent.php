@@ -15,8 +15,6 @@ use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\tag\ByteTag;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\ListTag;
 
 final class ExampleContent{
 	public const BLOCK_ID = "blockpermutations:numbered_die";
@@ -42,33 +40,18 @@ final class ExampleContent{
 				new BlockIdentifier($typeId),
 				$state->readBool(self::CHARGED_PROPERTY)
 			),
-			palette: BlockPalette::fromNbt(self::paletteData()),
+			palette: BlockPalette::fullCubeFaces(
+				up: "blockpermutations:die_1",
+				down: "blockpermutations:die_6",
+				north: "blockpermutations:die_2",
+				south: "blockpermutations:die_5",
+				east: "blockpermutations:die_3",
+				west: "blockpermutations:die_4"
+			)->withStateProperties([
+				self::CHARGED_PROPERTY => [new ByteTag(0), new ByteTag(1)]
+			]),
 			clientStateOrder: $states,
 			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::CONSTRUCTION)
 		));
-	}
-
-	private static function paletteData() : CompoundTag{
-		return CompoundTag::create()
-			->setTag("components", CompoundTag::create()
-				->setString("minecraft:geometry", "minecraft:geometry.full_block")
-				->setTag("minecraft:material_instances", CompoundTag::create()
-					->setTag("up", self::face("blockpermutations:die_1"))
-					->setTag("down", self::face("blockpermutations:die_6"))
-					->setTag("north", self::face("blockpermutations:die_2"))
-					->setTag("south", self::face("blockpermutations:die_5"))
-					->setTag("east", self::face("blockpermutations:die_3"))
-					->setTag("west", self::face("blockpermutations:die_4"))))
-			->setTag("properties", new ListTag([
-				CompoundTag::create()
-					->setString("name", self::CHARGED_PROPERTY)
-					->setTag("enum", new ListTag([new ByteTag(0), new ByteTag(1)]))
-			]));
-	}
-
-	private static function face(string $texture) : CompoundTag{
-		return CompoundTag::create()
-			->setString("texture", $texture)
-			->setString("render_method", "opaque");
 	}
 }

@@ -13,14 +13,14 @@ use pocketmine\item\Item;
 final class ItemDefinition{
 	/**
 	 * @param \Closure(int) : TItem $factory
-	 * @param ItemComponents|\Closure(TItem) : ItemComponents|null $components
+	 * @param ItemComponents|LegacyItemComponents|\Closure(TItem) : ItemComponents|null $components
 	 * @param \Closure(Item) : SavedItemData|null $serializeData
 	 * @param \Closure(int, SavedItemData) : Item|null $deserializeData
 	 */
 	public function __construct(
 		public readonly string $identifier,
 		public readonly \Closure $factory,
-		ItemComponents|\Closure|null $components = null,
+		ItemComponents|LegacyItemComponents|\Closure|null $components = null,
 		public readonly ?CreativeInventoryInfo $creativeInfo = null,
 		public readonly ?\Closure $serializeData = null,
 		public readonly ?\Closure $deserializeData = null
@@ -28,9 +28,53 @@ final class ItemDefinition{
 		if(($serializeData === null) !== ($deserializeData === null)){
 			throw new \InvalidArgumentException("Custom item data serialization requires both serializeData and deserializeData callbacks");
 		}
-		$this->components = $components instanceof ItemComponents ? clone $components : $components;
+		$this->components = $components instanceof ItemComponents || $components instanceof LegacyItemComponents ?
+			clone $components :
+			$components;
 	}
 
-	/** @var ItemComponents|\Closure(TItem) : ItemComponents|null */
-	public readonly ItemComponents|\Closure|null $components;
+	/** @var ItemComponents|LegacyItemComponents|\Closure(TItem) : ItemComponents|null */
+	public readonly ItemComponents|LegacyItemComponents|\Closure|null $components;
+
+	/**
+	 * Creates a data-driven item with an icon using the identifier as its texture key.
+	 *
+	 * @template TSimpleItem of Item
+	 * @param \Closure(int) : TSimpleItem $factory
+	 * @return self<TSimpleItem>
+	 */
+	public static function simple(
+		string $identifier,
+		\Closure $factory,
+		?CreativeInventoryInfo $creativeInfo = null,
+		?string $iconTextureKey = null
+	) : self{
+		return new self(
+			identifier: $identifier,
+			factory: $factory,
+			components: ItemComponents::create()->icon($iconTextureKey ?? $identifier),
+			creativeInfo: $creativeInfo
+		);
+	}
+
+	/**
+	 * Creates an item using the protocol's legacy item version and component payload.
+	 *
+	 * @template TLegacyItem of Item
+	 * @param \Closure(int) : TLegacyItem $factory
+	 * @return self<TLegacyItem>
+	 */
+	public static function legacy(
+		string $identifier,
+		\Closure $factory,
+		LegacyItemComponents $components,
+		?CreativeInventoryInfo $creativeInfo = null
+	) : self{
+		return new self(
+			identifier: $identifier,
+			factory: $factory,
+			components: $components,
+			creativeInfo: $creativeInfo
+		);
+	}
 }

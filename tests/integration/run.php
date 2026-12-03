@@ -217,7 +217,7 @@ function integrationAssert(bool $condition, string $message) : void{
 
 /**
  * @param \Closure(int) : pocketmine\item\Item $factory
- * @param AxolotlBucketLabs\Customies\ItemComponents|\Closure(pocketmine\item\Item) : AxolotlBucketLabs\Customies\ItemComponents|null $components
+ * @param AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure(pocketmine\item\Item) : AxolotlBucketLabs\Customies\ItemComponents|null $components
  * @param \Closure(pocketmine\item\Item) : pocketmine\data\bedrock\item\SavedItemData|null $serializeData
  * @param \Closure(int, pocketmine\data\bedrock\item\SavedItemData) : pocketmine\item\Item|null $deserializeData
  */
@@ -225,7 +225,7 @@ function registerIntegrationItem(
 	AxolotlBucketLabs\Customies\registry\ItemRegistry $items,
 	string $identifier,
 	\Closure $factory,
-	AxolotlBucketLabs\Customies\ItemComponents|\Closure|null $components = null,
+	AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure|null $components = null,
 	?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
 	?\Closure $serializeData = null,
 	?\Closure $deserializeData = null
@@ -289,6 +289,17 @@ $contentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry()
 $items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups, $contentRegistry);
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
+$legacyFoodIdentifier = "consumer_a:legacy_food";
+$legacyFoodId = registerIntegrationItem(
+	$items,
+	$legacyFoodIdentifier,
+	static fn(int $typeId) => new IntegrationFoodItem($typeId),
+	components: AxolotlBucketLabs\Customies\LegacyItemComponents::create()
+		->food(nutrition: 4, saturationModifier: 0.3)
+		->useDuration(32)
+		->stackedByData()
+		->maxStackSize(1)
+);
 /** @var list<IntegrationVariantItem> $retainedItemPrototypes */
 $retainedItemPrototypes = [];
 $isolatedItemIdentifier = "consumer_b:isolated_factory_item";
@@ -1111,6 +1122,16 @@ foreach($decodedRegisteredItemPacket->getEntries() as $entry){
 }
 $decodedRegisteredComponentItem = $decodedRegisteredItemIds["consumer_a:food"] ?? null;
 integrationAssert($decodedRegisteredComponentItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry && $decodedRegisteredComponentItem->isComponentBased(), "ItemRegistryPacket must preserve registered component items through BedrockProtocol serialization");
+$decodedRegisteredLegacyItem = $decodedRegisteredItemIds[$legacyFoodIdentifier] ?? null;
+integrationAssert(
+	$decodedRegisteredLegacyItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry &&
+		!$decodedRegisteredLegacyItem->isComponentBased() &&
+		$decodedRegisteredLegacyItem->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value &&
+		$decodedRegisteredLegacyItem->getNumericId() === $legacyFoodId,
+	"ItemRegistryPacket must preserve registered legacy item entries"
+);
+$decodedLegacyFood = $decodedRegisteredLegacyItem?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS)?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::FOOD);
+integrationAssert($decodedLegacyFood?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUTRITION) === 4, "ItemRegistryPacket must preserve legacy item component data");
 integrationAssert(isset($decodedRegisteredItemIds["consumer_a:storage_block"]), "ItemRegistryPacket must preserve registered custom block items through BedrockProtocol serialization");
 $lateItemRegistrationRejected = false;
 try{

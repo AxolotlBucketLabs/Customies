@@ -47,28 +47,55 @@ The integration boundary uses Axolotl-MP's item and saved-data handlers, runtime
 `register(ItemDefinition $definition) : int` registers an item and returns the allocated type ID. Named constructor arguments keep the common fields readable:
 
 ```php
-new ItemDefinition(
+ItemDefinition::simple(
 	identifier: "example:topaz",
 	factory: static fn(int $typeId) : Item => new Topaz(new ItemIdentifier($typeId)),
-	components: ItemComponents::create()->icon("example:topaz"),
 	creativeInfo: new CreativeInventoryInfo(CreativeCategory::NATURE)
 );
 ```
 
+`ItemDefinition::simple()` creates the usual data-driven item and uses the identifier as its icon texture key. Pass `iconTextureKey` when the resource pack uses a different key. Use `new ItemDefinition(...)` with `ItemComponents` when you need to customize its components.
+
 - The item factory accepts the assigned integer ID and returns an `Item` with that exact ID.
 - Customies clones the factory result before retaining it. Custom item classes with mutable object properties should implement `__clone()` to isolate those values too.
-- `components` may be an `ItemComponents` builder or a closure that receives a clone of the item prototype and returns `ItemComponents`. The closure is useful for deriving durability and other values from the item class.
+- `components` may be an `ItemComponents` builder, a `LegacyItemComponents` builder, or a closure that receives a clone of the item prototype and returns `ItemComponents`. The closure is useful for deriving data-driven components such as durability from the item class.
 - `ItemComponents` offers typed helpers for icons, stack size, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. `attackDamage()` stores `minecraft:damage.value` as a network `ShortTag` from 0 through 32767 and keeps the parallel item property as an `IntTag`. Item tags, mining speed, enchantability, durability, and creative placement are separate registry data. Their effect on native client descriptions such as `Farming` or `Mining Efficiency` has not been verified. `CreativeInventoryInfo` controls creative placement and group only. `maxDurability()` accepts optional named damage-chance bounds from 0 through 100. `DiggerComponent` and `DiggerDestroySpeed` build the common Bedrock digger schema. `DiggerDestroySpeed::matchingTags()` accepts a list of block tags. `matchingQuery()` is the escape hatch for custom Molang query logic. `throwable()` exposes Bedrock's swing, launch, and draw fields. It does not define a projectile entity or server launch behavior. `WearableSlot` and `ItemUseAnimation` provide known Bedrock values. Use `component()` with a `StringTag` for a newer animation value not yet listed by the enum.
-- `component()` and `itemProperty()` remain string-based extension points for schemas that do not have typed helpers. Component names are namespaced identifiers. Item property names use Bedrock's network keys, which may be unnamespaced. Both methods preserve NBT tag types and reject duplicate keys, but do not validate every Bedrock schema. Customies assembles the registry envelope.
+- `ItemComponentId`, `ItemPropertyId`, and `ItemDataKey` provide the identifiers and data keys used by the typed helpers. Their values are curated from the BedrockData stable `1.26.66.1` registry capture and current Customies helpers. The generic `component()` and `itemProperty()` methods remain available for newer or custom schemas. Component names are namespaced identifiers. Item property names use Bedrock's network keys, which may be unnamespaced. Both methods preserve NBT tag types and reject duplicate keys, but do not validate every Bedrock schema. Customies assembles the data-driven registry envelope.
+- `LegacyItemComponents` builds the protocol's legacy item data separately from `ItemComponents`. Register it with `ItemDefinition::legacy()` or pass it as `components` to `ItemDefinition`. The registry sends `ItemVersion::LEGACY`, `componentBased: false`, and a root `components` compound. It supports common fields such as food, stack size, use duration, hand rendering, glint, and stacked-by-data. This sends legacy protocol data only. It does not establish that a client will display or render a custom legacy item. BedrockData's [stable item capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/latest-stable/data/versions/stable/1.26.66.1/customies/items.json) documents vanilla examples of this layout.
+
+```php
+ItemDefinition::legacy(
+	identifier: "example:legacy_food",
+	factory: static fn(int $typeId) : Item => new LegacyFood(new ItemIdentifier($typeId)),
+	components: LegacyItemComponents::create()
+		->food(nutrition: 5, saturationModifier: 0.6)
+		->useDuration(32)
+);
+```
 - `maxStackSize()` accepts values from 1 through 99 and cannot exceed the native item's `getMaxStackSize()`. If omitted, Customies uses that native maximum. `useModifiers()` requires a positive duration and accepts a movement modifier from 0 through 1. The movement modifier defaults to 0.35.
-- Omit `components` to register an item without data-driven component data.
+- Omit `components` to register an item with no item component data. Customies retains the legacy item version and sends an empty item data compound.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.
 - `tryGet()` returns a cloned item or `null`.
 
 ## BlockRegistry
 
-`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. A simple block needs only its identifier, factory, and `BlockPalette`. `BlockPalette::fullCube($textureKey)` creates the standard full-cube palette. Use `BlockPalette::fromNbt()` when client palette data needs custom fields.
+`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. `BlockDefinition::fullCube()` creates a full-cube block definition and defaults the texture key to the identifier. Use `BlockPalette::fullCube($textureKey)` when you want to construct the palette separately. `BlockPalette::fullCubeFaces()` assigns textures per face and `withStateProperties()` adds the client palette's property value lists. Use `BlockPalette::fromNbt()` when client palette data needs other custom fields.
+
+`BlockComponentId` and `BlockPaletteKey` provide constants for the common block component identifiers and palette keys. `BlockPalette::fromNbt()` remains the extension point for additional Bedrock schemas.
+
+```php
+$palette = BlockPalette::fullCubeFaces(
+	up: "example:top",
+	down: "example:bottom",
+	north: "example:north",
+	south: "example:south",
+	east: "example:east",
+	west: "example:west"
+)->withStateProperties([
+	"example:powered" => [new ByteTag(0), new ByteTag(1)]
+]);
+```
 
 - The factory accepts the assigned ID and returns a default block state.
 - Customies clones the factory result before registering it. Custom block classes with mutable object properties should implement `__clone()` to isolate those values too.

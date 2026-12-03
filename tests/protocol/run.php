@@ -30,19 +30,24 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
 		]
 	))
 	->toItemData($identifier, 4202);
+$legacyData = AxolotlBucketLabs\Customies\LegacyItemComponents::create()
+	->food(nutrition: 5, saturationModifier: 0.6, usingConvertsTo: "bowl")
+	->stackedByData()
+	->useDuration(32)
+	->toNetworkData(nativeMaxStackSize: 64);
 $entries = [
 	new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 		"customies:legacy_probe",
 		4201,
 		false,
-		0,
-		new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create())
+		AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value,
+		new pocketmine\network\mcpe\protocol\types\CacheableNbt($legacyData)
 	),
 	new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
 		$identifier,
 		4202,
 		true,
-		1,
+		AxolotlBucketLabs\Customies\ItemVersion::DATA_DRIVEN->value,
 		new pocketmine\network\mcpe\protocol\types\CacheableNbt($components)
 	)
 ];
@@ -58,12 +63,16 @@ foreach($decoded->getEntries() as $entry){
 }
 $legacy = $decodedByIdentifier["customies:legacy_probe"] ?? null;
 $component = $decodedByIdentifier[$identifier] ?? null;
-protocolAssert($legacy !== null && !$legacy->isComponentBased() && $legacy->getVersion() === 0, "ItemRegistryPacket must preserve a legacy item entry");
-protocolAssert($component !== null && $component->isComponentBased() && $component->getVersion() === 1, "ItemRegistryPacket must preserve a data-driven item entry");
-$decodedIcon = $component?->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties")?->getCompoundTag("minecraft:icon");
-protocolAssert($decodedIcon?->getCompoundTag("textures")?->getString("default") === "customies:protocol_probe", "ItemRegistryPacket must preserve the current icon component data");
-$decodedComponents = $component?->getComponentNbt()->getRoot()->getCompoundTag("components");
-$decodedProperties = $decodedComponents?->getCompoundTag("item_properties");
+protocolAssert($legacy !== null && !$legacy->isComponentBased() && $legacy->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value, "ItemRegistryPacket must preserve a legacy item entry");
+protocolAssert($component !== null && $component->isComponentBased() && $component->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::DATA_DRIVEN->value, "ItemRegistryPacket must preserve a data-driven item entry");
+$decodedLegacyComponents = $legacy?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS);
+$decodedLegacyFood = $decodedLegacyComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::FOOD);
+protocolAssert($decodedLegacyFood?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUTRITION) === 5, "ItemRegistryPacket must preserve legacy component payload data");
+protocolAssert($decodedLegacyComponents?->getInt(AxolotlBucketLabs\Customies\ItemComponentId::USE_DURATION) === 32, "ItemRegistryPacket must preserve legacy duration fields");
+$decodedIcon = $component?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS)?->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_PROPERTIES)?->getCompoundTag(AxolotlBucketLabs\Customies\ItemPropertyId::ICON);
+protocolAssert($decodedIcon?->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::TEXTURES)?->getString(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT) === "customies:protocol_probe", "ItemRegistryPacket must preserve the current icon component data");
+$decodedComponents = $component?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS);
+$decodedProperties = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_PROPERTIES);
 protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");

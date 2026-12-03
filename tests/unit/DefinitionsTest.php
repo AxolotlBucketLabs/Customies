@@ -7,9 +7,12 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\EntityDefinition;
+use AxolotlBucketLabs\Customies\ItemComponentId;
 use AxolotlBucketLabs\Customies\ItemComponents;
+use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\ItemUseAnimation;
+use AxolotlBucketLabs\Customies\LegacyItemComponents;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +73,42 @@ final class DefinitionsTest extends TestCase{
 	public function testItemComponentsRejectRepeatedComponentIdentifiers(): void{
 		self::expectException(InvalidArgumentException::class);
 		ItemComponents::create()->glint()->glint(false);
+	}
+
+	public function testLegacyItemComponentsBuildVersionZeroPayload(): void{
+		$data = LegacyItemComponents::create()
+			->food(
+				nutrition: 5,
+				saturationModifier: 0.6,
+				cooldownType: "food",
+				cooldownTime: 4,
+				usingConvertsTo: "bowl"
+			)
+			->stackedByData()
+			->useDuration(32)
+			->maxStackSize(1)
+			->toNetworkData(nativeMaxStackSize: 64);
+
+		$components = $data->getCompoundTag(ItemDataKey::COMPONENTS);
+		self::assertNotNull($components);
+		$food = $components->getCompoundTag(ItemComponentId::FOOD);
+		self::assertNotNull($food);
+		self::assertSame(5, $food->getInt(ItemDataKey::NUTRITION));
+		self::assertSame(0.6, $food->getFloat(ItemDataKey::SATURATION_MODIFIER));
+		self::assertSame("bowl", $food->getString(ItemDataKey::USING_CONVERTS_TO));
+		self::assertSame(1, $components->getByte(ItemComponentId::STACKED_BY_DATA));
+		self::assertSame(32, $components->getInt(ItemComponentId::USE_DURATION));
+		self::assertSame(1, $components->getInt(ItemComponentId::MAX_STACK_SIZE));
+		self::assertNull($components->getTag(ItemDataKey::ITEM_PROPERTIES));
+		self::assertNull($data->getTag(ItemDataKey::NAME));
+		self::assertNull($data->getTag(ItemDataKey::ID));
+	}
+
+	public function testLegacyItemComponentsRejectStackSizesAboveNativeMaximum(): void{
+		$this->expectException(InvalidArgumentException::class);
+		LegacyItemComponents::create()
+			->maxStackSize(16)
+			->toNetworkData(nativeMaxStackSize: 1);
 	}
 
 	public function testItemUseMovementModifierCannotExceedBedrockRange(): void{
@@ -137,6 +176,17 @@ final class DefinitionsTest extends TestCase{
 		self::assertNull($block->serializeState);
 		self::assertNull($block->deserializeState);
 		self::assertNull($block->clientStateOrder);
+		$fullCube = BlockDefinition::fullCube(
+			identifier: "test:full_cube",
+			factory: static fn(int $typeId) : Block => throw new \LogicException("Not invoked by the definition")
+		);
+		self::assertSame(
+			"test:full_cube",
+			$fullCube->palette->toNbt()->getCompoundTag("components")
+				?->getCompoundTag("minecraft:material_instances")
+				?->getCompoundTag("*")
+				?->getString("texture")
+		);
 
 		$entity = new EntityDefinition(identifier: "test:entity", className: Entity::class);
 		self::assertSame(["test:entity"], $entity->saveNames);
@@ -149,6 +199,61 @@ final class DefinitionsTest extends TestCase{
 			components: ItemComponents::create()->icon("test:item")
 		);
 		self::assertNotNull($item->components);
+
+		$simpleItem = ItemDefinition::simple(
+			identifier: "test:simple_item",
+			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition")
+		);
+		self::assertInstanceOf(ItemComponents::class, $simpleItem->components);
+		self::assertSame(
+			"test:simple_item",
+			$simpleItem->components->toItemData("test:simple_item", 1234)
+				->getCompoundTag(ItemDataKey::COMPONENTS)
+				?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)
+				?->getCompoundTag("minecraft:icon")
+				?->getCompoundTag("textures")
+				?->getString("default")
+		);
+		$legacyItem = ItemDefinition::legacy(
+			identifier: "test:legacy",
+			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition"),
+			components: LegacyItemComponents::create()->useDuration(32)
+		);
+		self::assertInstanceOf(LegacyItemComponents::class, $legacyItem->components);
+	}
+
+	public function testFullCubeFacesPaletteBuildsStatePropertyEnums(): void{
+		$palette = BlockPalette::fullCubeFaces(
+			"test:top",
+			"test:bottom",
+			"test:north",
+			"test:south",
+			"test:east",
+			"test:west"
+		)->withStateProperties(["test:powered" => [new ByteTag(0), new ByteTag(1)]]);
+		$mutatedData = $palette->toNbt();
+		$mutatedData->setString("test:mutable_copy", "changed");
+		$data = $palette->toNbt();
+		self::assertNull($data->getTag("test:mutable_copy"));
+		self::assertSame(
+			"test:top",
+			$data->getCompoundTag("components")
+				?->getCompoundTag("minecraft:material_instances")
+				?->getCompoundTag("up")
+				?->getString("texture")
+		);
+		$properties = $data->getListTag("properties", CompoundTag::class);
+		self::assertNotNull($properties);
+		$propertyValues = $properties->getValue();
+		$property = $propertyValues[0];
+		self::assertInstanceOf(CompoundTag::class, $property);
+		self::assertSame("test:powered", $property->getString("name"));
+		$enum = $property->getListTag("enum", ByteTag::class);
+		self::assertNotNull($enum);
+		$enumValues = $enum->getValue();
+		$firstEnumValue = $enumValues[0];
+		self::assertInstanceOf(ByteTag::class, $firstEnumValue);
+		self::assertSame(0, $firstEnumValue->getValue());
 	}
 
 	public function testDefinitionsRejectHalfConfiguredSerialization(): void{

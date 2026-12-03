@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AxolotlBucketLabs\Customies;
+
+final class BlockPaletteKey{
+	public const COMPONENTS = "components";
+	public const PROPERTIES = "properties";
+	public const NAME = "name";
+	public const ENUM = "enum";
+	public const TEXTURE = "texture";
+	public const RENDER_METHOD = "render_method";
+	public const WILDCARD_FACE = "*";
+	public const FULL_BLOCK_GEOMETRY = "minecraft:geometry.full_block";
+	public const OPAQUE_RENDER_METHOD = "opaque";
+	public const FACE_UP = "up";
+	public const FACE_DOWN = "down";
+	public const FACE_NORTH = "north";
+	public const FACE_SOUTH = "south";
+	public const FACE_EAST = "east";
+	public const FACE_WEST = "west";
+
+	private function __construct(){}
+}
