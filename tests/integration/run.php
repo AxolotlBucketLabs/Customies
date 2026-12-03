@@ -714,6 +714,21 @@ $blocks->register(AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::create
         pocketmine\block\utils\SlabType::BOTTOM,
     ],
 ));
+$stairIdentifier = "consumer_a:integration_stair";
+$blocks->register(AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::create(
+    identifier: $stairIdentifier,
+    facingPropertyName: "consumer_a:stair_facing",
+    upsideDownPropertyName: "consumer_a:stair_upside_down",
+    cornerPropertyName: "consumer_a:stair_corner",
+    className: pocketmine\block\Stair::class,
+    factory: static fn(int $typeId): pocketmine\block\Stair => new pocketmine\block\Stair(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Stair",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($stairIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\StairBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1410,6 +1425,42 @@ integrationAssert(
             AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::DOUBLE,
         ],
     "StartGamePacket must include the typed palette states for a native slab archetype",
+);
+$decodedStairPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $stairIdentifier) {
+        $decodedStairPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedStairProperties = $decodedStairPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedStairFacingProperty = $decodedStairProperties[0] ?? null;
+$decodedStairUpsideDownProperty = $decodedStairProperties[1] ?? null;
+$decodedStairCornerProperty = $decodedStairProperties[2] ?? null;
+integrationAssert(
+    count($decodedStairProperties ?? []) === 3
+        && $decodedStairFacingProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedStairFacingProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_facing"
+        && $decodedStairFacingProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_WEST,
+        ]
+        && $decodedStairUpsideDownProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedStairUpsideDownProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_upside_down"
+        && $decodedStairUpsideDownProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedStairCornerProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedStairCornerProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_corner"
+        && $decodedStairCornerProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_NONE,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_INNER_LEFT,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_INNER_RIGHT,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_OUTER_LEFT,
+            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_OUTER_RIGHT,
+        ],
+    "StartGamePacket must include typed facing, half, and corner states for a native stair archetype",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
