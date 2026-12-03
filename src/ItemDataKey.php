@@ -11,7 +11,9 @@ final class ItemDataKey
     public const ATTACK_MISS = "attack_miss";
     public const ALLOW_NESTED_STORAGE_ITEMS = "allow_nested_storage_items";
     public const ALLOWED_ITEMS = "allowed_items";
+    public const ALIGNED_PLACEMENT = "alignedPlacement";
     public const BANNED_ITEMS = "banned_items";
+    public const CAN_USE_BLOCK_AS_ICON = "canUseBlockAsIcon";
     public const CAN_ALWAYS_EAT = "can_always_eat";
     public const CATEGORY = "category";
     public const COMPARATOR_SIGNAL = "comparator_signal";
@@ -49,6 +51,7 @@ final class ItemDataKey
     public const PROJECTILE_ENTITY = "projectile_entity";
     public const REPAIR_AMOUNT = "repair_amount";
     public const REPAIR_ITEMS = "repair_items";
+    public const REPLACE_BLOCK_ITEM = "replaceBlockItem";
     public const ITEMS = "items";
     public const PLANT_AT = "plant_at";
     public const PLANT_AT_ANY_SOLID_SURFACE = "plant_at_any_solid_surface";
@@ -66,6 +69,7 @@ final class ItemDataKey
     public const USING_CONVERTS_TO = "using_converts_to";
     public const VALUE = "value";
     public const USE_EFFICIENCY = "use_efficiency";
+    public const USE_ON = "use_on";
 
     private function __construct() {}
 }

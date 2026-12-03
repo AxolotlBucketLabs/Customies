@@ -84,7 +84,8 @@ ItemDefinition::legacy(
 
 | Helpers | Encoded data and limits |
 | --- | --- |
-| `icon()`, `maxStackSize()` | The icon writes a texture key. Stack size accepts 1 through 99 and cannot exceed the native item limit. |
+| `icon()`, `maxStackSize()` | The icon writes a texture key. Stack size writes the item property as an integer and component as a byte. It accepts 1 through 99 and cannot exceed the native item limit. |
+| `blockPlacer()` | Writes the captured block name string, byte flags, and empty `use_on` `TAG_End` list. If `replaceBlockItem` is true, the item and block identifiers must match. Non-empty `use_on` filters stay on the generic NBT extension until their network shape is captured. This does not register a block or implement server item-use behavior. |
 | `miningSpeed()`, `itemTags()` | Mining speed is a `FloatTag` property. Item tags write string lists in both captured locations. Tags are caller-defined identifiers. Mining speed has no verified Axolotl-MP tool behavior. |
 | `enchantable()` | Writes the slot as a string, the property value as an integer, and the component value as a byte from 0 through 127. `EnchantableSlot::NONE` and `MELEE_SPEAR` are observed examples, not an exhaustive client list. `hammer` is unconfirmed. |
 | `cooldown()` | Writes string category/type fields and a float duration. Categories are caller-defined. `ItemCooldownType::ATTACK` and `USE` are observed examples. |

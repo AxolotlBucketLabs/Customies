@@ -48,6 +48,21 @@ final class ItemComponents
             ->setTag(ItemDataKey::TEXTURES, CompoundTag::create()->setString(ItemDataKey::DEFAULT, $textureKey)));
     }
 
+    public function blockPlacer(
+        string $blockIdentifier,
+        bool $alignedPlacement = false,
+        bool $canUseBlockAsIcon = true,
+        bool $replaceBlockItem = false,
+    ): self {
+        Identifier::assertValid($blockIdentifier, allowVanillaNamespace: true);
+        return $this->component(ItemComponentId::BLOCK_PLACER, CompoundTag::create()
+            ->setTag(ItemDataKey::ALIGNED_PLACEMENT, new ByteTag($alignedPlacement ? 1 : 0))
+            ->setTag(ItemDataKey::BLOCK, new StringTag($blockIdentifier))
+            ->setTag(ItemDataKey::CAN_USE_BLOCK_AS_ICON, new ByteTag($canUseBlockAsIcon ? 1 : 0))
+            ->setTag(ItemDataKey::REPLACE_BLOCK_ITEM, new ByteTag($replaceBlockItem ? 1 : 0))
+            ->setTag(ItemDataKey::USE_ON, new ListTag([], NBT::TAG_End)));
+    }
+
     public function maxStackSize(int $size): self
     {
         if ($size < self::MIN_STACK_SIZE || $size > self::MAX_STACK_SIZE) {
@@ -474,6 +489,10 @@ final class ItemComponents
         ?CreativeInventoryInfo $creativeInfo = null,
     ): CompoundTag {
         Identifier::assertValid($identifier);
+        $blockPlacer = $this->components->getCompoundTag(ItemComponentId::BLOCK_PLACER);
+        if ($blockPlacer !== null && $blockPlacer->getByte(ItemDataKey::REPLACE_BLOCK_ITEM) === 1 && $blockPlacer->getString(ItemDataKey::BLOCK) !== $identifier) {
+            throw new InvalidArgumentException("A block placer with replaceBlockItem enabled must use the block identifier as the item identifier");
+        }
         $components = clone $this->components;
         $itemProperties = clone $this->itemProperties;
         $stackSize = $itemProperties->getTag(ItemPropertyId::MAX_STACK_SIZE);

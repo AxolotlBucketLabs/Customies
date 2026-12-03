@@ -506,6 +506,48 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->storageWeightModifier(-1);
     }
 
+    public function testBlockPlacerBuildsCapturedFieldsAndEmptyUseOnList(): void
+    {
+        $component = ItemComponents::create()
+            ->blockPlacer("test:custom_block")
+            ->toItemData("test:custom_block", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::BLOCK_PLACER);
+
+        self::assertNotNull($component);
+        self::assertSame(0, $component->getByte(ItemDataKey::ALIGNED_PLACEMENT));
+        self::assertSame("test:custom_block", $component->getString(ItemDataKey::BLOCK));
+        self::assertSame(1, $component->getByte(ItemDataKey::CAN_USE_BLOCK_AS_ICON));
+        self::assertSame(0, $component->getByte(ItemDataKey::REPLACE_BLOCK_ITEM));
+        $useOn = $component->getListTag(ItemDataKey::USE_ON);
+        self::assertNotNull($useOn);
+        self::assertSame(NBT::TAG_End, $useOn->getTagType());
+        self::assertSame([], $useOn->getAllValues());
+    }
+
+    public function testBlockPlacerReplaceItemRequiresMatchingIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()
+            ->blockPlacer("test:custom_block", replaceBlockItem: true)
+            ->toItemData("test:custom_item", 45);
+    }
+
+    public function testBlockPlacerReplaceItemAcceptsMatchingIdentifier(): void
+    {
+        $data = ItemComponents::create()
+            ->blockPlacer("test:custom_block", replaceBlockItem: true)
+            ->toItemData("test:custom_block", 45);
+
+        self::assertSame("test:custom_block", $data->getString(ItemDataKey::NAME));
+    }
+
+    public function testBlockPlacerRejectsInvalidBlockIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->blockPlacer("not-an-identifier");
+    }
+
     public function testStorageItemBuildsCapturedFilterAndSlotTypes(): void
     {
         $component = ItemComponents::create()
