@@ -8,11 +8,13 @@ final class ItemDataKey
 {
     public const COMPONENTS = "components";
     public const CAN_ALWAYS_EAT = "can_always_eat";
+    public const CATEGORY = "category";
     public const COOLDOWN_TIME = "cooldown_time";
     public const COOLDOWN_TYPE = "cooldown_type";
     public const DAMAGE_CHANCE = "damage_chance";
     public const DEFAULT = "default";
     public const DESTROY_SPEEDS = "destroy_speeds";
+    public const DURATION = "duration";
     public const DO_SWING_ANIMATION = "do_swing_animation";
     public const ID = "id";
     public const ITEM_PROPERTIES = "item_properties";
@@ -37,6 +39,7 @@ final class ItemDataKey
     public const SLOT = "slot";
     public const TAGS = "tags";
     public const TEXTURES = "textures";
+    public const TYPE = "type";
     public const USE_DURATION = "use_duration";
     public const USING_CONVERTS_TO = "using_converts_to";
     public const VALUE = "value";

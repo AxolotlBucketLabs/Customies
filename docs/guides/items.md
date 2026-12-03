@@ -82,6 +82,16 @@ $components = ItemComponents::create()->throwable(
 
 The component does not create a projectile on the server. Bedrock's Add-On schema also needs `minecraft:projectile` and a client entity definition for a thrown entity. See the [Bedrock throwable component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_throwable?view=minecraft-bedrock-stable) and [digger component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_digger?view=minecraft-bedrock-stable).
 
+Use `cooldown()` to build the captured category, duration, and type fields without hand-writing NBT. The component is registry data and does not change Axolotl-MP's server-side cooldown logic. The category is caller-defined. `ItemCooldownType::ATTACK` and `ItemCooldownType::USE` are observed protocol 2225 values, not a complete allowlist:
+
+```php
+$components = ItemComponents::create()->cooldown(
+	category: "spear",
+	duration: 0.85,
+	type: ItemCooldownType::ATTACK
+);
+```
+
 Use `component($identifier, $tag)` for schemas without a typed helper and `itemProperty($name, $tag)` for `item_properties` entries. Component names are namespaced identifiers. Network property names such as `max_stack_size` and `hand_equipped` are unnamespaced. Both methods preserve the NBT tag type and reject duplicate keys, but they do not validate every Bedrock schema. Add-On JSON is not a substitute for the packet NBT schema.
 
 `maxStackSize()` accepts a value from 1 through 99. When omitted, Customies derives it from the native item. A declared value can lower the native maximum but cannot exceed it.

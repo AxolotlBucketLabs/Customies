@@ -115,6 +115,21 @@ final class ItemComponents
                 ->setTag(ItemDataKey::VALUE, new ByteTag($value)));
     }
 
+    public function cooldown(string $category, float $duration, string $type): self
+    {
+        if (trim($category) === "" || trim($type) === "") {
+            throw new InvalidArgumentException("Item cooldown category and type must be non-empty strings");
+        }
+        if (!is_finite($duration) || $duration < 0) {
+            throw new InvalidArgumentException("Item cooldown duration must be finite and non-negative");
+        }
+
+        return $this->component(ItemComponentId::COOLDOWN, CompoundTag::create()
+            ->setTag(ItemDataKey::CATEGORY, new StringTag($category))
+            ->setTag(ItemDataKey::DURATION, new FloatTag($duration))
+            ->setTag(ItemDataKey::TYPE, new StringTag($type)));
+    }
+
     public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null): self
     {
         if ($durability < 1) {

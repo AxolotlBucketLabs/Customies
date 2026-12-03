@@ -9,6 +9,7 @@ use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\EnchantableSlot;
 use AxolotlBucketLabs\Customies\ItemComponentId;
+use AxolotlBucketLabs\Customies\ItemCooldownType;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
@@ -163,6 +164,44 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->enchantable("melee_spear", 128);
+    }
+
+    public function testCooldownBuildsCapturedDataTypes(): void
+    {
+        $cooldown = ItemComponents::create()
+            ->cooldown(category: "spear", duration: 0.85, type: ItemCooldownType::ATTACK)
+            ->toItemData("test:spear", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::COOLDOWN);
+
+        self::assertNotNull($cooldown);
+        self::assertSame("spear", $cooldown->getString(ItemDataKey::CATEGORY));
+        self::assertSame(0.85, $cooldown->getFloat(ItemDataKey::DURATION));
+        self::assertSame(ItemCooldownType::ATTACK, $cooldown->getString(ItemDataKey::TYPE));
+    }
+
+    public function testCooldownRejectsEmptyCategories(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->cooldown(category: "", duration: 1, type: ItemCooldownType::USE);
+    }
+
+    public function testCooldownRejectsEmptyTypes(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->cooldown(category: "spear", duration: 1, type: " ");
+    }
+
+    public function testCooldownRejectsNegativeDurations(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->cooldown(category: "spear", duration: -0.1, type: ItemCooldownType::ATTACK);
+    }
+
+    public function testCooldownRejectsNonFiniteDurations(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->cooldown(category: "spear", duration: INF, type: ItemCooldownType::ATTACK);
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void
