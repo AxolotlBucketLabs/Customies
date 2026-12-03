@@ -713,6 +713,54 @@ integrationAssert(pocketmine\block\RuntimeBlockStateRegistry::getInstance()->fro
 $blockItem = pocketmine\item\StringToItemParser::getInstance()->parse("consumer_a:storage_block");
 integrationAssert($blockItem instanceof pocketmine\item\ItemBlock, "Block item identifier must parse through the shared item parser");
 
+$duplicateBlockTypeId = null;
+$duplicateBlockRejected = false;
+try {
+    registerIntegrationBlock(
+        $blocks,
+        "consumer_a:storage_block",
+        static function (int $typeId) use (&$duplicateBlockTypeId): pocketmine\block\Block {
+            $duplicateBlockTypeId = $typeId;
+            return new pocketmine\block\Block(
+                new pocketmine\block\BlockIdentifier($typeId),
+                "Duplicate Storage Block",
+                new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+            );
+        },
+        static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_a:storage_block", []),
+        static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(
+            new pocketmine\block\BlockIdentifier($typeId),
+            "Duplicate Storage Block",
+            new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        ),
+        pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+    );
+} catch (InvalidArgumentException $exception) {
+    $duplicateBlockRejected = str_contains($exception->getMessage(), "already exists");
+}
+integrationAssert($duplicateBlockRejected, "A duplicate block palette identifier must be rejected");
+if ($duplicateBlockTypeId === null) {
+    throw new RuntimeException("Duplicate block factory did not receive a type ID");
+}
+$duplicateRuntimeStateRegistered = false;
+foreach (pocketmine\block\RuntimeBlockStateRegistry::getInstance()->getAllKnownStates() as $registeredBlockState) {
+    if ($registeredBlockState->getTypeId() === $duplicateBlockTypeId) {
+        $duplicateRuntimeStateRegistered = true;
+        break;
+    }
+}
+integrationAssert(!$duplicateRuntimeStateRegistered, "A rejected duplicate block must not enter the runtime state registry");
+integrationAssert(
+    !pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->isRegistered(new pocketmine\block\Block(
+        new pocketmine\block\BlockIdentifier($duplicateBlockTypeId),
+        "Duplicate Storage Block",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    )),
+    "A rejected duplicate block must not register a global state serializer",
+);
+$retainedStorageBlock = $blocks->get("consumer_a:storage_block");
+integrationAssert($retainedStorageBlock->getTypeId() === $blockId, "A rejected duplicate block must leave the existing registry entry intact");
+
 $retainedItemStateBlocks = [];
 $itemStateBlockIdentifier = "consumer_b:item_stateful_block";
 registerIntegrationBlock(
