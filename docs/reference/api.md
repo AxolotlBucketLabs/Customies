@@ -133,6 +133,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::destructionParticles(int $particleCount, string $texture, BlockParticleTintMethod $tintMethod)` writes `particle_count` as an `IntTag` and `texture` and `tint_method` as `StringTag`s. The enum contains the observed `none` tint method only and is not exhaustive. Packet serialization is tested. Client behavior is unverified.
 
+`BlockPalette::connectionRule(string $acceptsConnectionsFrom, BlockConnectionDirection ...$enabledDirections)` writes the captured target string and a list of direction strings. `BlockConnectionDirection` exposes the four directions observed in the protocol capture. The target remains a string for caller-defined values. Packet serialization is tested. Client behavior is unverified.
+
 `BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
 
 ```php

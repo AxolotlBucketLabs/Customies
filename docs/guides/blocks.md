@@ -118,6 +118,21 @@ $palette = BlockPalette::fullCube("example:mushroom_block")
 
 All 66 entries with `minecraft:destruction_particles` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use an `IntTag` for `particle_count` and `StringTag`s for `texture` and `tint_method`. The captured count is `48` for all 66 entries, the texture is empty for 65 and `shelf_mushroom_particle` for one, and the tint method is `none` for all 66. The unit and packet tests include the empty texture. This records the captured schema and does not claim the client effect has been verified.
 
+`BlockPalette::connectionRule()` builds the target string and typed direction list:
+
+```php
+$palette = BlockPalette::fullCube("example:side_connected_block")
+    ->connectionRule(
+        "none",
+        BlockConnectionDirection::SOUTH,
+        BlockConnectionDirection::NORTH,
+        BlockConnectionDirection::EAST,
+        BlockConnectionDirection::WEST,
+    );
+```
+
+Both `minecraft:connection_rule` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use the target `none` and the ordered direction list shown above. The target stays caller-controlled for future values. The packet test confirms serialization only, not client connection behavior.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components
