@@ -21,6 +21,7 @@
 - [x] Add a native fence gate definition factory that maps facing, open, and in-wall state with a stable 16-state order helper.
 - [x] Add a native door definition factory that maps facing, half, hinge, and open state with a stable 32-state order helper.
 - [x] Add a reusable horizontal-facing definition factory for Axolotl-MP block classes such as `Ladder`.
+- [x] Add `BlockStateSchema::horizontalFacing()` and shared Bedrock cardinal direction conversions for composed state schemas.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
 - [x] Add a reusable durable item preset derived from Axolotl-MP's `Durable` API, with maximum durability and conditional native fire resistance.
@@ -243,6 +244,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
 - Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.
 - Add reusable state and permutation helpers for common conditions, facing, half, connection, and growth values.
+- [x] Add a shared facing value mapper and `BlockStateSchema::horizontalFacing()` for typed direction callbacks.
 - For slabs and stairs, treat client permutations and server placement as one archetype workflow. Cover merging, obstruction checks, collision, selection, support faces, drops, and persistence where Axolotl-MP provides the needed behavior.
 - Preserve `BlockPalette::fromNbt()` for new or custom schemas and preserve explicit serializer/deserializer support.
 

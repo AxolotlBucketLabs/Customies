@@ -167,6 +167,8 @@ $blocks->register(HorizontalFacingBlockDefinitionFactory::create(
 
 `HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior. Customies only builds state mappings and palette properties. Retail-client ladder rendering and interaction remain unverified.
 
+For a custom class that exposes facing callbacks, use `BlockStateSchema::horizontalFacing()` to add the same validated direction mapping to a larger schema.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
