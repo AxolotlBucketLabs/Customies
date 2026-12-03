@@ -141,6 +141,19 @@ $palette = BlockPalette::fullCube("example:shrub")->replaceable();
 
 The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contains one such component, with no child tags. The StartGame packet test verifies it remains an empty compound. Client interpretation is unverified.
 
+`BlockPalette::selectionBox()` accepts Axolotl-MP `Vector3` values and writes the captured enabled flag and coordinate lists:
+
+```php
+$palette = BlockPalette::fullCube("example:shelf_mushroom")
+    ->selectionBox(
+        enabled: true,
+        origin: new Vector3(-5.0, 8.0, 1.0),
+        size: new Vector3(10.0, 3.0, 7.0),
+    );
+```
+
+Both `minecraft:selection_box` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use a `ByteTag` for `enabled` and three `FloatTag`s each for `origin` and `size`. The helper serializes coordinates without scaling. Its unit and client targeting effect are not inferred from the field names. The packet test verifies the captured shape only.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components

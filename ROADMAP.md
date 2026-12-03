@@ -226,6 +226,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::destructionParticles()` with captured `IntTag` and `StringTag` fields. Unit and StartGame packet tests cover their types and values. Client behavior remains unverified.
 - [x] Add `BlockPalette::connectionRule()` with a target string and typed direction list based on protocol 2225 captures. Unit and StartGame packet tests cover ordered values. Client behavior remains unverified.
 - [x] Add `BlockPalette::replaceable()` for the empty compound captured in protocol 2225 block definitions. Unit and StartGame packet tests verify its shape. Client behavior remains unverified.
+- [x] Add `BlockPalette::selectionBox()` with captured byte and fixed-length float-list fields. Unit and StartGame packet tests verify the NBT types and values without asserting coordinate units or client targeting behavior.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.

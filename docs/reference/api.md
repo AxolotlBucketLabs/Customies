@@ -137,6 +137,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::replaceable()` adds the empty `minecraft:replaceable` compound from the protocol 2225 capture. Packet serialization is tested. Client behavior is unverified.
 
+`BlockPalette::selectionBox(bool $enabled, Vector3 $origin, Vector3 $size)` writes `enabled` as a `ByteTag` and each vector as a three-value `FloatTag` list. Coordinates are serialized as provided. The helper does not change Axolotl-MP block interaction. Packet serialization is tested. Client behavior is unverified.
+
 `BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
 
 ```php
