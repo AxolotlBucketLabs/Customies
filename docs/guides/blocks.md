@@ -130,6 +130,26 @@ $blocks->register(FenceGateBlockDefinitionFactory::create(
 
 `FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client fence gate rendering and interaction remain unverified.
 
+## Door archetype
+
+Use `DoorBlockDefinitionFactory` with an Axolotl-MP `Door` subclass to map facing, upper half, hinge side, and open state. Axolotl-MP's `Door` supplies placement of both halves, interaction, collision, and breaking behavior.
+
+```php
+$blocks->register(DoorBlockDefinitionFactory::create(
+	identifier: CopperDoor::IDENTIFIER,
+	facingPropertyName: CopperDoor::FACING_PROPERTY,
+	topPropertyName: CopperDoor::TOP_PROPERTY,
+	hingeRightPropertyName: CopperDoor::HINGE_RIGHT_PROPERTY,
+	openPropertyName: CopperDoor::OPEN_PROPERTY,
+	className: CopperDoor::class,
+	factory: static fn(int $typeId): CopperDoor => new CopperDoor(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(CopperDoor::IDENTIFIER),
+	clientStateOrder: DoorBlockState::all(),
+));
+```
+
+`DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical. The factory does not generate client models or state permutations. Retail-client door rendering and interaction remain unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.

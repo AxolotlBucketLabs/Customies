@@ -127,6 +127,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `FenceGateBlockDefinitionFactory::create()` maps an Axolotl-MP `FenceGate`'s facing, open, and in-wall state to caller-named client properties. `FenceGateBlockState::all()` returns the 16 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server placement, interaction, wall checks, and collision behavior. The factory does not generate client models or permutations.
 
+`DoorBlockDefinitionFactory::create()` maps an Axolotl-MP `Door`'s facing, upper half, hinge side, and open state to caller-named client properties. `DoorBlockState::all()` returns the 32 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server placement, interaction, paired-half breaking, and collision behavior. The factory does not generate client models or permutations.
+
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
