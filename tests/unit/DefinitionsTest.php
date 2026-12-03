@@ -27,6 +27,7 @@ use pocketmine\block\BlockTypeTags;
 use pocketmine\entity\Entity;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\item\Item;
 
@@ -312,6 +313,26 @@ final class DefinitionsTest extends TestCase
             ->getCompoundTag(BlockPaletteKey::COMPONENTS);
 
         self::assertSame(BlockSupportShape::STAIR->value, $components?->getCompoundTag(BlockComponentId::SUPPORT)?->getString(BlockPaletteKey::SHAPE));
+    }
+
+    public function testBlockPaletteBuildsCapturedDestructibleByMiningFloat(): void
+    {
+        $components = BlockPalette::fullCube("test:block")
+            ->destructibleByMining(1.8)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        $value = $components?->getCompoundTag(BlockComponentId::DESTRUCTIBLE_BY_MINING)?->getTag(BlockPaletteKey::VALUE);
+
+        self::assertInstanceOf(FloatTag::class, $value);
+        self::assertEqualsWithDelta(1.8, $value->getValue(), 0.000001);
+    }
+
+    public function testBlockPaletteRejectsRepeatedDestructibleByMiningComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")->destructibleByMining(1.8);
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->destructibleByMining(2.0);
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void

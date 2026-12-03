@@ -113,6 +113,23 @@ final class BlockPalette
         );
     }
 
+    /**
+     * Writes the protocol 2225 FloatTag captured for minecraft:destructible_by_mining.value.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function destructibleByMining(float $value): self
+    {
+        if (!is_finite($value)) {
+            throw new InvalidArgumentException("Block mining value must be finite");
+        }
+
+        return $this->withComponent(
+            BlockComponentId::DESTRUCTIBLE_BY_MINING,
+            CompoundTag::create()->setFloat(BlockPaletteKey::VALUE, $value),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);
