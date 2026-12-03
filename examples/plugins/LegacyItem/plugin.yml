@@ -1,0 +1,9 @@
+name: CustomiesLegacyItem
+main: AxolotlBucketLabs\Customies\Examples\LegacyItem\LegacyItemPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LegacyItem
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom item through the legacy item protocol path.

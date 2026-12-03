@@ -5,6 +5,9 @@
       "pack": "CustomItems_RP"
     },
     {
+      "directory": "LegacyItem"
+    },
+    {
       "directory": "CustomComponents",
       "pack": "CustomComponents_RP"
     },
