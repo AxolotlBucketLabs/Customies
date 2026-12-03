@@ -7,6 +7,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\DiggerComponent;
 use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\EnchantableSlot;
 use AxolotlBucketLabs\Customies\ItemComponentId;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
@@ -122,7 +123,7 @@ final class ItemComponentsTest extends TestCase
     public function testEnchantableBuildsBothPropertyAndComponentTypes(): void
     {
         $components = ItemComponents::create()
-            ->enchantable("melee_spear", 13)
+            ->enchantable(EnchantableSlot::MELEE_SPEAR, 13)
             ->toItemData("test:spear", 45)
             ->getCompoundTag(ItemDataKey::COMPONENTS);
 
@@ -141,7 +142,7 @@ final class ItemComponentsTest extends TestCase
     public function testEnchantablePreservesAZeroValue(): void
     {
         $components = ItemComponents::create()
-            ->enchantable("none", 0)
+            ->enchantable(EnchantableSlot::NONE, 0)
             ->toItemData("test:non_enchantable", 45)
             ->getCompoundTag(ItemDataKey::COMPONENTS);
 

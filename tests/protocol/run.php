@@ -17,7 +17,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->attackDamage(7)
     ->miningSpeed(0.0)
     ->itemTags(["example:protocol_tool"])
-    ->enchantable(slot: "melee_spear", value: 13)
+    ->enchantable(slot: AxolotlBucketLabs\Customies\EnchantableSlot::MELEE_SPEAR, value: 13)
     ->throwable(
         doSwingAnimation: true,
         launchPowerScale: 1.5,
