@@ -208,6 +208,24 @@ $blocks->register(ButtonBlockDefinitionFactory::create(
 
 `ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing. The StartGame test verifies that facing values are `IntTag`s and pressed values are `ByteTag`s. The factory does not create button geometry or client permutations. Client rendering and interaction for a custom button identity remain unverified.
 
+## Hopper archetype
+
+Use `HopperBlockDefinitionFactory` with an Axolotl-MP `Hopper` subclass to map facing and powered state. The native mapping excludes upward facing and uses the classic Bedrock integer values for down and the four horizontal directions.
+
+```php
+$blocks->register(HopperBlockDefinitionFactory::create(
+	identifier: CopperHopper::IDENTIFIER,
+	facingPropertyName: CopperHopper::FACING_PROPERTY,
+	poweredPropertyName: CopperHopper::POWERED_PROPERTY,
+	className: CopperHopper::class,
+	factory: static fn(int $typeId): CopperHopper => new CopperHopper(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(CopperHopper::IDENTIFIER),
+	clientStateOrder: HopperBlockState::all(),
+));
+```
+
+`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The StartGame test verifies facing values `0, 2, 3, 4, 5` as integers and the powered values as bytes. This only maps state data. Custom hopper inventory, transfer, and client behavior are not established by this factory.
+
 ## Lever archetype
 
 Use `LeverBlockDefinitionFactory` with an Axolotl-MP `Lever` subclass to map its facing and activated state. The factory uses the eight `LeverFacing` values and the cardinal direction strings from the pinned server mappings. Axolotl-MP supplies server placement, interaction, and activation state.
