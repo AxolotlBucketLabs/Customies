@@ -20,11 +20,10 @@ final class ExampleContent
         $items->register(new ItemDefinition(
             identifier: self::ITEM_ID,
             factory: static fn(int $typeId): AmethystSword => new AmethystSword(new ItemIdentifier($typeId)),
-            components: static fn(AmethystSword $item): ItemComponents => ItemComponents::create()
+            components: static fn(AmethystSword $item): ItemComponents => ItemComponents::forDurable($item)
                 ->icon(self::ITEM_ID)
                 ->handEquipped()
-                ->attackDamage(damage: $item->getAttackPoints())
-                ->maxDurability(durability: $item->getMaxDurability()),
+                ->attackDamage(damage: $item->getAttackPoints()),
             creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::EQUIPMENT),
         ));
     }
