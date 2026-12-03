@@ -1035,6 +1035,12 @@ AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::register($items)
 AxolotlBucketLabs\Customies\Examples\CreativeInventory\ExampleContent::register($items, $blocks);
 $exampleCraftingManager = new pocketmine\crafting\CraftingManager();
 AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::register($items, $exampleCraftingManager);
+$exampleCraftingManager->getFurnaceRecipeManager(pocketmine\crafting\FurnaceType::BLAST_FURNACE)->register(
+    AxolotlBucketLabs\Customies\crafting\FurnaceRecipeFactory::fromIngredient(
+        pocketmine\item\VanillaItems::RAW_IRON(),
+        $items->get(AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID),
+    ),
+);
 AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomGeometry\GeometryExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::register($entities);
@@ -1104,11 +1110,21 @@ $rodIdentifier = AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleCon
 integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The crafting example must produce its registered custom item");
 $exampleShapelessResults = $exampleShapelessRecipe->getResults();
 integrationAssert(isset($exampleShapelessResults[0]) && $exampleShapelessResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The shapeless example must produce its registered custom item");
+$matchedFurnaceRecipe = $exampleCraftingManager->getFurnaceRecipeManager(pocketmine\crafting\FurnaceType::BLAST_FURNACE)->match(pocketmine\item\VanillaItems::RAW_IRON());
+integrationAssert($matchedFurnaceRecipe !== null && $matchedFurnaceRecipe->getResult()->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The native furnace manager must match the factory recipe and return the custom result");
 pocketmine\timings\Timings::init();
 $craftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($exampleCraftingManager);
 integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom shaped recipe must be included in the client crafting packet");
-integrationAssert(count($craftingDataPacket->shapelessRecipes) === 1, "The custom shapeless recipe must be included in the client crafting packet");
+integrationAssert(count($craftingDataPacket->shapelessRecipes) === 2, "The custom shapeless and furnace recipes must be included in the client crafting packet");
 $expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->fromStringId($rodIdentifier);
+$furnacePacketRecipe = null;
+foreach ($craftingDataPacket->shapelessRecipes as $packetRecipe) {
+    if ($packetRecipe->getBlockName() === pocketmine\network\mcpe\protocol\types\recipe\FurnaceRecipeBlockName::BLAST_FURNACE) {
+        $furnacePacketRecipe = $packetRecipe;
+        break;
+    }
+}
+integrationAssert($furnacePacketRecipe !== null && ($furnacePacketRecipe->getOutputs()[0] ?? null)?->getId() === $expectedCraftingOutputId, "The furnace packet recipe must target the custom item using the blast furnace recipe type");
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
@@ -1126,6 +1142,14 @@ $decodedCraftingDataPacket = new pocketmine\network\mcpe\protocol\CraftingDataPa
 $decodedCraftingDataPacket->decode(new pmmp\encoding\ByteBufferReader($craftingPacketWriter->getData()));
 $decodedCraftingOutput = $decodedCraftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($decodedCraftingOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $decodedCraftingOutput->getId() === $expectedCraftingOutputId, "CraftingDataPacket must round trip the custom example recipe output over BedrockProtocol");
+$decodedFurnacePacketRecipe = null;
+foreach ($decodedCraftingDataPacket->shapelessRecipes as $packetRecipe) {
+    if ($packetRecipe->getBlockName() === pocketmine\network\mcpe\protocol\types\recipe\FurnaceRecipeBlockName::BLAST_FURNACE) {
+        $decodedFurnacePacketRecipe = $packetRecipe;
+        break;
+    }
+}
+integrationAssert($decodedFurnacePacketRecipe !== null && ($decodedFurnacePacketRecipe->getOutputs()[0] ?? null)?->getId() === $expectedCraftingOutputId, "CraftingDataPacket must preserve the factory furnace recipe output and recipe type");
 $packetListener = new AxolotlBucketLabs\Customies\integration\ContentPacketListener($contentRegistry);
 $vanillaPaletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
 $levelSettings = new pocketmine\network\mcpe\protocol\types\LevelSettings();
