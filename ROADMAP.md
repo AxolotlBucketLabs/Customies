@@ -12,6 +12,7 @@
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
+- [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
@@ -222,7 +223,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 
 - Review `EntityDefinition` and `EntityRegistry` against the entity registration workflows present in Nexly and the additional entity API goal for Customies.
 - Add factories, typed entity definitions, and constants only where they reduce repeated consumer code and Axolotl-MP exposes the required registration or runtime behavior.
-- Inventory the branch's typed properties, save behavior, optional client synchronization, groups, events, filters, and spawn eggs. Add only the portions that map to public Axolotl-MP entity and packet APIs.
+- Inventory the branch's typed properties, save behavior, optional client synchronization, groups, events, filters, and spawn eggs. Add only the portions that map to public Axolotl-MP entity and packet APIs. A native spawn egg item factory is implemented. Typed behavior-pack properties, groups, events, and filters remain unsupported by this server API.
 - Keep server entity behavior in consumer entity classes unless Axolotl-MP provides a reusable implementation. Keep AI, navigation, pathfinding, server Molang, and other unsupported behavior-pack systems out of scope.
 - Add examples for a basic custom entity, a custom creation factory, and the client resource-pack definition needed for visuals.
 

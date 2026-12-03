@@ -147,6 +147,10 @@ $palette = BlockPalette::fullCubeFaces(
 - `saveNames` defaults to a one-entry list containing the identifier. A supplied value must be a nonempty list of unique valid names. Its first entry is the canonical save name.
 - `behaviorIdentifier` defaults to `null`. When present, it must be a valid namespaced identifier. `null` keeps the existing empty Bedrock `bid` field.
 
+## EntitySpawnEggFactory
+
+`EntitySpawnEggFactory::forEntity(string $displayName, Closure(Location) : Entity $createEntity) : Closure(int) : SpawnEgg` creates an item factory for Axolotl-MP's native `SpawnEgg` behavior. The callback receives the spawn `Location`. Pass the returned closure to `ItemDefinition::factory`, then register the item through `ItemRegistry`. The entity must already be registered with `EntityRegistry` if it needs chunk persistence. The helper does not create client assets or an Add-On behavior definition.
+
 ## CreativeInventoryInfo
 
 `CreativeInventoryInfo` accepts a native `CreativeCategory`, an optional Bedrock group localization key, and an optional `Item` icon. An icon requires a group name. The registry reuses an existing group with the same category and exact key, including vanilla groups. For a new group without an explicit icon, the first registered item or block supplies the icon. Shared registrations must use the same category and key. A supplied icon must match the existing group icon.

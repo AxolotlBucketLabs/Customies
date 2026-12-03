@@ -21,6 +21,21 @@ Provide `behaviorIdentifier`, `factory`, or `saveNames` only when the entity nee
 
 An empty behavior identifier means the framework is not registering a Bedrock behavior-pack entity. The PHP entity factory is not an AI definition, spawn egg, or client model. A matching client resource pack can provide geometry, texture, render controller, and localization. The Microsoft client-entity format describes the visual side separately from behavior-pack entity definitions.
 
+To add server-side spawn egg behavior, use `EntitySpawnEggFactory` as the item factory after registering the entity:
+
+```php
+$items->register(new ItemDefinition(
+	identifier: "example:robot_spawn_egg",
+	factory: EntitySpawnEggFactory::forEntity(
+		"Robot Spawn Egg",
+		static fn(Location $location): RobotEntity => new RobotEntity($location),
+	),
+	components: ItemComponents::create()->icon("example:robot_spawn_egg"),
+));
+```
+
+Axolotl-MP's native `SpawnEgg` handles use on a block and the server spawn callback. The identifier, item appearance, model, and any custom localization still need matching registry data or resource-pack assets. The integration point is tested with a callback receiving the requested world position and rotation. Retail-client appearance and animation have not been tested.
+
 ```mermaid
 flowchart TB
     Plugin["Consumer PHP plugin"] -->|register class and factory| Registry["Customies EntityRegistry"]
