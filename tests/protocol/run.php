@@ -16,6 +16,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->icon("customies:protocol_probe")
     ->attackDamage(7)
     ->miningSpeed(0.0)
+    ->itemTags(["example:protocol_tool"])
     ->throwable(
         doSwingAnimation: true,
         launchPowerScale: 1.5,
@@ -80,6 +81,8 @@ protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegist
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
 protocolAssert($decodedMiningSpeed instanceof pocketmine\nbt\tag\FloatTag && $decodedMiningSpeed->getValue() === 0.0, "ItemRegistryPacket must preserve mining speed as a float item property");
+protocolAssert($decodedComponents?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_TAGS)?->count() === 1, "ItemRegistryPacket must preserve the registry item tag list");
+protocolAssert($decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::TAGS)?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::TAGS)?->count() === 1, "ItemRegistryPacket must preserve the item tags component");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getShort("value") === 7, "ItemRegistryPacket must encode attack damage as a compound short component");
 protocolAssert($decodedProperties?->getByte("can_destroy_in_creative") === 1, "ItemRegistryPacket must include the default Creative destruction property");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value") === 1, "ItemRegistryPacket must encode the default Creative destruction component");

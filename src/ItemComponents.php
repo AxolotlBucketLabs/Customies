@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies;
 
 use pocketmine\inventory\CreativeCategory;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
+use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use InvalidArgumentException;
 
@@ -54,6 +57,43 @@ final class ItemComponents
             throw new InvalidArgumentException("Item mining speed must be finite and non-negative");
         }
         return $this->itemProperty(ItemPropertyId::MINING_SPEED, new FloatTag($speed));
+    }
+
+    /** @param array<array-key, mixed> $tags */
+    public function itemTags(array $tags): self
+    {
+        if (!array_is_list($tags)) {
+            throw new InvalidArgumentException("Item tags must be a list of namespaced identifiers");
+        }
+
+        $tagNames = [];
+        foreach ($tags as $tag) {
+            if (!is_string($tag)) {
+                throw new InvalidArgumentException("Item tags must contain only namespaced identifiers");
+            }
+            Identifier::assertValid($tag, allowVanillaNamespace: true);
+            if (in_array($tag, $tagNames, true)) {
+                throw new InvalidArgumentException("Item tag $tag is already defined");
+            }
+            $tagNames[] = $tag;
+        }
+
+        $componentTags = [];
+        $registryTags = [];
+        foreach ($tagNames as $tagName) {
+            $componentTags[] = new StringTag($tagName);
+            $registryTags[] = new StringTag($tagName);
+        }
+
+        $components = $this->component(
+            ItemComponentId::TAGS,
+            CompoundTag::create()->setTag(ItemDataKey::TAGS, new ListTag($componentTags, NBT::TAG_String)),
+        );
+        return $components->withTag(
+            $components->components,
+            ItemDataKey::ITEM_TAGS,
+            new ListTag($registryTags, NBT::TAG_String),
+        );
     }
 
     public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null): self

@@ -7,6 +7,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\DiggerComponent;
 use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\ItemComponentId;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
@@ -17,7 +18,9 @@ use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
+use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
+use pocketmine\nbt\tag\StringTag;
 
 final class ItemComponentsTest extends TestCase
 {
@@ -65,6 +68,55 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->miningSpeed(INF);
+    }
+
+    public function testItemTagsBuildBothRegistryLayoutsAsStringLists(): void
+    {
+        $expected = ["example:tools", "minecraft:is_spear"];
+        $components = ItemComponents::create()
+            ->itemTags($expected)
+            ->toItemData("test:tool", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        self::assertSame($expected, $this->stringTagListValues($components->getListTag(ItemDataKey::ITEM_TAGS)));
+        self::assertSame(
+            $expected,
+            $this->stringTagListValues($components->getCompoundTag(ItemComponentId::TAGS)?->getListTag(ItemDataKey::TAGS)),
+        );
+    }
+
+    public function testItemTagsPreserveExplicitEmptyLists(): void
+    {
+        $components = ItemComponents::create()
+            ->itemTags([])
+            ->toItemData("test:untagged", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        self::assertSame([], $this->stringTagListValues($components->getListTag(ItemDataKey::ITEM_TAGS)));
+        self::assertSame(
+            [],
+            $this->stringTagListValues($components->getCompoundTag(ItemComponentId::TAGS)?->getListTag(ItemDataKey::TAGS)),
+        );
+    }
+
+    public function testItemTagsRejectInvalidIdentifiers(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->itemTags(["example:invalid tag"]);
+    }
+
+    public function testItemTagsRejectDuplicates(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->itemTags(["example:tool", "example:tool"]);
+    }
+
+    public function testItemTagsRequireAList(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->itemTags(["tool" => "example:tool"]);
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void
@@ -316,5 +368,17 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->throwable(maxDrawDuration: 1, minDrawDuration: 2);
+    }
+
+    /** @return list<string> */
+    private function stringTagListValues(?ListTag $list): array
+    {
+        self::assertNotNull($list);
+        $values = [];
+        foreach ($list->getValue() as $tag) {
+            self::assertInstanceOf(StringTag::class, $tag);
+            $values[] = $tag->getValue();
+        }
+        return $values;
     }
 }
