@@ -130,6 +130,15 @@ final class ItemComponents
             ->setTag(ItemDataKey::TYPE, new StringTag($type)));
     }
 
+    public function displayName(string $value): self
+    {
+        if (trim($value) === "") {
+            throw new InvalidArgumentException("Item display name value cannot be empty");
+        }
+        return $this->component(ItemComponentId::DISPLAY_NAME, CompoundTag::create()
+            ->setTag(ItemDataKey::VALUE, new StringTag($value)));
+    }
+
     public function fireResistant(bool $enabled = true): self
     {
         return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()

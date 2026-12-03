@@ -228,6 +228,25 @@ final class ItemComponentsTest extends TestCase
         self::assertSame(0, $component->getByte(ItemDataKey::VALUE));
     }
 
+    public function testDisplayNameBuildsAStringComponentValue(): void
+    {
+        $component = ItemComponents::create()
+            ->displayName("item.example_tool.name")
+            ->toItemData("test:tool", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::DISPLAY_NAME);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::VALUE));
+        self::assertSame("item.example_tool.name", $component->getString(ItemDataKey::VALUE));
+    }
+
+    public function testDisplayNameRejectsAnEmptyValue(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->displayName(" ");
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()
