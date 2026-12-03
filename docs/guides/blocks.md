@@ -54,6 +54,24 @@ flowchart TD
 
 Client state order is protocol metadata. It does not by itself make block materials change when a state changes. The BlockPermutations example exposes a server Boolean and matching palette enum, but keeps the same face textures for both states. It demonstrates state serialization and static per-face materials, not state-dependent rendering.
 
+## Slab archetype
+
+Use `SlabBlockDefinitionFactory` with an Axolotl-MP `Slab` subclass when the block should inherit native half-block collision, placement, merging, and drops. The factory maps `SlabType` to one caller-defined string state and generates the schema and callbacks:
+
+```php
+$blocks->register(SlabBlockDefinitionFactory::create(
+	identifier: StoneSlab::IDENTIFIER,
+	statePropertyName: StoneSlab::STATE_PROPERTY,
+	className: StoneSlab::class,
+	factory: static fn(int $typeId): StoneSlab => new StoneSlab(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(StoneSlab::IDENTIFIER)
+		->withCustomGeometry(StoneSlab::GEOMETRY),
+	clientStateOrder: [SlabType::BOTTOM, SlabType::TOP, SlabType::DOUBLE],
+));
+```
+
+List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations. Packet and server registration are covered, but retail-client slab rendering and interaction are not verified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.

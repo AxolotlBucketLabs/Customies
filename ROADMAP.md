@@ -15,6 +15,7 @@
 - [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
 - [x] Add a potion container-change recipe factory with native item IDs, exact ingredients, metadata-preserving matcher coverage, and CraftingDataPacket round-trip tests. Retail-client behavior remains unverified.
 - [x] Add a typed block state schema for boolean, integer, and string properties with generated NBT and callbacks plus validated explicit client order.
+- [x] Add a native slab definition factory that maps `SlabType` to a validated client string state and caller-supplied order.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
 - [x] Add a reusable durable item preset derived from Axolotl-MP's `Durable` API, with maximum durability and conditional native fire resistance.
@@ -262,6 +263,8 @@ Implement archetypes in small groups. Each group must document which parts are c
 4. **Simple visual presets:** `Glass` and other block types whose server state does not need a custom interaction model.
 
 **Exit for each group:** An independent example registers each archetype through the public registry, state round trips are covered, its resource pack is packaged, and all client claims have evidence or an explicit limitation.
+
+- `SlabBlockDefinitionFactory` now maps the native Axolotl-MP `Slab` behavior to typed client state data. An independent slab plugin and pack example, plus real-client verification, remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
