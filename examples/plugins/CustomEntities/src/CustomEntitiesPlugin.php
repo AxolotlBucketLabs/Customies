@@ -31,7 +31,7 @@ final class CustomEntitiesPlugin extends PluginBase
             $sender->sendMessage("Run this command in game.");
             return true;
         }
-        (new RobotEntity($sender->getLocation()))->spawnToAll();
+        (new RobotEntity($sender->getLocation(), serial: RobotEntity::SAMPLE_SERIAL))->spawnToAll();
         $sender->sendMessage("Spawned a sample robot.");
         return true;
     }

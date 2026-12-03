@@ -1,6 +1,6 @@
 # Custom entities
 
-Registers `customentities:robot` as a server entity and provides a command to spawn it.
+Registers `customentities:robot` as a server entity, provides a command to spawn it, and restores a sample serial value through a custom NBT factory.
 
 ## Install
 
@@ -12,4 +12,4 @@ An operator can run `/customrobot` to spawn the server entity. The pack includes
 
 ## API
 
-The example covers `EntityRegistry`, actor identifier synchronization, `EntityDataHelper`, and startup registration. It does not provide behavior-pack AI, movement, or spawn eggs. See the [entity guide](../../../docs/guides/entities.md).
+The example covers `EntityRegistry`, actor identifier synchronization, a custom creation factory, and entity save data. It does not provide behavior-pack AI, movement, or spawn eggs. See the [entity guide](../../../docs/guides/entities.md).
