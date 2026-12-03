@@ -936,11 +936,15 @@ foreach ([
 }
 
 $invalidDefaultRejected = false;
+$invalidDefaultTypeId = null;
 try {
     registerIntegrationBlock(
         $blocks,
         "consumer_b:invalid_default_block",
-        static fn(int $typeId) => new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static function (int $typeId) use (&$invalidDefaultTypeId): IntegrationInvalidDefaultBlock {
+            $invalidDefaultTypeId = $typeId;
+            return new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId));
+        },
         static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
             "consumer_b:invalid_default_block",
             ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationInvalidDefaultBlock && $block->isOpen() ? 1 : 0)],
@@ -954,6 +958,24 @@ try {
     $invalidDefaultRejected = true;
 }
 integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
+integrationAssert($invalidDefaultTypeId !== null, "Invalid block registration must reach default-state validation");
+integrationAssert($blocks->tryGet("consumer_b:invalid_default_block") === null, "Rejected block registration must not enter the custom block registry");
+integrationAssert(
+    pocketmine\world\format\io\GlobalBlockStateHandlers::getDeserializer()->getDeserializerForId("consumer_b:invalid_default_block") === null,
+    "Rejected block registration must not leave a global block state deserializer",
+);
+integrationAssert(
+    pocketmine\item\StringToItemParser::getInstance()->parse("consumer_b:invalid_default_block") === null,
+    "Rejected block registration must not leave a block item parser entry",
+);
+$invalidDefaultRuntimeStateRegistered = false;
+foreach (pocketmine\block\RuntimeBlockStateRegistry::getInstance()->getAllKnownStates() as $registeredBlockState) {
+    if ($registeredBlockState->getTypeId() === $invalidDefaultTypeId) {
+        $invalidDefaultRuntimeStateRegistered = true;
+        break;
+    }
+}
+integrationAssert(!$invalidDefaultRuntimeStateRegistered, "Rejected block registration must not leave runtime states registered");
 
 $entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry($contentRegistry);
 $dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt): pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);

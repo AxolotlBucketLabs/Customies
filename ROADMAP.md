@@ -11,6 +11,7 @@
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
+- [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
