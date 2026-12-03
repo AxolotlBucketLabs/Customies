@@ -10,7 +10,6 @@ use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\ItemUseAnimation;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
-use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 
 final class ExampleContent
@@ -21,10 +20,9 @@ final class ExampleContent
     {
         $items->register(new ItemDefinition(
             identifier: self::ITEM_ID,
-            factory: static fn(int $typeId): Item => new HardBiscuit(new ItemIdentifier($typeId)),
-            components: ItemComponents::create()
+            factory: static fn(int $typeId): HardBiscuit => new HardBiscuit(new ItemIdentifier($typeId)),
+            components: static fn(HardBiscuit $item): ItemComponents => ItemComponents::forFood($item)
                 ->icon(self::ITEM_ID)
-                ->food(nutrition: 5, saturationModifier: 0.6)
                 ->useModifiers(duration: 1.6)
                 ->useAnimation(ItemUseAnimation::EAT),
             creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS, groupName: "itemGroup.name.miscFood"),
