@@ -220,6 +220,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::withBlockTags()` for the captured client palette string list. Packet serialization is covered. Client effects remain unverified for the pinned server and client.
 - [x] Add `BlockPalette::supportShape()` for the captured `stair` value. The `fence` value remains unmodeled until a BDS capture confirms it.
 - [x] Add `BlockPalette::withComponent()` as a generic, duplicate-safe extension point. It does not claim schema validation.
+- [x] Add `BlockPalette::destructibleByMining()` with the captured protocol 2225 `FloatTag` value. Unit and StartGame packet tests cover its NBT type. Client behavior remains unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
