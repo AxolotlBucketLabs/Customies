@@ -4,42 +4,43 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-final class ItemDataKey{
-	public const COMPONENTS = "components";
-	public const CAN_ALWAYS_EAT = "can_always_eat";
-	public const COOLDOWN_TIME = "cooldown_time";
-	public const COOLDOWN_TYPE = "cooldown_type";
-	public const DAMAGE_CHANCE = "damage_chance";
-	public const DEFAULT = "default";
-	public const DESTROY_SPEEDS = "destroy_speeds";
-	public const DO_SWING_ANIMATION = "do_swing_animation";
-	public const ID = "id";
-	public const ITEM_PROPERTIES = "item_properties";
-	public const ITEM_TAGS = "item_tags";
-	public const BLOCK = "block";
-	public const LAUNCH_POWER_SCALE = "launch_power_scale";
-	public const MAX_DRAW_DURATION = "max_draw_duration";
-	public const MAX_DURABILITY = "max_durability";
-	public const MAX_LAUNCH_POWER = "max_launch_power";
-	public const MIN_DRAW_DURATION = "min_draw_duration";
-	public const MIN = "min";
-	public const MAX = "max";
-	public const MOVEMENT_MODIFIER = "movement_modifier";
-	public const NUTRITION = "nutrition";
-	public const NAME = "name";
-	public const ON_USE_ACTION = "on_use_action";
-	public const ON_USE_RANGE = "on_use_range";
-	public const PROTECTION = "protection";
-	public const SATURATION_MODIFIER = "saturation_modifier";
-	public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
-	public const SPEED = "speed";
-	public const SLOT = "slot";
-	public const TAGS = "tags";
-	public const TEXTURES = "textures";
-	public const USE_DURATION = "use_duration";
-	public const USING_CONVERTS_TO = "using_converts_to";
-	public const VALUE = "value";
-	public const USE_EFFICIENCY = "use_efficiency";
+final class ItemDataKey
+{
+    public const COMPONENTS = "components";
+    public const CAN_ALWAYS_EAT = "can_always_eat";
+    public const COOLDOWN_TIME = "cooldown_time";
+    public const COOLDOWN_TYPE = "cooldown_type";
+    public const DAMAGE_CHANCE = "damage_chance";
+    public const DEFAULT = "default";
+    public const DESTROY_SPEEDS = "destroy_speeds";
+    public const DO_SWING_ANIMATION = "do_swing_animation";
+    public const ID = "id";
+    public const ITEM_PROPERTIES = "item_properties";
+    public const ITEM_TAGS = "item_tags";
+    public const BLOCK = "block";
+    public const LAUNCH_POWER_SCALE = "launch_power_scale";
+    public const MAX_DRAW_DURATION = "max_draw_duration";
+    public const MAX_DURABILITY = "max_durability";
+    public const MAX_LAUNCH_POWER = "max_launch_power";
+    public const MIN_DRAW_DURATION = "min_draw_duration";
+    public const MIN = "min";
+    public const MAX = "max";
+    public const MOVEMENT_MODIFIER = "movement_modifier";
+    public const NUTRITION = "nutrition";
+    public const NAME = "name";
+    public const ON_USE_ACTION = "on_use_action";
+    public const ON_USE_RANGE = "on_use_range";
+    public const PROTECTION = "protection";
+    public const SATURATION_MODIFIER = "saturation_modifier";
+    public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
+    public const SPEED = "speed";
+    public const SLOT = "slot";
+    public const TAGS = "tags";
+    public const TEXTURES = "textures";
+    public const USE_DURATION = "use_duration";
+    public const USING_CONVERTS_TO = "using_converts_to";
+    public const VALUE = "value";
+    public const USE_EFFICIENCY = "use_efficiency";
 
-	private function __construct(){}
+    private function __construct() {}
 }

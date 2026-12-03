@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies;
 
 /** Bedrock protocol version field for an ItemTypeEntry. */
-enum ItemVersion : int{
-	case LEGACY = 0;
-	case DATA_DRIVEN = 1;
-	case NONE = 2;
+enum ItemVersion: int
+{
+    case LEGACY = 0;
+    case DATA_DRIVEN = 1;
+    case NONE = 2;
 }

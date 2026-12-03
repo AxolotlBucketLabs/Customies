@@ -9,89 +9,95 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\Tag;
 
-final class BlockPalette{
-	private function __construct(private CompoundTag $data){}
+final class BlockPalette
+{
+    private function __construct(private CompoundTag $data) {}
 
-	public static function fullCube(string $textureKey) : self{
-		if(trim($textureKey) === ""){
-			throw new InvalidArgumentException("Block texture key cannot be empty");
-		}
-		return new self(CompoundTag::create()
-			->setTag(BlockPaletteKey::COMPONENTS, CompoundTag::create()
-				->setString(BlockComponentId::GEOMETRY, BlockPaletteKey::FULL_BLOCK_GEOMETRY)
-				->setTag(BlockComponentId::MATERIAL_INSTANCES, CompoundTag::create()
-					->setTag(BlockPaletteKey::WILDCARD_FACE, self::material($textureKey, BlockPaletteKey::OPAQUE_RENDER_METHOD)))));
-	}
+    public static function fullCube(string $textureKey): self
+    {
+        if (trim($textureKey) === "") {
+            throw new InvalidArgumentException("Block texture key cannot be empty");
+        }
+        return new self(CompoundTag::create()
+            ->setTag(BlockPaletteKey::COMPONENTS, CompoundTag::create()
+                ->setString(BlockComponentId::GEOMETRY, BlockPaletteKey::FULL_BLOCK_GEOMETRY)
+                ->setTag(BlockComponentId::MATERIAL_INSTANCES, CompoundTag::create()
+                    ->setTag(BlockPaletteKey::WILDCARD_FACE, self::material($textureKey, BlockPaletteKey::OPAQUE_RENDER_METHOD)))));
+    }
 
-	public static function fullCubeFaces(
-		string $up,
-		string $down,
-		string $north,
-		string $south,
-		string $east,
-		string $west,
-		string $renderMethod = BlockPaletteKey::OPAQUE_RENDER_METHOD
-	) : self{
-		foreach([$up, $down, $north, $south, $east, $west] as $textureKey){
-			if(trim($textureKey) === ""){
-				throw new InvalidArgumentException("Block face texture key cannot be empty");
-			}
-		}
-		if(trim($renderMethod) === ""){
-			throw new InvalidArgumentException("Block render method cannot be empty");
-		}
-		$materials = CompoundTag::create()
-			->setTag(BlockPaletteKey::FACE_UP, self::material($up, $renderMethod))
-			->setTag(BlockPaletteKey::FACE_DOWN, self::material($down, $renderMethod))
-			->setTag(BlockPaletteKey::FACE_NORTH, self::material($north, $renderMethod))
-			->setTag(BlockPaletteKey::FACE_SOUTH, self::material($south, $renderMethod))
-			->setTag(BlockPaletteKey::FACE_EAST, self::material($east, $renderMethod))
-			->setTag(BlockPaletteKey::FACE_WEST, self::material($west, $renderMethod));
-		return new self(CompoundTag::create()
-			->setTag(BlockPaletteKey::COMPONENTS, CompoundTag::create()
-				->setString(BlockComponentId::GEOMETRY, BlockPaletteKey::FULL_BLOCK_GEOMETRY)
-				->setTag(BlockComponentId::MATERIAL_INSTANCES, $materials)));
-	}
+    public static function fullCubeFaces(
+        string $up,
+        string $down,
+        string $north,
+        string $south,
+        string $east,
+        string $west,
+        string $renderMethod = BlockPaletteKey::OPAQUE_RENDER_METHOD,
+    ): self {
+        foreach ([$up, $down, $north, $south, $east, $west] as $textureKey) {
+            if (trim($textureKey) === "") {
+                throw new InvalidArgumentException("Block face texture key cannot be empty");
+            }
+        }
+        if (trim($renderMethod) === "") {
+            throw new InvalidArgumentException("Block render method cannot be empty");
+        }
+        $materials = CompoundTag::create()
+            ->setTag(BlockPaletteKey::FACE_UP, self::material($up, $renderMethod))
+            ->setTag(BlockPaletteKey::FACE_DOWN, self::material($down, $renderMethod))
+            ->setTag(BlockPaletteKey::FACE_NORTH, self::material($north, $renderMethod))
+            ->setTag(BlockPaletteKey::FACE_SOUTH, self::material($south, $renderMethod))
+            ->setTag(BlockPaletteKey::FACE_EAST, self::material($east, $renderMethod))
+            ->setTag(BlockPaletteKey::FACE_WEST, self::material($west, $renderMethod));
+        return new self(CompoundTag::create()
+            ->setTag(BlockPaletteKey::COMPONENTS, CompoundTag::create()
+                ->setString(BlockComponentId::GEOMETRY, BlockPaletteKey::FULL_BLOCK_GEOMETRY)
+                ->setTag(BlockComponentId::MATERIAL_INSTANCES, $materials)));
+    }
 
-	/**
-	 * @param array<string, list<Tag>> $properties
-	 */
-	public function withStateProperties(array $properties) : self{
-		if($properties === []){
-			throw new InvalidArgumentException("At least one block state property is required");
-		}
-		if($this->data->getTag(BlockPaletteKey::PROPERTIES) !== null){
-			throw new InvalidArgumentException("Block palette state properties are already defined");
-		}
-		$paletteProperties = [];
-		foreach($properties as $name => $values){
-			Identifier::assertValid($name, allowVanillaNamespace: true);
-			if($values === []){
-				throw new InvalidArgumentException("Block state property $name must have a nonempty list of values");
-			}
-			$paletteProperties[] = CompoundTag::create()
-				->setString(BlockPaletteKey::NAME, $name)
-				->setTag(BlockPaletteKey::ENUM, new ListTag(array_map(static fn(Tag $value) : Tag => clone $value, $values)));
-		}
-		$data = clone $this->data;
-		$data->setTag(BlockPaletteKey::PROPERTIES, new ListTag($paletteProperties));
-		return new self($data);
-	}
+    /**
+     * @param array<string, list<Tag>> $properties
+     */
+    public function withStateProperties(array $properties): self
+    {
+        if ($properties === []) {
+            throw new InvalidArgumentException("At least one block state property is required");
+        }
+        if ($this->data->getTag(BlockPaletteKey::PROPERTIES) !== null) {
+            throw new InvalidArgumentException("Block palette state properties are already defined");
+        }
+        $paletteProperties = [];
+        foreach ($properties as $name => $values) {
+            Identifier::assertValid($name, allowVanillaNamespace: true);
+            if ($values === []) {
+                throw new InvalidArgumentException("Block state property $name must have a nonempty list of values");
+            }
+            $paletteProperties[] = CompoundTag::create()
+                ->setString(BlockPaletteKey::NAME, $name)
+                ->setTag(BlockPaletteKey::ENUM, new ListTag(array_map(static fn(Tag $value): Tag => clone $value, $values)));
+        }
+        $data = clone $this->data;
+        $data->setTag(BlockPaletteKey::PROPERTIES, new ListTag($paletteProperties));
+        return new self($data);
+    }
 
-	public static function fromNbt(CompoundTag $data) : self{
-		if($data->getCompoundTag(BlockPaletteKey::COMPONENTS) === null){
-			throw new InvalidArgumentException("Block palette data must include a components compound");
-		}
-		return new self(clone $data);
-	}
+    public static function fromNbt(CompoundTag $data): self
+    {
+        if ($data->getCompoundTag(BlockPaletteKey::COMPONENTS) === null) {
+            throw new InvalidArgumentException("Block palette data must include a components compound");
+        }
+        return new self(clone $data);
+    }
 
-	public function toNbt() : CompoundTag{
-		return clone $this->data;
-	}
+    public function toNbt(): CompoundTag
+    {
+        return clone $this->data;
+    }
 
-	private static function material(string $textureKey, string $renderMethod) : CompoundTag{
-		return CompoundTag::create()
-			->setString(BlockPaletteKey::TEXTURE, $textureKey)
-			->setString(BlockPaletteKey::RENDER_METHOD, $renderMethod);
-	}
+    private static function material(string $textureKey, string $renderMethod): CompoundTag
+    {
+        return CompoundTag::create()
+            ->setString(BlockPaletteKey::TEXTURE, $textureKey)
+            ->setString(BlockPaletteKey::RENDER_METHOD, $renderMethod);
+    }
 }

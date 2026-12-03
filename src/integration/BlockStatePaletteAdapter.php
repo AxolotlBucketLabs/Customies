@@ -14,6 +14,7 @@ use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
+
 use function array_keys;
 use function array_values;
 use function count;
@@ -22,217 +23,227 @@ use function max;
 use function strcmp;
 use function usort;
 
-final class BlockStatePaletteAdapter{
-	/** @var array<string, true> */
-	private array $vanillaBlockNames = [];
+final class BlockStatePaletteAdapter
+{
+    /** @var array<string, true> */
+    private array $vanillaBlockNames = [];
 
-	/** @var array<string, BlockPaletteEntry> */
-	private array $customPaletteEntries = [];
+    /** @var array<string, BlockPaletteEntry> */
+    private array $customPaletteEntries = [];
 
-	/** @var array<string, true> */
-	private array $customStateKeys = [];
+    /** @var array<string, true> */
+    private array $customStateKeys = [];
 
-	/** @var list<BlockPaletteEntry>|null */
-	private ?array $resolvedPaletteEntries = null;
+    /** @var list<BlockPaletteEntry>|null */
+    private ?array $resolvedPaletteEntries = null;
 
-	private int $firstCustomBlockId;
+    private int $firstCustomBlockId;
 
-	public function __construct(){
-		$maxVanillaBlockId = 0;
-		foreach(StaticPacketCache::getInstance()->getBlockPaletteEntries() as $entry){
-			$this->vanillaBlockNames[$entry->getName()] = true;
-			$blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
-			if($blockData !== null){
-				$maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt("block_id", -1));
-			}
-		}
-		$this->firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
+    public function __construct()
+    {
+        $maxVanillaBlockId = 0;
+        foreach (StaticPacketCache::getInstance()->getBlockPaletteEntries() as $entry) {
+            $this->vanillaBlockNames[$entry->getName()] = true;
+            $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+            if ($blockData !== null) {
+                $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt("block_id", -1));
+            }
+        }
+        $this->firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
 
-		$dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
-		foreach(["states", "stateDataToStateIdLookup"] as $property){
-			AxolotlInternalProperties::assertArrayProperty($dictionary, $property);
-		}
-		AxolotlInternalProperties::assertProperty($dictionary, "idMetaToStateIdLookupCache", "array", nullable: true);
-		$translator = TypeConverter::getInstance()->getBlockTranslator();
-		AxolotlInternalProperties::assertArrayProperty($translator, "networkIdCache");
-		$this->assertFallbackProperty($translator);
-	}
+        $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+        foreach (["states", "stateDataToStateIdLookup"] as $property) {
+            AxolotlInternalProperties::assertArrayProperty($dictionary, $property);
+        }
+        AxolotlInternalProperties::assertProperty($dictionary, "idMetaToStateIdLookupCache", "array", nullable: true);
+        $translator = TypeConverter::getInstance()->getBlockTranslator();
+        AxolotlInternalProperties::assertArrayProperty($translator, "networkIdCache");
+        $this->assertFallbackProperty($translator);
+    }
 
-	/**
-	 * @param list<array{BlockStateData, int}> $networkStates
-	 */
-	public function assertAvailable(string $identifier, array $networkStates, BlockPaletteEntry $paletteEntry) : void{
-		if(isset($this->vanillaBlockNames[$identifier]) || isset($this->customPaletteEntries[$identifier])){
-			throw new \InvalidArgumentException("Block palette entry $identifier already exists");
-		}
-		if($paletteEntry->getName() !== $identifier){
-			throw new \InvalidArgumentException("Block palette and runtime state identifiers must match");
-		}
-		if($paletteEntry->getStates()->getRoot()->getCompoundTag("vanilla_block_data") !== null){
-			throw new \InvalidArgumentException("Custom block palette data cannot define vanilla_block_data");
-		}
-		if($networkStates === []){
-			throw new \InvalidArgumentException("Custom blocks must register at least one network state");
-		}
+    /**
+     * @param list<array{BlockStateData, int}> $networkStates
+     */
+    public function assertAvailable(string $identifier, array $networkStates, BlockPaletteEntry $paletteEntry): void
+    {
+        if (isset($this->vanillaBlockNames[$identifier]) || isset($this->customPaletteEntries[$identifier])) {
+            throw new \InvalidArgumentException("Block palette entry $identifier already exists");
+        }
+        if ($paletteEntry->getName() !== $identifier) {
+            throw new \InvalidArgumentException("Block palette and runtime state identifiers must match");
+        }
+        if ($paletteEntry->getStates()->getRoot()->getCompoundTag("vanilla_block_data") !== null) {
+            throw new \InvalidArgumentException("Custom block palette data cannot define vanilla_block_data");
+        }
+        if ($networkStates === []) {
+            throw new \InvalidArgumentException("Custom blocks must register at least one network state");
+        }
 
-		$dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
-		$incoming = [];
-		foreach($networkStates as $index => [$state, $meta]){
-			if($meta !== $index || $meta >= 0x7fff){
-				throw new \InvalidArgumentException("Custom block state metadata must match client order and remain below the recipe wildcard value");
-			}
-			if($state->getName() !== $identifier){
-				throw new \InvalidArgumentException("Custom block state $index has an unexpected identifier");
-			}
-			$key = self::stateKey($state);
-			if(isset($incoming[$key]) || isset($this->customStateKeys[$key]) || $dictionary->lookupStateIdFromData($state) !== null){
-				throw new \InvalidArgumentException("Block state " . $state->getName() . " is already registered");
-			}
-			$incoming[$key] = true;
-		}
-	}
+        $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+        $incoming = [];
+        foreach ($networkStates as $index => [$state, $meta]) {
+            if ($meta !== $index || $meta >= 0x7fff) {
+                throw new \InvalidArgumentException("Custom block state metadata must match client order and remain below the recipe wildcard value");
+            }
+            if ($state->getName() !== $identifier) {
+                throw new \InvalidArgumentException("Custom block state $index has an unexpected identifier");
+            }
+            $key = self::stateKey($state);
+            if (isset($incoming[$key]) || isset($this->customStateKeys[$key]) || $dictionary->lookupStateIdFromData($state) !== null) {
+                throw new \InvalidArgumentException("Block state " . $state->getName() . " is already registered");
+            }
+            $incoming[$key] = true;
+        }
+    }
 
-	/**
-	 * @param list<array{BlockStateData, int}> $networkStates
-	 */
-	public function register(string $identifier, array $networkStates, BlockPaletteEntry $paletteEntry) : void{
-		$this->assertAvailable($identifier, $networkStates, $paletteEntry);
-		foreach($networkStates as [$state]){
-			$key = self::stateKey($state);
-			$this->customStateKeys[$key] = true;
-		}
-		$this->customPaletteEntries[$identifier] = $paletteEntry;
-		$this->resolvedPaletteEntries = null;
-		self::rebuildStateDictionary($networkStates);
-	}
+    /**
+     * @param list<array{BlockStateData, int}> $networkStates
+     */
+    public function register(string $identifier, array $networkStates, BlockPaletteEntry $paletteEntry): void
+    {
+        $this->assertAvailable($identifier, $networkStates, $paletteEntry);
+        foreach ($networkStates as [$state]) {
+            $key = self::stateKey($state);
+            $this->customStateKeys[$key] = true;
+        }
+        $this->customPaletteEntries[$identifier] = $paletteEntry;
+        $this->resolvedPaletteEntries = null;
+        self::rebuildStateDictionary($networkStates);
+    }
 
-	/**
-	 * Registers the network block states in an Axolotl-MP async worker.
-	 *
-	 * @param list<array{BlockStateData, int}> $networkStates
-	 */
-	public static function registerWorkerStates(array $networkStates) : void{
-		if($networkStates === []){
-			return;
-		}
-		$dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
-		$nextMetadata = [];
-		$seen = [];
-		foreach($networkStates as [$state, $meta]){
-			$name = $state->getName();
-			$expectedMetadata = $nextMetadata[$name] ?? 0;
-			if($meta !== $expectedMetadata){
-				throw new \UnexpectedValueException("Worker block metadata for $name must be contiguous and start at zero");
-			}
-			$nextMetadata[$name] = $expectedMetadata + 1;
-			$key = self::stateKey($state);
-			if(isset($seen[$key]) || $dictionary->lookupStateIdFromData($state) !== null){
-				throw new \UnexpectedValueException("Worker block state " . $state->getName() . " is already registered");
-			}
-			$seen[$key] = true;
-		}
-		self::rebuildStateDictionary($networkStates);
-	}
+    /**
+     * Registers the network block states in an Axolotl-MP async worker.
+     *
+     * @param list<array{BlockStateData, int}> $networkStates
+     */
+    public static function registerWorkerStates(array $networkStates): void
+    {
+        if ($networkStates === []) {
+            return;
+        }
+        $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+        $nextMetadata = [];
+        $seen = [];
+        foreach ($networkStates as [$state, $meta]) {
+            $name = $state->getName();
+            $expectedMetadata = $nextMetadata[$name] ?? 0;
+            if ($meta !== $expectedMetadata) {
+                throw new \UnexpectedValueException("Worker block metadata for $name must be contiguous and start at zero");
+            }
+            $nextMetadata[$name] = $expectedMetadata + 1;
+            $key = self::stateKey($state);
+            if (isset($seen[$key]) || $dictionary->lookupStateIdFromData($state) !== null) {
+                throw new \UnexpectedValueException("Worker block state " . $state->getName() . " is already registered");
+            }
+            $seen[$key] = true;
+        }
+        self::rebuildStateDictionary($networkStates);
+    }
 
-	/**
-	 * @param list<BlockPaletteEntry> $vanillaEntries
-	 * @return list<BlockPaletteEntry>
-	 */
-	public function appendToPalette(array $vanillaEntries) : array{
-		$names = [];
-		foreach($vanillaEntries as $entry){
-			$names[$entry->getName()] = true;
-		}
-		foreach($this->getPaletteEntries() as $entry){
-			if(isset($names[$entry->getName()])){
-				throw new \LogicException("Custom block palette entry " . $entry->getName() . " conflicts with a vanilla entry");
-			}
-			$names[$entry->getName()] = true;
-			$vanillaEntries[] = $entry;
-		}
-		return $vanillaEntries;
-	}
+    /**
+     * @param list<BlockPaletteEntry> $vanillaEntries
+     * @return list<BlockPaletteEntry>
+     */
+    public function appendToPalette(array $vanillaEntries): array
+    {
+        $names = [];
+        foreach ($vanillaEntries as $entry) {
+            $names[$entry->getName()] = true;
+        }
+        foreach ($this->getPaletteEntries() as $entry) {
+            if (isset($names[$entry->getName()])) {
+                throw new \LogicException("Custom block palette entry " . $entry->getName() . " conflicts with a vanilla entry");
+            }
+            $names[$entry->getName()] = true;
+            $vanillaEntries[] = $entry;
+        }
+        return $vanillaEntries;
+    }
 
-	/**
-	 * @return list<BlockPaletteEntry>
-	 */
-	public function getPaletteEntries() : array{
-		if($this->resolvedPaletteEntries !== null){
-			return $this->resolvedPaletteEntries;
-		}
-		$entries = array_values($this->customPaletteEntries);
-		usort($entries, static function(BlockPaletteEntry $left, BlockPaletteEntry $right) : int{
-			return strcmp(hash("fnv164", $left->getName()), hash("fnv164", $right->getName())) ?: strcmp($left->getName(), $right->getName());
-		});
+    /**
+     * @return list<BlockPaletteEntry>
+     */
+    public function getPaletteEntries(): array
+    {
+        if ($this->resolvedPaletteEntries !== null) {
+            return $this->resolvedPaletteEntries;
+        }
+        $entries = array_values($this->customPaletteEntries);
+        usort($entries, static function (BlockPaletteEntry $left, BlockPaletteEntry $right): int {
+            return strcmp(hash("fnv164", $left->getName()), hash("fnv164", $right->getName())) ?: strcmp($left->getName(), $right->getName());
+        });
 
-		$result = [];
-		foreach($entries as $offset => $entry){
-			$states = clone $entry->getStates()->getRoot();
-			$states->setTag("vanilla_block_data", CompoundTag::create()->setTag("block_id", new IntTag($this->firstCustomBlockId + $offset)));
-			$result[] = new BlockPaletteEntry($entry->getName(), new CacheableNbt($states));
-		}
-		return $this->resolvedPaletteEntries = $result;
-	}
+        $result = [];
+        foreach ($entries as $offset => $entry) {
+            $states = clone $entry->getStates()->getRoot();
+            $states->setTag("vanilla_block_data", CompoundTag::create()->setTag("block_id", new IntTag($this->firstCustomBlockId + $offset)));
+            $result[] = new BlockPaletteEntry($entry->getName(), new CacheableNbt($states));
+        }
+        return $this->resolvedPaletteEntries = $result;
+    }
 
-	/**
-	 * @param list<array{BlockStateData, int}> $networkStates
-	 */
-	private static function rebuildStateDictionary(array $networkStates) : void{
-		$translator = TypeConverter::getInstance()->getBlockTranslator();
-		$dictionary = $translator->getBlockStateDictionary();
-		$groups = [];
-		foreach($dictionary->getStates() as $state){
-			$groups[$state->getStateName()][] = $state;
-		}
-		foreach($networkStates as [$state, $meta]){
-			$groups[$state->getName()][] = new BlockStateDictionaryEntry($state->getName(), $state->getStates(), $meta);
-		}
+    /**
+     * @param list<array{BlockStateData, int}> $networkStates
+     */
+    private static function rebuildStateDictionary(array $networkStates): void
+    {
+        $translator = TypeConverter::getInstance()->getBlockTranslator();
+        $dictionary = $translator->getBlockStateDictionary();
+        $groups = [];
+        foreach ($dictionary->getStates() as $state) {
+            $groups[$state->getStateName()][] = $state;
+        }
+        foreach ($networkStates as [$state, $meta]) {
+            $groups[$state->getName()][] = new BlockStateDictionaryEntry($state->getName(), $state->getStates(), $meta);
+        }
 
-		$names = array_keys($groups);
-		usort($names, static function(string $left, string $right) : int{
-			return strcmp(hash("fnv164", $left), hash("fnv164", $right)) ?: strcmp($left, $right);
-		});
+        $names = array_keys($groups);
+        usort($names, static function (string $left, string $right): int {
+            return strcmp(hash("fnv164", $left), hash("fnv164", $right)) ?: strcmp($left, $right);
+        });
 
-		$states = [];
-		/** @var array<string, array<string, int>|int> $stateDataLookup */
-		$stateDataLookup = [];
-		foreach($names as $name){
-			$group = $groups[$name];
-			if(count($group) === 1){
-				$entry = $group[0];
-				$stateDataLookup[$name] = count($states);
-				$states[] = $entry;
-				continue;
-			}
-			$propertyLookup = [];
-			foreach($group as $entry){
-				$stateId = count($states);
-				$states[] = $entry;
-				$propertyLookup[$entry->getRawStateProperties()] = $stateId;
-			}
-			$stateDataLookup[$name] = $propertyLookup;
-		}
+        $states = [];
+        /** @var array<string, array<string, int>|int> $stateDataLookup */
+        $stateDataLookup = [];
+        foreach ($names as $name) {
+            $group = $groups[$name];
+            if (count($group) === 1) {
+                $entry = $group[0];
+                $stateDataLookup[$name] = count($states);
+                $states[] = $entry;
+                continue;
+            }
+            $propertyLookup = [];
+            foreach ($group as $entry) {
+                $stateId = count($states);
+                $states[] = $entry;
+                $propertyLookup[$entry->getRawStateProperties()] = $stateId;
+            }
+            $stateDataLookup[$name] = $propertyLookup;
+        }
 
-		AxolotlInternalProperties::write($dictionary, "states", $states, "array");
-		AxolotlInternalProperties::write($dictionary, "stateDataToStateIdLookup", $stateDataLookup, "array");
-		AxolotlInternalProperties::write($dictionary, "idMetaToStateIdLookupCache", null, "array", nullable: true);
-		AxolotlInternalProperties::write($translator, "networkIdCache", [], "array");
-		$fallbackId = $dictionary->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
-		if($fallbackId === null){
-			throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must remain in the block state dictionary");
-		}
-		AxolotlInternalProperties::write($translator, "fallbackStateId", $fallbackId, "int");
-	}
+        AxolotlInternalProperties::write($dictionary, "states", $states, "array");
+        AxolotlInternalProperties::write($dictionary, "stateDataToStateIdLookup", $stateDataLookup, "array");
+        AxolotlInternalProperties::write($dictionary, "idMetaToStateIdLookupCache", null, "array", nullable: true);
+        AxolotlInternalProperties::write($translator, "networkIdCache", [], "array");
+        $fallbackId = $dictionary->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
+        if ($fallbackId === null) {
+            throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must remain in the block state dictionary");
+        }
+        AxolotlInternalProperties::write($translator, "fallbackStateId", $fallbackId, "int");
+    }
 
-	private static function stateKey(BlockStateData $state) : string{
-		return $state->getName() . "\0" . BlockStateDictionaryEntry::encodeStateProperties($state->getStates());
-	}
+    private static function stateKey(BlockStateData $state): string
+    {
+        return $state->getName() . "\0" . BlockStateDictionaryEntry::encodeStateProperties($state->getStates());
+    }
 
-	private function assertFallbackProperty(BlockTranslator $translator) : void{
-		AxolotlInternalProperties::assertProperty($translator, "fallbackStateId", "int");
-		$fallback = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary()->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
-		if($fallback === null){
-			throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must exist in the block state dictionary");
-		}
-	}
+    private function assertFallbackProperty(BlockTranslator $translator): void
+    {
+        AxolotlInternalProperties::assertProperty($translator, "fallbackStateId", "int");
+        $fallback = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary()->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
+        if ($fallback === null) {
+            throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must exist in the block state dictionary");
+        }
+    }
 }
