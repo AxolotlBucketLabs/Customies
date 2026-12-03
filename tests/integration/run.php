@@ -790,6 +790,21 @@ $blocks->register(AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFac
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ladderIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\HorizontalFacingBlockState::all(),
 ));
+$trapdoorIdentifier = "consumer_a:integration_trapdoor";
+$blocks->register(AxolotlBucketLabs\Customies\TrapdoorBlockDefinitionFactory::create(
+    identifier: $trapdoorIdentifier,
+    facingPropertyName: "consumer_a:trapdoor_facing",
+    topPropertyName: "consumer_a:trapdoor_top",
+    openPropertyName: "consumer_a:trapdoor_open",
+    className: pocketmine\block\Trapdoor::class,
+    factory: static fn(int $typeId): pocketmine\block\Trapdoor => new pocketmine\block\Trapdoor(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Trapdoor",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($trapdoorIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\TrapdoorBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1634,6 +1649,36 @@ integrationAssert(
             AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::WEST,
         ],
     "StartGamePacket must include the four horizontal states for a native ladder archetype",
+);
+$decodedTrapdoorPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $trapdoorIdentifier) {
+        $decodedTrapdoorPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedTrapdoorProperties = $decodedTrapdoorPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedTrapdoorFacing = $decodedTrapdoorProperties[0] ?? null;
+$decodedTrapdoorTop = $decodedTrapdoorProperties[1] ?? null;
+$decodedTrapdoorOpen = $decodedTrapdoorProperties[2] ?? null;
+integrationAssert(
+    count($decodedTrapdoorProperties ?? []) === 3
+        && $decodedTrapdoorFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedTrapdoorFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_facing"
+        && $decodedTrapdoorFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::NORTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::EAST,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::SOUTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::WEST,
+        ]
+        && $decodedTrapdoorTop instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedTrapdoorTop->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_top"
+        && $decodedTrapdoorTop->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedTrapdoorOpen instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedTrapdoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_open"
+        && $decodedTrapdoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include typed facing, half, and open states for a native trapdoor archetype",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
