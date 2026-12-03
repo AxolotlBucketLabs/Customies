@@ -686,6 +686,13 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
             new pocketmine\math\Vector3(3.0, 4.0, 9.0),
             new pocketmine\math\Vector3(13.0, 11.0, 16.0),
         ))
+        ->liquidDetection(new AxolotlBucketLabs\Customies\BlockLiquidDetectionRule(
+            canContainLiquid: true,
+            liquidType: AxolotlBucketLabs\Customies\BlockLiquidType::WATER,
+            onLiquidTouches: AxolotlBucketLabs\Customies\BlockLiquidTouchBehavior::BLOCKING,
+            stopsLiquidFromDirection: false,
+            useLiquidClipping: false,
+        ))
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1469,6 +1476,22 @@ integrationAssert(
             AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Z => 16.0,
         ],
     "StartGamePacket must preserve the captured collision box float compounds",
+);
+$decodedLiquidDetection = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::LIQUID_DETECTION);
+$decodedLiquidRules = $decodedLiquidDetection?->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::DETECTION_RULES, pocketmine\nbt\tag\CompoundTag::class);
+$decodedLiquidRule = $decodedLiquidRules?->getValue()[0] ?? null;
+integrationAssert(
+    $decodedLiquidRules?->getTagType() === pocketmine\nbt\NBT::TAG_Compound
+        && $decodedLiquidRule instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::CAN_CONTAIN_LIQUID) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedLiquidRule->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::CAN_CONTAIN_LIQUID) === 1
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::LIQUID_TYPE) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::LIQUID_TYPE) === "water"
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ON_LIQUID_TOUCHES) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::ON_LIQUID_TOUCHES) === "blocking",
+    "StartGamePacket must preserve the captured liquid detection rule and list type",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
