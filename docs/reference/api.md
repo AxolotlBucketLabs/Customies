@@ -133,6 +133,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `HorizontalFacingBlockDefinitionFactory::create()` maps any Axolotl-MP block implementing `HorizontalFacing` to one caller-named string state. `HorizontalFacingBlockState::all()` returns north, east, south, west. Customies builds the palette property and state callbacks. The underlying block class remains responsible for server behavior.
 
+`TrapdoorBlockDefinitionFactory::create()` maps an Axolotl-MP `Trapdoor`'s facing, top half, and open state to caller-named client properties. `TrapdoorBlockState::all()` returns the 16 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server placement, interaction, support, and collision behavior. The factory does not generate client models or permutations.
+
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
