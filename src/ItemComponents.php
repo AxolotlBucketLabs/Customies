@@ -247,6 +247,25 @@ final class ItemComponents
             ->setTag(ItemDataKey::SOUND_EVENT, new StringTag($soundEvent)));
     }
 
+    public function swingDuration(float $duration): self
+    {
+        if (!is_finite($duration) || $duration < 0) {
+            throw new InvalidArgumentException("Item swing duration must be finite and non-negative");
+        }
+        return $this->component(ItemComponentId::SWING_DURATION, CompoundTag::create()
+            ->setTag(ItemDataKey::VALUE, new FloatTag($duration)));
+    }
+
+    public function swingSounds(string $attackHit, string $attackMiss): self
+    {
+        if (trim($attackHit) === "" || trim($attackMiss) === "") {
+            throw new InvalidArgumentException("Item swing sound events cannot be empty");
+        }
+        return $this->component(ItemComponentId::SWING_SOUNDS, CompoundTag::create()
+            ->setTag(ItemDataKey::ATTACK_HIT, new StringTag($attackHit))
+            ->setTag(ItemDataKey::ATTACK_MISS, new StringTag($attackMiss)));
+    }
+
     public function throwable(
         bool $doSwingAnimation = false,
         float $launchPowerScale = 1.0,

@@ -7,6 +7,8 @@ namespace AxolotlBucketLabs\Customies;
 final class ItemDataKey
 {
     public const COMPONENTS = "components";
+    public const ATTACK_HIT = "attack_hit";
+    public const ATTACK_MISS = "attack_miss";
     public const CAN_ALWAYS_EAT = "can_always_eat";
     public const CATEGORY = "category";
     public const COMPARATOR_SIGNAL = "comparator_signal";

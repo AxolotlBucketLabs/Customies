@@ -26,6 +26,8 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->dyeable(pocketmine\color\Color::fromRGB(0x175882))
     ->projectile(AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, minimumCriticalPower: 1.0)
     ->record(comparatorSignal: 15, duration: 71.0, soundEvent: "record.11")
+    ->swingDuration(0.85)
+    ->swingSounds("item.protocol_probe.attack_hit", "item.protocol_probe.attack_miss")
     ->fireResistant()
     ->throwable(
         doSwingAnimation: true,
@@ -97,6 +99,8 @@ $decodedDyeable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customie
 $decodedDefaultColor = $decodedDyeable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT_COLOR, pocketmine\nbt\tag\IntTag::class);
 $decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::PROJECTILE);
 $decodedRecord = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::RECORD);
+$decodedSwingDuration = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_DURATION);
+$decodedSwingSounds = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_SOUNDS);
 protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
@@ -113,6 +117,8 @@ protocolAssert($decodedCompostable?->getByte(AxolotlBucketLabs\Customies\ItemDat
 protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_Int && $decodedDefaultColor->getAllValues() === [0x17, 0x58, 0x82], "ItemRegistryPacket must preserve the dyeable default color as an RGB integer list");
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedRecord?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::COMPARATOR_SIGNAL) === 15 && $decodedRecord->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 71.0 && $decodedRecord->getString(AxolotlBucketLabs\Customies\ItemDataKey::SOUND_EVENT) === "record.11", "ItemRegistryPacket must preserve record integer, float, and string fields");
+protocolAssert(abs(($decodedSwingDuration?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) ?? -1.0) - 0.85) < 0.00001, "ItemRegistryPacket must preserve swing duration as a float component");
+protocolAssert($decodedSwingSounds?->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_HIT) === "item.protocol_probe.attack_hit" && $decodedSwingSounds->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_MISS) === "item.protocol_probe.attack_miss", "ItemRegistryPacket must preserve caller-defined swing sound event strings");
 protocolAssert($decodedComponents?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_TAGS)?->count() === 1, "ItemRegistryPacket must preserve the registry item tag list");
 protocolAssert($decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::TAGS)?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::TAGS)?->count() === 1, "ItemRegistryPacket must preserve the item tags component");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getShort("value") === 7, "ItemRegistryPacket must encode attack damage as a compound short component");

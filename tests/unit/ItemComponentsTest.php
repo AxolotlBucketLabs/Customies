@@ -406,6 +406,46 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->record(1, 1.0, " ");
     }
 
+    public function testSwingDurationBuildsCapturedFloatValueAndPreservesZero(): void
+    {
+        $component = ItemComponents::create()
+            ->swingDuration(0.0)
+            ->toItemData("test:swing_duration", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::SWING_DURATION);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::VALUE));
+        self::assertSame(0.0, $component->getFloat(ItemDataKey::VALUE));
+    }
+
+    public function testSwingDurationRejectsNegativeValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->swingDuration(-0.1);
+    }
+
+    public function testSwingSoundsBuildsCapturedStringFields(): void
+    {
+        $component = ItemComponents::create()
+            ->swingSounds("item.example.attack_hit", "item.example.attack_miss")
+            ->toItemData("test:swing_sounds", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::SWING_SOUNDS);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::ATTACK_HIT));
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::ATTACK_MISS));
+        self::assertSame("item.example.attack_hit", $component->getString(ItemDataKey::ATTACK_HIT));
+        self::assertSame("item.example.attack_miss", $component->getString(ItemDataKey::ATTACK_MISS));
+    }
+
+    public function testSwingSoundsRejectsAnEmptyEvent(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->swingSounds("item.example.attack_hit", " ");
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()
