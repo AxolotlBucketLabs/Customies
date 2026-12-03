@@ -10,209 +10,256 @@ require_once __DIR__ . "/WorkerBlockRegistrationProbeTask.php";
 require_once __DIR__ . "/WorkerPermutationIntegrationBlock.php";
 
 $examplePluginsRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . "examples" . DIRECTORY_SEPARATOR . "plugins";
-spl_autoload_register(static function(string $class) use ($examplePluginsRoot) : void{
-	$prefix = "AxolotlBucketLabs\\Customies\\Examples\\";
-	if(!str_starts_with($class, $prefix)){
-		return;
-	}
-	$relativeClass = substr($class, strlen($prefix));
-	$namespaceSeparator = strpos($relativeClass, "\\");
-	if($namespaceSeparator === false){
-		return;
-	}
-	$plugin = substr($relativeClass, 0, $namespaceSeparator);
-	$classPath = substr($relativeClass, $namespaceSeparator + 1);
-	$sourcePath = $examplePluginsRoot . DIRECTORY_SEPARATOR . $plugin . DIRECTORY_SEPARATOR . "src" . DIRECTORY_SEPARATOR . str_replace("\\", DIRECTORY_SEPARATOR, $classPath) . ".php";
-	if(is_file($sourcePath)){
-		require_once $sourcePath;
-	}
+spl_autoload_register(static function (string $class) use ($examplePluginsRoot): void {
+    $prefix = "AxolotlBucketLabs\\Customies\\Examples\\";
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+    $relativeClass = substr($class, strlen($prefix));
+    $namespaceSeparator = strpos($relativeClass, "\\");
+    if ($namespaceSeparator === false) {
+        return;
+    }
+    $plugin = substr($relativeClass, 0, $namespaceSeparator);
+    $classPath = substr($relativeClass, $namespaceSeparator + 1);
+    $sourcePath = $examplePluginsRoot . DIRECTORY_SEPARATOR . $plugin . DIRECTORY_SEPARATOR . "src" . DIRECTORY_SEPARATOR . str_replace("\\", DIRECTORY_SEPARATOR, $classPath) . ".php";
+    if (is_file($sourcePath)) {
+        require_once $sourcePath;
+    }
 });
 
-final class IntegrationFoodItem extends pocketmine\item\Item{
-	public function __construct(int $typeId){
-		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Food");
-	}
+final class IntegrationFoodItem extends pocketmine\item\Item
+{
+    public function __construct(int $typeId)
+    {
+        parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Food");
+    }
 }
 
-final class IntegrationRewardItem extends pocketmine\item\Durable{
-	public function __construct(int $typeId){
-		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Reward Tool");
-	}
+final class IntegrationRewardItem extends pocketmine\item\Durable
+{
+    public function __construct(int $typeId)
+    {
+        parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Reward Tool");
+    }
 
-	public function getMaxDurability() : int{
-		return 100;
-	}
+    public function getMaxDurability(): int
+    {
+        return 100;
+    }
 }
 
-final class IntegrationMultiStateBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false){
-		parent::__construct($identifier, "Integration Multi State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationMultiStateBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false)
+    {
+        parent::__construct($identifier, "Integration Multi State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 
-	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
-		$writer->bool($this->open);
-	}
+    protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer): void
+    {
+        $writer->bool($this->open);
+    }
 
-	public function isOpen() : bool{
-		return $this->open;
-	}
+    public function isOpen(): bool
+    {
+        return $this->open;
+    }
 
-	public function setOpen(bool $open) : void{
-		$this->open = $open;
-	}
+    public function setOpen(bool $open): void
+    {
+        $this->open = $open;
+    }
 }
 
-final class IntegrationSingleStateBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier){
-		parent::__construct($identifier, "Integration Single State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationSingleStateBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier)
+    {
+        parent::__construct($identifier, "Integration Single State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 }
 
-final class IntegrationItemStateBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $charged = false){
-		parent::__construct($identifier, "Integration Item State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationItemStateBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $charged = false)
+    {
+        parent::__construct($identifier, "Integration Item State Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 
-	public function describeBlockItemState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
-		$writer->bool($this->charged);
-	}
+    public function describeBlockItemState(pocketmine\data\runtime\RuntimeDataDescriber $writer): void
+    {
+        $writer->bool($this->charged);
+    }
 
-	public function isCharged() : bool{
-		return $this->charged;
-	}
+    public function isCharged(): bool
+    {
+        return $this->charged;
+    }
 
-	public function setCharged(bool $charged) : void{
-		$this->charged = $charged;
-	}
+    public function setCharged(bool $charged): void
+    {
+        $this->charged = $charged;
+    }
 }
 
-final class IntegrationPartialCombinationBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false, private bool $powered = false){
-		parent::__construct($identifier, "Integration Partial Combination Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationPartialCombinationBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = false, private bool $powered = false)
+    {
+        parent::__construct($identifier, "Integration Partial Combination Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 
-	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
-		$writer->bool($this->open);
-		$writer->bool($this->powered);
-	}
+    protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer): void
+    {
+        $writer->bool($this->open);
+        $writer->bool($this->powered);
+    }
 
-	public function setStates(bool $open, bool $powered) : void{
-		$this->open = $open;
-		$this->powered = $powered;
-	}
+    public function setStates(bool $open, bool $powered): void
+    {
+        $this->open = $open;
+        $this->powered = $powered;
+    }
 
-	public function isOpen() : bool{
-		return $this->open;
-	}
+    public function isOpen(): bool
+    {
+        return $this->open;
+    }
 
-	public function isPowered() : bool{
-		return $this->powered;
-	}
+    public function isPowered(): bool
+    {
+        return $this->powered;
+    }
 
-	public function generateStatePermutations() : Generator{
-		yield clone $this;
-		$openState = clone $this;
-		$openState->open = true;
-		yield $openState;
-		$poweredState = clone $this;
-		$poweredState->powered = true;
-		yield $poweredState;
-	}
+    public function generateStatePermutations(): Generator
+    {
+        yield clone $this;
+        $openState = clone $this;
+        $openState->open = true;
+        yield $openState;
+        $poweredState = clone $this;
+        $poweredState->powered = true;
+        yield $poweredState;
+    }
 }
 
-final class IntegrationInvalidDefaultBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = true){
-		parent::__construct($identifier, "Integration Invalid Default Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationInvalidDefaultBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier, private bool $open = true)
+    {
+        parent::__construct($identifier, "Integration Invalid Default Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 
-	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
-		$writer->bool($this->open);
-	}
+    protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer): void
+    {
+        $writer->bool($this->open);
+    }
 
-	public function isOpen() : bool{
-		return $this->open;
-	}
+    public function isOpen(): bool
+    {
+        return $this->open;
+    }
 
-	public function generateStatePermutations() : Generator{
-		$validDefault = clone $this;
-		$validDefault->open = false;
-		yield $validDefault;
-	}
+    public function generateStatePermutations(): Generator
+    {
+        $validDefault = clone $this;
+        $validDefault->open = false;
+        yield $validDefault;
+    }
 }
 
-final class IntegrationTooManyStatesBlock extends pocketmine\block\Block{
-	public function __construct(pocketmine\block\BlockIdentifier $identifier, private int $state = 0){
-		parent::__construct($identifier, "Integration Too Many States Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
-	}
+final class IntegrationTooManyStatesBlock extends pocketmine\block\Block
+{
+    public function __construct(pocketmine\block\BlockIdentifier $identifier, private int $state = 0)
+    {
+        parent::__construct($identifier, "Integration Too Many States Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)));
+    }
 
-	protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer) : void{
-		$writer->boundedIntAuto(0, 0x7ff, $this->state);
-	}
+    protected function describeBlockOnlyState(pocketmine\data\runtime\RuntimeDataDescriber $writer): void
+    {
+        $writer->boundedIntAuto(0, 0x7ff, $this->state);
+    }
 
-	public function getState() : int{
-		return $this->state;
-	}
+    public function getState(): int
+    {
+        return $this->state;
+    }
 
-	public function generateStatePermutations() : Generator{
-		for($state = 0; $state <= 0x7ff; ++$state){
-			$permutation = clone $this;
-			$permutation->state = $state;
-			yield $permutation;
-		}
-		$duplicate = clone $this;
-		$duplicate->state = 0;
-		yield $duplicate;
-	}
+    public function generateStatePermutations(): Generator
+    {
+        for ($state = 0; $state <= 0x7ff; ++$state) {
+            $permutation = clone $this;
+            $permutation->state = $state;
+            yield $permutation;
+        }
+        $duplicate = clone $this;
+        $duplicate->state = 0;
+        yield $duplicate;
+    }
 }
 
-final class IntegrationVariantItem extends pocketmine\item\Item{
-	public function __construct(int $typeId, public int $variant = 0){
-		parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Variant");
-	}
+final class IntegrationVariantItem extends pocketmine\item\Item
+{
+    public function __construct(int $typeId, public int $variant = 0)
+    {
+        parent::__construct(new pocketmine\item\ItemIdentifier($typeId), "Integration Variant");
+    }
 }
 
-final class IntegrationDialogueEntity extends pocketmine\entity\Entity{
-	public static function getNetworkTypeId() : string{
-		return "consumer_b:dialogue_entity";
-	}
+final class IntegrationDialogueEntity extends pocketmine\entity\Entity
+{
+    public static function getNetworkTypeId(): string
+    {
+        return "consumer_b:dialogue_entity";
+    }
 
-	protected function getInitialSizeInfo() : pocketmine\entity\EntitySizeInfo{
-		return new pocketmine\entity\EntitySizeInfo(1.0, 1.0);
-	}
+    protected function getInitialSizeInfo(): pocketmine\entity\EntitySizeInfo
+    {
+        return new pocketmine\entity\EntitySizeInfo(1.0, 1.0);
+    }
 
-	protected function getInitialDragMultiplier() : float{
-		return 0.0;
-	}
+    protected function getInitialDragMultiplier(): float
+    {
+        return 0.0;
+    }
 
-	protected function getInitialGravity() : float{
-		return 0.0;
-	}
+    protected function getInitialGravity(): float
+    {
+        return 0.0;
+    }
 
-	public function __destruct(){}
+    public function __destruct() {}
 }
 
-final class IntegrationFactoryOwnerEntity extends pocketmine\entity\Entity{
-	public static function getNetworkTypeId() : string{
-		return "consumer_b:factory_owner_entity";
-	}
+final class IntegrationFactoryOwnerEntity extends pocketmine\entity\Entity
+{
+    public static function getNetworkTypeId(): string
+    {
+        return "consumer_b:factory_owner_entity";
+    }
 
-	protected function getInitialSizeInfo() : pocketmine\entity\EntitySizeInfo{
-		return new pocketmine\entity\EntitySizeInfo(1.0, 1.0);
-	}
+    protected function getInitialSizeInfo(): pocketmine\entity\EntitySizeInfo
+    {
+        return new pocketmine\entity\EntitySizeInfo(1.0, 1.0);
+    }
 
-	protected function getInitialDragMultiplier() : float{
-		return 0.0;
-	}
+    protected function getInitialDragMultiplier(): float
+    {
+        return 0.0;
+    }
 
-	protected function getInitialGravity() : float{
-		return 0.0;
-	}
+    protected function getInitialGravity(): float
+    {
+        return 0.0;
+    }
 }
 
-function integrationAssert(bool $condition, string $message) : void{
-	if(!$condition){
-		throw new RuntimeException($message);
-	}
+function integrationAssert(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
 }
 
 /**
@@ -222,22 +269,22 @@ function integrationAssert(bool $condition, string $message) : void{
  * @param \Closure(int, pocketmine\data\bedrock\item\SavedItemData) : pocketmine\item\Item|null $deserializeData
  */
 function registerIntegrationItem(
-	AxolotlBucketLabs\Customies\registry\ItemRegistry $items,
-	string $identifier,
-	\Closure $factory,
-	AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure|null $components = null,
-	?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
-	?\Closure $serializeData = null,
-	?\Closure $deserializeData = null
-) : int{
-	return $items->register(new AxolotlBucketLabs\Customies\ItemDefinition(
-		identifier: $identifier,
-		factory: $factory,
-		components: $components,
-		creativeInfo: $creativeInfo,
-		serializeData: $serializeData,
-		deserializeData: $deserializeData
-	));
+    AxolotlBucketLabs\Customies\registry\ItemRegistry $items,
+    string $identifier,
+    \Closure $factory,
+    AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure|null $components = null,
+    ?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
+    ?\Closure $serializeData = null,
+    ?\Closure $deserializeData = null,
+): int {
+    return $items->register(new AxolotlBucketLabs\Customies\ItemDefinition(
+        identifier: $identifier,
+        factory: $factory,
+        components: $components,
+        creativeInfo: $creativeInfo,
+        serializeData: $serializeData,
+        deserializeData: $deserializeData,
+    ));
 }
 
 /**
@@ -247,41 +294,43 @@ function registerIntegrationItem(
  * @param list<pocketmine\data\bedrock\block\BlockStateData>|null $clientStateOrder
  */
 function registerIntegrationBlock(
-	AxolotlBucketLabs\Customies\registry\BlockRegistry $blocks,
-	string $identifier,
-	\Closure $factory,
-	\Closure $serializeState,
-	\Closure $deserializeState,
-	pocketmine\nbt\tag\CompoundTag $palette,
-	?array $clientStateOrder = null,
-	?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null
-) : int{
-	return $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
-		identifier: $identifier,
-		factory: $factory,
-		serializeState: $serializeState,
-		deserializeState: $deserializeState,
-		palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($palette),
-		clientStateOrder: $clientStateOrder,
-		creativeInfo: $creativeInfo
-	));
+    AxolotlBucketLabs\Customies\registry\BlockRegistry $blocks,
+    string $identifier,
+    \Closure $factory,
+    \Closure $serializeState,
+    \Closure $deserializeState,
+    pocketmine\nbt\tag\CompoundTag $palette,
+    ?array $clientStateOrder = null,
+    ?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
+): int {
+    return $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+        identifier: $identifier,
+        factory: $factory,
+        serializeState: $serializeState,
+        deserializeState: $deserializeState,
+        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($palette),
+        clientStateOrder: $clientStateOrder,
+        creativeInfo: $creativeInfo,
+    ));
 }
 
-function registerFoodConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items) : int{
-	return registerIntegrationItem(
-		$items,
-		"consumer_a:food",
-		static fn(int $typeId) => new IntegrationFoodItem($typeId),
-		components: AxolotlBucketLabs\Customies\ItemComponents::create()->icon("consumer_food"),
-		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-			pocketmine\inventory\CreativeCategory::ITEMS,
-			"itemGroup.name.miscFood"
-		)
-	);
+function registerFoodConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items): int
+{
+    return registerIntegrationItem(
+        $items,
+        "consumer_a:food",
+        static fn(int $typeId) => new IntegrationFoodItem($typeId),
+        components: AxolotlBucketLabs\Customies\ItemComponents::create()->icon("consumer_food"),
+        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+            pocketmine\inventory\CreativeCategory::ITEMS,
+            "itemGroup.name.miscFood",
+        ),
+    );
 }
 
-function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items) : int{
-	return registerIntegrationItem($items, "consumer_b:reward_tool", static fn(int $typeId) => new IntegrationRewardItem($typeId));
+function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items): int
+{
+    return registerIntegrationItem($items, "consumer_b:reward_tool", static fn(int $typeId) => new IntegrationRewardItem($typeId));
 }
 
 $creativeGroups = new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry();
@@ -291,27 +340,27 @@ $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
 $legacyFoodIdentifier = "consumer_a:legacy_food";
 $legacyFoodId = registerIntegrationItem(
-	$items,
-	$legacyFoodIdentifier,
-	static fn(int $typeId) => new IntegrationFoodItem($typeId),
-	components: AxolotlBucketLabs\Customies\LegacyItemComponents::create()
-		->food(nutrition: 4, saturationModifier: 0.3)
-		->useDuration(32)
-		->stackedByData()
-		->maxStackSize(1)
+    $items,
+    $legacyFoodIdentifier,
+    static fn(int $typeId) => new IntegrationFoodItem($typeId),
+    components: AxolotlBucketLabs\Customies\LegacyItemComponents::create()
+        ->food(nutrition: 4, saturationModifier: 0.3)
+        ->useDuration(32)
+        ->stackedByData()
+        ->maxStackSize(1),
 );
 /** @var list<IntegrationVariantItem> $retainedItemPrototypes */
 $retainedItemPrototypes = [];
 $isolatedItemIdentifier = "consumer_b:isolated_factory_item";
 
 registerIntegrationItem(
-	$items,
-	$isolatedItemIdentifier,
-	static function(int $typeId) use (&$retainedItemPrototypes) : IntegrationVariantItem{
-		$item = new IntegrationVariantItem($typeId, 7);
-		$retainedItemPrototypes[] = $item;
-		return $item;
-	}
+    $items,
+    $isolatedItemIdentifier,
+    static function (int $typeId) use (&$retainedItemPrototypes): IntegrationVariantItem {
+        $item = new IntegrationVariantItem($typeId, 7);
+        $retainedItemPrototypes[] = $item;
+        return $item;
+    },
 );
 $retainedItemPrototype = $retainedItemPrototypes[0] ?? throw new LogicException("Item factory did not retain its prototype");
 $retainedItemPrototype->variant = 99;
@@ -320,154 +369,154 @@ integrationAssert($parsedIsolatedItem instanceof IntegrationVariantItem && $pars
 integrationAssert($items->get($isolatedItemIdentifier) instanceof IntegrationVariantItem && $items->get($isolatedItemIdentifier)->variant === 7, "Item registry prototypes must retain their registration-time state");
 $sharedCreativeGroupName = "customies:integration_shared_group";
 $nativeSharedCreativeGroup = new pocketmine\inventory\CreativeGroup(
-	$sharedCreativeGroupName,
-	pocketmine\item\VanillaItems::STICK()
+    $sharedCreativeGroupName,
+    pocketmine\item\VanillaItems::STICK(),
 );
 pocketmine\inventory\CreativeInventory::getInstance()->add(
-	pocketmine\item\VanillaItems::STICK(),
-	pocketmine\inventory\CreativeCategory::ITEMS,
-	$nativeSharedCreativeGroup
+    pocketmine\item\VanillaItems::STICK(),
+    pocketmine\inventory\CreativeCategory::ITEMS,
+    $nativeSharedCreativeGroup,
 );
 $sharedCreativeInfo = new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-	pocketmine\inventory\CreativeCategory::ITEMS,
-	$sharedCreativeGroupName
+    pocketmine\inventory\CreativeCategory::ITEMS,
+    $sharedCreativeGroupName,
 );
 
 registerIntegrationItem(
-	$items,
-	"consumer_a:shared_group_item",
-	static fn(int $typeId) => new IntegrationFoodItem($typeId),
-	creativeInfo: $sharedCreativeInfo
+    $items,
+    "consumer_a:shared_group_item",
+    static fn(int $typeId) => new IntegrationFoodItem($typeId),
+    creativeInfo: $sharedCreativeInfo,
 );
 
 registerIntegrationItem(
-	$items,
-	"consumer_b:shared_group_item",
-	static fn(int $typeId) => new IntegrationRewardItem($typeId),
-	creativeInfo: $sharedCreativeInfo
+    $items,
+    "consumer_b:shared_group_item",
+    static fn(int $typeId) => new IntegrationRewardItem($typeId),
+    creativeInfo: $sharedCreativeInfo,
 );
 $conflictingCreativeIconRejected = false;
-try{
-	registerIntegrationItem(
-		$items,
-		"consumer_b:shared_group_conflicting_icon",
-		static fn(int $typeId) => new IntegrationFoodItem($typeId),
-		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-			pocketmine\inventory\CreativeCategory::ITEMS,
-			$sharedCreativeGroupName,
-			pocketmine\item\VanillaItems::DIAMOND()
-		)
-	);
-}catch(InvalidArgumentException){
-	$conflictingCreativeIconRejected = true;
+try {
+    registerIntegrationItem(
+        $items,
+        "consumer_b:shared_group_conflicting_icon",
+        static fn(int $typeId) => new IntegrationFoodItem($typeId),
+        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+            pocketmine\inventory\CreativeCategory::ITEMS,
+            $sharedCreativeGroupName,
+            pocketmine\item\VanillaItems::DIAMOND(),
+        ),
+    );
+} catch (InvalidArgumentException) {
+    $conflictingCreativeIconRejected = true;
 }
 integrationAssert($conflictingCreativeIconRejected, "Registrations must reject a conflicting icon for an existing creative group");
 integrationAssert($items->tryGet("consumer_b:shared_group_conflicting_icon") === null, "Rejected creative group registrations must not leave an item registered");
 $ambiguousCreativeGroupName = "customies:integration_ambiguous_group";
 pocketmine\inventory\CreativeInventory::getInstance()->add(
-	pocketmine\item\VanillaItems::STICK(),
-	pocketmine\inventory\CreativeCategory::CONSTRUCTION,
-	new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::STICK())
+    pocketmine\item\VanillaItems::STICK(),
+    pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+    new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::STICK()),
 );
 pocketmine\inventory\CreativeInventory::getInstance()->add(
-	pocketmine\item\VanillaItems::DIAMOND(),
-	pocketmine\inventory\CreativeCategory::CONSTRUCTION,
-	new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::DIAMOND())
+    pocketmine\item\VanillaItems::DIAMOND(),
+    pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+    new pocketmine\inventory\CreativeGroup($ambiguousCreativeGroupName, pocketmine\item\VanillaItems::DIAMOND()),
 );
 $ambiguousCreativeGroupRejected = false;
-try{
-	registerIntegrationItem(
-		$items,
-		"consumer_b:ambiguous_group",
-		static fn(int $typeId) => new IntegrationFoodItem($typeId),
-		creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-			pocketmine\inventory\CreativeCategory::CONSTRUCTION,
-			$ambiguousCreativeGroupName
-		)
-	);
-}catch(InvalidArgumentException){
-	$ambiguousCreativeGroupRejected = true;
+try {
+    registerIntegrationItem(
+        $items,
+        "consumer_b:ambiguous_group",
+        static fn(int $typeId) => new IntegrationFoodItem($typeId),
+        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+            pocketmine\inventory\CreativeCategory::CONSTRUCTION,
+            $ambiguousCreativeGroupName,
+        ),
+    );
+} catch (InvalidArgumentException) {
+    $ambiguousCreativeGroupRejected = true;
 }
 integrationAssert($ambiguousCreativeGroupRejected, "Registrations must reject ambiguous pre-existing creative groups");
 integrationAssert($items->tryGet("consumer_b:ambiguous_group") === null, "Rejected ambiguous creative groups must not leave an item registered");
 
 registerIntegrationItem(
-	$items,
-	"consumer_b:shared_group_other_category",
-	static fn(int $typeId) => new IntegrationFoodItem($typeId),
-	creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-		pocketmine\inventory\CreativeCategory::NATURE,
-		$sharedCreativeGroupName
-	)
+    $items,
+    "consumer_b:shared_group_other_category",
+    static fn(int $typeId) => new IntegrationFoodItem($typeId),
+    creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+        pocketmine\inventory\CreativeCategory::NATURE,
+        $sharedCreativeGroupName,
+    ),
 );
 $nativeTranslatedCreativeGroup = null;
 $nativeTranslatedCreativeCategory = null;
-foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
-	$group = $creativeEntry->getGroup();
-	if($group?->getName() instanceof pocketmine\lang\Translatable && $group->getName()->getParameters() === []){
-		$nativeTranslatedCreativeGroup = $group;
-		$nativeTranslatedCreativeCategory = $creativeEntry->getCategory();
-		break;
-	}
+foreach (pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry) {
+    $group = $creativeEntry->getGroup();
+    if ($group?->getName() instanceof pocketmine\lang\Translatable && $group->getName()->getParameters() === []) {
+        $nativeTranslatedCreativeGroup = $group;
+        $nativeTranslatedCreativeCategory = $creativeEntry->getCategory();
+        break;
+    }
 }
-if($nativeTranslatedCreativeGroup === null || $nativeTranslatedCreativeCategory === null){
-	throw new RuntimeException("Axolotl-MP must provide a native translated creative group for this integration test");
+if ($nativeTranslatedCreativeGroup === null || $nativeTranslatedCreativeCategory === null) {
+    throw new RuntimeException("Axolotl-MP must provide a native translated creative group for this integration test");
 }
 $nativeTranslatedCreativeGroupName = $nativeTranslatedCreativeGroup->getName();
-if(!$nativeTranslatedCreativeGroupName instanceof pocketmine\lang\Translatable){
-	throw new RuntimeException("Expected the selected native creative group to have a translated name");
+if (!$nativeTranslatedCreativeGroupName instanceof pocketmine\lang\Translatable) {
+    throw new RuntimeException("Expected the selected native creative group to have a translated name");
 }
 $translatedGroupItemId = registerIntegrationItem(
-	$items,
-	"consumer_b:translated_group_item",
-	static fn(int $typeId) => new IntegrationFoodItem($typeId),
-	creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
-		$nativeTranslatedCreativeCategory,
-		$nativeTranslatedCreativeGroupName->getText()
-	)
+    $items,
+    "consumer_b:translated_group_item",
+    static fn(int $typeId) => new IntegrationFoodItem($typeId),
+    creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+        $nativeTranslatedCreativeCategory,
+        $nativeTranslatedCreativeGroupName->getText(),
+    ),
 );
 $translatedGroupWasReused = false;
-foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
-	if($creativeEntry->getItem()->getTypeId() === $translatedGroupItemId){
-		$translatedGroupWasReused = $creativeEntry->getGroup() === $nativeTranslatedCreativeGroup;
-		break;
-	}
+foreach (pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry) {
+    if ($creativeEntry->getItem()->getTypeId() === $translatedGroupItemId) {
+        $translatedGroupWasReused = $creativeEntry->getGroup() === $nativeTranslatedCreativeGroup;
+        break;
+    }
 }
 integrationAssert($translatedGroupWasReused, "Registrations must reuse native creative groups identified by translation keys");
 $wrongDeserializerClassRejected = false;
-try{
-	registerIntegrationItem(
-		$items,
-		"consumer_b:wrong_variant",
-		static fn(int $typeId) => new IntegrationVariantItem($typeId),
-		serializeData: static fn(pocketmine\item\Item $item) => new pocketmine\data\bedrock\item\SavedItemData("consumer_b:wrong_variant", $item instanceof IntegrationVariantItem ? $item->variant : 0),
-		deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationFoodItem($typeId)
-	);
-}catch(InvalidArgumentException){
-	$wrongDeserializerClassRejected = true;
+try {
+    registerIntegrationItem(
+        $items,
+        "consumer_b:wrong_variant",
+        static fn(int $typeId) => new IntegrationVariantItem($typeId),
+        serializeData: static fn(pocketmine\item\Item $item) => new pocketmine\data\bedrock\item\SavedItemData("consumer_b:wrong_variant", $item instanceof IntegrationVariantItem ? $item->variant : 0),
+        deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationFoodItem($typeId),
+    );
+} catch (InvalidArgumentException) {
+    $wrongDeserializerClassRejected = true;
 }
 integrationAssert($wrongDeserializerClassRejected, "Custom item deserializers must return the class assigned by the item factory");
 $variantId = registerIntegrationItem(
-	$items,
-	"consumer_b:variant",
-	static fn(int $typeId) => new IntegrationVariantItem($typeId),
-	serializeData: static function(pocketmine\item\Item $item) : pocketmine\data\bedrock\item\SavedItemData{
-		if(!$item instanceof IntegrationVariantItem){
-			throw new LogicException("Unexpected variant item");
-		}
-		return new pocketmine\data\bedrock\item\SavedItemData("consumer_b:variant", $item->variant);
-	},
-	deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationVariantItem($typeId, $data->getMeta())
+    $items,
+    "consumer_b:variant",
+    static fn(int $typeId) => new IntegrationVariantItem($typeId),
+    serializeData: static function (pocketmine\item\Item $item): pocketmine\data\bedrock\item\SavedItemData {
+        if (!$item instanceof IntegrationVariantItem) {
+            throw new LogicException("Unexpected variant item");
+        }
+        return new pocketmine\data\bedrock\item\SavedItemData("consumer_b:variant", $item->variant);
+    },
+    deserializeData: static fn(int $typeId, pocketmine\data\bedrock\item\SavedItemData $data) => new IntegrationVariantItem($typeId, $data->getMeta()),
 );
 $sharedIconKey = pocketmine\nbt\tag\CompoundTag::create()->setString("default", "snapshot_icon");
 $snapshotId = registerIntegrationItem(
-	$items,
-	"consumer_b:snapshot",
-	static fn(int $typeId) => new IntegrationFoodItem($typeId),
-	AxolotlBucketLabs\Customies\ItemComponents::create()->itemProperty(
-		"minecraft:icon",
-		pocketmine\nbt\tag\CompoundTag::create()->setTag("textures", $sharedIconKey)
-	)
+    $items,
+    "consumer_b:snapshot",
+    static fn(int $typeId) => new IntegrationFoodItem($typeId),
+    AxolotlBucketLabs\Customies\ItemComponents::create()->itemProperty(
+        "minecraft:icon",
+        pocketmine\nbt\tag\CompoundTag::create()->setTag("textures", $sharedIconKey),
+    ),
 );
 $sharedIconKey->setString("default", "mutated_after_registration");
 
@@ -475,30 +524,30 @@ $food = $items->get("consumer_a:food");
 $foodClone = $items->tryGet("consumer_a:food", 3);
 integrationAssert($foodClone !== null && $foodClone !== $food && $foodClone->getCount() === 3, "Cross-consumer lookup must return an independent item with the requested amount");
 integrationAssert($items->tryGet("consumer_b:unknown") === null, "Optional lookup of an unknown identifier must return null");
-try{
-	$items->get("consumer_b:unknown");
-	throw new RuntimeException("get() did not reject an unknown item");
-}catch(InvalidArgumentException){
+try {
+    $items->get("consumer_b:unknown");
+    throw new RuntimeException("get() did not reject an unknown item");
+} catch (InvalidArgumentException) {
 }
-try{
-	$items->tryGet("consumer_a:food", 0);
-	throw new RuntimeException("tryGet() did not reject a zero amount");
-}catch(InvalidArgumentException){
+try {
+    $items->tryGet("consumer_a:food", 0);
+    throw new RuntimeException("tryGet() did not reject a zero amount");
+} catch (InvalidArgumentException) {
 }
 
 $entries = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries();
 $foodEntry = null;
 $rewardEntry = null;
-foreach($entries as $entry){
-	if($entry->getStringId() === "consumer_a:food"){
-		$foodEntry = $entry;
-	}
-	if($entry->getStringId() === "consumer_b:reward_tool"){
-		$rewardEntry = $entry;
-	}
+foreach ($entries as $entry) {
+    if ($entry->getStringId() === "consumer_a:food") {
+        $foodEntry = $entry;
+    }
+    if ($entry->getStringId() === "consumer_b:reward_tool") {
+        $rewardEntry = $entry;
+    }
 }
-if($foodEntry === null){
-	throw new RuntimeException("The registered component food item is missing from the item type dictionary");
+if ($foodEntry === null) {
+    throw new RuntimeException("The registered component food item is missing from the item type dictionary");
 }
 integrationAssert($foodEntry->isComponentBased() && $foodEntry->getVersion() === 1, "Component items must use Bedrock's data driven item version");
 integrationAssert($rewardEntry !== null && !$rewardEntry->isComponentBased() && $rewardEntry->getVersion() === 0, "Items without components must use Bedrock's legacy item version");
@@ -513,61 +562,61 @@ pocketmine\network\mcpe\protocol\ItemRegistryPacket::create($entries)->encode($i
 $decodedItemPacket = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();
 $decodedItemPacket->decode(new pmmp\encoding\ByteBufferReader($itemPacketWriter->getData()));
 $snapshotEntry = null;
-foreach($decodedItemPacket->getEntries() as $entry){
-	if($entry->getStringId() === "consumer_b:snapshot"){
-		$snapshotEntry = $entry;
-		break;
-	}
+foreach ($decodedItemPacket->getEntries() as $entry) {
+    if ($entry->getStringId() === "consumer_b:snapshot") {
+        $snapshotEntry = $entry;
+        break;
+    }
 }
-if($snapshotEntry === null){
-	throw new RuntimeException("ItemRegistryPacket did not contain the registered snapshot item");
+if ($snapshotEntry === null) {
+    throw new RuntimeException("ItemRegistryPacket did not contain the registered snapshot item");
 }
 $snapshotIcon = $snapshotEntry->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties")?->getCompoundTag("minecraft:icon");
 integrationAssert($snapshotEntry->isComponentBased() && $snapshotEntry->getVersion() === 1, "ItemRegistryPacket must preserve the component item version");
 integrationAssert($snapshotIcon?->getCompoundTag("textures")?->getString("default") === "snapshot_icon", "ItemRegistryPacket component data must preserve the current icon shape in its registration-time snapshot");
 $overflowEntry = new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
-	"consumer_b:out_of_range",
-	0x8000,
-	false,
-	0,
-	new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create())
+    "consumer_b:out_of_range",
+    0x8000,
+    false,
+    0,
+    new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create()),
 );
 $overflowRejected = false;
-try{
-	$contentRegistry->assertItemTypeAvailable($overflowEntry);
-}catch(InvalidArgumentException){
-	$overflowRejected = true;
+try {
+    $contentRegistry->assertItemTypeAvailable($overflowEntry);
+} catch (InvalidArgumentException) {
+    $overflowRejected = true;
 }
 integrationAssert($overflowRejected, "Item IDs outside the signed 16-bit protocol range must be rejected");
 
 $reward = $items->get("consumer_b:reward_tool");
-if(!$reward instanceof IntegrationRewardItem){
-	throw new RuntimeException("The reward item lookup returned an unexpected class");
+if (!$reward instanceof IntegrationRewardItem) {
+    throw new RuntimeException("The reward item lookup returned an unexpected class");
 }
 $reward->setDamage(31);
 $savedReward = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($reward);
 $restoredReward = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeStack(
-	new pocketmine\data\bedrock\item\SavedItemStackData($savedReward, 1, null, null, [], [])
+    new pocketmine\data\bedrock\item\SavedItemStackData($savedReward, 1, null, null, [], []),
 );
 integrationAssert($restoredReward instanceof IntegrationRewardItem && $restoredReward->getDamage() === 31, "Durability must survive item disk serialization");
 // Type deserialization is also used when converting incoming network item IDs.
 $restoredRewardType = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType($savedReward);
 integrationAssert($restoredRewardType instanceof IntegrationRewardItem && $restoredRewardType->getDamage() === 31, "Durability must survive item type deserialization");
 $overdamagedRewardType = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializer()->deserializeType(
-	new pocketmine\data\bedrock\item\SavedItemData("consumer_b:reward_tool", 101)
+    new pocketmine\data\bedrock\item\SavedItemData("consumer_b:reward_tool", 101),
 );
 integrationAssert($overdamagedRewardType instanceof IntegrationRewardItem && $overdamagedRewardType->getDamage() === $overdamagedRewardType->getMaxDurability(), "Durability metadata must be clamped to the item's maximum");
 [$rewardNetworkId, $rewardMeta, $rewardBlockRuntimeId] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($reward);
 integrationAssert($rewardMeta === 31 && $rewardNetworkId === $rewardId, "Durability must survive item network serialization");
 $restoredNetworkReward = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->fromNetworkId(
-	$rewardNetworkId,
-	$rewardMeta,
-	$rewardBlockRuntimeId ?? pocketmine\network\mcpe\convert\ItemTranslator::NO_BLOCK_RUNTIME_ID
+    $rewardNetworkId,
+    $rewardMeta,
+    $rewardBlockRuntimeId ?? pocketmine\network\mcpe\convert\ItemTranslator::NO_BLOCK_RUNTIME_ID,
 );
 integrationAssert($restoredNetworkReward instanceof IntegrationRewardItem && $restoredNetworkReward->getDamage() === 31, "Durability must survive item network deserialization");
 $variant = $items->get("consumer_b:variant");
-if(!$variant instanceof IntegrationVariantItem){
-	throw new RuntimeException("The variant item lookup returned an unexpected class");
+if (!$variant instanceof IntegrationVariantItem) {
+    throw new RuntimeException("The variant item lookup returned an unexpected class");
 }
 $variant->variant = 7;
 $savedVariant = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($variant);
@@ -581,68 +630,68 @@ $tooManyStatesIdentifier = "consumer_b:too_many_states";
 $tooManyStatesSerializerCalls = 0;
 $tooManyStatesRejected = false;
 $tooManyStatesFailureMessage = "";
-try{
-	registerIntegrationBlock(
-		$blocks,
-		$tooManyStatesIdentifier,
-		static fn(int $typeId) => new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		static function(pocketmine\block\Block $block) use ($tooManyStatesIdentifier, &$tooManyStatesSerializerCalls) : pocketmine\data\bedrock\block\BlockStateData{
-			++$tooManyStatesSerializerCalls;
-			return pocketmine\data\bedrock\block\BlockStateData::current($tooManyStatesIdentifier, ["consumer_b:state" => new pocketmine\nbt\tag\IntTag($block instanceof IntegrationTooManyStatesBlock ? $block->getState() : 0)]);
-		},
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-			return new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readInt("consumer_b:state"));
-		},
-		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-	);
-}catch(InvalidArgumentException $exception){
-	$tooManyStatesFailureMessage = $exception->getMessage();
-	$tooManyStatesRejected = str_contains($exception->getMessage(), "more states than Axolotl-MP's runtime state IDs can represent");
+try {
+    registerIntegrationBlock(
+        $blocks,
+        $tooManyStatesIdentifier,
+        static fn(int $typeId) => new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static function (pocketmine\block\Block $block) use ($tooManyStatesIdentifier, &$tooManyStatesSerializerCalls): pocketmine\data\bedrock\block\BlockStateData {
+            ++$tooManyStatesSerializerCalls;
+            return pocketmine\data\bedrock\block\BlockStateData::current($tooManyStatesIdentifier, ["consumer_b:state" => new pocketmine\nbt\tag\IntTag($block instanceof IntegrationTooManyStatesBlock ? $block->getState() : 0)]);
+        },
+        static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+            return new IntegrationTooManyStatesBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readInt("consumer_b:state"));
+        },
+        pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+    );
+} catch (InvalidArgumentException $exception) {
+    $tooManyStatesFailureMessage = $exception->getMessage();
+    $tooManyStatesRejected = str_contains($exception->getMessage(), "more states than Axolotl-MP's runtime state IDs can represent");
 }
 integrationAssert($tooManyStatesRejected, "Custom block registrations must stop before exceeding Axolotl-MP's runtime state limit (received: $tooManyStatesFailureMessage)");
 integrationAssert($tooManyStatesSerializerCalls === 0x800 * 2, "Custom block state enumeration must stop before serializing an unrepresentable state");
 
 $blockId = registerIntegrationBlock(
-	$blocks,
-	"consumer_a:storage_block",
-	static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
-	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_a:storage_block", []),
-	static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
-	pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+    $blocks,
+    "consumer_a:storage_block",
+    static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+    static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_a:storage_block", []),
+    static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+    pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
 );
 registerIntegrationBlock(
-$blocks,
-	"consumer_b:shared_group_block",
-	static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
-	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_b:shared_group_block", []),
-	static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
-	pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
-	creativeInfo: $sharedCreativeInfo
+    $blocks,
+    "consumer_b:shared_group_block",
+    static fn(int $typeId) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+    static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current("consumer_b:shared_group_block", []),
+    static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Shared Group Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
+    pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+    creativeInfo: $sharedCreativeInfo,
 );
 $sharedCreativeGroups = [];
-foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
-	if($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::ITEMS && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName){
-		$sharedCreativeGroups[] = $creativeEntry->getGroup();
-	}
+foreach (pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry) {
+    if ($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::ITEMS && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName) {
+        $sharedCreativeGroups[] = $creativeEntry->getGroup();
+    }
 }
 integrationAssert(count($sharedCreativeGroups) === 4, "Custom item and block registrations must retain the existing creative group");
-foreach($sharedCreativeGroups as $creativeGroup){
-	integrationAssert($creativeGroup === $nativeSharedCreativeGroup, "Custom item and block registrations with the same category and group name must reuse one CreativeGroup object");
+foreach ($sharedCreativeGroups as $creativeGroup) {
+    integrationAssert($creativeGroup === $nativeSharedCreativeGroup, "Custom item and block registrations with the same category and group name must reuse one CreativeGroup object");
 }
 $otherCategoryCreativeGroup = null;
-foreach(pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry){
-	if($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::NATURE && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName){
-		$otherCategoryCreativeGroup = $creativeEntry->getGroup();
-		break;
-	}
+foreach (pocketmine\inventory\CreativeInventory::getInstance()->getAllEntries() as $creativeEntry) {
+    if ($creativeEntry->getCategory() === pocketmine\inventory\CreativeCategory::NATURE && $creativeEntry->getGroup()?->getName() === $sharedCreativeGroupName) {
+        $otherCategoryCreativeGroup = $creativeEntry->getGroup();
+        break;
+    }
 }
 integrationAssert($otherCategoryCreativeGroup !== null && $otherCategoryCreativeGroup !== $nativeSharedCreativeGroup, "Creative group identity must be scoped to its category");
 $block = $blocks->get("consumer_a:storage_block");
 $optionalBlock = $blocks->tryGet("consumer_a:storage_block");
 $anotherOptionalBlock = $blocks->tryGet("consumer_a:storage_block");
 integrationAssert(
-	$optionalBlock instanceof pocketmine\block\Block && $optionalBlock !== $anotherOptionalBlock && $optionalBlock->getTypeId() === $blockId,
-	"Block registry optional lookup must return an independent registered block"
+    $optionalBlock instanceof pocketmine\block\Block && $optionalBlock !== $anotherOptionalBlock && $optionalBlock->getTypeId() === $blockId,
+    "Block registry optional lookup must return an independent registered block",
 );
 integrationAssert($blocks->tryGet("consumer_b:unknown_block") === null, "Block registry optional lookup must return null for an unknown identifier");
 $blockStateData = pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($block->getStateId());
@@ -655,289 +704,289 @@ integrationAssert($blockItem instanceof pocketmine\item\ItemBlock, "Block item i
 $retainedItemStateBlocks = [];
 $itemStateBlockIdentifier = "consumer_b:item_stateful_block";
 registerIntegrationBlock(
-$blocks,
-	$itemStateBlockIdentifier,
-	static function(int $typeId) use (&$retainedItemStateBlocks) : IntegrationItemStateBlock{
-		$block = new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId));
-		$retainedItemStateBlocks[] = $block;
-		return $block;
-	},
-	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
-		$itemStateBlockIdentifier,
-		["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationItemStateBlock && $block->isCharged() ? 1 : 0)]
-	),
-	static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-		return new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:charged"));
-	},
-	pocketmine\nbt\tag\CompoundTag::create()
-		->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-		->setTag("properties", new pocketmine\nbt\tag\ListTag([
-			pocketmine\nbt\tag\CompoundTag::create()
-				->setString("name", "consumer_b:charged")
-				->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]))
-		])),
-	clientStateOrder: [
-		pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(0)]),
-		pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(1)])
-	]
+    $blocks,
+    $itemStateBlockIdentifier,
+    static function (int $typeId) use (&$retainedItemStateBlocks): IntegrationItemStateBlock {
+        $block = new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+        $retainedItemStateBlocks[] = $block;
+        return $block;
+    },
+    static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
+        $itemStateBlockIdentifier,
+        ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationItemStateBlock && $block->isCharged() ? 1 : 0)],
+    ),
+    static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+        return new IntegrationItemStateBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:charged"));
+    },
+    pocketmine\nbt\tag\CompoundTag::create()
+        ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+        ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+            pocketmine\nbt\tag\CompoundTag::create()
+                ->setString("name", "consumer_b:charged")
+                ->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)])),
+        ])),
+    clientStateOrder: [
+        pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(0)]),
+        pocketmine\data\bedrock\block\BlockStateData::current($itemStateBlockIdentifier, ["consumer_b:charged" => new pocketmine\nbt\tag\ByteTag(1)]),
+    ],
 );
 $retainedItemStatePrototype = $retainedItemStateBlocks[0] ?? throw new LogicException("Item state block factory did not retain its prototype");
 $retainedItemStatePrototype->setCharged(true);
 $parsedItemStateBlock = pocketmine\item\StringToItemParser::getInstance()->parse($itemStateBlockIdentifier);
 $parsedItemState = $parsedItemStateBlock instanceof pocketmine\item\ItemBlock ? $parsedItemStateBlock->getBlock() : null;
 integrationAssert(
-	$parsedItemState instanceof IntegrationItemStateBlock && !$parsedItemState->isCharged(),
-	"Block item parser prototypes must be isolated from references retained by consumer factories"
+    $parsedItemState instanceof IntegrationItemStateBlock && !$parsedItemState->isCharged(),
+    "Block item parser prototypes must be isolated from references retained by consumer factories",
 );
 
 $multiStateIdentifier = "consumer_b:stateful_block";
 $multiStateProperties = new pocketmine\nbt\tag\ListTag([
-	pocketmine\nbt\tag\CompoundTag::create()
-		->setString("name", "consumer_b:open")
-		->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]))
+    pocketmine\nbt\tag\CompoundTag::create()
+        ->setString("name", "consumer_b:open")
+        ->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)])),
 ]);
 registerIntegrationBlock(
-$blocks,
-	$multiStateIdentifier,
-	static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
-	static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
-	static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-		$block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
-		$block->setOpen($reader->readBool("consumer_b:open"));
-		return $block;
-	},
-	pocketmine\nbt\tag\CompoundTag::create()
-		->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-		->setTag("properties", $multiStateProperties),
-	clientStateOrder: [
-		pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1)]),
-		pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)])
-	]
+    $blocks,
+    $multiStateIdentifier,
+    static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
+    static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
+    static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+        $block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+        $block->setOpen($reader->readBool("consumer_b:open"));
+        return $block;
+    },
+    pocketmine\nbt\tag\CompoundTag::create()
+        ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+        ->setTag("properties", $multiStateProperties),
+    clientStateOrder: [
+        pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1)]),
+        pocketmine\data\bedrock\block\BlockStateData::current($multiStateIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)]),
+    ],
 );
 
-$registerMultiStateBlock = static function(string $identifier, pocketmine\nbt\tag\CompoundTag $paletteData) use ($blocks) : void{
-	registerIntegrationBlock(
-	$blocks,
-		$identifier,
-		static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-			$block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
-			$block->setOpen($reader->readBool("consumer_b:open"));
-			return $block;
-		},
-		$paletteData,
-		clientStateOrder: [
-			pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1)]),
-			pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)])
-		]
-	);
+$registerMultiStateBlock = static function (string $identifier, pocketmine\nbt\tag\CompoundTag $paletteData) use ($blocks): void {
+    registerIntegrationBlock(
+        $blocks,
+        $identifier,
+        static fn(int $typeId) => new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationMultiStateBlock && $block->isOpen() ? 1 : 0)]),
+        static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+            $block = new IntegrationMultiStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+            $block->setOpen($reader->readBool("consumer_b:open"));
+            return $block;
+        },
+        $paletteData,
+        clientStateOrder: [
+            pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1)]),
+            pocketmine\data\bedrock\block\BlockStateData::current($identifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0)]),
+        ],
+    );
 };
 
-$registerSingleStateBlockWithValue = static function(string $identifier, pocketmine\nbt\tag\Tag $stateValue) use ($blocks) : void{
-	$propertyName = "consumer_b:value";
-	registerIntegrationBlock(
-	$blocks,
-		$identifier,
-		static fn(int $typeId) => new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, [$propertyName => $stateValue]),
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($propertyName) : pocketmine\block\Block{
-			$reader->ignored($propertyName);
-			return new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId));
-		},
-		pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-			->setTag("properties", new pocketmine\nbt\tag\ListTag([
-				pocketmine\nbt\tag\CompoundTag::create()
-					->setString("name", $propertyName)
-					->setTag("enum", new pocketmine\nbt\tag\ListTag([$stateValue]))
-			]))
-	);
+$registerSingleStateBlockWithValue = static function (string $identifier, pocketmine\nbt\tag\Tag $stateValue) use ($blocks): void {
+    $propertyName = "consumer_b:value";
+    registerIntegrationBlock(
+        $blocks,
+        $identifier,
+        static fn(int $typeId) => new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($identifier, [$propertyName => $stateValue]),
+        static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($propertyName): pocketmine\block\Block {
+            $reader->ignored($propertyName);
+            return new IntegrationSingleStateBlock(new pocketmine\block\BlockIdentifier($typeId));
+        },
+        pocketmine\nbt\tag\CompoundTag::create()
+            ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+            ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+                pocketmine\nbt\tag\CompoundTag::create()
+                    ->setString("name", $propertyName)
+                    ->setTag("enum", new pocketmine\nbt\tag\ListTag([$stateValue])),
+            ])),
+    );
 };
 
 $registerSingleStateBlockWithValue("consumer_b:integer_state_value", new pocketmine\nbt\tag\IntTag(42));
 $registerSingleStateBlockWithValue("consumer_b:string_state_value", new pocketmine\nbt\tag\StringTag("north"));
 
 $missingPalettePropertyRejected = false;
-try{
-	$registerMultiStateBlock(
-		"consumer_b:missing_palette_property",
-		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-	);
-}catch(InvalidArgumentException $exception){
-	$missingPalettePropertyRejected = str_contains($exception->getMessage(), "must exactly match every generated state");
+try {
+    $registerMultiStateBlock(
+        "consumer_b:missing_palette_property",
+        pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+    );
+} catch (InvalidArgumentException $exception) {
+    $missingPalettePropertyRejected = str_contains($exception->getMessage(), "must exactly match every generated state");
 }
 integrationAssert($missingPalettePropertyRejected, "Custom block palette properties must declare every generated state property");
 
 $missingPaletteEnumValueRejected = false;
-try{
-	$registerMultiStateBlock(
-		"consumer_b:missing_palette_enum_value",
-		pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-			->setTag("properties", new pocketmine\nbt\tag\ListTag([
-				pocketmine\nbt\tag\CompoundTag::create()
-					->setString("name", "consumer_b:open")
-					->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(1)]))
-			]))
-	);
-}catch(InvalidArgumentException $exception){
-	$missingPaletteEnumValueRejected = str_contains($exception->getMessage(), "is missing from the palette enum");
+try {
+    $registerMultiStateBlock(
+        "consumer_b:missing_palette_enum_value",
+        pocketmine\nbt\tag\CompoundTag::create()
+            ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+            ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+                pocketmine\nbt\tag\CompoundTag::create()
+                    ->setString("name", "consumer_b:open")
+                    ->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(1)])),
+            ])),
+    );
+} catch (InvalidArgumentException $exception) {
+    $missingPaletteEnumValueRejected = str_contains($exception->getMessage(), "is missing from the palette enum");
 }
 integrationAssert($missingPaletteEnumValueRejected, "Custom block palette enums must contain every generated state value");
 
 $unusedPaletteEnumValueRejected = false;
-try{
-	$registerMultiStateBlock(
-		"consumer_b:unused_palette_enum_value",
-		pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-			->setTag("properties", new pocketmine\nbt\tag\ListTag([
-				pocketmine\nbt\tag\CompoundTag::create()
-					->setString("name", "consumer_b:open")
-					->setTag("enum", new pocketmine\nbt\tag\ListTag([
-						new pocketmine\nbt\tag\ByteTag(0),
-						new pocketmine\nbt\tag\ByteTag(1),
-						new pocketmine\nbt\tag\ByteTag(2)
-					]))
-			]))
-	);
-}catch(InvalidArgumentException $exception){
-	$unusedPaletteEnumValueRejected = str_contains($exception->getMessage(), "more values than generated states");
+try {
+    $registerMultiStateBlock(
+        "consumer_b:unused_palette_enum_value",
+        pocketmine\nbt\tag\CompoundTag::create()
+            ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+            ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+                pocketmine\nbt\tag\CompoundTag::create()
+                    ->setString("name", "consumer_b:open")
+                    ->setTag("enum", new pocketmine\nbt\tag\ListTag([
+                        new pocketmine\nbt\tag\ByteTag(0),
+                        new pocketmine\nbt\tag\ByteTag(1),
+                        new pocketmine\nbt\tag\ByteTag(2),
+                    ])),
+            ])),
+    );
+} catch (InvalidArgumentException $exception) {
+    $unusedPaletteEnumValueRejected = str_contains($exception->getMessage(), "more values than generated states");
 }
 integrationAssert($unusedPaletteEnumValueRejected, "Custom block palette enums must not contain unused state values");
 
 $incompletePaletteCombinationRejected = false;
-try{
-	$partialCombinationIdentifier = "consumer_b:incomplete_palette_combination";
-	$booleanEnum = static fn() => new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]);
-	registerIntegrationBlock(
-	$blocks,
-		$partialCombinationIdentifier,
-		static fn(int $typeId) => new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, [
-			"consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isOpen() ? 1 : 0),
-			"consumer_b:powered" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isPowered() ? 1 : 0)
-		]),
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-			$block = new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId));
-			$block->setStates($reader->readBool("consumer_b:open"), $reader->readBool("consumer_b:powered"));
-			return $block;
-		},
-		pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-			->setTag("properties", new pocketmine\nbt\tag\ListTag([
-				pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:open")->setTag("enum", $booleanEnum()),
-				pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:powered")->setTag("enum", $booleanEnum())
-			])),
-		clientStateOrder: [
-			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
-			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
-			pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(1)])
-		]
-	);
-}catch(InvalidArgumentException $exception){
-	$incompletePaletteCombinationRejected = str_contains($exception->getMessage(), "state combinations");
+try {
+    $partialCombinationIdentifier = "consumer_b:incomplete_palette_combination";
+    $booleanEnum = static fn() => new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]);
+    registerIntegrationBlock(
+        $blocks,
+        $partialCombinationIdentifier,
+        static fn(int $typeId) => new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, [
+            "consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isOpen() ? 1 : 0),
+            "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationPartialCombinationBlock && $block->isPowered() ? 1 : 0),
+        ]),
+        static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+            $block = new IntegrationPartialCombinationBlock(new pocketmine\block\BlockIdentifier($typeId));
+            $block->setStates($reader->readBool("consumer_b:open"), $reader->readBool("consumer_b:powered"));
+            return $block;
+        },
+        pocketmine\nbt\tag\CompoundTag::create()
+            ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+            ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+                pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:open")->setTag("enum", $booleanEnum()),
+                pocketmine\nbt\tag\CompoundTag::create()->setString("name", "consumer_b:powered")->setTag("enum", $booleanEnum()),
+            ])),
+        clientStateOrder: [
+            pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
+            pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(1), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(0)]),
+            pocketmine\data\bedrock\block\BlockStateData::current($partialCombinationIdentifier, ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag(0), "consumer_b:powered" => new pocketmine\nbt\tag\ByteTag(1)]),
+        ],
+    );
+} catch (InvalidArgumentException $exception) {
+    $incompletePaletteCombinationRejected = str_contains($exception->getMessage(), "state combinations");
 }
 integrationAssert($incompletePaletteCombinationRejected, "Custom block palettes must map every declared state combination to a runtime state");
 
 $unsupportedPaletteEnumValueRejected = false;
-try{
-	$registerMultiStateBlock(
-		"consumer_b:unsupported_palette_enum_value",
-		pocketmine\nbt\tag\CompoundTag::create()
-			->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-			->setTag("properties", new pocketmine\nbt\tag\ListTag([
-				pocketmine\nbt\tag\CompoundTag::create()
-					->setString("name", "consumer_b:open")
-					->setTag("enum", new pocketmine\nbt\tag\ListTag([pocketmine\nbt\tag\CompoundTag::create()]))
-			]))
-	);
-}catch(InvalidArgumentException $exception){
-	$unsupportedPaletteEnumValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
+try {
+    $registerMultiStateBlock(
+        "consumer_b:unsupported_palette_enum_value",
+        pocketmine\nbt\tag\CompoundTag::create()
+            ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+            ->setTag("properties", new pocketmine\nbt\tag\ListTag([
+                pocketmine\nbt\tag\CompoundTag::create()
+                    ->setString("name", "consumer_b:open")
+                    ->setTag("enum", new pocketmine\nbt\tag\ListTag([pocketmine\nbt\tag\CompoundTag::create()])),
+            ])),
+    );
+} catch (InvalidArgumentException $exception) {
+    $unsupportedPaletteEnumValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
 }
 integrationAssert($unsupportedPaletteEnumValueRejected, "Custom block palette enums must use Bedrock-supported state value types");
 
-foreach([
-	"short" => new pocketmine\nbt\tag\ShortTag(1),
-	"byte_out_of_range" => new pocketmine\nbt\tag\ByteTag(2),
-	"long" => new pocketmine\nbt\tag\LongTag(1),
-	"float" => new pocketmine\nbt\tag\FloatTag(1.0),
-	"double" => new pocketmine\nbt\tag\DoubleTag(1.0)
-] as $case => $stateValue){
-	$unsupportedStateValueRejected = false;
-	try{
-		$registerSingleStateBlockWithValue("consumer_b:unsupported_state_$case", $stateValue);
-	}catch(InvalidArgumentException $exception){
-		$unsupportedStateValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
-	}
-	integrationAssert($unsupportedStateValueRejected, "Block palette state values of type $case must be rejected by Bedrock schema validation");
+foreach ([
+    "short" => new pocketmine\nbt\tag\ShortTag(1),
+    "byte_out_of_range" => new pocketmine\nbt\tag\ByteTag(2),
+    "long" => new pocketmine\nbt\tag\LongTag(1),
+    "float" => new pocketmine\nbt\tag\FloatTag(1.0),
+    "double" => new pocketmine\nbt\tag\DoubleTag(1.0),
+] as $case => $stateValue) {
+    $unsupportedStateValueRejected = false;
+    try {
+        $registerSingleStateBlockWithValue("consumer_b:unsupported_state_$case", $stateValue);
+    } catch (InvalidArgumentException $exception) {
+        $unsupportedStateValueRejected = str_contains($exception->getMessage(), "value type unsupported by Bedrock");
+    }
+    integrationAssert($unsupportedStateValueRejected, "Block palette state values of type $case must be rejected by Bedrock schema validation");
 }
 
 $invalidDefaultRejected = false;
-try{
-	registerIntegrationBlock(
-	$blocks,
-		"consumer_b:invalid_default_block",
-		static fn(int $typeId) => new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
-			"consumer_b:invalid_default_block",
-			["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationInvalidDefaultBlock && $block->isOpen() ? 1 : 0)]
-		),
-		static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) : pocketmine\block\Block{
-			return new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:open"));
-		},
-		pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-	);
-}catch(InvalidArgumentException){
-	$invalidDefaultRejected = true;
+try {
+    registerIntegrationBlock(
+        $blocks,
+        "consumer_b:invalid_default_block",
+        static fn(int $typeId) => new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        static fn(pocketmine\block\Block $block) => pocketmine\data\bedrock\block\BlockStateData::current(
+            "consumer_b:invalid_default_block",
+            ["consumer_b:open" => new pocketmine\nbt\tag\ByteTag($block instanceof IntegrationInvalidDefaultBlock && $block->isOpen() ? 1 : 0)],
+        ),
+        static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader): pocketmine\block\Block {
+            return new IntegrationInvalidDefaultBlock(new pocketmine\block\BlockIdentifier($typeId), $reader->readBool("consumer_b:open"));
+        },
+        pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
+    );
+} catch (InvalidArgumentException) {
+    $invalidDefaultRejected = true;
 }
 integrationAssert($invalidDefaultRejected, "A custom block factory must return a registered state");
 
 $entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry($contentRegistry);
-$dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);
+$dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt): pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);
 $entityIdentifierMismatchRejected = false;
-try{
-	$entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
-		identifier: "consumer_b:wrong_dialogue_entity",
-		className: IntegrationDialogueEntity::class,
-		factory: $dialogueEntityFactory,
-		saveNames: ["consumer_b:wrong_dialogue_entity"]
-	));
-}catch(InvalidArgumentException){
-	$entityIdentifierMismatchRejected = true;
+try {
+    $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+        identifier: "consumer_b:wrong_dialogue_entity",
+        className: IntegrationDialogueEntity::class,
+        factory: $dialogueEntityFactory,
+        saveNames: ["consumer_b:wrong_dialogue_entity"],
+    ));
+} catch (InvalidArgumentException) {
+    $entityIdentifierMismatchRejected = true;
 }
 integrationAssert($entityIdentifierMismatchRejected, "Registered entity identifiers must match the class network type identifier");
 $duplicateSaveNamesRejected = false;
-try{
-	$entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
-		identifier: "consumer_b:dialogue_entity",
-		className: IntegrationDialogueEntity::class,
-		factory: $dialogueEntityFactory,
-		saveNames: ["consumer_b:dialogue_entity", "consumer_b:dialogue_entity"]
-	));
-}catch(InvalidArgumentException){
-	$duplicateSaveNamesRejected = true;
+try {
+    $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+        identifier: "consumer_b:dialogue_entity",
+        className: IntegrationDialogueEntity::class,
+        factory: $dialogueEntityFactory,
+        saveNames: ["consumer_b:dialogue_entity", "consumer_b:dialogue_entity"],
+    ));
+} catch (InvalidArgumentException) {
+    $duplicateSaveNamesRejected = true;
 }
 integrationAssert($duplicateSaveNamesRejected, "Entity save names must not contain repeated aliases");
 $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
-	identifier: "consumer_b:dialogue_entity",
-	className: IntegrationDialogueEntity::class,
-	factory: $dialogueEntityFactory,
-	saveNames: ["consumer_b:dialogue_entity"]
+    identifier: "consumer_b:dialogue_entity",
+    className: IntegrationDialogueEntity::class,
+    factory: $dialogueEntityFactory,
+    saveNames: ["consumer_b:dialogue_entity"],
 ));
 $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
-	identifier: "consumer_b:factory_owner_entity",
-	className: IntegrationFactoryOwnerEntity::class,
-	factory: static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt) : pocketmine\entity\Entity => (new ReflectionClass(IntegrationDialogueEntity::class))->newInstanceWithoutConstructor(),
-	saveNames: ["consumer_b:factory_owner_entity"]
+    identifier: "consumer_b:factory_owner_entity",
+    className: IntegrationFactoryOwnerEntity::class,
+    factory: static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt): pocketmine\entity\Entity => (new ReflectionClass(IntegrationDialogueEntity::class))->newInstanceWithoutConstructor(),
+    saveNames: ["consumer_b:factory_owner_entity"],
 ));
 $wrongEntityClassRejected = false;
-try{
-	$uninitializedWorld = (new ReflectionClass(pocketmine\world\World::class))->newInstanceWithoutConstructor();
-	pocketmine\entity\EntityFactory::getInstance()->createFromData($uninitializedWorld, pocketmine\nbt\tag\CompoundTag::create()->setString("identifier", "consumer_b:factory_owner_entity"));
-}catch(UnexpectedValueException){
-	$wrongEntityClassRejected = true;
+try {
+    $uninitializedWorld = (new ReflectionClass(pocketmine\world\World::class))->newInstanceWithoutConstructor();
+    pocketmine\entity\EntityFactory::getInstance()->createFromData($uninitializedWorld, pocketmine\nbt\tag\CompoundTag::create()->setString("identifier", "consumer_b:factory_owner_entity"));
+} catch (UnexpectedValueException) {
+    $wrongEntityClassRejected = true;
 }
 integrationAssert($wrongEntityClassRejected, "Entity deserialization factories must return their registered class");
 
@@ -959,25 +1008,25 @@ AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::regist
 $consumerFixturePath = getenv("CUSTOMIES_CONSUMER_FIXTURE");
 $consumerAutoloadPath = getenv("CUSTOMIES_CONSUMER_AUTOLOAD");
 $consumerEntityIdentifiers = [];
-if($consumerFixturePath !== false || $consumerAutoloadPath !== false){
-	if($consumerFixturePath === false || trim($consumerFixturePath) === "" || $consumerAutoloadPath === false || trim($consumerAutoloadPath) === ""){
-		throw new RuntimeException("CUSTOMIES_CONSUMER_FIXTURE and CUSTOMIES_CONSUMER_AUTOLOAD must be set together");
-	}
-	if(!is_file($consumerAutoloadPath) || !is_file($consumerFixturePath)){
-		throw new RuntimeException("The configured consumer integration autoloader or fixture does not exist");
-	}
-	require_once $consumerAutoloadPath;
-	customiesPrioritizeAxolotlAutoloaders();
-	$consumerFixture = require $consumerFixturePath;
-	if(!$consumerFixture instanceof AxolotlBucketLabs\Customies\Tests\Integration\ConsumerIntegrationFixture){
-		throw new RuntimeException("The consumer integration fixture must implement ConsumerIntegrationFixture");
-	}
-	$consumerEntityIdentifiers = $consumerFixture->register($items, $blocks, $entities);
+if ($consumerFixturePath !== false || $consumerAutoloadPath !== false) {
+    if ($consumerFixturePath === false || trim($consumerFixturePath) === "" || $consumerAutoloadPath === false || trim($consumerAutoloadPath) === "") {
+        throw new RuntimeException("CUSTOMIES_CONSUMER_FIXTURE and CUSTOMIES_CONSUMER_AUTOLOAD must be set together");
+    }
+    if (!is_file($consumerAutoloadPath) || !is_file($consumerFixturePath)) {
+        throw new RuntimeException("The configured consumer integration autoloader or fixture does not exist");
+    }
+    require_once $consumerAutoloadPath;
+    customiesPrioritizeAxolotlAutoloaders();
+    $consumerFixture = require $consumerFixturePath;
+    if (!$consumerFixture instanceof AxolotlBucketLabs\Customies\Tests\Integration\ConsumerIntegrationFixture) {
+        throw new RuntimeException("The consumer integration fixture must implement ConsumerIntegrationFixture");
+    }
+    $consumerEntityIdentifiers = $consumerFixture->register($items, $blocks, $entities);
 }
 
 $exampleFood = $items->get(AxolotlBucketLabs\Customies\Examples\CustomFood\ExampleContent::ITEM_ID);
-if(!$exampleFood instanceof AxolotlBucketLabs\Customies\Examples\CustomFood\HardBiscuit){
-	throw new RuntimeException("The custom food example must create its documented food class");
+if (!$exampleFood instanceof AxolotlBucketLabs\Customies\Examples\CustomFood\HardBiscuit) {
+    throw new RuntimeException("The custom food example must create its documented food class");
 }
 integrationAssert($exampleFood->getFoodRestore() === 5 && $exampleFood->getSaturationRestore() === 6.0, "Custom food values must match the server item class");
 integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::ITEM_ID) instanceof pocketmine\item\Pickaxe, "The custom tool example must use native pickaxe behavior");
@@ -985,8 +1034,8 @@ integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomWeapons
 integrationAssert($items->get(AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::ITEM_ID) instanceof pocketmine\item\Armor, "The custom armor example must use native armor behavior");
 
 $pear = $items->get(AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::ITEM_ID);
-if(!$pear instanceof AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\MarkedPear){
-	throw new RuntimeException("The persistence example factory returned an unexpected item class");
+if (!$pear instanceof AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\MarkedPear) {
+    throw new RuntimeException("The persistence example factory returned an unexpected item class");
 }
 $pear->setQuality(5);
 $savedPear = pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()->serializeType($pear);
@@ -994,15 +1043,15 @@ $restoredPear = pocketmine\world\format\io\GlobalItemDataHandlers::getDeserializ
 integrationAssert($restoredPear instanceof AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\MarkedPear && $restoredPear->getQuality() === 5, "Custom item metadata must survive the example SavedItemData callbacks");
 
 $exampleDie = $blocks->get(AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::BLOCK_ID);
-if(!$exampleDie instanceof AxolotlBucketLabs\Customies\Examples\BlockPermutations\NumberedDie){
-	throw new RuntimeException("The block permutation example factory returned an unexpected block class");
+if (!$exampleDie instanceof AxolotlBucketLabs\Customies\Examples\BlockPermutations\NumberedDie) {
+    throw new RuntimeException("The block permutation example factory returned an unexpected block class");
 }
 $exampleDieStates = array_values(iterator_to_array($exampleDie->generateStatePermutations()));
 integrationAssert(count($exampleDieStates) === 2, "The numbered die must generate the two states declared by its client palette");
 
 $exampleRecipes = $exampleCraftingManager->getCraftingRecipeIndex();
-if(count($exampleRecipes) !== 1 || !$exampleRecipes[0] instanceof pocketmine\crafting\ShapedRecipe){
-	throw new RuntimeException("The crafting example must register one shaped recipe");
+if (count($exampleRecipes) !== 1 || !$exampleRecipes[0] instanceof pocketmine\crafting\ShapedRecipe) {
+    throw new RuntimeException("The crafting example must register one shaped recipe");
 }
 $exampleRecipeResults = $exampleRecipes[0]->getResults();
 $rodIdentifier = AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID;
@@ -1014,13 +1063,13 @@ $expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getIn
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
-foreach([1, 2] as $count){
-	$customItemStack = clone $items->get($rodIdentifier);
-	$customItemStack->setCount($count);
-	$networkItemStack = $typeConverter->coreItemStackToNet($customItemStack);
-	$restoredItemStack = $typeConverter->netItemStackToCore($networkItemStack);
-	integrationAssert($restoredItemStack->getTypeId() === $customItemStack->getTypeId(), "Custom item inventory stacks must preserve their registered type");
-	integrationAssert($restoredItemStack->getCount() === $count, "Custom item inventory stacks must preserve counts of one and multiple items");
+foreach ([1, 2] as $count) {
+    $customItemStack = clone $items->get($rodIdentifier);
+    $customItemStack->setCount($count);
+    $networkItemStack = $typeConverter->coreItemStackToNet($customItemStack);
+    $restoredItemStack = $typeConverter->netItemStackToCore($networkItemStack);
+    integrationAssert($restoredItemStack->getTypeId() === $customItemStack->getTypeId(), "Custom item inventory stacks must preserve their registered type");
+    integrationAssert($restoredItemStack->getCount() === $count, "Custom item inventory stacks must preserve counts of one and multiple items");
 }
 $craftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
 $craftingDataPacket->encode($craftingPacketWriter);
@@ -1033,9 +1082,9 @@ $vanillaPaletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getIns
 $levelSettings = new pocketmine\network\mcpe\protocol\types\LevelSettings();
 $levelSettings->seed = -1;
 $levelSettings->spawnSettings = new pocketmine\network\mcpe\protocol\types\SpawnSettings(
-	pocketmine\network\mcpe\protocol\types\SpawnSettings::BIOME_TYPE_DEFAULT,
-	"",
-	pocketmine\network\mcpe\protocol\types\DimensionIds::OVERWORLD
+    pocketmine\network\mcpe\protocol\types\SpawnSettings::BIOME_TYPE_DEFAULT,
+    "",
+    pocketmine\network\mcpe\protocol\types\DimensionIds::OVERWORLD,
 );
 $levelSettings->worldGamemode = pocketmine\network\mcpe\protocol\types\GameMode::SURVIVAL;
 $levelSettings->difficulty = 1;
@@ -1045,39 +1094,39 @@ $levelSettings->lightningLevel = 0.0;
 $levelSettings->commandsEnabled = true;
 $levelSettings->experiments = new pocketmine\network\mcpe\protocol\types\Experiments([], false);
 $startGame = pocketmine\network\mcpe\protocol\StartGamePacket::create(
-	1,
-	1,
-	pocketmine\network\mcpe\protocol\types\GameMode::SURVIVAL,
-	new pocketmine\math\Vector3(0, 64, 0),
-	0.0,
-	0.0,
-	new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create()),
-	$levelSettings,
-	"",
-	"Customies integration",
-	"",
-	false,
-	new pocketmine\network\mcpe\protocol\types\PlayerMovementSettings(0, true),
-	0,
-	0,
-	"",
-	true,
-	"Axolotl-MP integration test",
-	Ramsey\Uuid\Uuid::fromString(Ramsey\Uuid\Uuid::NIL),
-	false,
-	false,
-	new pocketmine\network\mcpe\protocol\types\NetworkPermissions(true),
-	null,
-	new pocketmine\network\mcpe\protocol\types\ServerTelemetryData("", "", "", ""),
-	$vanillaPaletteEntries,
-	0
+    1,
+    1,
+    pocketmine\network\mcpe\protocol\types\GameMode::SURVIVAL,
+    new pocketmine\math\Vector3(0, 64, 0),
+    0.0,
+    0.0,
+    new pocketmine\network\mcpe\protocol\types\CacheableNbt(pocketmine\nbt\tag\CompoundTag::create()),
+    $levelSettings,
+    "",
+    "Customies integration",
+    "",
+    false,
+    new pocketmine\network\mcpe\protocol\types\PlayerMovementSettings(0, true),
+    0,
+    0,
+    "",
+    true,
+    "Axolotl-MP integration test",
+    Ramsey\Uuid\Uuid::fromString(Ramsey\Uuid\Uuid::NIL),
+    false,
+    false,
+    new pocketmine\network\mcpe\protocol\types\NetworkPermissions(true),
+    null,
+    new pocketmine\network\mcpe\protocol\types\ServerTelemetryData("", "", "", ""),
+    $vanillaPaletteEntries,
+    0,
 );
 $resourcePackStack = pocketmine\network\mcpe\protocol\ResourcePackStackPacket::create(
-	[],
-	false,
-	pocketmine\network\mcpe\protocol\ProtocolInfo::MINECRAFT_VERSION_NETWORK,
-	new pocketmine\network\mcpe\protocol\types\Experiments([], false),
-	false
+    [],
+    false,
+    pocketmine\network\mcpe\protocol\ProtocolInfo::MINECRAFT_VERSION_NETWORK,
+    new pocketmine\network\mcpe\protocol\types\Experiments([], false),
+    false,
 );
 $vanillaActorPacket = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getAvailableActorIdentifiers();
 $contentPacketEvent = new pocketmine\event\server\DataPacketSendEvent([], [$resourcePackStack, $startGame, $vanillaActorPacket]);
@@ -1086,8 +1135,8 @@ $sentPackets = $contentPacketEvent->getPackets();
 $sentResourcePackStack = $sentPackets[0] ?? null;
 $sentStartGame = $sentPackets[1] ?? null;
 $sentActorPacket = $sentPackets[2] ?? null;
-if(!$sentResourcePackStack instanceof pocketmine\network\mcpe\protocol\ResourcePackStackPacket || !$sentStartGame instanceof pocketmine\network\mcpe\protocol\StartGamePacket || !$sentActorPacket instanceof pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket){
-	throw new RuntimeException("Customies packet listener did not preserve the startup packet sequence");
+if (!$sentResourcePackStack instanceof pocketmine\network\mcpe\protocol\ResourcePackStackPacket || !$sentStartGame instanceof pocketmine\network\mcpe\protocol\StartGamePacket || !$sentActorPacket instanceof pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket) {
+    throw new RuntimeException("Customies packet listener did not preserve the startup packet sequence");
 }
 integrationAssert($contentRegistry->isRegistrationClosed(), "Custom content registration must close before startup content packets are sent");
 integrationAssert($sentResourcePackStack->experiments->getExperiments()["data_driven_items"] ?? false, "ResourcePackStackPacket must enable the data_driven_items experiment for registered content");
@@ -1103,11 +1152,11 @@ $decodedStartGame = new pocketmine\network\mcpe\protocol\StartGamePacket();
 $decodedStartGame->decode(new pmmp\encoding\ByteBufferReader($startGameWriter->getData()));
 integrationAssert($decodedStartGame->levelSettings->experiments->getExperiments()["data_driven_items"] ?? false, "StartGamePacket must preserve the custom-content experiment through BedrockProtocol serialization");
 $decodedStartGameBlock = null;
-foreach($decodedStartGame->blockPalette as $entry){
-	if($entry->getName() === "consumer_a:storage_block"){
-		$decodedStartGameBlock = $entry;
-		break;
-	}
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === "consumer_a:storage_block") {
+        $decodedStartGameBlock = $entry;
+        break;
+    }
 }
 $decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
 integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt("block_id", -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
@@ -1117,27 +1166,27 @@ $registeredItemPacket->encode($registeredItemWriter);
 $decodedRegisteredItemPacket = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();
 $decodedRegisteredItemPacket->decode(new pmmp\encoding\ByteBufferReader($registeredItemWriter->getData()));
 $decodedRegisteredItemIds = [];
-foreach($decodedRegisteredItemPacket->getEntries() as $entry){
-	$decodedRegisteredItemIds[$entry->getStringId()] = $entry;
+foreach ($decodedRegisteredItemPacket->getEntries() as $entry) {
+    $decodedRegisteredItemIds[$entry->getStringId()] = $entry;
 }
 $decodedRegisteredComponentItem = $decodedRegisteredItemIds["consumer_a:food"] ?? null;
 integrationAssert($decodedRegisteredComponentItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry && $decodedRegisteredComponentItem->isComponentBased(), "ItemRegistryPacket must preserve registered component items through BedrockProtocol serialization");
 $decodedRegisteredLegacyItem = $decodedRegisteredItemIds[$legacyFoodIdentifier] ?? null;
 integrationAssert(
-	$decodedRegisteredLegacyItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry &&
-		!$decodedRegisteredLegacyItem->isComponentBased() &&
-		$decodedRegisteredLegacyItem->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value &&
-		$decodedRegisteredLegacyItem->getNumericId() === $legacyFoodId,
-	"ItemRegistryPacket must preserve registered legacy item entries"
+    $decodedRegisteredLegacyItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry
+        && !$decodedRegisteredLegacyItem->isComponentBased()
+        && $decodedRegisteredLegacyItem->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value
+        && $decodedRegisteredLegacyItem->getNumericId() === $legacyFoodId,
+    "ItemRegistryPacket must preserve registered legacy item entries",
 );
 $decodedLegacyFood = $decodedRegisteredLegacyItem?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS)?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::FOOD);
 integrationAssert($decodedLegacyFood?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUTRITION) === 4, "ItemRegistryPacket must preserve legacy item component data");
 integrationAssert(isset($decodedRegisteredItemIds["consumer_a:storage_block"]), "ItemRegistryPacket must preserve registered custom block items through BedrockProtocol serialization");
 $lateItemRegistrationRejected = false;
-try{
-	registerIntegrationItem($items, "consumer_b:late_item", static fn(int $typeId) => new IntegrationFoodItem($typeId));
-}catch(LogicException){
-	$lateItemRegistrationRejected = true;
+try {
+    registerIntegrationItem($items, "consumer_b:late_item", static fn(int $typeId) => new IntegrationFoodItem($typeId));
+} catch (LogicException) {
+    $lateItemRegistrationRejected = true;
 }
 integrationAssert($lateItemRegistrationRejected, "Custom content registration must fail after Customies closes its startup registration window");
 integrationAssert($items->tryGet("consumer_b:late_item") === null, "Late registration must not add an item after registry closure");
@@ -1148,154 +1197,154 @@ $decodedActorPacket = new pocketmine\network\mcpe\protocol\AvailableActorIdentif
 $decodedActorPacket->decode(new pmmp\encoding\ByteBufferReader($actorPacketWriter->getData()));
 $actorPacket = $decodedActorPacket;
 $actorList = $actorPacket->identifiers->getRoot()->getListTag("idlist");
-if($actorList === null){
-	throw new RuntimeException("AvailableActorIdentifiersPacket did not contain an idlist");
+if ($actorList === null) {
+    throw new RuntimeException("AvailableActorIdentifiersPacket did not contain an idlist");
 }
 $foundActor = false;
-foreach($actorList as $entry){
-	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === "consumer_b:dialogue_entity"){
-		$foundActor = true;
-	}
+foreach ($actorList as $entry) {
+    if ($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === "consumer_b:dialogue_entity") {
+        $foundActor = true;
+    }
 }
 integrationAssert($foundActor, "Custom entity identifier must be included in AvailableActorIdentifiersPacket");
 $conflictingActorRoot = clone $vanillaActorPacket->identifiers->getRoot();
 $conflictingActorList = $conflictingActorRoot->getListTag("idlist");
-if($conflictingActorList === null){
-	throw new RuntimeException("Vanilla actor identifier data did not contain an idlist");
+if ($conflictingActorList === null) {
+    throw new RuntimeException("Vanilla actor identifier data did not contain an idlist");
 }
 $conflictingActorList = clone $conflictingActorList;
 $conflictingActorList->push(pocketmine\nbt\tag\CompoundTag::create()->setString("id", "consumer_b:dialogue_entity")->setInt("rid", 20000));
 $conflictingActorRoot->setTag("idlist", $conflictingActorList);
 $actorPacketConflictRejected = false;
-try{
-	$contentRegistry->appendActorIdentifiers(pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket::create(new pocketmine\network\mcpe\protocol\types\CacheableNbt($conflictingActorRoot)));
-}catch(LogicException){
-	$actorPacketConflictRejected = true;
+try {
+    $contentRegistry->appendActorIdentifiers(pocketmine\network\mcpe\protocol\AvailableActorIdentifiersPacket::create(new pocketmine\network\mcpe\protocol\types\CacheableNbt($conflictingActorRoot)));
+} catch (LogicException) {
+    $actorPacketConflictRejected = true;
 }
 integrationAssert($actorPacketConflictRejected, "Custom entity registration must reject identifiers already contributed by another startup packet listener");
 $foundExampleActor = false;
-foreach($actorList as $entry){
-	if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::ENTITY_ID){
-		$foundExampleActor = true;
-		integrationAssert($entry->getString("bid", "") === "", "Omitted behavior identifiers must retain the empty Bedrock actor field");
-	}
+foreach ($actorList as $entry) {
+    if ($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::ENTITY_ID) {
+        $foundExampleActor = true;
+        integrationAssert($entry->getString("bid", "") === "", "Omitted behavior identifiers must retain the empty Bedrock actor field");
+    }
 }
 integrationAssert($foundExampleActor, "The custom robot identifier must be included in AvailableActorIdentifiersPacket");
-foreach($consumerEntityIdentifiers as $consumerEntityIdentifier){
-	$foundConsumerActor = false;
-	foreach($actorList as $entry){
-		if($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === $consumerEntityIdentifier){
-			$foundConsumerActor = true;
-			break;
-		}
-	}
-	integrationAssert($foundConsumerActor, "Consumer entity identifier $consumerEntityIdentifier must be included in AvailableActorIdentifiersPacket");
+foreach ($consumerEntityIdentifiers as $consumerEntityIdentifier) {
+    $foundConsumerActor = false;
+    foreach ($actorList as $entry) {
+        if ($entry instanceof pocketmine\nbt\tag\CompoundTag && $entry->getString("id", "") === $consumerEntityIdentifier) {
+            $foundConsumerActor = true;
+            break;
+        }
+    }
+    integrationAssert($foundConsumerActor, "Consumer entity identifier $consumerEntityIdentifier must be included in AvailableActorIdentifiersPacket");
 }
 $workerLogger = new pocketmine\utils\MainLogger(null, false, "Customies integration", new DateTimeZone("UTC"));
 $workerClassLoader = new pocketmine\thread\ThreadSafeClassLoader();
 $workerClassLoader->addPath("AxolotlBucketLabs\\Customies", dirname(__DIR__, 2) . "/src");
 $workerClassLoader->addPath("AxolotlBucketLabs\\Customies\\Tests\\Integration", __DIR__);
 $workerPool = new pocketmine\scheduler\AsyncPool(1, 256, $workerClassLoader, $workerLogger, new pocketmine\snooze\SleeperHandler());
-try{
-	$workerContentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry($workerPool);
-	$workerBlockRegistry = new AxolotlBucketLabs\Customies\registry\BlockRegistry(new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry(), $workerContentRegistry);
-	$workerBlockIdentifier = "customies_test:worker_block";
-	$workerBlockTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
-		identifier: $workerBlockIdentifier,
-		factory: static fn(int $typeId) : AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt(pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()))
-	));
-	$workerBlock = $workerBlockRegistry->get($workerBlockIdentifier);
-	$runWorkerProbe = static function(AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask $task) use ($workerPool) : void{
-		$workerPool->submitTask($task);
-		$workerDeadline = microtime(true) + 20.0;
-		while(!$task->isFinished() && microtime(true) < $workerDeadline){
-			$workerPool->collectTasks();
-			usleep(10000);
-		}
-		$workerPool->collectTasks();
-		integrationAssert($task->isFinished() && $task->getResult() === true, "Official Axolotl-MP worker must receive custom block states, persistence handlers, and network palette mappings");
-	};
-	$runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
-		$workerBlockTypeId,
-		[$workerBlock->getStateId()],
-		$workerBlockIdentifier,
-		null
-	));
+try {
+    $workerContentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry($workerPool);
+    $workerBlockRegistry = new AxolotlBucketLabs\Customies\registry\BlockRegistry(new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry(), $workerContentRegistry);
+    $workerBlockIdentifier = "customies_test:worker_block";
+    $workerBlockTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+        identifier: $workerBlockIdentifier,
+        factory: static fn(int $typeId): AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt(pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())),
+    ));
+    $workerBlock = $workerBlockRegistry->get($workerBlockIdentifier);
+    $runWorkerProbe = static function (AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask $task) use ($workerPool): void {
+        $workerPool->submitTask($task);
+        $workerDeadline = microtime(true) + 20.0;
+        while (!$task->isFinished() && microtime(true) < $workerDeadline) {
+            $workerPool->collectTasks();
+            usleep(10000);
+        }
+        $workerPool->collectTasks();
+        integrationAssert($task->isFinished() && $task->getResult() === true, "Official Axolotl-MP worker must receive custom block states, persistence handlers, and network palette mappings");
+    };
+    $runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
+        $workerBlockTypeId,
+        [$workerBlock->getStateId()],
+        $workerBlockIdentifier,
+        null,
+    ));
 
-	$workerPermutationIdentifier = "customies_test:worker_permutation_block";
-	$workerPowerProperty = "customies_test:powered";
-	$workerPowerStates = [
-		pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(0)]),
-		pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(1)])
-	];
-	$powerProperty = pocketmine\nbt\tag\CompoundTag::create()
-		->setString("name", $workerPowerProperty)
-		->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]));
-	$workerPermutationPalette = pocketmine\nbt\tag\CompoundTag::create()
-		->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
-		->setTag("properties", new pocketmine\nbt\tag\ListTag([$powerProperty]));
-	$workerPermutationTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
-		identifier: $workerPermutationIdentifier,
-		factory: static fn(int $typeId) : AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
-		serializeState: static function(pocketmine\block\Block $block) use ($workerPermutationIdentifier, $workerPowerProperty) : pocketmine\data\bedrock\block\BlockStateData{
-			if(!$block instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock){
-				throw new LogicException("Worker permutation serializer received the wrong block type");
-			}
-			return pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag($block->isPowered() ? 1 : 0)]);
-		},
-		deserializeState: static function(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($workerPowerProperty) : pocketmine\block\Block{
-			$block = new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId));
-			$block->setPowered($reader->readBool($workerPowerProperty));
-			return $block;
-		},
-		palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($workerPermutationPalette),
-		clientStateOrder: $workerPowerStates
-	));
-	$workerPermutationPrototype = $workerBlockRegistry->get($workerPermutationIdentifier);
-	if(!$workerPermutationPrototype instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock){
-		throw new RuntimeException("Worker permutation block has an unexpected class");
-	}
-	$workerPoweredState = clone $workerPermutationPrototype;
-	$workerPoweredState->setPowered(true);
-	$runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
-		$workerPermutationTypeId,
-		[$workerPermutationPrototype->getStateId(), $workerPoweredState->getStateId()],
-		$workerPermutationIdentifier,
-		$workerPowerProperty
-	));
-}finally{
-	$workerPool->shutdown();
+    $workerPermutationIdentifier = "customies_test:worker_permutation_block";
+    $workerPowerProperty = "customies_test:powered";
+    $workerPowerStates = [
+        pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(0)]),
+        pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag(1)]),
+    ];
+    $powerProperty = pocketmine\nbt\tag\CompoundTag::create()
+        ->setString("name", $workerPowerProperty)
+        ->setTag("enum", new pocketmine\nbt\tag\ListTag([new pocketmine\nbt\tag\ByteTag(0), new pocketmine\nbt\tag\ByteTag(1)]));
+    $workerPermutationPalette = pocketmine\nbt\tag\CompoundTag::create()
+        ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
+        ->setTag("properties", new pocketmine\nbt\tag\ListTag([$powerProperty]));
+    $workerPermutationTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+        identifier: $workerPermutationIdentifier,
+        factory: static fn(int $typeId): AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
+        serializeState: static function (pocketmine\block\Block $block) use ($workerPermutationIdentifier, $workerPowerProperty): pocketmine\data\bedrock\block\BlockStateData {
+            if (!$block instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock) {
+                throw new LogicException("Worker permutation serializer received the wrong block type");
+            }
+            return pocketmine\data\bedrock\block\BlockStateData::current($workerPermutationIdentifier, [$workerPowerProperty => new pocketmine\nbt\tag\ByteTag($block->isPowered() ? 1 : 0)]);
+        },
+        deserializeState: static function (int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) use ($workerPowerProperty): pocketmine\block\Block {
+            $block = new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId));
+            $block->setPowered($reader->readBool($workerPowerProperty));
+            return $block;
+        },
+        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($workerPermutationPalette),
+        clientStateOrder: $workerPowerStates,
+    ));
+    $workerPermutationPrototype = $workerBlockRegistry->get($workerPermutationIdentifier);
+    if (!$workerPermutationPrototype instanceof AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock) {
+        throw new RuntimeException("Worker permutation block has an unexpected class");
+    }
+    $workerPoweredState = clone $workerPermutationPrototype;
+    $workerPoweredState->setPowered(true);
+    $runWorkerProbe(new AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask(
+        $workerPermutationTypeId,
+        [$workerPermutationPrototype->getStateId(), $workerPoweredState->getStateId()],
+        $workerPermutationIdentifier,
+        $workerPowerProperty,
+    ));
+} finally {
+    $workerPool->shutdown();
 }
 
 $paletteEntries = $sentStartGame->blockPalette;
 $foundBlockPalette = false;
 $foundExampleBlockPalette = false;
 $foundRedDiePalette = false;
-foreach($paletteEntries as $entry){
-	if($entry->getName() === "consumer_a:storage_block"){
-		$foundBlockPalette = true;
-	}
-	if($entry->getName() === AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::BLOCK_ID){
-		$foundExampleBlockPalette = true;
-	}
-	if($entry->getName() === AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::BLOCK_ID){
-		$foundRedDiePalette = true;
-	}
+foreach ($paletteEntries as $entry) {
+    if ($entry->getName() === "consumer_a:storage_block") {
+        $foundBlockPalette = true;
+    }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::BLOCK_ID) {
+        $foundExampleBlockPalette = true;
+    }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::BLOCK_ID) {
+        $foundRedDiePalette = true;
+    }
 }
 integrationAssert($foundBlockPalette, "Custom block palette entry must be included in StartGame data");
 integrationAssert($foundExampleBlockPalette && $foundRedDiePalette, "Both independent example block palette entries must be included in StartGame data");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
 $exampleDieMetadata = [];
-foreach($exampleDieStates as $state){
-	$networkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($state->getStateId()));
-	$exampleDieMetadata[] = $networkId !== null ? $blockStateDictionary->getMetaFromStateId($networkId) : null;
+foreach ($exampleDieStates as $state) {
+    $networkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($state->getStateId()));
+    $exampleDieMetadata[] = $networkId !== null ? $blockStateDictionary->getMetaFromStateId($networkId) : null;
 }
 integrationAssert($exampleDieMetadata === [0, 1], "The numbered die client state order must map uncharged and charged states to metadata zero and one");
 $openState = $blocks->get($multiStateIdentifier);
-if(!$openState instanceof IntegrationMultiStateBlock){
-	throw new RuntimeException("The registered multi-state block has an unexpected class");
+if (!$openState instanceof IntegrationMultiStateBlock) {
+    throw new RuntimeException("The registered multi-state block has an unexpected class");
 }
 $openState->setOpen(true);
 $openNetworkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world\format\io\GlobalBlockStateHandlers::getSerializer()->serialize($openState->getStateId()));
@@ -1303,14 +1352,14 @@ $closedNetworkId = $blockStateDictionary->lookupStateIdFromData(pocketmine\world
 integrationAssert($openNetworkId !== null && $blockStateDictionary->getMetaFromStateId($openNetworkId) === 0, "The first client state must map to metadata zero");
 integrationAssert($closedNetworkId !== null && $blockStateDictionary->getMetaFromStateId($closedNetworkId) === 1, "The second client state must map to metadata one");
 
-if(!$blockItem instanceof pocketmine\item\ItemBlock){
-	throw new RuntimeException("The block parser did not return a block item");
+if (!$blockItem instanceof pocketmine\item\ItemBlock) {
+    throw new RuntimeException("The block parser did not return a block item");
 }
 [$blockNetworkId, $blockMeta, $blockRuntimeId] = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->toNetworkId($blockItem);
 $decodedBlockItem = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTranslator()->fromNetworkId(
-	$blockNetworkId,
-	$blockMeta,
-	$blockRuntimeId ?? pocketmine\network\mcpe\convert\ItemTranslator::NO_BLOCK_RUNTIME_ID
+    $blockNetworkId,
+    $blockMeta,
+    $blockRuntimeId ?? pocketmine\network\mcpe\convert\ItemTranslator::NO_BLOCK_RUNTIME_ID,
 );
 integrationAssert($decodedBlockItem instanceof pocketmine\item\ItemBlock && $decodedBlockItem->getBlock()->getTypeId() === $blockId, "Custom block item must round trip through network item translation");
 

@@ -22,246 +22,259 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\item\Item;
 
-final class DefinitionsTest extends TestCase{
-	public function testItemComponentsBuildBedrockRegistryEnvelope(): void{
-		$components = ItemComponents::create()
-			->icon("test:pearl")
-			->maxStackSize(16)
-			->food(2, 0.3, true)
-			->useModifiers(1.6)
-			->useAnimation(ItemUseAnimation::EAT)
-			->wearable(WearableSlot::ARMOR_CHEST);
+final class DefinitionsTest extends TestCase
+{
+    public function testItemComponentsBuildBedrockRegistryEnvelope(): void
+    {
+        $components = ItemComponents::create()
+            ->icon("test:pearl")
+            ->maxStackSize(16)
+            ->food(2, 0.3, true)
+            ->useModifiers(1.6)
+            ->useAnimation(ItemUseAnimation::EAT)
+            ->wearable(WearableSlot::ARMOR_CHEST);
 
-		$data = $components->toItemData("test:pearl", 1234);
-		self::assertSame("test:pearl", $data->getString("name"));
-		self::assertSame(1234, $data->getInt("id"));
+        $data = $components->toItemData("test:pearl", 1234);
+        self::assertSame("test:pearl", $data->getString("name"));
+        self::assertSame(1234, $data->getInt("id"));
 
-		$componentData = $data->getCompoundTag("components");
-		self::assertNotNull($componentData);
-		self::assertSame(16, $componentData->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
-		self::assertSame("eat", $componentData->getCompoundTag("minecraft:use_animation")?->getString("value"));
-		self::assertSame("slot.armor.chest", $componentData->getCompoundTag("minecraft:wearable")?->getString("slot"));
-		self::assertSame(
-			ItemComponents::DEFAULT_MOVEMENT_MODIFIER,
-			$componentData->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier")
-		);
+        $componentData = $data->getCompoundTag("components");
+        self::assertNotNull($componentData);
+        self::assertSame(16, $componentData->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+        self::assertSame("eat", $componentData->getCompoundTag("minecraft:use_animation")?->getString("value"));
+        self::assertSame("slot.armor.chest", $componentData->getCompoundTag("minecraft:wearable")?->getString("slot"));
+        self::assertSame(
+            ItemComponents::DEFAULT_MOVEMENT_MODIFIER,
+            $componentData->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier"),
+        );
 
-		$itemProperties = $componentData->getCompoundTag("item_properties");
-		self::assertNotNull($itemProperties);
-		self::assertSame(16, $itemProperties->getInt("max_stack_size"));
-		self::assertSame(1, $itemProperties->getInt("use_animation"));
-		self::assertSame(32, $itemProperties->getInt("use_duration"));
-		self::assertSame(1, $itemProperties->getByte("can_destroy_in_creative"));
-		$icon = $itemProperties->getCompoundTag("minecraft:icon");
-		self::assertNotNull($icon);
-		$textures = $icon->getCompoundTag("textures");
-		self::assertNotNull($textures);
-		self::assertSame("test:pearl", $textures->getString("default"));
+        $itemProperties = $componentData->getCompoundTag("item_properties");
+        self::assertNotNull($itemProperties);
+        self::assertSame(16, $itemProperties->getInt("max_stack_size"));
+        self::assertSame(1, $itemProperties->getInt("use_animation"));
+        self::assertSame(32, $itemProperties->getInt("use_duration"));
+        self::assertSame(1, $itemProperties->getByte("can_destroy_in_creative"));
+        $icon = $itemProperties->getCompoundTag("minecraft:icon");
+        self::assertNotNull($icon);
+        $textures = $icon->getCompoundTag("textures");
+        self::assertNotNull($textures);
+        self::assertSame("test:pearl", $textures->getString("default"));
 
-		$food = $componentData->getCompoundTag("minecraft:food");
-		self::assertNotNull($food);
-		self::assertSame(2, $food->getInt("nutrition"));
-		self::assertSame(1, $food->getByte("can_always_eat"));
-		self::assertNotNull($food->getCompoundTag("using_converts_to"));
-	}
+        $food = $componentData->getCompoundTag("minecraft:food");
+        self::assertNotNull($food);
+        self::assertSame(2, $food->getInt("nutrition"));
+        self::assertSame(1, $food->getByte("can_always_eat"));
+        self::assertNotNull($food->getCompoundTag("using_converts_to"));
+    }
 
-	public function testItemComponentsRejectInvalidAndRepeatedValues(): void{
-		self::expectException(InvalidArgumentException::class);
-		ItemComponents::create()->maxStackSize(0);
-	}
+    public function testItemComponentsRejectInvalidAndRepeatedValues(): void
+    {
+        self::expectException(InvalidArgumentException::class);
+        ItemComponents::create()->maxStackSize(0);
+    }
 
-	public function testItemComponentsRejectRepeatedComponentIdentifiers(): void{
-		self::expectException(InvalidArgumentException::class);
-		ItemComponents::create()->glint()->glint(false);
-	}
+    public function testItemComponentsRejectRepeatedComponentIdentifiers(): void
+    {
+        self::expectException(InvalidArgumentException::class);
+        ItemComponents::create()->glint()->glint(false);
+    }
 
-	public function testLegacyItemComponentsBuildVersionZeroPayload(): void{
-		$data = LegacyItemComponents::create()
-			->food(
-				nutrition: 5,
-				saturationModifier: 0.6,
-				cooldownType: "food",
-				cooldownTime: 4,
-				usingConvertsTo: "bowl"
-			)
-			->stackedByData()
-			->useDuration(32)
-			->maxStackSize(1)
-			->toNetworkData(nativeMaxStackSize: 64);
+    public function testLegacyItemComponentsBuildVersionZeroPayload(): void
+    {
+        $data = LegacyItemComponents::create()
+            ->food(
+                nutrition: 5,
+                saturationModifier: 0.6,
+                cooldownType: "food",
+                cooldownTime: 4,
+                usingConvertsTo: "bowl",
+            )
+            ->stackedByData()
+            ->useDuration(32)
+            ->maxStackSize(1)
+            ->toNetworkData(nativeMaxStackSize: 64);
 
-		$components = $data->getCompoundTag(ItemDataKey::COMPONENTS);
-		self::assertNotNull($components);
-		$food = $components->getCompoundTag(ItemComponentId::FOOD);
-		self::assertNotNull($food);
-		self::assertSame(5, $food->getInt(ItemDataKey::NUTRITION));
-		self::assertSame(0.6, $food->getFloat(ItemDataKey::SATURATION_MODIFIER));
-		self::assertSame("bowl", $food->getString(ItemDataKey::USING_CONVERTS_TO));
-		self::assertSame(1, $components->getByte(ItemComponentId::STACKED_BY_DATA));
-		self::assertSame(32, $components->getInt(ItemComponentId::USE_DURATION));
-		self::assertSame(1, $components->getInt(ItemComponentId::MAX_STACK_SIZE));
-		self::assertNull($components->getTag(ItemDataKey::ITEM_PROPERTIES));
-		self::assertNull($data->getTag(ItemDataKey::NAME));
-		self::assertNull($data->getTag(ItemDataKey::ID));
-	}
+        $components = $data->getCompoundTag(ItemDataKey::COMPONENTS);
+        self::assertNotNull($components);
+        $food = $components->getCompoundTag(ItemComponentId::FOOD);
+        self::assertNotNull($food);
+        self::assertSame(5, $food->getInt(ItemDataKey::NUTRITION));
+        self::assertSame(0.6, $food->getFloat(ItemDataKey::SATURATION_MODIFIER));
+        self::assertSame("bowl", $food->getString(ItemDataKey::USING_CONVERTS_TO));
+        self::assertSame(1, $components->getByte(ItemComponentId::STACKED_BY_DATA));
+        self::assertSame(32, $components->getInt(ItemComponentId::USE_DURATION));
+        self::assertSame(1, $components->getInt(ItemComponentId::MAX_STACK_SIZE));
+        self::assertNull($components->getTag(ItemDataKey::ITEM_PROPERTIES));
+        self::assertNull($data->getTag(ItemDataKey::NAME));
+        self::assertNull($data->getTag(ItemDataKey::ID));
+    }
 
-	public function testLegacyItemComponentsRejectStackSizesAboveNativeMaximum(): void{
-		$this->expectException(InvalidArgumentException::class);
-		LegacyItemComponents::create()
-			->maxStackSize(16)
-			->toNetworkData(nativeMaxStackSize: 1);
-	}
+    public function testLegacyItemComponentsRejectStackSizesAboveNativeMaximum(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        LegacyItemComponents::create()
+            ->maxStackSize(16)
+            ->toNetworkData(nativeMaxStackSize: 1);
+    }
 
-	public function testItemUseMovementModifierCannotExceedBedrockRange(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER + 0.01);
-	}
+    public function testItemUseMovementModifierCannotExceedBedrockRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER + 0.01);
+    }
 
-	public function testKnownUseAnimationsSerializeTheirBedrockIdentifiers(): void{
-		$animations = [
-			[ItemUseAnimation::NONE, 0],
-			[ItemUseAnimation::EAT, 1],
-			[ItemUseAnimation::DRINK, 2],
-			[ItemUseAnimation::BLOCK, 3],
-			[ItemUseAnimation::BOW, 4],
-			[ItemUseAnimation::CAMERA, 5],
-			[ItemUseAnimation::SPEAR, 6],
-			[ItemUseAnimation::CROSSBOW, 9],
-			[ItemUseAnimation::SPYGLASS, 10],
-			[ItemUseAnimation::BRUSH, 12]
-		];
-		foreach($animations as [$animation, $networkId]){
-			$data = ItemComponents::create()
-				->useAnimation($animation)
-				->toItemData("test:item", 1234);
+    public function testKnownUseAnimationsSerializeTheirBedrockIdentifiers(): void
+    {
+        $animations = [
+            [ItemUseAnimation::NONE, 0],
+            [ItemUseAnimation::EAT, 1],
+            [ItemUseAnimation::DRINK, 2],
+            [ItemUseAnimation::BLOCK, 3],
+            [ItemUseAnimation::BOW, 4],
+            [ItemUseAnimation::CAMERA, 5],
+            [ItemUseAnimation::SPEAR, 6],
+            [ItemUseAnimation::CROSSBOW, 9],
+            [ItemUseAnimation::SPYGLASS, 10],
+            [ItemUseAnimation::BRUSH, 12],
+        ];
+        foreach ($animations as [$animation, $networkId]) {
+            $data = ItemComponents::create()
+                ->useAnimation($animation)
+                ->toItemData("test:item", 1234);
 
-			$components = $data->getCompoundTag("components");
-			self::assertNotNull($components);
-			$itemProperties = $components->getCompoundTag("item_properties");
-			$useAnimation = $components->getCompoundTag("minecraft:use_animation");
-			self::assertNotNull($itemProperties);
-			self::assertNotNull($useAnimation);
-			self::assertSame($networkId, $itemProperties->getInt("use_animation"));
-			self::assertSame($animation->value, $useAnimation->getString("value"));
-		}
-	}
+            $components = $data->getCompoundTag("components");
+            self::assertNotNull($components);
+            $itemProperties = $components->getCompoundTag("item_properties");
+            $useAnimation = $components->getCompoundTag("minecraft:use_animation");
+            self::assertNotNull($itemProperties);
+            self::assertNotNull($useAnimation);
+            self::assertSame($networkId, $itemProperties->getInt("use_animation"));
+            self::assertSame($animation->value, $useAnimation->getString("value"));
+        }
+    }
 
-	public function testMaximumItemUseMovementModifierIsAccepted(): void{
-		$data = ItemComponents::create()
-			->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER)
-			->toItemData("test:item", 1234);
+    public function testMaximumItemUseMovementModifierIsAccepted(): void
+    {
+        $data = ItemComponents::create()
+            ->useModifiers(1.0, ItemComponents::MAX_MOVEMENT_MODIFIER)
+            ->toItemData("test:item", 1234);
 
-		self::assertSame(
-			ItemComponents::MAX_MOVEMENT_MODIFIER,
-			$data->getCompoundTag("components")?->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier")
-		);
-	}
+        self::assertSame(
+            ItemComponents::MAX_MOVEMENT_MODIFIER,
+            $data->getCompoundTag("components")?->getCompoundTag("minecraft:use_modifiers")?->getFloat("movement_modifier"),
+        );
+    }
 
-	public function testItemComponentsCloneInputTags(): void{
-		$value = CompoundTag::create()->setTag("flag", new ByteTag(1));
-		$components = ItemComponents::create()->component("test:custom", $value);
-		$value->setTag("flag", new ByteTag(0));
+    public function testItemComponentsCloneInputTags(): void
+    {
+        $value = CompoundTag::create()->setTag("flag", new ByteTag(1));
+        $components = ItemComponents::create()->component("test:custom", $value);
+        $value->setTag("flag", new ByteTag(0));
 
-		$data = $components->toItemData("test:item", 1234);
-		$custom = $data->getCompoundTag("components")?->getCompoundTag("test:custom");
-		self::assertNotNull($custom);
-		self::assertSame(1, $custom->getByte("flag"));
-	}
+        $data = $components->toItemData("test:item", 1234);
+        $custom = $data->getCompoundTag("components")?->getCompoundTag("test:custom");
+        self::assertNotNull($custom);
+        self::assertSame(1, $custom->getByte("flag"));
+    }
 
-	public function testSimpleDefinitionsKeepTheCommonCaseSmall(): void{
-		$block = new BlockDefinition(
-			"test:block",
-			static fn(int $typeId) : Block => throw new \LogicException("Not invoked by the definition"),
-			BlockPalette::fullCube("test:block")
-		);
-		self::assertNull($block->serializeState);
-		self::assertNull($block->deserializeState);
-		self::assertNull($block->clientStateOrder);
-		$fullCube = BlockDefinition::fullCube(
-			identifier: "test:full_cube",
-			factory: static fn(int $typeId) : Block => throw new \LogicException("Not invoked by the definition")
-		);
-		self::assertSame(
-			"test:full_cube",
-			$fullCube->palette->toNbt()->getCompoundTag("components")
-				?->getCompoundTag("minecraft:material_instances")
-				?->getCompoundTag("*")
-				?->getString("texture")
-		);
+    public function testSimpleDefinitionsKeepTheCommonCaseSmall(): void
+    {
+        $block = new BlockDefinition(
+            "test:block",
+            static fn(int $typeId): Block => throw new \LogicException("Not invoked by the definition"),
+            BlockPalette::fullCube("test:block"),
+        );
+        self::assertNull($block->serializeState);
+        self::assertNull($block->deserializeState);
+        self::assertNull($block->clientStateOrder);
+        $fullCube = BlockDefinition::fullCube(
+            identifier: "test:full_cube",
+            factory: static fn(int $typeId): Block => throw new \LogicException("Not invoked by the definition"),
+        );
+        self::assertSame(
+            "test:full_cube",
+            $fullCube->palette->toNbt()->getCompoundTag("components")
+                ?->getCompoundTag("minecraft:material_instances")
+                ?->getCompoundTag("*")
+                ?->getString("texture"),
+        );
 
-		$entity = new EntityDefinition(identifier: "test:entity", className: Entity::class);
-		self::assertSame(["test:entity"], $entity->saveNames);
-		self::assertNull($entity->behaviorIdentifier);
-		self::assertNull((new EntityDefinition(identifier: "test:entity", className: Entity::class, behaviorIdentifier: ""))->behaviorIdentifier);
+        $entity = new EntityDefinition(identifier: "test:entity", className: Entity::class);
+        self::assertSame(["test:entity"], $entity->saveNames);
+        self::assertNull($entity->behaviorIdentifier);
+        self::assertNull((new EntityDefinition(identifier: "test:entity", className: Entity::class, behaviorIdentifier: ""))->behaviorIdentifier);
 
-		$item = new ItemDefinition(
-			identifier: "test:item",
-			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition"),
-			components: ItemComponents::create()->icon("test:item")
-		);
-		self::assertNotNull($item->components);
+        $item = new ItemDefinition(
+            identifier: "test:item",
+            factory: static fn(int $typeId): Item => throw new \LogicException("Not invoked by the definition"),
+            components: ItemComponents::create()->icon("test:item"),
+        );
+        self::assertNotNull($item->components);
 
-		$simpleItem = ItemDefinition::simple(
-			identifier: "test:simple_item",
-			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition")
-		);
-		self::assertInstanceOf(ItemComponents::class, $simpleItem->components);
-		self::assertSame(
-			"test:simple_item",
-			$simpleItem->components->toItemData("test:simple_item", 1234)
-				->getCompoundTag(ItemDataKey::COMPONENTS)
-				?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)
-				?->getCompoundTag("minecraft:icon")
-				?->getCompoundTag("textures")
-				?->getString("default")
-		);
-		$legacyItem = ItemDefinition::legacy(
-			identifier: "test:legacy",
-			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition"),
-			components: LegacyItemComponents::create()->useDuration(32)
-		);
-		self::assertInstanceOf(LegacyItemComponents::class, $legacyItem->components);
-	}
+        $simpleItem = ItemDefinition::simple(
+            identifier: "test:simple_item",
+            factory: static fn(int $typeId): Item => throw new \LogicException("Not invoked by the definition"),
+        );
+        self::assertInstanceOf(ItemComponents::class, $simpleItem->components);
+        self::assertSame(
+            "test:simple_item",
+            $simpleItem->components->toItemData("test:simple_item", 1234)
+                ->getCompoundTag(ItemDataKey::COMPONENTS)
+                ?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)
+                ?->getCompoundTag("minecraft:icon")
+                ?->getCompoundTag("textures")
+                ?->getString("default"),
+        );
+        $legacyItem = ItemDefinition::legacy(
+            identifier: "test:legacy",
+            factory: static fn(int $typeId): Item => throw new \LogicException("Not invoked by the definition"),
+            components: LegacyItemComponents::create()->useDuration(32),
+        );
+        self::assertInstanceOf(LegacyItemComponents::class, $legacyItem->components);
+    }
 
-	public function testFullCubeFacesPaletteBuildsStatePropertyEnums(): void{
-		$palette = BlockPalette::fullCubeFaces(
-			"test:top",
-			"test:bottom",
-			"test:north",
-			"test:south",
-			"test:east",
-			"test:west"
-		)->withStateProperties(["test:powered" => [new ByteTag(0), new ByteTag(1)]]);
-		$mutatedData = $palette->toNbt();
-		$mutatedData->setString("test:mutable_copy", "changed");
-		$data = $palette->toNbt();
-		self::assertNull($data->getTag("test:mutable_copy"));
-		self::assertSame(
-			"test:top",
-			$data->getCompoundTag("components")
-				?->getCompoundTag("minecraft:material_instances")
-				?->getCompoundTag("up")
-				?->getString("texture")
-		);
-		$properties = $data->getListTag("properties", CompoundTag::class);
-		self::assertNotNull($properties);
-		$propertyValues = $properties->getValue();
-		$property = $propertyValues[0];
-		self::assertInstanceOf(CompoundTag::class, $property);
-		self::assertSame("test:powered", $property->getString("name"));
-		$enum = $property->getListTag("enum", ByteTag::class);
-		self::assertNotNull($enum);
-		$enumValues = $enum->getValue();
-		$firstEnumValue = $enumValues[0];
-		self::assertInstanceOf(ByteTag::class, $firstEnumValue);
-		self::assertSame(0, $firstEnumValue->getValue());
-	}
+    public function testFullCubeFacesPaletteBuildsStatePropertyEnums(): void
+    {
+        $palette = BlockPalette::fullCubeFaces(
+            "test:top",
+            "test:bottom",
+            "test:north",
+            "test:south",
+            "test:east",
+            "test:west",
+        )->withStateProperties(["test:powered" => [new ByteTag(0), new ByteTag(1)]]);
+        $mutatedData = $palette->toNbt();
+        $mutatedData->setString("test:mutable_copy", "changed");
+        $data = $palette->toNbt();
+        self::assertNull($data->getTag("test:mutable_copy"));
+        self::assertSame(
+            "test:top",
+            $data->getCompoundTag("components")
+                ?->getCompoundTag("minecraft:material_instances")
+                ?->getCompoundTag("up")
+                ?->getString("texture"),
+        );
+        $properties = $data->getListTag("properties", CompoundTag::class);
+        self::assertNotNull($properties);
+        $propertyValues = $properties->getValue();
+        $property = $propertyValues[0];
+        self::assertInstanceOf(CompoundTag::class, $property);
+        self::assertSame("test:powered", $property->getString("name"));
+        $enum = $property->getListTag("enum", ByteTag::class);
+        self::assertNotNull($enum);
+        $enumValues = $enum->getValue();
+        $firstEnumValue = $enumValues[0];
+        self::assertInstanceOf(ByteTag::class, $firstEnumValue);
+        self::assertSame(0, $firstEnumValue->getValue());
+    }
 
-	public function testDefinitionsRejectHalfConfiguredSerialization(): void{
-		$this->expectException(InvalidArgumentException::class);
-		new ItemDefinition(
-			identifier: "test:item",
-			factory: static fn(int $typeId) : Item => throw new \LogicException("Not invoked by the definition"),
-			serializeData: static fn(Item $item) : \pocketmine\data\bedrock\item\SavedItemData => throw new \LogicException("Not invoked")
-		);
-	}
+    public function testDefinitionsRejectHalfConfiguredSerialization(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new ItemDefinition(
+            identifier: "test:item",
+            factory: static fn(int $typeId): Item => throw new \LogicException("Not invoked by the definition"),
+            serializeData: static fn(Item $item): \pocketmine\data\bedrock\item\SavedItemData => throw new \LogicException("Not invoked"),
+        );
+    }
 }

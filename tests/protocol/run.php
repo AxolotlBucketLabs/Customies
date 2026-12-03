@@ -4,52 +4,53 @@ declare(strict_types=1);
 
 require dirname(__DIR__, 2) . "/tools/axolotl-bootstrap.php";
 
-function protocolAssert(bool $condition, string $message) : void{
-	if(!$condition){
-		throw new RuntimeException($message);
-	}
+function protocolAssert(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
 }
 
 $identifier = "customies:protocol_probe";
 $components = AxolotlBucketLabs\Customies\ItemComponents::create()
-	->icon("customies:protocol_probe")
-	->attackDamage(7)
-	->throwable(
-		doSwingAnimation: true,
-		launchPowerScale: 1.5,
-		maxDrawDuration: 2.0,
-		maxLaunchPower: 1.5,
-		minDrawDuration: 0.25,
-		scalePowerByDrawDuration: true
-	)
-	->maxDurability(120, damageChanceMin: 75, damageChanceMax: 100)
-	->digger(new AxolotlBucketLabs\Customies\DiggerComponent(
-		destroySpeeds: [
-			AxolotlBucketLabs\Customies\DiggerDestroySpeed::forBlock("minecraft:stone", 8),
-			AxolotlBucketLabs\Customies\DiggerDestroySpeed::matchingTags(["stone"], 4)
-		]
-	))
-	->toItemData($identifier, 4202);
+    ->icon("customies:protocol_probe")
+    ->attackDamage(7)
+    ->throwable(
+        doSwingAnimation: true,
+        launchPowerScale: 1.5,
+        maxDrawDuration: 2.0,
+        maxLaunchPower: 1.5,
+        minDrawDuration: 0.25,
+        scalePowerByDrawDuration: true,
+    )
+    ->maxDurability(120, damageChanceMin: 75, damageChanceMax: 100)
+    ->digger(new AxolotlBucketLabs\Customies\DiggerComponent(
+        destroySpeeds: [
+            AxolotlBucketLabs\Customies\DiggerDestroySpeed::forBlock("minecraft:stone", 8),
+            AxolotlBucketLabs\Customies\DiggerDestroySpeed::matchingTags(["stone"], 4),
+        ],
+    ))
+    ->toItemData($identifier, 4202);
 $legacyData = AxolotlBucketLabs\Customies\LegacyItemComponents::create()
-	->food(nutrition: 5, saturationModifier: 0.6, usingConvertsTo: "bowl")
-	->stackedByData()
-	->useDuration(32)
-	->toNetworkData(nativeMaxStackSize: 64);
+    ->food(nutrition: 5, saturationModifier: 0.6, usingConvertsTo: "bowl")
+    ->stackedByData()
+    ->useDuration(32)
+    ->toNetworkData(nativeMaxStackSize: 64);
 $entries = [
-	new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
-		"customies:legacy_probe",
-		4201,
-		false,
-		AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value,
-		new pocketmine\network\mcpe\protocol\types\CacheableNbt($legacyData)
-	),
-	new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
-		$identifier,
-		4202,
-		true,
-		AxolotlBucketLabs\Customies\ItemVersion::DATA_DRIVEN->value,
-		new pocketmine\network\mcpe\protocol\types\CacheableNbt($components)
-	)
+    new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
+        "customies:legacy_probe",
+        4201,
+        false,
+        AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value,
+        new pocketmine\network\mcpe\protocol\types\CacheableNbt($legacyData),
+    ),
+    new pocketmine\network\mcpe\protocol\types\ItemTypeEntry(
+        $identifier,
+        4202,
+        true,
+        AxolotlBucketLabs\Customies\ItemVersion::DATA_DRIVEN->value,
+        new pocketmine\network\mcpe\protocol\types\CacheableNbt($components),
+    ),
 ];
 
 $writer = new pmmp\encoding\ByteBufferWriter();
@@ -58,8 +59,8 @@ $decoded = new pocketmine\network\mcpe\protocol\ItemRegistryPacket();
 $decoded->decode(new pmmp\encoding\ByteBufferReader($writer->getData()));
 
 $decodedByIdentifier = [];
-foreach($decoded->getEntries() as $entry){
-	$decodedByIdentifier[$entry->getStringId()] = $entry;
+foreach ($decoded->getEntries() as $entry) {
+    $decodedByIdentifier[$entry->getStringId()] = $entry;
 }
 $legacy = $decodedByIdentifier["customies:legacy_probe"] ?? null;
 $component = $decodedByIdentifier[$identifier] ?? null;

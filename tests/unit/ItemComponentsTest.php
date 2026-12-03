@@ -16,257 +16,277 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ShortTag;
 
-final class ItemComponentsTest extends TestCase{
-	public function testAttackDamageUsesProtocolShortRange(): void{
-		$components = ItemComponents::create()
-			->attackDamage(32767)
-			->toItemData("test:high_damage", 45)
-			->getCompoundTag("components");
+final class ItemComponentsTest extends TestCase
+{
+    public function testAttackDamageUsesProtocolShortRange(): void
+    {
+        $components = ItemComponents::create()
+            ->attackDamage(32767)
+            ->toItemData("test:high_damage", 45)
+            ->getCompoundTag("components");
 
-		self::assertNotNull($components);
-		$damage = $components->getCompoundTag("minecraft:damage");
-		self::assertNotNull($damage);
-		self::assertInstanceOf(ShortTag::class, $damage->getTag("value"));
-		self::assertSame(32767, $damage->getShort("value"));
-		self::assertSame(32767, $components->getCompoundTag("item_properties")?->getInt("damage"));
-	}
+        self::assertNotNull($components);
+        $damage = $components->getCompoundTag("minecraft:damage");
+        self::assertNotNull($damage);
+        self::assertInstanceOf(ShortTag::class, $damage->getTag("value"));
+        self::assertSame(32767, $damage->getShort("value"));
+        self::assertSame(32767, $components->getCompoundTag("item_properties")?->getInt("damage"));
+    }
 
-	public function testAttackDamageRejectsValuesOutsideProtocolRange(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()->attackDamage(32768);
-	}
+    public function testAttackDamageRejectsValuesOutsideProtocolRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->attackDamage(32768);
+    }
 
-	public function testWearableDefaultsToOneItemPerStack(): void{
-		$data = ItemComponents::create()
-			->wearable(WearableSlot::ARMOR_HEAD)
-			->toItemData("test:helmet", 45);
-		$components = $data->getCompoundTag("components");
-		$properties = $components?->getCompoundTag("item_properties");
+    public function testWearableDefaultsToOneItemPerStack(): void
+    {
+        $data = ItemComponents::create()
+            ->wearable(WearableSlot::ARMOR_HEAD)
+            ->toItemData("test:helmet", 45);
+        $components = $data->getCompoundTag("components");
+        $properties = $components?->getCompoundTag("item_properties");
 
-		self::assertNotNull($components);
-		self::assertSame(1, $properties?->getInt("max_stack_size"));
-		self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
-		self::assertSame("slot.armor.head", $components->getCompoundTag("minecraft:wearable")?->getString("slot"));
-	}
+        self::assertNotNull($components);
+        self::assertSame(1, $properties?->getInt("max_stack_size"));
+        self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+        self::assertSame("slot.armor.head", $components->getCompoundTag("minecraft:wearable")?->getString("slot"));
+    }
 
-	public function testItemDataDefaultsToTheNativeMaxStackSize(): void{
-		$data = ItemComponents::create()
-			->food(nutrition: 4, saturationModifier: 0.6)
-			->toItemData("test:food", 45, nativeMaxStackSize: 16);
-		$components = $data->getCompoundTag("components");
+    public function testItemDataDefaultsToTheNativeMaxStackSize(): void
+    {
+        $data = ItemComponents::create()
+            ->food(nutrition: 4, saturationModifier: 0.6)
+            ->toItemData("test:food", 45, nativeMaxStackSize: 16);
+        $components = $data->getCompoundTag("components");
 
-		self::assertNotNull($components);
-		$properties = $components->getCompoundTag("item_properties");
-		self::assertNotNull($properties);
-		self::assertSame(16, $properties->getInt("max_stack_size"));
-		self::assertSame(16, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
-		self::assertSame(1, $properties->getByte("can_destroy_in_creative"));
-		self::assertSame(1, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
-	}
+        self::assertNotNull($components);
+        $properties = $components->getCompoundTag("item_properties");
+        self::assertNotNull($properties);
+        self::assertSame(16, $properties->getInt("max_stack_size"));
+        self::assertSame(16, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+        self::assertSame(1, $properties->getByte("can_destroy_in_creative"));
+        self::assertSame(1, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
+    }
 
-	public function testHandEquippedAndGlintUseTheirBedrockNetworkLayouts(): void{
-		$components = ItemComponents::create()
-			->handEquipped()
-			->glint()
-			->toItemData("test:tool", 45)
-			->getCompoundTag("components");
-		self::assertNotNull($components);
-		$properties = $components->getCompoundTag("item_properties");
-		self::assertNotNull($properties);
+    public function testHandEquippedAndGlintUseTheirBedrockNetworkLayouts(): void
+    {
+        $components = ItemComponents::create()
+            ->handEquipped()
+            ->glint()
+            ->toItemData("test:tool", 45)
+            ->getCompoundTag("components");
+        self::assertNotNull($components);
+        $properties = $components->getCompoundTag("item_properties");
+        self::assertNotNull($properties);
 
-		self::assertSame(1, $properties->getByte("hand_equipped"));
-		self::assertSame(1, $properties->getByte("foil"));
-		self::assertNull($components->getTag("minecraft:hand_equipped"));
-		self::assertSame(1, $components->getCompoundTag("minecraft:glint")?->getByte("value"));
-	}
+        self::assertSame(1, $properties->getByte("hand_equipped"));
+        self::assertSame(1, $properties->getByte("foil"));
+        self::assertNull($components->getTag("minecraft:hand_equipped"));
+        self::assertSame(1, $components->getCompoundTag("minecraft:glint")?->getByte("value"));
+    }
 
-	public function testItemDataRejectsAStackSizeAboveTheNativeItemMaximum(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()
-			->maxStackSize(16)
-			->toItemData("test:tool", 45, nativeMaxStackSize: 1);
-	}
+    public function testItemDataRejectsAStackSizeAboveTheNativeItemMaximum(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()
+            ->maxStackSize(16)
+            ->toItemData("test:tool", 45, nativeMaxStackSize: 1);
+    }
 
-	public function testItemDataAllowsAStackSizeBelowTheNativeItemMaximum(): void{
-		$properties = ItemComponents::create()
-			->maxStackSize(1)
-			->toItemData("test:key", 45, nativeMaxStackSize: 64)
-			->getCompoundTag("components")
-			?->getCompoundTag("item_properties");
+    public function testItemDataAllowsAStackSizeBelowTheNativeItemMaximum(): void
+    {
+        $properties = ItemComponents::create()
+            ->maxStackSize(1)
+            ->toItemData("test:key", 45, nativeMaxStackSize: 64)
+            ->getCompoundTag("components")
+            ?->getCompoundTag("item_properties");
 
-		self::assertSame(1, $properties?->getInt("max_stack_size"));
-	}
+        self::assertSame(1, $properties?->getInt("max_stack_size"));
+    }
 
-	public function testRawNetworkStackComponentIsValidatedAndNormalized(): void{
-		$components = ItemComponents::create()
-			->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(1)))
-			->toItemData("test:key", 45, nativeMaxStackSize: 64)
-			->getCompoundTag("components");
+    public function testRawNetworkStackComponentIsValidatedAndNormalized(): void
+    {
+        $components = ItemComponents::create()
+            ->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(1)))
+            ->toItemData("test:key", 45, nativeMaxStackSize: 64)
+            ->getCompoundTag("components");
 
-		self::assertNotNull($components);
-		self::assertSame(1, $components->getCompoundTag("item_properties")?->getInt("max_stack_size"));
-		self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
-	}
+        self::assertNotNull($components);
+        self::assertSame(1, $components->getCompoundTag("item_properties")?->getInt("max_stack_size"));
+        self::assertSame(1, $components->getCompoundTag("minecraft:max_stack_size")?->getByte("value"));
+    }
 
-	public function testRawNetworkStackComponentMustMatchTheProperty(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()
-			->maxStackSize(16)
-			->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(32)))
-			->toItemData("test:key", 45, nativeMaxStackSize: 64);
-	}
+    public function testRawNetworkStackComponentMustMatchTheProperty(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()
+            ->maxStackSize(16)
+            ->component("minecraft:max_stack_size", CompoundTag::create()->setTag("value", new ByteTag(32)))
+            ->toItemData("test:key", 45, nativeMaxStackSize: 64);
+    }
 
-	public function testItemPropertyAcceptsUnnamespacedBedrockNetworkKeys(): void{
-		$components = ItemComponents::create()
-			->itemProperty("custom_property", new \pocketmine\nbt\tag\StringTag("value"))
-			->toItemData("test:item", 45)
-			->getCompoundTag("components");
+    public function testItemPropertyAcceptsUnnamespacedBedrockNetworkKeys(): void
+    {
+        $components = ItemComponents::create()
+            ->itemProperty("custom_property", new \pocketmine\nbt\tag\StringTag("value"))
+            ->toItemData("test:item", 45)
+            ->getCompoundTag("components");
 
-		self::assertNotNull($components);
-		self::assertSame("value", $components->getCompoundTag("item_properties")?->getString("custom_property"));
-	}
+        self::assertNotNull($components);
+        self::assertSame("value", $components->getCompoundTag("item_properties")?->getString("custom_property"));
+    }
 
-	public function testItemDataIncludesCreativeCategoryAndGroupProperties(): void{
-		$categories = [
-			[CreativeCategory::CONSTRUCTION, 1],
-			[CreativeCategory::NATURE, 2],
-			[CreativeCategory::EQUIPMENT, 3],
-			[CreativeCategory::ITEMS, 4]
-		];
-		foreach($categories as [$category, $bedrockCategory]){
-			$data = ItemComponents::create()
-				->icon("test:item")
-				->toItemData(
-					"test:item",
-					45,
-					creativeInfo: new CreativeInventoryInfo($category, "itemGroup.name.pickaxe")
-				);
-			$properties = $data->getCompoundTag("components")?->getCompoundTag("item_properties");
+    public function testItemDataIncludesCreativeCategoryAndGroupProperties(): void
+    {
+        $categories = [
+            [CreativeCategory::CONSTRUCTION, 1],
+            [CreativeCategory::NATURE, 2],
+            [CreativeCategory::EQUIPMENT, 3],
+            [CreativeCategory::ITEMS, 4],
+        ];
+        foreach ($categories as [$category, $bedrockCategory]) {
+            $data = ItemComponents::create()
+                ->icon("test:item")
+                ->toItemData(
+                    "test:item",
+                    45,
+                    creativeInfo: new CreativeInventoryInfo($category, "itemGroup.name.pickaxe"),
+                );
+            $properties = $data->getCompoundTag("components")?->getCompoundTag("item_properties");
 
-			self::assertNotNull($properties);
-			self::assertSame($bedrockCategory, $properties->getInt("creative_category"));
-			self::assertSame("itemGroup.name.pickaxe", $properties->getString("creative_group"));
-			self::assertSame("test:item", $properties->getCompoundTag("minecraft:icon")?->getCompoundTag("textures")?->getString("default"));
-		}
-	}
+            self::assertNotNull($properties);
+            self::assertSame($bedrockCategory, $properties->getInt("creative_category"));
+            self::assertSame("itemGroup.name.pickaxe", $properties->getString("creative_group"));
+            self::assertSame("test:item", $properties->getCompoundTag("minecraft:icon")?->getCompoundTag("textures")?->getString("default"));
+        }
+    }
 
-	public function testItemDataUsesNoCreativeGroupWhenNoneIsConfigured(): void{
-		$properties = ItemComponents::create()
-			->toItemData(
-				"test:item",
-				45,
-				creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS)
-			)
-			->getCompoundTag("components")
-			?->getCompoundTag("item_properties");
+    public function testItemDataUsesNoCreativeGroupWhenNoneIsConfigured(): void
+    {
+        $properties = ItemComponents::create()
+            ->toItemData(
+                "test:item",
+                45,
+                creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS),
+            )
+            ->getCompoundTag("components")
+            ?->getCompoundTag("item_properties");
 
-		self::assertNotNull($properties);
-		self::assertSame(4, $properties->getInt("creative_category"));
-		self::assertSame("none", $properties->getString("creative_group"));
-	}
+        self::assertNotNull($properties);
+        self::assertSame(4, $properties->getInt("creative_category"));
+        self::assertSame("none", $properties->getString("creative_group"));
+    }
 
-	public function testTypedToolHelpersBuildExpectedBedrockTags(): void{
-		$data = ItemComponents::create()
-			->attackDamage(7)
-			->canDestroyInCreative(false)
-			->throwable(
-				doSwingAnimation: true,
-				launchPowerScale: 1.5,
-				maxDrawDuration: 2.0,
-				maxLaunchPower: 1.5,
-				minDrawDuration: 0.25,
-				scalePowerByDrawDuration: true
-			)
-			->maxDurability(130, damageChanceMin: 100, damageChanceMax: 100)
-			->digger(new DiggerComponent(
-				destroySpeeds: [
-					DiggerDestroySpeed::forBlock("minecraft:stone", 12),
-					DiggerDestroySpeed::matchingTags(["stone", "metal"], 8)
-				],
-				useEfficiency: true
-			))
-			->toItemData("test:tool", 45);
+    public function testTypedToolHelpersBuildExpectedBedrockTags(): void
+    {
+        $data = ItemComponents::create()
+            ->attackDamage(7)
+            ->canDestroyInCreative(false)
+            ->throwable(
+                doSwingAnimation: true,
+                launchPowerScale: 1.5,
+                maxDrawDuration: 2.0,
+                maxLaunchPower: 1.5,
+                minDrawDuration: 0.25,
+                scalePowerByDrawDuration: true,
+            )
+            ->maxDurability(130, damageChanceMin: 100, damageChanceMax: 100)
+            ->digger(new DiggerComponent(
+                destroySpeeds: [
+                    DiggerDestroySpeed::forBlock("minecraft:stone", 12),
+                    DiggerDestroySpeed::matchingTags(["stone", "metal"], 8),
+                ],
+                useEfficiency: true,
+            ))
+            ->toItemData("test:tool", 45);
 
-		$components = $data->getCompoundTag("components");
-		self::assertNotNull($components);
-		$properties = $components->getCompoundTag("item_properties");
-		self::assertNotNull($properties);
-		self::assertSame(7, $properties->getInt("damage"));
-		self::assertSame(7, $components->getCompoundTag("minecraft:damage")?->getShort("value"));
-		self::assertSame(0, $properties->getByte("can_destroy_in_creative"));
-		self::assertSame(0, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
-		self::assertSame(1, $components->getCompoundTag("minecraft:throwable")?->getByte("do_swing_animation"));
-		$throwable = $components->getCompoundTag("minecraft:throwable");
-		self::assertSame(1.5, $throwable->getFloat("launch_power_scale"));
-		self::assertSame(2.0, $throwable->getFloat("max_draw_duration"));
-		self::assertSame(1.5, $throwable->getFloat("max_launch_power"));
-		self::assertSame(0.25, $throwable->getFloat("min_draw_duration"));
-		self::assertSame(1, $throwable->getByte("scale_power_by_draw_duration"));
+        $components = $data->getCompoundTag("components");
+        self::assertNotNull($components);
+        $properties = $components->getCompoundTag("item_properties");
+        self::assertNotNull($properties);
+        self::assertSame(7, $properties->getInt("damage"));
+        self::assertSame(7, $components->getCompoundTag("minecraft:damage")?->getShort("value"));
+        self::assertSame(0, $properties->getByte("can_destroy_in_creative"));
+        self::assertSame(0, $components->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value"));
+        self::assertSame(1, $components->getCompoundTag("minecraft:throwable")?->getByte("do_swing_animation"));
+        $throwable = $components->getCompoundTag("minecraft:throwable");
+        self::assertSame(1.5, $throwable->getFloat("launch_power_scale"));
+        self::assertSame(2.0, $throwable->getFloat("max_draw_duration"));
+        self::assertSame(1.5, $throwable->getFloat("max_launch_power"));
+        self::assertSame(0.25, $throwable->getFloat("min_draw_duration"));
+        self::assertSame(1, $throwable->getByte("scale_power_by_draw_duration"));
 
-		$durability = $components->getCompoundTag("minecraft:durability");
-		self::assertNotNull($durability);
-		self::assertSame(130, $durability->getInt("max_durability"));
-		$damageChance = $durability->getCompoundTag("damage_chance");
-		self::assertNotNull($damageChance);
-		self::assertSame(100, $damageChance->getInt("min"));
-		self::assertSame(100, $damageChance->getInt("max"));
+        $durability = $components->getCompoundTag("minecraft:durability");
+        self::assertNotNull($durability);
+        self::assertSame(130, $durability->getInt("max_durability"));
+        $damageChance = $durability->getCompoundTag("damage_chance");
+        self::assertNotNull($damageChance);
+        self::assertSame(100, $damageChance->getInt("min"));
+        self::assertSame(100, $damageChance->getInt("max"));
 
-		$digger = $components->getCompoundTag("minecraft:digger");
-		self::assertNotNull($digger);
-		self::assertSame(1, $digger->getByte("use_efficiency"));
-		$destroySpeeds = $digger->getListTag("destroy_speeds");
-		self::assertNotNull($destroySpeeds);
-		$entries = $destroySpeeds->getValue();
-		self::assertCount(2, $entries);
-		self::assertInstanceOf(CompoundTag::class, $entries[0]);
-		self::assertSame("minecraft:stone", $entries[0]->getString("block"));
-		self::assertSame(12, $entries[0]->getInt("speed"));
-		self::assertInstanceOf(CompoundTag::class, $entries[1]);
-		self::assertSame(
-			"query.any_tag('stone', 'metal')",
-			$entries[1]->getCompoundTag("block")?->getString("tags")
-		);
-		self::assertSame(8, $entries[1]->getInt("speed"));
-	}
+        $digger = $components->getCompoundTag("minecraft:digger");
+        self::assertNotNull($digger);
+        self::assertSame(1, $digger->getByte("use_efficiency"));
+        $destroySpeeds = $digger->getListTag("destroy_speeds");
+        self::assertNotNull($destroySpeeds);
+        $entries = $destroySpeeds->getValue();
+        self::assertCount(2, $entries);
+        self::assertInstanceOf(CompoundTag::class, $entries[0]);
+        self::assertSame("minecraft:stone", $entries[0]->getString("block"));
+        self::assertSame(12, $entries[0]->getInt("speed"));
+        self::assertInstanceOf(CompoundTag::class, $entries[1]);
+        self::assertSame(
+            "query.any_tag('stone', 'metal')",
+            $entries[1]->getCompoundTag("block")?->getString("tags"),
+        );
+        self::assertSame(8, $entries[1]->getInt("speed"));
+    }
 
-	public function testMaximumDurabilityKeepsItsSimpleDefaultShape(): void{
-		$durability = ItemComponents::create()
-			->maxDurability(250)
-			->toItemData("test:tool", 46)
-			->getCompoundTag("components")
-			?->getCompoundTag("minecraft:durability");
+    public function testMaximumDurabilityKeepsItsSimpleDefaultShape(): void
+    {
+        $durability = ItemComponents::create()
+            ->maxDurability(250)
+            ->toItemData("test:tool", 46)
+            ->getCompoundTag("components")
+            ?->getCompoundTag("minecraft:durability");
 
-		self::assertNotNull($durability);
-		self::assertSame(250, $durability->getInt("max_durability"));
-		self::assertNull($durability->getTag("damage_chance"));
-	}
+        self::assertNotNull($durability);
+        self::assertSame(250, $durability->getInt("max_durability"));
+        self::assertNull($durability->getTag("damage_chance"));
+    }
 
-	public function testDamageChanceRangeRequiresBothOrderedPercentageBounds(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()->maxDurability(10, damageChanceMin: 80);
-	}
+    public function testDamageChanceRangeRequiresBothOrderedPercentageBounds(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->maxDurability(10, damageChanceMin: 80);
+    }
 
-	public function testDiggerRequiresAtLeastOneDestroySpeed(): void{
-		$this->expectException(InvalidArgumentException::class);
-		self::assertInstanceOf(DiggerComponent::class, new DiggerComponent([]));
-	}
+    public function testDiggerRequiresAtLeastOneDestroySpeed(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        self::assertInstanceOf(DiggerComponent::class, new DiggerComponent([]));
+    }
 
-	public function testDiggerRejectsValuesOutsideItsTypedList(): void{
-		$this->expectException(InvalidArgumentException::class);
-		self::assertInstanceOf(DiggerComponent::class, new DiggerComponent(["minecraft:stone"]));
-	}
+    public function testDiggerRejectsValuesOutsideItsTypedList(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        self::assertInstanceOf(DiggerComponent::class, new DiggerComponent(["minecraft:stone"]));
+    }
 
-	public function testDiggerTagFactoryBuildsMolangQueryFromTypedTags(): void{
-		$tagQuery = DiggerDestroySpeed::matchingTags(["stone", "metal"], 8)
-			->toTag()
-			->getCompoundTag("block")
-			?->getString("tags");
+    public function testDiggerTagFactoryBuildsMolangQueryFromTypedTags(): void
+    {
+        $tagQuery = DiggerDestroySpeed::matchingTags(["stone", "metal"], 8)
+            ->toTag()
+            ->getCompoundTag("block")
+            ?->getString("tags");
 
-		self::assertSame("query.any_tag('stone', 'metal')", $tagQuery);
-	}
+        self::assertSame("query.any_tag('stone', 'metal')", $tagQuery);
+    }
 
-	public function testThrowableRejectsInvalidDrawDurationRange(): void{
-		$this->expectException(InvalidArgumentException::class);
-		ItemComponents::create()->throwable(maxDrawDuration: 1, minDrawDuration: 2);
-	}
+    public function testThrowableRejectsInvalidDrawDurationRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->throwable(maxDrawDuration: 1, minDrawDuration: 2);
+    }
 }
