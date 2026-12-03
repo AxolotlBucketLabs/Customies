@@ -78,6 +78,19 @@ $craftingManager->registerPotionTypeRecipe($recipe);
 
 Integration coverage verifies the server brewing matcher and the encoded and decoded packet data. Retail-client brewing behavior remains unverified.
 
+For container changes, `PotionContainerChangeRecipeFactory` derives the item IDs from Axolotl-MP's item serializer and uses an exact ingredient:
+
+```php
+$recipe = PotionContainerChangeRecipeFactory::fromItems(
+	VanillaItems::SPLASH_POTION(),
+	VanillaItems::DRAGON_BREATH(),
+	VanillaItems::LINGERING_POTION(),
+);
+$craftingManager->registerPotionContainerChangeRecipe($recipe);
+```
+
+Axolotl-MP creates the result by preserving the serialized input metadata and NBT while replacing its item ID. Choose input and output types that can safely share that data. Integration coverage verifies the native matcher and the encoded and decoded packet IDs. Retail-client brewing behavior remains unverified.
+
 Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
 The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.

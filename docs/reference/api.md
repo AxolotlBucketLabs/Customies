@@ -208,6 +208,10 @@ Customies integration tests cover Axolotl-MP server matching and the `CraftingDa
 
 Integration tests cover brewing matching and the `CraftingDataPacket` round trip. Retail-client brewing behavior has not been tested.
 
+## PotionContainerChangeRecipeFactory
+
+`PotionContainerChangeRecipeFactory::fromItems(Item $input, Item $ingredient, Item $output) : PotionContainerChangeRecipe` creates Axolotl-MP's native potion container-change recipe. It resolves the input and output IDs through the native item serializer and converts the ingredient to an exact recipe ingredient. Air inputs or outputs are rejected, and native serializers reject unsupported item types. Axolotl-MP builds the result by retaining serialized input metadata and NBT while changing its item ID, so use compatible input and output item types. Integration tests cover brewing matching and the `CraftingDataPacket` round trip. Retail-client brewing behavior has not been tested.
+
 ## Registration lifecycle
 
 All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.

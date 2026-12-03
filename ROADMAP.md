@@ -12,6 +12,7 @@
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
+- [x] Add a potion container-change recipe factory with native item IDs, exact ingredients, metadata-preserving matcher coverage, and CraftingDataPacket round-trip tests. Retail-client behavior remains unverified.
 - [x] Add a typed block state schema for boolean, integer, and string properties with generated NBT and callbacks plus validated explicit client order.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
@@ -257,7 +258,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - Add small typed ingredient builders for exact items, tags, and wildcard metadata only when the target's client matching and server matching semantics are verified. Do not use ingredient NBT as an assumed matching key.
 - [x] Add a furnace recipe factory around Axolotl-MP's native manager and packet path. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory for Axolotl-MP's native brewing matcher and packet converter. Retail-client behavior remains unverified.
-- Evaluate potion container-change recipes separately because Axolotl-MP derives the result by reusing serialized input metadata and NBT. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
+- [x] Add a potion container-change factory and verify server matching plus packet serialization. Axolotl-MP preserves serialized input metadata and NBT when replacing the item ID, a native behavior that requires compatible input and output types. Retail-client behavior remains unverified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
 - Add a Nexly-to-Customies feature mapping with direct migration examples.
 - Add examples for the README's custom item, crop, stair, slab, fence, and utility workflows.
 - Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. Add a helper only when it removes real repeated work without adding a second registration path.
