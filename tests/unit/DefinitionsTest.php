@@ -325,6 +325,43 @@ final class DefinitionsTest extends TestCase
         self::assertSame(BlockSupportShape::STAIR->value, $components?->getCompoundTag(BlockComponentId::SUPPORT)?->getString(BlockPaletteKey::SHAPE));
     }
 
+    public function testBlockPaletteReplacesGeometryWithCapturedCompound(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")->withCustomGeometry("geometry.test_block");
+        $data = $palette->toNbt();
+        $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        $geometry = $components?->getCompoundTag(BlockComponentId::GEOMETRY);
+        $boneVisibility = $geometry?->getCompoundTag(BlockPaletteKey::BONE_VISIBILITY);
+
+        self::assertNotNull($geometry);
+        self::assertCount(10, $geometry);
+        self::assertNotNull($boneVisibility);
+        self::assertCount(0, $boneVisibility);
+        self::assertSame("", $geometry->getString(BlockPaletteKey::CULLING));
+        self::assertSame(BlockPaletteKey::DEFAULT_CULLING_LAYER, $geometry->getString(BlockPaletteKey::CULLING_LAYER));
+        self::assertSame("", $geometry->getString(BlockPaletteKey::CULLING_SHAPE));
+        self::assertSame("geometry.test_block", $geometry->getString(BlockPaletteKey::GEOMETRY_IDENTIFIER));
+        foreach ([
+            BlockPaletteKey::IGNORE_GEOMETRY_FOR_IS_SOLID,
+            BlockPaletteKey::IS_V1_FULLBLOCK,
+            BlockPaletteKey::NEEDS_LEGACY_TOP_ROTATION,
+            BlockPaletteKey::USE_BLOCK_TYPE_LIGHT_ABSORPTION,
+            BlockPaletteKey::UV_LOCK,
+        ] as $key) {
+            self::assertInstanceOf(ByteTag::class, $geometry->getTag($key));
+            self::assertSame(0, $geometry->getByte($key));
+        }
+        self::assertSame("test:block", $components?->getCompoundTag(BlockComponentId::MATERIAL_INSTANCES)
+            ?->getCompoundTag(BlockPaletteKey::WILDCARD_FACE)
+            ?->getString(BlockPaletteKey::TEXTURE));
+    }
+
+    public function testBlockPaletteRejectsEmptyCustomGeometryIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withCustomGeometry("  ");
+    }
+
     public function testBlockPaletteBuildsCapturedDestructibleByMiningFloat(): void
     {
         $components = BlockPalette::fullCube("test:block")

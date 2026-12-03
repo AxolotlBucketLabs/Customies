@@ -24,6 +24,10 @@ final class BlockPaletteKey
     public const ORIGIN = "origin";
     public const SIZE = "size";
     public const BOXES = "boxes";
+    public const BONE_VISIBILITY = "bone_visibility";
+    public const CULLING = "culling";
+    public const CULLING_LAYER = "culling_layer";
+    public const CULLING_SHAPE = "culling_shape";
     public const DETECTION_RULES = "detectionRules";
     public const CAN_CONTAIN_LIQUID = "canContainLiquid";
     public const LIQUID_TYPE = "liquidType";
@@ -38,6 +42,13 @@ final class BlockPaletteKey
     public const MAX_Z = "maxZ";
     public const TEXTURE = "texture";
     public const RENDER_METHOD = "render_method";
+    public const GEOMETRY_IDENTIFIER = "identifier";
+    public const IGNORE_GEOMETRY_FOR_IS_SOLID = "ignoreGeometryForIsSolid";
+    public const IS_V1_FULLBLOCK = "isV1Fullblock";
+    public const NEEDS_LEGACY_TOP_ROTATION = "needsLegacyTopRotation";
+    public const USE_BLOCK_TYPE_LIGHT_ABSORPTION = "useBlockTypeLightAbsorption";
+    public const UV_LOCK = "uv_lock";
+    public const DEFAULT_CULLING_LAYER = "minecraft:culling_layer.undefined";
     public const WILDCARD_FACE = "*";
     public const FULL_BLOCK_GEOMETRY = "minecraft:geometry.full_block";
     public const OPAQUE_RENDER_METHOD = "opaque";
