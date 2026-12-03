@@ -111,6 +111,8 @@ $blocks->register(FenceBlockDefinitionFactory::create(
 
 `FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties. It does not generate the client model or connection permutations. Retail-client fence rendering and interaction remain unverified.
 
+`HorizontalConnectableBlockDefinitionFactory` provides the same mapping for any Axolotl-MP block that implements `HorizontalConnectable`, including `GlassPane` through `Thin`. Use `HorizontalConnectionBlockState::all()` with its four caller-named connection properties. `FenceBlockDefinitionFactory` remains a fence-specific convenience wrapper. Both helpers map saved server connections and client state order. Client models and connection permutations remain pack-owned and retail-client behavior is unverified.
+
 ## Fence gate archetype
 
 Use `FenceGateBlockDefinitionFactory` with an Axolotl-MP `FenceGate` subclass to map facing, open, and in-wall state to three typed client properties. Axolotl-MP's class supplies server placement, interaction, wall checks, and collision behavior.

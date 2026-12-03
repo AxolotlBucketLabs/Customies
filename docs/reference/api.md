@@ -127,6 +127,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `FenceBlockDefinitionFactory::create()` maps an Axolotl-MP `Fence`'s north, east, south, and west connections to caller-named boolean client states. `FenceBlockState::all()` returns the 16 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server connection and collision behavior. The factory does not generate client models or permutations.
 
+`HorizontalConnectableBlockDefinitionFactory::create()` provides the same connection mapping for any Axolotl-MP `Block` that implements `HorizontalConnectable`, such as `GlassPane` through `Thin`. `HorizontalConnectionBlockState::all()` returns the 16 boolean combinations. `FenceBlockDefinitionFactory` is a fence-specific wrapper around the generic factory.
+
 `FenceGateBlockDefinitionFactory::create()` maps an Axolotl-MP `FenceGate`'s facing, open, and in-wall state to caller-named client properties. `FenceGateBlockState::all()` returns the 16 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server placement, interaction, wall checks, and collision behavior. The factory does not generate client models or permutations.
 
 `DoorBlockDefinitionFactory::create()` maps an Axolotl-MP `Door`'s facing, upper half, hinge side, and open state to caller-named client properties. `DoorBlockState::all()` returns the 32 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server placement, interaction, paired-half breaking, and collision behavior. The factory does not generate client models or permutations.
