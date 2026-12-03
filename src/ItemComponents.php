@@ -23,6 +23,8 @@ final class ItemComponents
     public const DEFAULT_STACK_SIZE = 64;
     public const MIN_ENCHANTABLE_VALUE = 0;
     public const MAX_ENCHANTABLE_VALUE = 127;
+    public const MIN_COMPOSTING_CHANCE = 1;
+    public const MAX_COMPOSTING_CHANCE = 100;
     public const MAX_MOVEMENT_MODIFIER = 1.0;
     public const DEFAULT_MOVEMENT_MODIFIER = 0.35;
 
@@ -146,6 +148,15 @@ final class ItemComponents
         }
         return $this->component(ItemComponentId::FUEL, CompoundTag::create()
             ->setTag(ItemDataKey::DURATION, new FloatTag($duration)));
+    }
+
+    public function compostable(int $chance): self
+    {
+        if ($chance < self::MIN_COMPOSTING_CHANCE || $chance > self::MAX_COMPOSTING_CHANCE) {
+            throw new InvalidArgumentException("Item composting chance must be between " . self::MIN_COMPOSTING_CHANCE . " and " . self::MAX_COMPOSTING_CHANCE);
+        }
+        return $this->component(ItemComponentId::COMPOSTABLE, CompoundTag::create()
+            ->setTag(ItemDataKey::COMPOSTING_CHANCE, new ByteTag($chance)));
     }
 
     public function fireResistant(bool $enabled = true): self

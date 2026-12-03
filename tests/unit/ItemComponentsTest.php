@@ -272,6 +272,47 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->fuel(INF);
     }
 
+    public function testCompostableBuildsCapturedByteChance(): void
+    {
+        $component = ItemComponents::create()
+            ->compostable(65)
+            ->toItemData("test:compostable", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::COMPOSTABLE);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(ByteTag::class, $component->getTag(ItemDataKey::COMPOSTING_CHANCE));
+        self::assertSame(65, $component->getByte(ItemDataKey::COMPOSTING_CHANCE));
+    }
+
+    public function testCompostableAcceptsMinimumAndMaximumChance(): void
+    {
+        self::assertSame(
+            ItemComponents::MIN_COMPOSTING_CHANCE,
+            ItemComponents::create()
+                ->compostable(ItemComponents::MIN_COMPOSTING_CHANCE)
+                ->toItemData("test:compostable_minimum", 45)
+                ->getCompoundTag(ItemDataKey::COMPONENTS)
+                ?->getCompoundTag(ItemComponentId::COMPOSTABLE)
+                ?->getByte(ItemDataKey::COMPOSTING_CHANCE),
+        );
+        self::assertSame(
+            ItemComponents::MAX_COMPOSTING_CHANCE,
+            ItemComponents::create()
+                ->compostable(ItemComponents::MAX_COMPOSTING_CHANCE)
+                ->toItemData("test:compostable_maximum", 45)
+                ->getCompoundTag(ItemDataKey::COMPONENTS)
+                ?->getCompoundTag(ItemComponentId::COMPOSTABLE)
+                ?->getByte(ItemDataKey::COMPOSTING_CHANCE),
+        );
+    }
+
+    public function testCompostableRejectsChanceOutsideTheSupportedRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->compostable(0);
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()

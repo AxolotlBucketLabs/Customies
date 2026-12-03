@@ -9,6 +9,7 @@ final class ItemDataKey
     public const COMPONENTS = "components";
     public const CAN_ALWAYS_EAT = "can_always_eat";
     public const CATEGORY = "category";
+    public const COMPOSTING_CHANCE = "composting_chance";
     public const COOLDOWN_TIME = "cooldown_time";
     public const COOLDOWN_TYPE = "cooldown_type";
     public const DAMAGE_CHANCE = "damage_chance";
