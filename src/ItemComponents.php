@@ -15,6 +15,8 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\color\Color;
+use pocketmine\inventory\ArmorInventory;
+use pocketmine\item\Armor;
 use pocketmine\item\Food;
 use InvalidArgumentException;
 
@@ -57,6 +59,23 @@ final class ItemComponents
             : $saturationRestore / ($nutrition * self::SATURATION_RESTORE_PER_NUTRITION);
 
         return self::create()->food($nutrition, $saturationModifier, !$food->requiresHunger());
+    }
+
+    public static function forArmor(Armor $armor): self
+    {
+        $slot = match ($armor->getArmorSlot()) {
+            ArmorInventory::SLOT_HEAD => WearableSlot::ARMOR_HEAD,
+            ArmorInventory::SLOT_CHEST => WearableSlot::ARMOR_CHEST,
+            ArmorInventory::SLOT_LEGS => WearableSlot::ARMOR_LEGS,
+            ArmorInventory::SLOT_FEET => WearableSlot::ARMOR_FEET,
+            default => throw new InvalidArgumentException("Native armor uses unsupported wearable slot " . $armor->getArmorSlot()),
+        };
+
+        $components = self::create()
+            ->maxDurability($armor->getMaxDurability())
+            ->wearable($slot, $armor->getDefensePoints());
+
+        return $armor->isFireProof() ? $components->fireResistant() : $components;
     }
 
     public function icon(string $textureKey): self

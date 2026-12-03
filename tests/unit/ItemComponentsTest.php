@@ -21,7 +21,10 @@ use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\color\Color;
+use pocketmine\inventory\ArmorInventory;
 use pocketmine\inventory\CreativeCategory;
+use pocketmine\item\Armor;
+use pocketmine\item\ArmorTypeInfo;
 use pocketmine\item\Food;
 use pocketmine\item\ItemIdentifier;
 use pocketmine\nbt\NBT;
@@ -62,6 +65,47 @@ final class ItemComponentsTestFood extends Food
 
 final class ItemComponentsTest extends TestCase
 {
+    public function testArmorPresetDerivesDurabilitySlotAndProtection(): void
+    {
+        $components = ItemComponents::forArmor(new Armor(
+            new ItemIdentifier(45),
+            "Test Chestplate",
+            new ArmorTypeInfo(defensePoints: 6, maxDurability: 240, armorSlot: ArmorInventory::SLOT_CHEST),
+        ))->toItemData("test:chestplate", 45);
+        $registryComponents = $components->getCompoundTag(ItemDataKey::COMPONENTS);
+        $wearable = $registryComponents?->getCompoundTag(ItemComponentId::WEARABLE);
+
+        self::assertNotNull($wearable);
+        self::assertSame(240, $registryComponents?->getCompoundTag(ItemComponentId::DURABILITY)?->getInt(ItemDataKey::MAX_DURABILITY));
+        self::assertSame(WearableSlot::ARMOR_CHEST->value, $wearable->getString(ItemDataKey::SLOT));
+        self::assertSame(6, $wearable->getInt(ItemDataKey::PROTECTION));
+        self::assertSame(
+            1,
+            $components->getCompoundTag(ItemDataKey::COMPONENTS)?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)?->getInt(ItemPropertyId::MAX_STACK_SIZE),
+        );
+    }
+
+    public function testArmorPresetAddsFireResistanceOnlyWhenNativeArmorHasIt(): void
+    {
+        $components = ItemComponents::forArmor(new Armor(
+            new ItemIdentifier(45),
+            "Test Fireproof Chestplate",
+            new ArmorTypeInfo(defensePoints: 6, maxDurability: 240, armorSlot: ArmorInventory::SLOT_CHEST, fireProof: true),
+        ))->toItemData("test:fireproof_chestplate", 45)->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertSame(1, $components?->getCompoundTag(ItemComponentId::FIRE_RESISTANT)?->getByte(ItemDataKey::VALUE));
+    }
+
+    public function testArmorPresetRejectsUnsupportedNativeArmorSlots(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::forArmor(new Armor(
+            new ItemIdentifier(45),
+            "Test Unsupported Armor",
+            new ArmorTypeInfo(defensePoints: 1, maxDurability: 10, armorSlot: 99),
+        ));
+    }
+
     public function testFoodPresetCopiesNativeFoodValuesIntoTypedComponent(): void
     {
         $food = ItemComponents::forFood(new ItemComponentsTestFood(new ItemIdentifier(45), 5, 6.0))
