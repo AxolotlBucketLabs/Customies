@@ -204,6 +204,30 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->cooldown(category: "spear", duration: INF, type: ItemCooldownType::ATTACK);
     }
 
+    public function testFireResistantUsesAByteComponent(): void
+    {
+        $component = ItemComponents::create()
+            ->fireResistant()
+            ->toItemData("test:fire_resistant", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FIRE_RESISTANT);
+
+        self::assertNotNull($component);
+        self::assertSame(1, $component->getByte(ItemDataKey::VALUE));
+    }
+
+    public function testFireResistantPreservesFalse(): void
+    {
+        $component = ItemComponents::create()
+            ->fireResistant(false)
+            ->toItemData("test:fire_vulnerable", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FIRE_RESISTANT);
+
+        self::assertNotNull($component);
+        self::assertSame(0, $component->getByte(ItemDataKey::VALUE));
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()

@@ -20,6 +20,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->itemTags(["example:protocol_tool"])
     ->enchantable(slot: AxolotlBucketLabs\Customies\EnchantableSlot::MELEE_SPEAR, value: 13)
     ->cooldown(category: "spear", duration: 0.5, type: AxolotlBucketLabs\Customies\ItemCooldownType::ATTACK)
+    ->fireResistant()
     ->throwable(
         doSwingAnimation: true,
         launchPowerScale: 1.5,
@@ -82,6 +83,7 @@ $decodedProperties = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Custo
 $decodedMiningSpeed = $decodedProperties?->getTag(AxolotlBucketLabs\Customies\ItemPropertyId::MINING_SPEED);
 $decodedEnchantable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::ENCHANTABLE);
 $decodedCooldown = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::COOLDOWN);
+$decodedFireResistant = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::FIRE_RESISTANT);
 protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
@@ -91,6 +93,7 @@ protocolAssert($decodedProperties?->getString(AxolotlBucketLabs\Customies\ItemPr
 protocolAssert($decodedProperties?->getInt(AxolotlBucketLabs\Customies\ItemPropertyId::ENCHANTABLE_VALUE) === 13, "ItemRegistryPacket must preserve the enchantable value item property as an integer");
 protocolAssert($decodedEnchantable?->getString(AxolotlBucketLabs\Customies\ItemDataKey::SLOT) === "melee_spear" && $decodedEnchantable->getByte(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) === 13, "ItemRegistryPacket must preserve the enchantable component string and byte fields");
 protocolAssert($decodedCooldown?->getString(AxolotlBucketLabs\Customies\ItemDataKey::CATEGORY) === "spear" && $decodedCooldown->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 0.5 && $decodedCooldown->getString(AxolotlBucketLabs\Customies\ItemDataKey::TYPE) === AxolotlBucketLabs\Customies\ItemCooldownType::ATTACK, "ItemRegistryPacket must preserve cooldown string and float fields");
+protocolAssert($decodedFireResistant?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) === 1, "ItemRegistryPacket must preserve fire resistance as a byte component");
 protocolAssert($decodedComponents?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_TAGS)?->count() === 1, "ItemRegistryPacket must preserve the registry item tag list");
 protocolAssert($decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::TAGS)?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::TAGS)?->count() === 1, "ItemRegistryPacket must preserve the item tags component");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getShort("value") === 7, "ItemRegistryPacket must encode attack damage as a compound short component");

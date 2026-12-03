@@ -130,6 +130,12 @@ final class ItemComponents
             ->setTag(ItemDataKey::TYPE, new StringTag($type)));
     }
 
+    public function fireResistant(bool $enabled = true): self
+    {
+        return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()
+            ->setTag(ItemDataKey::VALUE, new ByteTag($enabled ? 1 : 0)));
+    }
+
     public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null): self
     {
         if ($durability < 1) {
