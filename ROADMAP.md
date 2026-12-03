@@ -11,6 +11,7 @@
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
+- [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
@@ -244,7 +245,8 @@ Implement archetypes in small groups. Each group must document which parts are c
 - Add further recipe helpers only for matching behavior verified on both the server and client.
 - Add small typed ingredient builders for exact items, tags, and wildcard metadata only when the target's client matching and server matching semantics are verified. Do not use ingredient NBT as an assumed matching key.
 - [x] Add a furnace recipe factory around Axolotl-MP's native manager and packet path. Retail-client display remains unverified.
-- Evaluate a wrapper for Axolotl-MP's native potion recipe paths only after custom item input/output support and server behavior are verified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
+- [x] Add an exact-item potion type recipe factory for Axolotl-MP's native brewing matcher and packet converter. Retail-client behavior remains unverified.
+- Evaluate potion container-change recipes separately because Axolotl-MP derives the result by reusing serialized input metadata and NBT. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
 - Add a Nexly-to-Customies feature mapping with direct migration examples.
 - Add examples for the README's custom item, crop, stair, slab, fence, and utility workflows.
 - Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. Add a helper only when it removes real repeated work without adding a second registration path.

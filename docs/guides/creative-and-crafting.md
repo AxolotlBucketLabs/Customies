@@ -69,6 +69,15 @@ $craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recip
 
 Integration coverage verifies server matching and the furnace recipe data in an encoded and decoded `CraftingDataPacket`. Retail-client recipe display remains unverified.
 
+For potion type recipes, provide exact non-air item values for the input, ingredient, and output. The exact ingredient form matches the item descriptor shape supported by Axolotl-MP's potion recipe packet:
+
+```php
+$recipe = PotionTypeRecipeFactory::fromItems($potion, $ingredient, $customOutput);
+$craftingManager->registerPotionTypeRecipe($recipe);
+```
+
+Integration coverage verifies the server brewing matcher and the encoded and decoded packet data. Retail-client brewing behavior remains unverified.
+
 Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
 The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.

@@ -188,6 +188,12 @@ $craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recip
 
 Customies integration tests cover Axolotl-MP server matching and the `CraftingDataPacket` round trip. Retail-client recipe display has not been tested.
 
+## PotionTypeRecipeFactory
+
+`PotionTypeRecipeFactory::fromItems(Item $input, Item $ingredient, Item $output) : PotionTypeRecipe` creates an Axolotl-MP brewing recipe with exact item ingredients. Air items and ingredient stacks are rejected by Axolotl-MP's native exact ingredient. Register the result with `CraftingManager::registerPotionTypeRecipe()`. Exact ingredients keep the recipe within the item descriptor shape supported by Axolotl-MP's potion packet converter.
+
+Integration tests cover brewing matching and the `CraftingDataPacket` round trip. Retail-client brewing behavior has not been tested.
+
 ## Registration lifecycle
 
 All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.
