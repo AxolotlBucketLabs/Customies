@@ -135,6 +135,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::connectionRule(string $acceptsConnectionsFrom, BlockConnectionDirection ...$enabledDirections)` writes the captured target string and a list of direction strings. `BlockConnectionDirection` exposes the four directions observed in the protocol capture. The target remains a string for caller-defined values. Packet serialization is tested. Client behavior is unverified.
 
+`BlockPalette::replaceable()` adds the empty `minecraft:replaceable` compound from the protocol 2225 capture. Packet serialization is tested. Client behavior is unverified.
+
 `BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
 
 ```php
