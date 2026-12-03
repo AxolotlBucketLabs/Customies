@@ -7,6 +7,7 @@
 ## How-to guides
 
 - [Items and components](guides/items.md).
+- [Migrate from Nexly](guides/nexly-migration.md).
 - [Best practices](guides/best-practices.md).
 - [Blocks and state permutations](guides/blocks.md).
 - [Entities](guides/entities.md).

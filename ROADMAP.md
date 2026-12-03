@@ -276,7 +276,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - [x] Add a furnace recipe factory around Axolotl-MP's native manager and packet path. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory for Axolotl-MP's native brewing matcher and packet converter. Retail-client behavior remains unverified.
 - [x] Add a potion container-change factory and verify server matching plus packet serialization. Axolotl-MP preserves serialized input metadata and NBT when replacing the item ID, a native behavior that requires compatible input and output types. Retail-client behavior remains unverified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
-- Add a Nexly-to-Customies feature mapping with direct migration examples.
+- [x] Add a source-linked Nexly-to-Customies feature mapping with a direct stair registration migration example.
 - Add examples for the README's custom item, crop, stair, slab, fence, and utility workflows.
 - Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. Add a helper only when it removes real repeated work without adding a second registration path.
 - Keep one typed PHP authoring path. Do not add JSON definitions or attribute discovery in this roadmap. Reopen the decision only if real plugin migrations show repeated setup that factories and typed helpers do not address.
