@@ -35,4 +35,9 @@ final class NumberedDie extends Block
     {
         return $this->charged;
     }
+
+    public function setCharged(bool $charged): void
+    {
+        $this->charged = $charged;
+    }
 }
