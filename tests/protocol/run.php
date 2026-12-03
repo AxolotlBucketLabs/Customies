@@ -24,6 +24,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->fuel(1600.0)
     ->compostable(65)
     ->dyeable(pocketmine\color\Color::fromRGB(0x175882))
+    ->projectile(AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, minimumCriticalPower: 1.0)
     ->fireResistant()
     ->throwable(
         doSwingAnimation: true,
@@ -93,6 +94,7 @@ $decodedFuel = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\I
 $decodedCompostable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::COMPOSTABLE);
 $decodedDyeable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::DYEABLE);
 $decodedDefaultColor = $decodedDyeable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT_COLOR, pocketmine\nbt\tag\IntTag::class);
+$decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::PROJECTILE);
 protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
@@ -107,6 +109,7 @@ protocolAssert($decodedDisplayName?->getString(AxolotlBucketLabs\Customies\ItemD
 protocolAssert($decodedFuel?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 1600.0, "ItemRegistryPacket must preserve fuel duration as a float component");
 protocolAssert($decodedCompostable?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::COMPOSTING_CHANCE) === 65, "ItemRegistryPacket must preserve composting chance as a byte component");
 protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_Int && $decodedDefaultColor->getAllValues() === [0x17, 0x58, 0x82], "ItemRegistryPacket must preserve the dyeable default color as an RGB integer list");
+protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedComponents?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_TAGS)?->count() === 1, "ItemRegistryPacket must preserve the registry item tag list");
 protocolAssert($decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::TAGS)?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::TAGS)?->count() === 1, "ItemRegistryPacket must preserve the item tags component");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getShort("value") === 7, "ItemRegistryPacket must encode attack damage as a compound short component");

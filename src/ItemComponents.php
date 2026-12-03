@@ -220,6 +220,19 @@ final class ItemComponents
         return $this->component(ItemComponentId::DIGGER, $digger->toTag());
     }
 
+    public function projectile(string $projectileEntity, float $minimumCriticalPower): self
+    {
+        if (trim($projectileEntity) === "") {
+            throw new InvalidArgumentException("Projectile entity value cannot be empty");
+        }
+        if (!is_finite($minimumCriticalPower)) {
+            throw new InvalidArgumentException("Projectile minimum critical power must be finite");
+        }
+        return $this->component(ItemComponentId::PROJECTILE, CompoundTag::create()
+            ->setTag(ItemDataKey::MINIMUM_CRITICAL_POWER, new FloatTag($minimumCriticalPower))
+            ->setTag(ItemDataKey::PROJECTILE_ENTITY, new StringTag($projectileEntity)));
+    }
+
     public function throwable(
         bool $doSwingAnimation = false,
         float $launchPowerScale = 1.0,

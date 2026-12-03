@@ -13,6 +13,7 @@ use AxolotlBucketLabs\Customies\ItemCooldownType;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
+use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -329,6 +330,45 @@ final class ItemComponentsTest extends TestCase
         self::assertNotNull($defaultColor);
         self::assertSame(NBT::TAG_Int, $defaultColor->getTagType());
         self::assertSame([0x17, 0x58, 0x82], $defaultColor->getAllValues());
+    }
+
+    public function testProjectileBuildsCapturedStringAndFloatFields(): void
+    {
+        $component = ItemComponents::create()
+            ->projectile(ProjectileEntityId::ARROW, minimumCriticalPower: 1.0)
+            ->toItemData("test:projectile", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::PROJECTILE);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::MINIMUM_CRITICAL_POWER));
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::PROJECTILE_ENTITY));
+        self::assertSame(1.0, $component->getFloat(ItemDataKey::MINIMUM_CRITICAL_POWER));
+        self::assertSame(ProjectileEntityId::ARROW, $component->getString(ItemDataKey::PROJECTILE_ENTITY));
+    }
+
+    public function testProjectilePreservesCapturedNegativeCriticalPower(): void
+    {
+        $component = ItemComponents::create()
+            ->projectile(ProjectileEntityId::SNOWBALL, minimumCriticalPower: -1.0)
+            ->toItemData("test:snowball", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::PROJECTILE);
+
+        self::assertNotNull($component);
+        self::assertSame(-1.0, $component->getFloat(ItemDataKey::MINIMUM_CRITICAL_POWER));
+    }
+
+    public function testProjectileRejectsAnEmptyEntityValue(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->projectile(" ", 1.0);
+    }
+
+    public function testProjectileRejectsNonFiniteCriticalPower(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->projectile(ProjectileEntityId::ARROW, INF);
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void

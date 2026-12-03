@@ -27,6 +27,7 @@ final class ItemDataKey
     public const MAX_DURABILITY = "max_durability";
     public const MAX_LAUNCH_POWER = "max_launch_power";
     public const MIN_DRAW_DURATION = "min_draw_duration";
+    public const MINIMUM_CRITICAL_POWER = "minimum_critical_power";
     public const MIN = "min";
     public const MAX = "max";
     public const MOVEMENT_MODIFIER = "movement_modifier";
@@ -35,6 +36,7 @@ final class ItemDataKey
     public const ON_USE_ACTION = "on_use_action";
     public const ON_USE_RANGE = "on_use_range";
     public const PROTECTION = "protection";
+    public const PROJECTILE_ENTITY = "projectile_entity";
     public const SATURATION_MODIFIER = "saturation_modifier";
     public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
     public const SPEED = "speed";
