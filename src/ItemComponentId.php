@@ -21,6 +21,7 @@ final class ItemComponentId
     public const COOLDOWN = "minecraft:cooldown";
     public const DAMAGE = "minecraft:damage";
     public const DISPLAY_NAME = "minecraft:display_name";
+    public const DYEABLE = "minecraft:dyeable";
     public const DURABILITY = "minecraft:durability";
     public const DIGGER = "minecraft:digger";
     public const ENCHANTABLE = "minecraft:enchantable";

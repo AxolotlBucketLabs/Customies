@@ -14,6 +14,7 @@ final class ItemDataKey
     public const COOLDOWN_TYPE = "cooldown_type";
     public const DAMAGE_CHANCE = "damage_chance";
     public const DEFAULT = "default";
+    public const DEFAULT_COLOR = "default_color";
     public const DESTROY_SPEEDS = "destroy_speeds";
     public const DURATION = "duration";
     public const DO_SWING_ANIMATION = "do_swing_animation";

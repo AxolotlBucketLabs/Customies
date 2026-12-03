@@ -14,6 +14,7 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
+use pocketmine\color\Color;
 use InvalidArgumentException;
 
 final class ItemComponents
@@ -157,6 +158,16 @@ final class ItemComponents
         }
         return $this->component(ItemComponentId::COMPOSTABLE, CompoundTag::create()
             ->setTag(ItemDataKey::COMPOSTING_CHANCE, new ByteTag($chance)));
+    }
+
+    public function dyeable(Color $defaultColor): self
+    {
+        return $this->component(ItemComponentId::DYEABLE, CompoundTag::create()
+            ->setTag(ItemDataKey::DEFAULT_COLOR, new ListTag([
+                new IntTag($defaultColor->getR()),
+                new IntTag($defaultColor->getG()),
+                new IntTag($defaultColor->getB()),
+            ], NBT::TAG_Int)));
     }
 
     public function fireResistant(bool $enabled = true): self

@@ -16,10 +16,13 @@ use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use pocketmine\color\Color;
 use pocketmine\inventory\CreativeCategory;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
+use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
@@ -311,6 +314,21 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->compostable(0);
+    }
+
+    public function testDyeableWritesTheCapturedRgbIntList(): void
+    {
+        $component = ItemComponents::create()
+            ->dyeable(Color::fromRGB(0x175882))
+            ->toItemData("test:dyeable", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::DYEABLE);
+
+        self::assertNotNull($component);
+        $defaultColor = $component->getListTag(ItemDataKey::DEFAULT_COLOR, IntTag::class);
+        self::assertNotNull($defaultColor);
+        self::assertSame(NBT::TAG_Int, $defaultColor->getTagType());
+        self::assertSame([0x17, 0x58, 0x82], $defaultColor->getAllValues());
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void
