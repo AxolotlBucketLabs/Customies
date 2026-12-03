@@ -36,5 +36,6 @@
 - [Testing layout and local workflow](maintenance/testing.md).
 - [Upstream source registry](maintenance/upstream-sources.md).
 - [Maintenance review log and verification record](maintenance/review-log.md).
+- [Customies roadmap](../ROADMAP.md).
 - [Upstream issue audit](maintenance/audits/upstream-customies.md).
 - [Closed pull request review](maintenance/audits/customies-closed-pulls.md).

@@ -1,0 +1,319 @@
+# Customies Roadmap
+
+**Status:** Draft for user review. Audit findings and implementation phases are combined in this single roadmap. Implementation has not started.
+
+**Baseline:** Customies commit `676cd81` in the local workspace. Nexly `main` snapshot `17d834d5673843abf0367645c0166aef5184d377`, MymaQc fork commit `83b6981694d51e1426fb1adc8da829df24ec598a`, and Root-Studios fork commit `61a05cbd210156a29363bd915f934bb68b410845`.
+
+## Objective
+
+Make Customies a practical replacement for Nexly's advertised item, block, and recipe workflows, improve its entity API, and make its codebase reliable for coding-agent workflows with human review. Keep Customies on official Axolotl-MP and preserve its current registration lifecycle.
+
+Replacement means capability parity for Nexly's supported item, block, and recipe workflows, plus the requested entity API improvements. This does not mean matching Nexly class names, namespaces, global events, or exact source API. The existing item, block, entity, and recipe registration seams remain canonical. New helpers should produce validated Customies definitions rather than create a second registry or hidden global state.
+
+The content authoring mode remains a typed PHP API. Coding agents working with a human reviewer are the primary developer-experience audience. Typed definitions, factories, clear examples, and verification guidance should let agents produce reviewable code without guessing schemas. Presets and a future wizard that generates PHP can help non-developers. A runtime editor or configuration format would add another authoring model and needs a separate decision before implementation. JSON definitions and attribute discovery are not part of the current authoring path.
+
+## Completion criteria
+
+- A coding agent can find the supported API, the right example, and the correct verification command without guessing or searching maintenance history.
+- Every item, block, and recipe workflow advertised in the reviewed Nexly source has a Customies counterpart or a documented technical blocker. Entity API gaps requested for Customies are also classified.
+- Common item, block, entity, and recipe definitions do not require consumer-authored NBT compounds, state serialization, or permutation tables where Axolotl-MP provides the required server behavior.
+- A beginner can complete common workflows from a short example or preset, while an experienced developer can inspect and override every generated value through the typed API.
+- Typed helpers preserve Bedrock NBT tag types and keep a generic extension point for newer or project-specific schemas.
+- Public behavior remains covered through a staged refactor, and the selected PHP coding standard is enforced by local and hosted checks.
+- Each reusable block type documents its server behavior, client palette requirements, state mapping, and resource-pack requirements.
+- Protocol round trips and official Axolotl-MP integration cover registration behavior. Real-client claims about rendering, interaction, or legacy item animation have matching client evidence.
+- The capability reference, migration guide, examples, and maintenance record describe the same supported surface.
+
+## Current baseline
+
+| Capability area | Customies at the baseline | Roadmap outcome |
+| --- | --- | --- |
+| Data-driven items | Supported with `ItemDefinition` and typed helpers for common fields. Other components can be supplied as NBT. | Add typed coverage for the verified public item component set and document any unsupported behavior. |
+| Legacy items | The local baseline has a separate legacy item payload builder and packet registration path. Client display and animation behavior are not confirmed. | Keep protocol support, expand typed legacy fields where evidence supports them, and validate the advertised client use cases. |
+| Block components | Generic palette NBT and full-cube helpers are available. There is no complete typed component catalog. | Add focused typed component values and builders, with a generic palette escape hatch. |
+| Block traits and tags | No first-class Customies definitions. | Add validated trait and tag support where the current protocol and client accept the fields. |
+| Stateful blocks and permutations | Generic state serialization and client state ordering are supported. Consumers assemble the state space and palette themselves. | Provide reusable state and permutation modules, then use them from built-in archetypes. |
+| Built-in block types | No ready-to-register stair, slab, fence, crop, or utility archetypes. | Cover the block types listed in Nexly's README in ordered groups, subject to server and client evidence. |
+| Creative inventory and ID mappings | Customies accepts explicit creative metadata and uses Axolotl-MP allocated IDs and mappings. A shared `CreativeGroupRegistry` handles custom groups across item and block registration. | Confirm the migration path in examples. Do not create a parallel ID or creative registry. Basic custom group support is already implemented. |
+| Entities | Customies has `EntityDefinition` and `EntityRegistry` for actor identifiers and Axolotl-MP server entity factories. It does not provide generic entity properties, component groups, events, or spawn-egg helpers. | Add ergonomic typed entity authoring only for data and behavior supported by official Axolotl-MP. Keep client visuals and unsupported behavior-pack logic in their owning layers. |
+| Recipes | Customies provides a shaped recipe factory. Axolotl-MP has native shaped and shapeless registration plus furnace recipe managers and potion recipe methods. Custom station enforcement is not exposed by the pinned server API. | Add native shapeless and ingredient helpers, then add other recipe wrappers only when both server matching and client recipe data are verified. Do not promise custom station behavior. |
+| Registration workflow | Consumers pass definitions directly to registries. Customies has small definition factories, but no attribute discovery system. | Keep typed definitions and factories as the single authoring path. Add builders only where they remove repeated setup while preserving explicit registration. |
+| String identifiers and component values | Common item component IDs, item property IDs, and network keys are centralized. Typed item values and generic escape hatches exist. | Add constants for verified schema keys and enums for verified finite value sets. Keep extensible identifiers and project-defined values caller-controlled, with syntax validation where applicable. |
+| Compatibility metadata | Customies documents the target protocol and pinned server revision. | Track protocol, pack format, server support, and observed client behavior separately. |
+
+## Typed API and string policy
+
+- Use constants for stable, library-owned schema names such as Bedrock component IDs, item property IDs, NBT keys, and Customies packet keys. Keep constants grouped by domain instead of combining unrelated strings into one catalog.
+- Use a PHP enum or a small value object for a finite field value only after checking its accepted values against the target protocol, BDS or Gophertunnel capture, and client behavior where relevant. Preserve the exact wire spelling and NBT tag type.
+- Keep developer-defined content identifiers, custom tags, texture keys, sound names, query expressions, and unknown extension component names as caller-supplied strings. Validate their syntax without pretending Customies owns their values or that every string is a Bedrock constant.
+- Do not reject an extensible value merely because it is absent from a captured vanilla catalog. Apply membership validation only to fields whose accepted set is verified to be finite.
+- For example, `"hammer"` is not assumed to be a Bedrock constant. In the current `minecraft:enchantable.slot` schema, the documented finite values include `axe`, `pickaxe`, and `shovel`, but not `hammer`. If a caller uses `"hammer"` as its own tag or identifier, that remains caller-defined data. Recheck the target BDS capture and real client before treating documentation as conclusive.
+- Keep a source revision and evidence note for every new constant or finite value. BedrockData snapshots from a different protocol are useful cross-checks, not proof for the pinned target.
+
+Nexly's README self-reports 41 block components and 58 item components. Those counts are inventory hints, not acceptance criteria by themselves. Its source also contains shaped and shapeless recipe helpers. The reviewed README focuses on custom items and blocks and does not advertise custom entity registration. Entity API work is included here because you explicitly requested it. Each public schema must be mapped to current protocol evidence and its effect must be distinguished from server gameplay behavior. The README comparison still labels Customies legacy items as unsupported. That row is outdated for this local baseline, although client behavior remains unverified.
+
+## Fork review
+
+### MymaQc/Nexly
+
+The fork README emphasizes PHP attributes, automatic registration, creative integration, shaped and shapeless recipes, dynamic mappings, typed components, and dual item formats. Several of these summarize Nexly's existing design rather than introduce fork-only capabilities. The fork-specific material that is useful to Customies is its expanded component catalog, structured nested values, shared validation, and follow-up maintenance of recipes and component definitions.
+
+- Add typed nested values and enums for repeated shapes such as ranges, item or block descriptors, collision boxes, and sound names. Validate finite numbers, list element types, identifiers, and cross-field constraints before NBT serialization.
+- Retain the shaped helper and evaluate a shapeless factory around Axolotl-MP's native recipe classes. Keep registration in the native `CraftingManager` and validate identifiers instead of maintaining a second recipe system.
+- Keep typed PHP definitions and explicit registration as the only authoring path selected for this roadmap. Do not add attribute discovery or Nexly's global event manager. Customies already has a startup registration seam.
+- Use a capability compatibility table, but do not copy `BedrockComponentVersions` as a protocol compatibility source. That table maps behavior-pack format versions. Network NBT support and client behavior require their own evidence.
+
+### Root-Studios/Root-Nexly
+
+This fork has no README on its current branch and appears mainly tailored to a particular server use case. Its useful additions for the roadmap are examples of first-class crop tags, connection rules, and interaction component definitions. They belong in the Phase 2 candidate inventory, subject to schema and client verification. The fork does not justify a separate Root-specific feature phase.
+
+### HydroGames-dev/Customies-lotl branches
+
+The public branch heads were enumerated and reviewed individually. `master` is the baseline. The other eight heads are feature work and should be treated as proposals, not released Customies guarantees. The branch notes and code report Axolotl server testing, but no retail Bedrock client was connected, so rendering, animation, and client interaction claims remain unverified.
+
+| Branch snapshot | Verified work | Roadmap decision |
+| --- | --- | --- |
+| [`master`, `730cc5c`](https://github.com/HydroGames-dev/Customies-lotl/tree/730cc5ceb80d405f3fe5a5afcc96b45a673844b2) | Old Customies baseline. | Reference point only. |
+| [`feat/block-traits-presets`, `ace343d`](https://github.com/HydroGames-dev/Customies-lotl/tree/ace343d5a5c98a23d7badf76b5a85da1113d8fd1) | Adds reusable placement, connection, and multi-block traits, block and item presets, permutations, and slab and stair examples. Slabs include placement, merging, obstruction checks, collision, targeting, support-face checks, drops, and serialization. The branch also records fixes for stale states, clone ownership, placement direction, connection lookup, and selection-box floats. | Adapt composable state traits and complete server-side slab behavior in Phases 2 and 4. Recheck each behavior against Axolotl-MP's public block APIs. Do not copy the whole abstraction without mapping it to Customies state and palette models. |
+| [`claude/customies-bedrock-updates-38f3t5`, `a61ff6f`](https://github.com/HydroGames-dev/Customies-lotl/tree/a61ff6f9ce0a98a53a969862637fd4fa60ea3ce4) | Adds hashed block network IDs for a newer Axolotl-MP protocol feature, collision handling, async worker and restart regressions, a compatibility doctor, 1.26.70 collision-box and projectile changes, item visual fields, and asset geometry checks. | Phase 0 will verify the pinned palette ID model and collision rollback behavior. Add hashed IDs only if official Axolotl-MP requires them. Defer 1.26.70 schema changes until that stable client is supported. Consider asset checks as release tooling, separate from protocol support. |
+| [`feat/ai-made`, `6d5d19a`](https://github.com/HydroGames-dev/Customies-lotl/tree/6d5d19a92d635429774ac1b93c41780d3d7a851) | Primarily docs, examples, diagnostics and developer tooling. Includes item and block PHP generators, JSON-to-PHP conversion, collision and selection previews, a stair workbench, and a migration tool that emits PHP projects. | Consider a later optional generator and migration tool after parity work. Generated output must call the typed Customies PHP API and identify unsupported or unverified source fields. JSON remains generator input, not a runtime authoring mode. |
+| [`feat/entity-support`, `e3d3aa2`](https://github.com/HydroGames-dev/Customies-lotl/tree/e3d3aa2b8acfe356c20e636055685993a9e2aa56) | Adds typed entity properties, optional client synchronization, component groups, events, filters, spawn eggs, entity factories and traits, and server implementations for selected behaviors. It explicitly omits AI, navigation, pathfinding, targeting, riding, inventories, breeding, taming, trading, projectiles, `queue_command`, and server Molang. | Expand Phase 3 to inventory these APIs and selectively support properties, persistence, synchronization, spawn eggs, and server behaviors only where official Axolotl-MP has a matching public path. Do not promise behavior-pack AI or unverified client visuals. |
+| [`feat/recipes`, `85dc52e`](https://github.com/HydroGames-dev/Customies-lotl/tree/85dc52e6d8527f46a16aadb9ffbd83d485003b58) | Adds shaped and shapeless recipes, furnace and brewing helpers, typed ingredients, legacy `id:data` parsing, custom item tags, partial-load reporting, and a custom crafting-table listener. Includes fixes for NBT-sensitive client matching, wildcard metadata, and invalid item data. | Expand Phase 5 with shapeless recipes, typed ingredients and native furnace or potion helpers where server and client paths agree. Exclude custom station enforcement because the pinned Axolotl-MP API does not expose it. Preserve native matching semantics and test client recipe data separately from server matching. |
+| [`feat/multi-version`, `727a36e`](https://github.com/HydroGames-dev/Customies-lotl/tree/727a36ee440ebed89d9d4837a4044bf1dc2cf4fe) | Adds protocol adapters, registry variation and per-client palettes. | Excluded by the agreed scope. |
+| [`feat/preview_updates`, `b2b15d9`](https://github.com/HydroGames-dev/Customies-lotl/tree/b2b15d956f4950fe5668f5da1e193fc3d68c36a9) | Adds preview support for versions newer than the pinned stable target. | Defer until Axolotl-MP and Customies adopt a matching stable Bedrock target. |
+| [`feat/waterdog-proxy`, `9b715b4`](https://github.com/HydroGames-dev/Customies-lotl/tree/9b715b4b399c381a3222795593c3b3133ad9495d) | Adds Waterdog proxy registry synchronization and network-folder integration. | Excluded by the agreed scope. Reuse no proxy-specific synchronization or reflection workaround. |
+
+Across these branches, retain the diagnostic and validation ideas only where they close a demonstrated Customies gap. Customies already has a startup registration guard and async block-state integration coverage, so the roadmap should extend those checks for uncovered regressions rather than duplicate existing mechanisms.
+
+## Source audit findings
+
+| Source snapshot | Verified work | Customies roadmap decision |
+| --- | --- | --- |
+| [CustomiesDevs/Customies](https://github.com/CustomiesDevs/Customies/tree/b1aa5e62364262b871976d05d20c99618bd9572a), `b1aa5e6` | The code has item and block component interfaces and traits, per-component classes, constants for finite values such as wearable slots, `CreativeInventoryInfo`, block material and palette helpers, and a `registerItem()` factory accepting a closure, identifier, and creative metadata. `ItemComponentsTrait::initComponent()` infers some client components from PocketMine item classes such as `Food`, `Armor`, `Durable`, `ProjectileItem`, and `Tool`. `BlockComponentsTrait` similarly infers selected component values from block properties. | Keep the small typed component pattern and named value objects. Evaluate explicit item presets for repeated defaults. Any class-derived defaults must be opt-in and documented as client registry data. Do not infer server gameplay or a Bedrock NBT field type from a PHP class or PHP scalar. |
+| [CustomiesDevs/Customies PR #167](https://github.com/CustomiesDevs/Customies/pull/167) | The PR is open and has 57 commits. It proposes updated item and block component handling, block states and permutations, an item and block JSON loader, centralized vanilla component names, component retrieval, creative registration cleanup, and stricter field validation. The commits also correct component values and helper enums. | Treat this as an active proposal, not a released capability. Add its validation, named values, and component catalog ideas to the source-backed inventory. Preserve the current typed PHP definitions as canonical. Evaluate a JSON adapter only after the typed API and schemas are stable. |
+| [CustomiesDevs/Customies PR #159](https://github.com/CustomiesDevs/Customies/pull/159) | The PR is closed. Its description proposes JSON files under `behavior/items` and `behavior/blocks`, manager classes that load and register them, broad restructuring, and removal of legacy block component code. | Do not count this as a released Nexly-parity capability. JSON can be a later adapter that compiles into the same validated definitions. It must not create a parallel registration lifecycle or make add-on JSON schemas the network NBT authority. |
+| [Zeqa-Network/Customies](https://github.com/Zeqa-Network/Customies/commit/5b6d2bb505d0c0b7295b8d1d1eca5fd982995f66) | The fork contains a `SharedRegistry` that reads and writes a JSON file containing custom item IDs, item entries, and block data. Its reviewed head also changes which item tables are built and retained for connected game versions. | The multi-protocol changes and shared registry synchronization are out of scope. Do not add them to the implementation plan. |
+| [CarsonLenze/Customies](https://github.com/CarsonLenze/Customies/commit/aca1af156e60ce01ef536160a5ffe4379c488608) | The reviewed change adds support for hashed block state network IDs, passes that mode into async workers, and detects ID collisions while sorting. The fork also has `Model`, `BlockSize`, and small item component helpers. | Add a Phase 0 check for the ID model owned by the pinned Axolotl-MP version. Reuse the invariant and collision regression case only if the official server path needs it. Do not copy its `TypeConverter` replacement or worker wiring without checking the public server API. |
+| [axolotl-plugin-orphanage/Customies](https://github.com/axolotl-plugin-orphanage/Customies/commit/828e6a4ed152dfc5698319219cad0abf962cb119) | The 1.26.50 update merges the vanilla static block palette with the custom entries and sorts the combined list. It moves sorting out of the custom factory because palette order now includes vanilla data-driven blocks. | Add a protocol-upgrade regression check for palette completeness, order, and state-ID alignment. Apply only if the pinned official Axolotl-MP packet path exhibits the same condition. |
+| [pmCraftiR/Customies-NG](https://github.com/pmCraftiR/Customies-NG/commit/49b06f5350efaed4cb46963307fbe0e9f9453ad2) | The reviewed change makes the same class of palette correction for protocol 1.26.50 and later. It merges `StaticPacketCache` entries with custom entries before sorting. | Use this as corroborating evidence for the palette regression case. Keep protocol thresholds and fallback behavior in the official-server integration boundary, not in component helpers. |
+| [Azvyl/Customies-NG](https://github.com/Azvyl/Customies-NG/commit/068d5faa33aaa6deff8f456d72baca1407766aea) | Adds creative group support through a manager shared by item and block registration. | Already covered in this Customies baseline by `CreativeGroupRegistry`, which keys groups by category and exact name, reuses native groups, and checks icon consistency. No new phase is needed for basic custom groups. |
+| [ApexMine/Customies-NG](https://github.com/ApexMine/Customies-NG/commit/2611fa378d9ed58dd012adb7b6b84a86a630b497) | Adds per-protocol filtering of item components that the fork reports older clients cannot construct, with a legacy conversion for use duration. The code comments cite reports from live clients for its thresholds. | Do not add to the single supported protocol baseline. Revisit only if Axolotl-MP formally supports those older clients and the thresholds are independently reproduced. |
+| [globesg/Customies-NG](https://github.com/globesg/Customies-NG/commit/331a5bba69ca94ee7c604dccf5ec38d5684d4f89) | The reviewed head is an NG-PM compatibility update and changes nullable `Vector3` declarations in `BlockSize`. Its inherited component catalog contains useful constants and value wrappers, but this head adds no distinct component API. | No independent roadmap feature. Keep server-fork compatibility out of Customies unless official Axolotl-MP exposes the same public change. |
+| [PIXRA-Network/Customies](https://github.com/PIXRA-Network/Customies/commit/1c5e01fc9608ba4099cbae1d3b836a40767f6307) | Restructures packet-listener dispatch to return early for unrelated packets, caches per-protocol block palettes, precomputes block-name hashes, and avoids empty async block registration. | Keep these as profiling and regression ideas. No benchmark evidence in the reviewed change establishes a needed performance port. Confirm correctness against official Axolotl-MP before changing packet handling. |
+| [Azvyl proxy-sync gist](https://gist.github.com/Azvyl/663450e8874e4c0adc8607d9c8a5fe15) | Saves serialized factory and palette internals, then uses reflection to overwrite private fields and remove worker hooks on another server. It also cancels Customies scheduled tasks. | Do not adopt it. Proxy and cross-server registry synchronization are out of scope. |
+| [PowerNukkitX `ItemDefinition`](https://github.com/PowerNukkitX/PowerNukkitX/blob/40cc8a53706caba70f1783a3650152677f271abf/src/main/java/org/powernukkitx/item/definition/ItemDefinition.java), [`BlockDefinition`](https://github.com/PowerNukkitX/PowerNukkitX/blob/40cc8a53706caba70f1783a3650152677f271abf/src/main/java/org/powernukkitx/block/definition/BlockDefinition.java), and [existing PNX audit](docs/maintenance/audits/powernukkitx.md) | PNX uses reusable definitions with `toBuilder()` inheritance and typed item and block fields. Its custom definitions connect client-facing data to PNX server behavior, registries, and runtime classes. | Borrow composable defaults and cohesive definitions. Keep Customies definitions focused on packet data, palette data, and public Axolotl-MP integration. PNX-owned physics, inventory behavior, registries, and server internals are not portable Customies helpers. |
+| [BedrockData stable 1.26.66.1 item capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/items.json) and [block capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) | Provides versioned custom item and block registry data that can be compared with raw NBT or packet representations. The existing Customies review log cites this data, while the pinned Axolotl-MP and BedrockProtocol target in the [PowerNukkitX audit](docs/maintenance/audits/powernukkitx.md) is Bedrock 1.26.60. | Use BedrockData as a searchable cross-check and provenance source. The 1.26.66.1 files are not exact-target evidence for a 1.26.60 server. Do not treat schema-oriented docs or one curated export as the only authority for wire types or client behavior. |
+
+## Cross-source conclusions
+
+### What is already implemented
+
+- Customies already has `ItemDefinition::simple()` and `ItemDefinition::legacy()`, typed fluent item helpers, component and property identifiers, and generic component escape hatches.
+- Customies already has `BlockDefinition::fullCube()`, typed block palette helpers, generic palette NBT, and explicit state serializer/deserializer callbacks.
+- Customies already coordinates creative groups through one registry shared by item and block registration. This is more directly compatible with the current Axolotl-MP object-identity behavior than copying a fork's manager unchanged.
+- The current API docs link a BedrockData stable 1.26.66.1 entry, but the pinned server audit records a 1.26.60 target. Keep that entry as a cross-check and record a version-matched source before using it as proof of the target wire schema.
+- The API and examples already distinguish legacy payload construction from real client rendering. The remaining gap is coverage and evidence, not the absence of any helper or factory.
+
+### Patterns worth adapting
+
+- Add only missing typed component values. Centralize finite names, enum-like values, and repeated nested shapes. Use explicit Bedrock tag constructors where a field's type is known.
+- Add item and block presets only for repeated common patterns. Presets should return the same validated definitions used by low-level APIs and should let callers override defaults.
+- The upstream `initComponent()` pattern can inspire opt-in presets that read a few common values from an item's native type. The existing protected helpers for off-hand use, cooldown, and duration also reduce repeated component setup. Keep these conveniences explicit because client registry data does not implement server-side use behavior.
+- The upstream generic `NBT::getTagType()` maps PHP booleans to `ByteTag`, integers to `IntTag`, floats to `FloatTag`, and strings to `StringTag`, then guesses list versus compound from PHP array keys. This is convenient for untyped extension data but cannot express every known field type, such as an integer-valued `ShortTag`. Do not use scalar inference for schema-backed helpers.
+- Reduce consumer code with focused block state, permutation, and archetype helpers. Keep registration explicit through Customies registries.
+- Preserve meaningful values such as `0`, `false`, and empty collections when a field schema permits them. Do not use truthiness to decide whether to serialize a value.
+- Treat component identifiers, item property names, NBT field names, enum values, and server gameplay properties as different namespaces. A constant for one must not be reused as evidence for another.
+
+### Evidence and behavior boundaries
+
+Use evidence in this order for protocol-dependent claims:
+
+1. Record the exact Bedrock build, protocol, server revision, data dump revision, and source of each capture.
+2. Compare raw BDS or BedrockData registry NBT with the matching BedrockProtocol serializer and independent protocol implementations such as Gophertunnel.
+3. Verify exact NBT paths, tag IDs, list element types, and packet placement with Customies round trips and official Axolotl-MP integration.
+4. Verify client rendering, tooltip text, interaction, and animation in a real supported client. A packet round trip does not prove these outcomes.
+
+Customies' [existing review log](docs/maintenance/review-log.md) records cross-checks of selected item tag types across BDS exports, Gophertunnel, Cloudburst, and BedrockData. Extend that evidence per field and use a capture matching the pinned client protocol before treating a type as current.
+
+Microsoft Creator documentation and existing project docs are useful candidate inventories, but their add-on JSON shapes are not automatically the same as network registry NBT. A field with the right name and the wrong tag type may be ignored or may make the client reject a registry. Keep source documentation, captured wire shape, server behavior, and observed client effect as separate facts.
+
+The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farming` may be hardcoded is not yet verified. Keep these lines marked unverified until a client experiment isolates the exact custom item fields and compares them with a vanilla item. Do not add a component solely to reproduce a documentation claim or infer that a registry field changes server mining, attack, or enchantment behavior.
+
+## Proposed interface design
+
+- Keep `ItemDefinition`, `BlockDefinition`, and their registries as the small public registration interface.
+- Represent verified item and block fields as typed values or focused builders that own NBT construction and validation.
+- Keep raw NBT input as an extension point for schemas that Customies does not model yet.
+- Share validation for identifiers, finite numeric values, list contents, and NBT representability instead of duplicating checks in every component value.
+- Track compatibility by protocol, pack format, server support, and observed client behavior as distinct facts. Never infer network support from a behavior-pack minimum format version.
+- Put reusable state conversion and geometry logic in focused archetype modules. An archetype should produce a validated definition and required state callbacks, not mutate a registry globally.
+- Reuse official Axolotl-MP block classes and public behavior where they provide the required gameplay. Client components and permutations must not be described as server physics, inventory behavior, growth, or redstone behavior.
+- Keep resource-pack models, textures, and behavior-pack logic in consumer-owned packs. Customies can provide independent example packs with attribution.
+
+## Implementation phases
+
+### Phase 0: Freeze the parity inventory
+
+- Inventory the Nexly README features and relevant public source interfaces, including item and block builders, traits, tags, events, creative metadata, and recipes.
+- Inventory Nexly's shaped and shapeless recipe helpers and Customies' existing `EntityDefinition` and `EntityRegistry`. Record which entity property or behavior gaps are blocked by official Axolotl-MP.
+- Compare the original Nexly implementation with the MymaQc and Root-Studios fork deltas. Record which changes add reusable features and which only adapt the fork for a specific server.
+- Map each entry to Customies as supported, partial, missing, unverified, or owned by Axolotl-MP or a resource pack.
+- Record the supported Bedrock and Axolotl-MP revisions for each protocol-dependent feature.
+- For every candidate item or block field, record the source revision and capture type, exact NBT path and tag type, protocol serializer result, official server behavior, and client-observed effect as separate evidence.
+- Compare matching versioned BedrockData entries with BDS or Gophertunnel captures and the pinned BedrockProtocol implementation. Use Microsoft and project documentation as a candidate list, not as sole proof of network shape.
+- Verify whether the pinned Axolotl-MP block palette uses hashed or sequential state IDs and whether `StartGame` requires the merged vanilla and custom palette for the supported protocol.
+- Reproduce the Hydro branch's block ID collision and rollback case against the pinned server implementation. Keep an async worker or restart regression only if it covers behavior not already exercised by Customies integration tests.
+- Compare Hydro's documented fixes for placement direction, state ownership, connection lookup, selection bounds, wildcard recipe metadata, and NBT ingredient matching with current Customies code and Axolotl-MP behavior. Promote only uncovered cases to implementation work.
+- Track visual client claims such as blue mining or farming tooltip lines separately from item registry schema. Confirm whether the supported client exposes these lines for custom items before adding requirements to a component API.
+- Decide which Nexly source-level convenience APIs have a real migration value beyond the README feature set.
+
+**Exit:** The matrix in this roadmap is replaced or supplemented with a complete, source-backed parity table. Every protocol-sensitive candidate has an evidence status and source provenance. No component counts or documentation-only claims are treated as proof of compatibility.
+
+### Phase 1: Typed item component coverage
+
+- Map Nexly's item component types to current BedrockData, protocol schemas, and existing Customies item fields.
+- Add typed helpers for verified fields that are missing, including item properties and item tags where the wire representation is established.
+- Inventory candidate item families such as projectile, shooter, storage, repair, charge, cooldown, dye, composting, and damage-absorption fields. Add them only when the wire shape and intended server or client behavior are understood.
+- Expand legacy item helpers only for fields with reliable type and packet evidence.
+- Use nested value objects and enums where they replace repeated unvalidated arrays or string literals.
+- Preserve valid `0`, `false`, and empty values. Do not use truthiness or PHP scalar inference to omit fields or decide Bedrock NBT types.
+- Keep `ItemComponents::component()` and `itemProperty()` as forward-compatible escape hatches.
+- Evaluate opt-in item presets that derive only documented client registry defaults from native item classes. Do not imply that inferred client fields supply server-side item behavior.
+- Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
+
+**Exit:** Each mapped field has a tested network tag type and documented source provenance. Client presentation and server gameplay are listed separately, and unverified tooltip behavior is not advertised as supported.
+
+### Phase 2: Typed block data, traits, and state utilities
+
+- Map Nexly and fork block component, trait, and tag structures to current BedrockData and protocol evidence. Include sound, connection rules, interaction conditions, crop tags, geometry, collision, placement, redstone, ticking, and block-entity-related candidates.
+- Add typed block component values and a block tag list with identifier and duplicate validation.
+- Add a trait model with validated property/value definitions and safe NBT serialization.
+- Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
+- Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.
+- Add reusable state and permutation helpers for common conditions, facing, half, connection, and growth values.
+- For slabs and stairs, treat client permutations and server placement as one archetype workflow. Cover merging, obstruction checks, collision, selection, support faces, drops, and persistence where Axolotl-MP provides the needed behavior.
+- Preserve `BlockPalette::fromNbt()` for new or custom schemas and preserve explicit serializer/deserializer support.
+
+**Exit:** Unit and packet tests cover schema types, invalid combinations, state ordering, and generated palette structure. Client-dependent traits remain marked unverified until observed in a supported client.
+
+### Phase 3: Entity API coverage
+
+- Review `EntityDefinition` and `EntityRegistry` against the entity registration workflows present in Nexly and the additional entity API goal for Customies.
+- Add factories, typed entity definitions, and constants only where they reduce repeated consumer code and Axolotl-MP exposes the required registration or runtime behavior.
+- Inventory the branch's typed properties, save behavior, optional client synchronization, groups, events, filters, and spawn eggs. Add only the portions that map to public Axolotl-MP entity and packet APIs.
+- Keep server entity behavior in consumer entity classes unless Axolotl-MP provides a reusable implementation. Keep AI, navigation, pathfinding, server Molang, and other unsupported behavior-pack systems out of scope.
+- Add examples for a basic custom entity, a custom creation factory, and the client resource-pack definition needed for visuals.
+
+**Exit:** Entity identifiers and creation factories use the public Customies API. Any unsupported property, AI, persistence, or client visual behavior is documented with its owning layer.
+
+### Phase 4: Reusable block archetypes
+
+Implement archetypes in small groups. Each group must document which parts are client visuals, server state conversion, and server gameplay.
+
+1. **Directional and partial geometry:** `Stair`, `Slab`, `Wall`, `Fence`, `FenceGate`, `Door`, `Trapdoor`, `Ladder`, and `GlassPane`. Slabs and stairs include server placement and state transitions, not just palette permutations.
+2. **Simple stateful and utility blocks:** `Lever`, `Furnace`, and `Hopper`. Inventory, ticking, redstone, and block-entity behavior is included only where official Axolotl-MP exposes a supported implementation.
+3. **Nature and growth:** `Crops/Ageable`, `NetherWart`, `Wood`, `Leaves`, `Sapling`, `Farmland`, `GrassPath`, `Flower`, `Cactus`, `Slime`, and colored blocks such as wool and concrete.
+4. **Simple visual presets:** `Glass` and other block types whose server state does not need a custom interaction model.
+
+**Exit for each group:** An independent example registers each archetype through the public registry, state round trips are covered, its resource pack is packaged, and all client claims have evidence or an explicit limitation.
+
+### Phase 5: Recipe parity and developer workflow
+
+- Add shaped and shapeless recipe helpers that create native Axolotl-MP recipes, with shared validation for identifiers and ingredient grids.
+- Add small typed ingredient builders for exact items, tags, and wildcard metadata only when the target's client matching and server matching semantics are verified. Do not use ingredient NBT as an assumed matching key.
+- Evaluate wrappers for Axolotl-MP's native furnace and potion recipe paths. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
+- Add a Nexly-to-Customies feature mapping with direct migration examples.
+- Add examples for the README's custom item, crop, stair, slab, fence, and utility workflows.
+- Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. Add a helper only when it removes real repeated work without adding a second registration path.
+- Keep one typed PHP authoring path. Do not add JSON definitions or attribute discovery in this roadmap. Reopen the decision only if real plugin migrations show repeated setup that factories and typed helpers do not address.
+- Document which compatibility values refer to Bedrock network protocol, behavior-pack format, official server capability, or tested client behavior.
+- Document server behavior that consumers still implement in PHP and client assets they still provide in resource packs.
+- After API parity, evaluate optional typed-PHP code generation, migration output, and pack geometry checks as development tools. Generated PHP must use the same typed definitions and validation path as handwritten code.
+
+**Exit:** A developer can port the README examples using only documented Customies APIs, with no undocumented registration order or raw NBT in the common paths.
+
+### Phase 6: Parity review and release readiness
+
+- Publish the completed capability matrix and update the public API reference and examples index.
+- Run the required static, unit, protocol, integration, resource-pack, example packaging, and PHAR checks for each completed implementation unit.
+- Validate legacy weapon animation and the supported block archetypes in a real Bedrock client before making rendering or interaction claims.
+- Record hosted CI separately from local checks. Build and inspect the PHAR with the pinned DevTools workflow.
+
+**Exit:** No README feature is left unclassified. Any feature still blocked by official Axolotl-MP or client behavior has its evidence, owner, and next action recorded. Customies is described as a Nexly replacement only for the features that passed their applicable checks.
+
+## Scope boundaries
+
+- Do not copy Nexly implementation code or promise source-level API compatibility.
+- Do not add unsupported server behavior through guessed packet components or private Axolotl-MP APIs.
+- Exclude proxy registry synchronization and multi-protocol support from this roadmap.
+- Do not generate or install consumer resource packs automatically. Keep pack ownership and asset licensing explicit.
+- Do not claim client rendering, legacy animation, block physics, growth, inventories, or redstone behavior from a packet round trip alone.
+- Keep changes additive where practical. Any breaking change to the current Customies registration interface requires a separate migration proposal.
+
+## Developer experience, code quality, and refactor plan
+
+### Agent-first developer experience
+
+- Optimize repository navigation and task completion for agents working with a human reviewer. Keep typed PHP as the single source path for generated and handwritten content.
+- Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence.
+- Validate the guidance with fresh-context Codex, Claude, ChatGPT, and Antigravity tasks. Each agent should find the correct API, produce a small change, and run only the relevant checks without inventing support.
+- Make common human workflows approachable through copy-ready examples and presets. Keep typed definitions and raw NBT available for customization.
+- Keep defaults visible and overridable. Errors should name the field, expected shape, and a concrete fix.
+- Replace unexplained protocol strings, limits, and conversions with domain constants or verified enums. Keep user-defined identifiers caller-controlled and do not constantize obvious one-off literals.
+- Put validation and NBT construction behind small, deep interfaces. Keep Axolotl-MP reflection inside guarded integration adapters.
+
+### Refactor sequence
+
+The project already uses PSR-4 and PHPStan `level: max`. `tools/lint.php` checks PHP syntax, but there is no coding-style check. The `src` tree has 36 PHP files across public definitions, `registry`, `crafting`, and `integration`. `ItemComponents`, `BlockRegistry`, and `BlockStatePaletteAdapter` are the largest files and should receive a cohesion review, not an automatic split.
+
+1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
+2. **Adopt one standard.** Pin PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/), keep PSR-4, add one compatible formatter/checker, and apply formatting in a separate behavior-preserving change.
+3. **Refactor by seam.** Review NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
+4. **Prove agent usability.** Keep `AGENTS.md` concise, connect API docs to examples and tests, and validate common change tasks with fresh-context agents before adding tool-specific instruction files.
+5. **Review human API usability.** Try common workflows as a beginner and an experienced plugin author. Add helpers only when they reduce setup and keep behavior inspectable.
+6. **Consider a generated-code wizard.** Evaluate it after the agent path is clear. Generated PHP must use the typed API and report unsupported fields. A runtime no-code editor remains out of scope until separately approved.
+
+**Refactor exit:** Existing public workflows preserve their observed behavior, each moved or consolidated module has tests at its public interface, static analysis and the selected style check pass, and any public API break has an approved migration path.
+
+### Documentation reduction
+
+The 2026-12-03 inventory has 24 Markdown files under `docs` with about 31,300 words. The review log is about 8,900 words. The `examples` tree has 41 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+
+1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
+2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. Review recipe overlap in `best-practices.md` and `creative-and-crafting.md`, then check the other domain guides for repeated material.
+3. Condense the review log to current conclusions with links to existing audits and pinned evidence. Preserve unresolved findings and provenance without creating a new document for every phase.
+4. Keep example run instructions and license notices. Remove repeated prose only when examples remain usable on their own.
+5. Update the docs index and links with each small merge or removal. Add Markdown and link checks to the existing lint workflow, and avoid a whole-site rewrite.
+
+**Documentation exit:** A coding agent can find a working example, the matching contract, and the right check for each supported surface. Public claims have one source of truth, retained pages have a clear reader task, and historical evidence remains traceable without obscuring current guidance.
+
+### Standard references
+
+- [PHP-FIG PER Coding Style](https://www.php-fig.org/per/coding-style/) is the proposed current PHP style standard. It updates the PSR-12 guidance for newer PHP syntax.
+- [PHP-FIG PSR-4](https://www.php-fig.org/psr/psr-4/) describes the class-to-file autoload convention already configured in `composer.json`.
+- [Diátaxis](https://diataxis.fr/) is a useful content-type model for keeping tutorial, task guidance, explanation, and reference needs distinct. The current docs layout already follows these categories in part.
+
+## Sources
+
+- [Nexly README at reviewed commit](https://github.com/Zwuiix-cmd/Nexly/blob/17d834d5673843abf0367645c0166aef5184d377/README.md).
+- [Nexly `BlockBuilder` at reviewed commit](https://github.com/Zwuiix-cmd/Nexly/blob/17d834d5673843abf0367645c0166aef5184d377/src/Blocks/BlockBuilder.php).
+- [Nexly `ItemBuilder` at reviewed commit](https://github.com/Zwuiix-cmd/Nexly/blob/17d834d5673843abf0367645c0166aef5184d377/src/Items/ItemBuilder.php).
+- [MymaQc Nexly README at reviewed commit](https://github.com/MymaQc/Nexly/blob/83b6981694d51e1426fb1adc8da829df24ec598a/README.md).
+- [MymaQc `BlockSoundType`](https://github.com/MymaQc/Nexly/blob/83b6981694d51e1426fb1adc8da829df24ec598a/src/Blocks/Components/Types/BlockSoundType.php).
+- [MymaQc behavior-pack component format map](https://github.com/MymaQc/Nexly/blob/83b6981694d51e1426fb1adc8da829df24ec598a/src/Compatibility/BedrockComponentVersions.php).
+- [MymaQc shapeless recipe definition](https://github.com/MymaQc/Nexly/blob/83b6981694d51e1426fb1adc8da829df24ec598a/src/Recipes/Types/ShapelessRecipe.php).
+- [Root-Nexly crop tag component](https://github.com/Root-Studios/Root-Nexly/blob/61a05cbd210156a29363bd915f934bb68b410845/src/Blocks/Components/CropsComponent.php).
+- [Root-Nexly connection rule component](https://github.com/Root-Studios/Root-Nexly/blob/61a05cbd210156a29363bd915f934bb68b410845/src/Blocks/Components/ConnectionRuleComponent.php).
+- [Root-Nexly interaction component](https://github.com/Root-Studios/Root-Nexly/blob/61a05cbd210156a29363bd915f934bb68b410845/src/Blocks/Components/OnInteractComponent.php).
+- [Root-Nexly reviewed repository snapshot](https://github.com/Root-Studios/Root-Nexly/tree/61a05cbd210156a29363bd915f934bb68b410845).
+- [HydroGames-dev/Customies-lotl branch heads](https://github.com/HydroGames-dev/Customies-lotl/branches).
+- [HydroGames block traits and presets](https://github.com/HydroGames-dev/Customies-lotl/tree/ace343d5a5c98a23d7badf76b5a85da1113d8fd1).
+- [HydroGames Bedrock updates](https://github.com/HydroGames-dev/Customies-lotl/tree/a61ff6f9ce0a98a53a969862637fd4fa60ea3ce4).
+- [HydroGames developer tooling](https://github.com/HydroGames-dev/Customies-lotl/tree/6d5d19a92d635429774ac1b93c41780d3d7a851).
+- [HydroGames entity support](https://github.com/HydroGames-dev/Customies-lotl/tree/e3d3aa2b8acfe356c20e636055685993a9e2aa56).
+- [HydroGames recipes](https://github.com/HydroGames-dev/Customies-lotl/tree/85dc52e6d8527f46a16aadb9ffbd83d485003b58).
+- [Axolotl-MP `CraftingManager` at the pinned revision](https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/crafting/CraftingManager.php).
+- [PowerNukkitX custom content audit](docs/maintenance/audits/powernukkitx.md).
+- [Customies supported capabilities](docs/reference/capabilities.md).
+- [Customies public API reference](docs/reference/api.md).
+- [Customies maintenance and verification rules](docs/maintenance/README.md).

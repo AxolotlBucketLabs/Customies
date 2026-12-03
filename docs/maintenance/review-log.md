@@ -373,3 +373,23 @@ The local Bedrock Dedicated Server `1.27.0-beta20` was started and stopped separ
 A follow-up capture after Oceanite added stat lore decoded all 2,091 ItemRegistry entries and 1,732 CreativeContent stacks across 107 groups with no unread bytes. The ItemRegistry still contained only wearable `protection` and `slot` for the Oceanite armor. Each CreativeContent stack carried `display.Lore` with `§9+5 Toughness` and `§9+2 Knockback Resistance`. This confirms that a consumer can send descriptive stat text through item stack NBT while implementing gameplay server-side. It does not prove how a retail client renders the lore or treat it as a native attribute line. Capture ID: `6acde3b8-d893-4105-87b3-82683732c3bc`.
 
 References: [Gophertunnel `ItemEntry`](https://github.com/Sandertv/gophertunnel/blob/master/minecraft/protocol/item.go), [Dragonfly armor damage calculation](https://github.com/df-mc/dragonfly/blob/master/server/item/inventory/armour.go), [Axolotl-PM `Living`](https://github.com/axolotl-pm/PocketMine-MP/blob/stable/src/entity/Living.php), [Axolotl-PM `ArmorTypeInfo`](https://github.com/axolotl-pm/PocketMine-MP/blob/stable/src/item/ArmorTypeInfo.php), and [BedrockDebugProxy network client](https://github.com/NhanAZ/BedrockDebugProxy/blob/main/docs/golem.md).
+
+## HydroGames Customies-lotl branch audit (2026-12-03)
+
+Enumerated all nine public branch heads and reviewed each head's source and branch notes. `master` is the old baseline. The eight feature branches are proposals, not released guarantees. The audit covers block traits and presets, Bedrock updates, developer tooling, entity support, recipes, multi-version support, preview support, and Waterdog proxy synchronization. Exact branch SHAs, findings, and roadmap dispositions are in the single [Customies roadmap](../../ROADMAP.md#hydrogames-devcustomies-lotl-branches).
+
+The most relevant reusable work is composable block traits and presets, slab placement and merging behavior, entity properties and lifecycle helpers, typed recipe ingredients, recipe metadata edge cases, diagnostics, and pack geometry checks. The recipe branch's custom station listener is not portable because the pinned Axolotl-MP API does not expose station enforcement. Hashed block network IDs are conditional on the pinned server's palette model. Preview-only schema updates are deferred until the supported stable target changes. Proxy synchronization and multi-protocol support are excluded by project scope.
+
+Branch notes report server testing but say no retail Bedrock client was connected. Rendering, animation, and client interaction claims therefore remain unverified. Customies already has a startup registration guard and async block-state integration coverage. Compare the branch's reported regression cases against existing coverage before adding duplicate checks.
+
+Reviewed branch heads:
+
+- `master`: `730cc5ceb80d405f3fe5a5afcc96b45a673844b2`.
+- `feat/block-traits-presets`: `ace343d5a5c98a23d7badf76b5a85da1113d8fd1`.
+- `claude/customies-bedrock-updates-38f3t5`: `a61ff6f9ce0a98a53a969862637fd4fa60ea3ce4`.
+- `feat/ai-made`: `6d5d19a92d635429774ac1b93c41780d3d7a851`.
+- `feat/entity-support`: `e3d3aa2b8acfe356c20e636055685993a9e2aa56`.
+- `feat/recipes`: `85dc52e6d8527f46a16aadb9ffbd83d485003b58`.
+- `feat/multi-version`: `727a36ee440ebed89d9d4837a4044bf1dc2cf4fe`.
+- `feat/preview_updates`: `b2b15d956f4950fe5668f5da1e193fc3d68c36a9`.
+- `feat/waterdog-proxy`: `9b715b4b399c381a3222795593c3b3133ad9495d`.
