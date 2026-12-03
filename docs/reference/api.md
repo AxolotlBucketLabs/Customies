@@ -86,6 +86,8 @@ ItemDefinition::legacy(
 
 `ItemComponents::forArmor(Armor $armor)` derives durability, wearable slot, protection, max stack size, and fire resistance from the native armor object. It maps Axolotl-MP's head, chest, legs, and feet slots. For other wearable items, use `wearable()` directly. Armor toughness is not part of this preset.
 
+`ItemComponents::forDurable(Durable $item)` derives the maximum durability and adds `minecraft:fire_resistant` only when the native item is fireproof. It does not add server behavior or infer attack damage.
+
 | Helpers | Encoded data and limits |
 | --- | --- |
 | `icon()`, `maxStackSize()` | The icon writes a texture key. Stack size writes the item property as an integer and component as a byte. It accepts 1 through 99 and cannot exceed the native item limit. |
@@ -103,7 +105,7 @@ ItemDefinition::legacy(
 | `repairable()` | `RepairItem` builds item-name descriptors and a caller-defined repair Molang query. `RepairAmountQuery` names two captured vanilla queries. This component does not implement server-side repair behavior. |
 | `seed()` | Writes crop result and planting rules as captured strings, string lists, and a byte. `SeedPlantingFace` names observed `up` and `down` values while allowing other strings. This component does not implement custom server planting. |
 | `handEquipped()`, `fireResistant()`, `canDestroyInCreative()`, `glint()` | Write boolean registry fields. These values do not replace Axolotl-MP item behavior. |
-| `digger()`, `throwable()`, `food()`, `forFood()`, `forArmor()`, `useModifiers()`, `useAnimation()`, `wearable()` | Build common digger, use, food, and wearable data. `forFood()` derives food data from an Axolotl-MP `Food`. `forArmor()` derives wearable data from an Axolotl-MP `Armor`. Use native item classes for server behavior. `WearableSlot` and `ItemUseAnimation` expose observed values. Use `component()` for newer string animation values. |
+| `digger()`, `throwable()`, `food()`, `forFood()`, `forDurable()`, `forArmor()`, `useModifiers()`, `useAnimation()`, `wearable()` | Build common digger, use, food, durability, and wearable data. `forFood()` derives food data from an Axolotl-MP `Food`. `forDurable()` derives durability from a `Durable`. `forArmor()` derives wearable data from an Axolotl-MP `Armor`. Use native item classes for server behavior. `WearableSlot` and `ItemUseAnimation` expose observed values. Use `component()` for newer string animation values. |
 
 Use `component()` and `itemProperty()` for schemas not covered by the typed helpers. They preserve the supplied NBT tag type and reject duplicate keys but do not validate every Bedrock schema.
 
