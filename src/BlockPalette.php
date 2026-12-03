@@ -9,6 +9,7 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
+use pocketmine\nbt\NBT;
 
 final class BlockPalette
 {
@@ -166,6 +167,29 @@ final class BlockPalette
                 ->setInt(BlockPaletteKey::PARTICLE_COUNT, $particleCount)
                 ->setString(BlockPaletteKey::TEXTURE, $texture)
                 ->setString(BlockPaletteKey::TINT_METHOD, $tintMethod->value),
+        );
+    }
+
+    public function connectionRule(string $acceptsConnectionsFrom, BlockConnectionDirection ...$enabledDirections): self
+    {
+        if (trim($acceptsConnectionsFrom) === "") {
+            throw new InvalidArgumentException("Block connection target cannot be empty");
+        }
+        if (count(array_unique(array_map(
+            static fn(BlockConnectionDirection $direction): string => $direction->value,
+            $enabledDirections,
+        ))) !== count($enabledDirections)) {
+            throw new InvalidArgumentException("Block connection directions must be unique");
+        }
+
+        return $this->withComponent(
+            BlockComponentId::CONNECTION_RULE,
+            CompoundTag::create()
+                ->setString(BlockPaletteKey::ACCEPTS_CONNECTIONS_FROM, $acceptsConnectionsFrom)
+                ->setTag(BlockPaletteKey::ENABLED_DIRECTIONS, new ListTag(array_map(
+                    static fn(BlockConnectionDirection $direction): StringTag => new StringTag($direction->value),
+                    $enabledDirections,
+                ), NBT::TAG_String)),
         );
     }
 

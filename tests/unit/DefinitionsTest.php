@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockComponentId;
+use AxolotlBucketLabs\Customies\BlockConnectionDirection;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
@@ -405,6 +406,36 @@ final class DefinitionsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $palette->destructionParticles(48, "other", BlockParticleTintMethod::NONE);
+    }
+
+    public function testBlockPaletteBuildsCapturedConnectionRule(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->connectionRule(
+                "none",
+                BlockConnectionDirection::SOUTH,
+                BlockConnectionDirection::NORTH,
+                BlockConnectionDirection::EAST,
+                BlockConnectionDirection::WEST,
+            )
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::CONNECTION_RULE) ?? CompoundTag::create();
+        $directions = $component->getListTag(BlockPaletteKey::ENABLED_DIRECTIONS, StringTag::class);
+
+        self::assertSame("none", $component->getString(BlockPaletteKey::ACCEPTS_CONNECTIONS_FROM));
+        self::assertNotNull($directions);
+        self::assertSame(["south", "north", "east", "west"], $directions->getAllValues());
+    }
+
+    public function testBlockPaletteRejectsDuplicateConnectionDirections(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->connectionRule(
+            "none",
+            BlockConnectionDirection::NORTH,
+            BlockConnectionDirection::NORTH,
+        );
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
