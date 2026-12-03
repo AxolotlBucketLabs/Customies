@@ -127,6 +127,31 @@ final class BlockStateSchema
     }
 
     /**
+     * Maps Axolotl-MP facing integers to the classic Bedrock values used when upward facing is excluded.
+     *
+     * @param \Closure(TBlock): int $read
+     * @param \Closure(TBlock, int): void $write
+     * @return $this
+     */
+    public function anyFacingExceptUp(string $name, \Closure $read, \Closure $write): self
+    {
+        return $this->integer(
+            $name,
+            [
+                AnyFacingStateValue::DOWN,
+                AnyFacingStateValue::NORTH,
+                AnyFacingStateValue::SOUTH,
+                AnyFacingStateValue::WEST,
+                AnyFacingStateValue::EAST,
+            ],
+            static fn(Block $block): int => AnyFacingStateValue::fromNativeFacing($read($block)),
+            static function (Block $block, int $value) use ($write): void {
+                $write($block, AnyFacingStateValue::toNativeFacing($value));
+            },
+        );
+    }
+
+    /**
      * Lists the client-visible state combinations in client metadata order.
      *
      * @param array<array-key, mixed> $states
