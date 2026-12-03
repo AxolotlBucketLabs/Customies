@@ -179,6 +179,24 @@ final class ItemComponents
             ->setInt(ItemDataKey::NUM_VIEWABLE_SLOTS, $numViewableSlots));
     }
 
+    public function storageWeightLimit(int $maxWeightLimit): self
+    {
+        if ($maxWeightLimit < 0) {
+            throw new InvalidArgumentException("Item storage weight limit must be non-negative");
+        }
+        return $this->component(ItemComponentId::STORAGE_WEIGHT_LIMIT, CompoundTag::create()
+            ->setInt(ItemDataKey::MAX_WEIGHT_LIMIT, $maxWeightLimit));
+    }
+
+    public function storageWeightModifier(int $weightInStorageItem): self
+    {
+        if ($weightInStorageItem < 0) {
+            throw new InvalidArgumentException("Item storage weight modifier must be non-negative");
+        }
+        return $this->component(ItemComponentId::STORAGE_WEIGHT_MODIFIER, CompoundTag::create()
+            ->setInt(ItemDataKey::WEIGHT_IN_STORAGE_ITEM, $weightInStorageItem));
+    }
+
     public function repairable(RepairItem ...$repairItems): self
     {
         if ($repairItems === []) {

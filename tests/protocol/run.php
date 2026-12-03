@@ -25,6 +25,8 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->compostable(65)
     ->dyeable(pocketmine\color\Color::fromRGB(0x175882))
     ->bundleInteraction(12)
+    ->storageWeightLimit(64)
+    ->storageWeightModifier(4)
     ->repairable(
         AxolotlBucketLabs\Customies\RepairItem::forItem(
             "minecraft:copper_ingot",
@@ -107,6 +109,8 @@ $decodedDyeable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customie
 $decodedDefaultColor = $decodedDyeable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT_COLOR, pocketmine\nbt\tag\IntTag::class);
 $decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::PROJECTILE);
 $decodedBundleInteraction = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::BUNDLE_INTERACTION);
+$decodedStorageWeightLimit = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_LIMIT);
+$decodedStorageWeightModifier = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_MODIFIER);
 $decodedRepairable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::REPAIRABLE);
 $decodedSeed = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SEED);
 $decodedRepairItems = $decodedRepairable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::REPAIR_ITEMS, pocketmine\nbt\tag\CompoundTag::class);
@@ -136,6 +140,7 @@ protocolAssert($decodedCompostable?->getByte(AxolotlBucketLabs\Customies\ItemDat
 protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_Int && $decodedDefaultColor->getAllValues() === [0x17, 0x58, 0x82], "ItemRegistryPacket must preserve the dyeable default color as an RGB integer list");
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedBundleInteraction?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUM_VIEWABLE_SLOTS) === 12, "ItemRegistryPacket must preserve bundle viewable slots as an integer component");
+protocolAssert($decodedStorageWeightLimit?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::MAX_WEIGHT_LIMIT) === 64 && $decodedStorageWeightModifier?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::WEIGHT_IN_STORAGE_ITEM) === 4, "ItemRegistryPacket must preserve bundle storage weight fields as integers");
 protocolAssert($decodedRepairName === "minecraft:copper_ingot" && $decodedRepairAmountQuery === AxolotlBucketLabs\Customies\RepairAmountQuery::QUARTER_MAX_DURABILITY, "ItemRegistryPacket must preserve nested repair item names and query strings");
 protocolAssert($decodedSeed?->getString(AxolotlBucketLabs\Customies\ItemDataKey::CROP_RESULT) === "minecraft:carrots" && $decodedSeedPlantAt?->getAllValues() === ["minecraft:farmland"] && $decodedSeed->getByte(AxolotlBucketLabs\Customies\ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE) === 0 && $decodedSeedPlantFace === AxolotlBucketLabs\Customies\SeedPlantingFace::UP, "ItemRegistryPacket must preserve seed string-list and byte fields");
 protocolAssert($decodedRecord?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::COMPARATOR_SIGNAL) === 15 && $decodedRecord->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 71.0 && $decodedRecord->getString(AxolotlBucketLabs\Customies\ItemDataKey::SOUND_EVENT) === "record.11", "ItemRegistryPacket must preserve record integer, float, and string fields");

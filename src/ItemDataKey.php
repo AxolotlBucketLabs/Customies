@@ -36,6 +36,7 @@ final class ItemDataKey
     public const MAX = "max";
     public const MOVEMENT_MODIFIER = "movement_modifier";
     public const NUM_VIEWABLE_SLOTS = "num_viewable_slots";
+    public const MAX_WEIGHT_LIMIT = "max_weight_limit";
     public const NUTRITION = "nutrition";
     public const NAME = "name";
     public const ON_USE_ACTION = "on_use_action";
@@ -48,6 +49,7 @@ final class ItemDataKey
     public const PLANT_AT = "plant_at";
     public const PLANT_AT_ANY_SOLID_SURFACE = "plant_at_any_solid_surface";
     public const PLANT_AT_FACE = "plant_at_face";
+    public const WEIGHT_IN_STORAGE_ITEM = "weight_in_storage_item";
     public const SATURATION_MODIFIER = "saturation_modifier";
     public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
     public const SOUND_EVENT = "sound_event";

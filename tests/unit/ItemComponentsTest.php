@@ -468,6 +468,44 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->bundleInteraction(-1);
     }
 
+    public function testStorageWeightLimitBuildsCapturedIntegerAndPreservesZero(): void
+    {
+        $component = ItemComponents::create()
+            ->storageWeightLimit(0)
+            ->toItemData("test:bundle", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::STORAGE_WEIGHT_LIMIT);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(IntTag::class, $component->getTag(ItemDataKey::MAX_WEIGHT_LIMIT));
+        self::assertSame(0, $component->getInt(ItemDataKey::MAX_WEIGHT_LIMIT));
+    }
+
+    public function testStorageWeightLimitRejectsNegativeValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->storageWeightLimit(-1);
+    }
+
+    public function testStorageWeightModifierBuildsCapturedInteger(): void
+    {
+        $component = ItemComponents::create()
+            ->storageWeightModifier(4)
+            ->toItemData("test:bundle", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::STORAGE_WEIGHT_MODIFIER);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(IntTag::class, $component->getTag(ItemDataKey::WEIGHT_IN_STORAGE_ITEM));
+        self::assertSame(4, $component->getInt(ItemDataKey::WEIGHT_IN_STORAGE_ITEM));
+    }
+
+    public function testStorageWeightModifierRejectsNegativeValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->storageWeightModifier(-1);
+    }
+
     public function testRepairableBuildsCapturedItemNameAndQueryFields(): void
     {
         $component = ItemComponents::create()
