@@ -109,6 +109,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockComponentId` and `BlockPaletteKey` provide constants for the common block component identifiers and palette keys. `BlockPalette::fromNbt()` remains the extension point for additional Bedrock schemas.
 
+`BlockStateSchema::create($identifier, $className, $factory)` builds a stateful `BlockDefinition` from typed `boolean()`, `integer()`, and `string()` properties. Each property provides typed read and write callbacks. Integer and string properties also declare their allowed values. `clientStateOrder()` remains explicit because it is protocol metadata. The schema validates every combination and generates palette values plus serialization callbacks with the correct NBT tag types. Use direct `BlockDefinition` callbacks for state layouts outside these scalar types.
+
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.

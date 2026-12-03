@@ -49,6 +49,29 @@ Client state order is protocol metadata. It does not by itself make block materi
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
+Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
+
+```php
+$schema = BlockStateSchema::create(
+	ExampleBlock::IDENTIFIER,
+	ExampleBlock::class,
+	static fn(int $typeId): ExampleBlock => new ExampleBlock(new BlockIdentifier($typeId))
+)->boolean(
+	"example:charged",
+	static fn(ExampleBlock $block): bool => $block->isCharged(),
+	static function (ExampleBlock $block, bool $charged): void {
+		$block->setCharged($charged);
+	}
+)->clientStateOrder([
+	["example:charged" => false],
+	["example:charged" => true]
+]);
+
+$blocks->register($schema->definition(BlockPalette::fullCube("example:die")));
+```
+
+The [BlockPermutations example](../../examples/plugins/BlockPermutations/README.md) uses this API. Keep `BlockStateSchema` for typed scalar state mappings. Use `BlockDefinition` directly when state serialization needs custom logic.
+
 ## Server-side block type tags
 
 Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.
