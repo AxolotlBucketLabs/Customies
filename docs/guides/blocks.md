@@ -109,6 +109,15 @@ $palette = BlockPalette::fullCube("example:snowlogging_block")
 
 The protocol 2225 capture contains the values `none` and `snowlogging`. `BlockPrecipitationBehavior` exposes those observed values without claiming the enum is exhaustive. The packet test verifies the string value only. Client interpretation remains unverified.
 
+`BlockPalette::destructionParticles()` writes the captured integer and string fields with their observed NBT types:
+
+```php
+$palette = BlockPalette::fullCube("example:mushroom_block")
+    ->destructionParticles(48, "shelf_mushroom_particle", BlockParticleTintMethod::NONE);
+```
+
+All 66 entries with `minecraft:destruction_particles` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use an `IntTag` for `particle_count` and `StringTag`s for `texture` and `tint_method`. The captured count is `48` for all 66 entries, the texture is empty for 65 and `shelf_mushroom_particle` for one, and the tint method is `none` for all 66. The unit and packet tests include the empty texture. This records the captured schema and does not claim the client effect has been verified.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components
