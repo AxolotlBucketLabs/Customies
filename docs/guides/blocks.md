@@ -233,6 +233,24 @@ $blocks->register($schema->definition(BlockPalette::fullCube("example:die")));
 
 The [BlockPermutations example](../../examples/plugins/BlockPermutations/README.md) uses this API. Keep `BlockStateSchema` for typed scalar state mappings. Use `BlockDefinition` directly when state serialization needs custom logic.
 
+## Ageable blocks
+
+Use `AgeableBlockDefinitionFactory` for a block implementing Axolotl-MP's `Ageable` interface, such as a crop subclass. It maps the block's integer age to one caller-named client state. Axolotl-MP maps vanilla Wheat, Beetroot, Carrot, and Potato blocks to the `growth` state with values from zero through `Crops::MAX_AGE`. Custom blocks can use their own namespaced state.
+
+```php
+$blocks->register(AgeableBlockDefinitionFactory::create(
+	identifier: ExampleCrop::IDENTIFIER,
+	agePropertyName: ExampleCrop::GROWTH_PROPERTY,
+	maxAge: ExampleCrop::MAX_AGE,
+	className: ExampleCrop::class,
+	factory: static fn(int $typeId): ExampleCrop => new ExampleCrop(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(ExampleCrop::TEXTURE),
+	clientStateOrder: AgeableBlockState::all(ExampleCrop::MAX_AGE),
+));
+```
+
+`AgeableBlockState::all($maxAge)` returns ages from zero through the configured maximum. Pass each age exactly once, in the same order as the client block definition. The factory requires the configured maximum to match `Ageable::getMaxAge()` and serializes values as integer NBT tags (`IntTag`). It maps age only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
+
 ## Server-side block type tags
 
 Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.

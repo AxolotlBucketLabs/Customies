@@ -283,6 +283,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `HorizontalConnectableBlockDefinitionFactory` maps `Fence` and `Thin` connection state through Axolotl-MP's public `HorizontalConnectable` interface. Packet registration is covered, but independent fence and glass pane plugins and packs plus real-client verification remain open.
 - `TrapdoorBlockDefinitionFactory` now maps native facing, top-half, and open state. Packet registration is covered, but an independent trapdoor plugin and pack example plus real-client verification remain open.
 - `LeverBlockDefinitionFactory` maps the pinned Axolotl-MP `LeverFacing` enum to its eight captured Bedrock strings and activation byte. Packet registration is covered, but a lever plugin and pack example plus real-client rendering and redstone verification remain open.
+- `AgeableBlockDefinitionFactory` maps `Ageable` blocks to an integer state with a caller-selected property name and complete client order. Unit and StartGame palette tests verify the integer tag type and native Wheat maximum. Crop-specific examples and real-client growth and rendering verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
