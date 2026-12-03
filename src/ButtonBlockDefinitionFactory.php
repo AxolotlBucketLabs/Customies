@@ -45,19 +45,11 @@ final class ButtonBlockDefinitionFactory
         $clientStateOrder = self::validateClientStateOrder($clientStateOrder);
 
         $schema = BlockStateSchema::create($identifier, $className, $factory)
-            ->integer(
+            ->anyFacing(
                 $facingPropertyName,
-                [
-                    self::FACING_DOWN,
-                    self::FACING_UP,
-                    self::FACING_NORTH,
-                    self::FACING_SOUTH,
-                    self::FACING_WEST,
-                    self::FACING_EAST,
-                ],
-                static fn(Button $button): int => AnyFacingStateValue::fromNativeFacing($button->getFacing()),
-                static function (Button $button, int $value): void {
-                    $button->setFacing(AnyFacingStateValue::toNativeFacing($value));
+                static fn(Button $button): int => $button->getFacing(),
+                static function (Button $button, int $facing): void {
+                    $button->setFacing($facing);
                 },
             )
             ->boolean(
