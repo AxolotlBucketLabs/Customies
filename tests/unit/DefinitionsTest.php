@@ -328,6 +328,38 @@ final class DefinitionsTest extends TestCase
         $palette->supportShape(BlockSupportShape::STAIR);
     }
 
+    public function testBlockPaletteAddsAndClonesGenericComponents(): void
+    {
+        $value = CompoundTag::create()->setString("value", "before");
+        $palette = BlockPalette::fullCube("test:block")->withComponent("example:custom", $value);
+        $value->setString("value", "after");
+
+        self::assertSame(
+            "before",
+            $palette->toNbt()->getCompoundTag(BlockPaletteKey::COMPONENTS)
+                ?->getCompoundTag("example:custom")
+                ?->getString("value"),
+        );
+        self::assertNull(BlockPalette::fullCube("test:block")->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getTag("example:custom"));
+    }
+
+    public function testBlockPaletteRejectsRepeatedGenericComponents(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->withComponent("example:custom", CompoundTag::create());
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->withComponent("example:custom", CompoundTag::create());
+    }
+
+    public function testBlockPaletteRejectsInvalidComponentIdentifiers(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withComponent("not_namespaced", CompoundTag::create());
+    }
+
     public function testBlockTypeTagSetBuildsNativeBlockTypeInfoTags(): void
     {
         $tags = BlockTypeTagSet::of(BlockTypeTags::DIRT, "example:custom_soil");

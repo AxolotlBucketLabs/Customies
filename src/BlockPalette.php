@@ -107,19 +107,25 @@ final class BlockPalette
 
     public function supportShape(BlockSupportShape $shape): self
     {
+        return $this->withComponent(
+            BlockComponentId::SUPPORT,
+            CompoundTag::create()->setString(BlockPaletteKey::SHAPE, $shape->value),
+        );
+    }
+
+    public function withComponent(string $identifier, Tag $value): self
+    {
+        Identifier::assertValid($identifier, allowVanillaNamespace: true);
+
         $data = clone $this->data;
         $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
         if ($components === null) {
             throw new InvalidArgumentException("Block palette data must include a components compound");
         }
-        if ($components->getTag(BlockComponentId::SUPPORT) !== null) {
-            throw new InvalidArgumentException("Block palette support shape is already defined");
+        if ($components->getTag($identifier) !== null) {
+            throw new InvalidArgumentException("Block palette component $identifier is already defined");
         }
-
-        $components->setTag(
-            BlockComponentId::SUPPORT,
-            CompoundTag::create()->setString(BlockPaletteKey::SHAPE, $shape->value),
-        );
+        $components->setTag($identifier, clone $value);
 
         return new self($data);
     }

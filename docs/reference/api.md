@@ -115,6 +115,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured support shape string. The enum exposes only values observed in the versioned BedrockData capture.
 
+`BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
+
 ```php
 $palette = BlockPalette::fullCubeFaces(
 	up: "example:top",
