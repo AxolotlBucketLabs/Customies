@@ -1,6 +1,6 @@
 # Crafting recipes
 
-Registers a shaped recipe that produces `craftingrecipes:custom_rod`.
+Registers shaped and shapeless recipes that produce `craftingrecipes:custom_rod`.
 
 ## Install
 
@@ -8,8 +8,8 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Craft one Amethyst Shard above two Sticks. The recipe creates Custom Rod.
+Craft one Amethyst Shard above two Sticks, or combine one Amethyst Shard and one Stick in any order. Either recipe creates Custom Rod.
 
 ## API
 
-The recipe uses Axolotl-MP's `CraftingManager` and Customies' `ShapedRecipeFactory`. Its definition is a complete 3×3 grid with explicit `VanillaItems::AIR()` cells. The factory trims unused outer rows and columns before returning Axolotl-MP's native `ShapedRecipe`. See the [crafting guide](../../../docs/guides/creative-and-crafting.md).
+The example uses Axolotl-MP's `CraftingManager` with Customies' shaped and shapeless recipe factories. The shaped definition is a complete 3×3 grid with explicit `VanillaItems::AIR()` cells. Both factories return Axolotl-MP's native recipe classes. See the [crafting guide](../../../docs/guides/creative-and-crafting.md).

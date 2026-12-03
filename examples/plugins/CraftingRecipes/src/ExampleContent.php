@@ -8,6 +8,7 @@ use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
+use AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
 use pocketmine\crafting\CraftingManager;
 use pocketmine\inventory\CreativeCategory;
@@ -32,5 +33,9 @@ final class ExampleContent
             [VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
             [VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
         ], [$items->get(self::ITEM_ID)]));
+        $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredients(
+            [VanillaItems::AMETHYST_SHARD(), VanillaItems::STICK()],
+            [$items->get(self::ITEM_ID)],
+        ));
     }
 }

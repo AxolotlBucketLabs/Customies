@@ -49,6 +49,17 @@ $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
 
 Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients. Existing `RecipeIngredient` objects keep their matching behavior. `VanillaItems::AIR()` and `null` represent empty slots. The factory trims empty outer rows and columns, then lets Axolotl-MP handle recipe matching and mirrored patterns. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
 
+Use `ShapelessRecipeFactory::fromIngredients()` when ingredient order does not matter. It accepts a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values, converts items and blocks to exact native ingredients, and returns Axolotl-MP's `ShapelessRecipe`:
+
+```php
+$craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredients(
+	[VanillaItems::AMETHYST_SHARD(), VanillaItems::STICK()],
+	[$customOutput],
+));
+```
+
+Use `ShapelessRecipeType` to select a native recipe type such as `CRAFTING` or `STONECUTTER`. Each input requires one item in a separate slot. Air items, empty lists, sparse lists, and more than nine ingredients are rejected. The native recipe matcher remains responsible for matching and recipe registration.
+
 Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
 The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.

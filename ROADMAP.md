@@ -9,6 +9,7 @@
 - [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
 - [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
+- [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
@@ -233,7 +234,8 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 ### Phase 5: Recipe parity and developer workflow
 
-- Add shaped and shapeless recipe helpers that create native Axolotl-MP recipes, with shared validation for identifiers and ingredient grids.
+- [x] Add a shapeless recipe helper that creates native Axolotl-MP recipes, reusing exact Item and Block ingredient conversion with the shaped factory.
+- Add further recipe helpers only for matching behavior verified on both the server and client.
 - Add small typed ingredient builders for exact items, tags, and wildcard metadata only when the target's client matching and server matching semantics are verified. Do not use ingredient NBT as an assumed matching key.
 - Evaluate wrappers for Axolotl-MP's native furnace and potion recipe paths. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
 - Add a Nexly-to-Customies feature mapping with direct migration examples.

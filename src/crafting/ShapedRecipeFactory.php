@@ -6,7 +6,6 @@ namespace AxolotlBucketLabs\Customies\crafting;
 
 use InvalidArgumentException;
 use pocketmine\block\Block;
-use pocketmine\crafting\ExactRecipeIngredient;
 use pocketmine\crafting\RecipeIngredient;
 use pocketmine\crafting\ShapedRecipe;
 use pocketmine\item\Item;
@@ -54,9 +53,9 @@ final class ShapedRecipeFactory
                     $ingredient = null;
                 } elseif ($cell instanceof Block) {
                     $item = $cell->asItem();
-                    $ingredient = $item->isNull() ? null : new ExactRecipeIngredient($item);
+                    $ingredient = $item->isNull() ? null : RecipeIngredientFactory::exact($item);
                 } elseif ($cell instanceof Item) {
-                    $ingredient = $cell->isNull() ? null : new ExactRecipeIngredient($cell);
+                    $ingredient = $cell->isNull() ? null : RecipeIngredientFactory::exact($cell);
                 } elseif ($cell instanceof RecipeIngredient) {
                     $ingredient = $cell;
                 } else {

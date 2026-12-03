@@ -1062,15 +1062,30 @@ $exampleDieStates = array_values(iterator_to_array($exampleDie->generateStatePer
 integrationAssert(count($exampleDieStates) === 2, "The numbered die must generate the two states declared by its client palette");
 
 $exampleRecipes = $exampleCraftingManager->getCraftingRecipeIndex();
-if (count($exampleRecipes) !== 1 || !$exampleRecipes[0] instanceof pocketmine\crafting\ShapedRecipe) {
-    throw new RuntimeException("The crafting example must register one shaped recipe");
+if (count($exampleRecipes) !== 2) {
+    throw new RuntimeException("The crafting example must register one shaped and one shapeless recipe");
 }
-$exampleRecipeResults = $exampleRecipes[0]->getResults();
+$exampleShapedRecipe = null;
+$exampleShapelessRecipe = null;
+foreach ($exampleRecipes as $exampleRecipe) {
+    if ($exampleRecipe instanceof pocketmine\crafting\ShapedRecipe) {
+        $exampleShapedRecipe = $exampleRecipe;
+    } elseif ($exampleRecipe instanceof pocketmine\crafting\ShapelessRecipe) {
+        $exampleShapelessRecipe = $exampleRecipe;
+    }
+}
+if (!$exampleShapedRecipe instanceof pocketmine\crafting\ShapedRecipe || !$exampleShapelessRecipe instanceof pocketmine\crafting\ShapelessRecipe) {
+    throw new RuntimeException("The crafting example must register native shaped and shapeless recipes");
+}
+$exampleRecipeResults = $exampleShapedRecipe->getResults();
 $rodIdentifier = AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID;
 integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The crafting example must produce its registered custom item");
+$exampleShapelessResults = $exampleShapelessRecipe->getResults();
+integrationAssert(isset($exampleShapelessResults[0]) && $exampleShapelessResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The shapeless example must produce its registered custom item");
 pocketmine\timings\Timings::init();
 $craftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($exampleCraftingManager);
 integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom shaped recipe must be included in the client crafting packet");
+integrationAssert(count($craftingDataPacket->shapelessRecipes) === 1, "The custom shapeless recipe must be included in the client crafting packet");
 $expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->fromStringId($rodIdentifier);
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");

@@ -171,6 +171,10 @@ $recipe = ShapedRecipeFactory::fromGrid([
 $craftingManager->registerShapedRecipe($recipe);
 ```
 
+## ShapelessRecipeFactory
+
+`ShapelessRecipeFactory::fromIngredients(array $ingredients, array $results, ShapelessRecipeType $type = ShapelessRecipeType::CRAFTING) : ShapelessRecipe` creates Axolotl-MP's native shapeless recipe. Ingredients must be a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values. Items and blocks become exact ingredients. Results must be a nonempty list of non-air items. Use the native recipe type enum for supported recipe categories. Matching and registration remain in Axolotl-MP's `CraftingManager`.
+
 ## Registration lifecycle
 
 All registration methods are synchronous startup operations. Customies closes its registration window when the server first sends a `ResourcePackStackPacket`, `StartGamePacket`, `ItemRegistryPacket`, or `AvailableActorIdentifiersPacket`. Late registrations throw `LogicException` rather than creating partial client state.
