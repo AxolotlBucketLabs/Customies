@@ -22,10 +22,9 @@ final class ExampleContent
         $items->register(new ItemDefinition(
             identifier: self::ITEM_ID,
             factory: static fn(int $typeId): IronWrench => new IronWrench(new ItemIdentifier($typeId)),
-            components: static fn(IronWrench $item): ItemComponents => ItemComponents::create()
+            components: static fn(IronWrench $item): ItemComponents => ItemComponents::forDurable($item)
                 ->icon(self::ITEM_ID)
                 ->handEquipped()
-                ->maxDurability(durability: $item->getMaxDurability())
                 ->digger(new DiggerComponent(
                     destroySpeeds: [
                         DiggerDestroySpeed::matchingTags(
