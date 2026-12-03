@@ -16,6 +16,7 @@
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
 - [x] Add a reusable durable item preset derived from Axolotl-MP's `Durable` API, with maximum durability and conditional native fire resistance.
+- [x] Add a native tool component preset for attack damage, durability, and conditional fire resistance, with unit coverage.
 - [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
@@ -205,6 +206,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add an opt-in `Food` preset that derives nutrition, saturation, and hunger requirements from Axolotl-MP's `Food` API.
 - [x] Add an opt-in `Armor` preset that derives durability, wearable slot, protection, stack size, and fire resistance from Axolotl-MP's `Armor` API.
 - [x] Add a `Durable` preset for maximum durability and native fire resistance, and use it in tool and weapon examples.
+- [x] Add a `Tool` preset for native attack damage, durability, and fire resistance, and use it in tool and weapon examples. Digger tags and mining speed remain explicit.
 - Evaluate presets for other native item classes individually. Derive only documented client registry defaults and do not imply that they supply server-side behavior.
 - Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
 
