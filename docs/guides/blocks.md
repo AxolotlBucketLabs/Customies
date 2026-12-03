@@ -190,6 +190,24 @@ $blocks->register(TrapdoorBlockDefinitionFactory::create(
 
 `TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client rendering and interaction remain unverified.
 
+## Lever archetype
+
+Use `LeverBlockDefinitionFactory` with an Axolotl-MP `Lever` subclass to map its facing and activated state. The factory uses the eight `LeverFacing` values and the cardinal direction strings from the pinned server mappings. Axolotl-MP supplies server placement, interaction, and activation state.
+
+```php
+$blocks->register(LeverBlockDefinitionFactory::create(
+	identifier: BrassLever::IDENTIFIER,
+	directionPropertyName: BrassLever::DIRECTION_PROPERTY,
+	activatedPropertyName: BrassLever::ACTIVATED_PROPERTY,
+	className: BrassLever::class,
+	factory: static fn(int $typeId): BrassLever => new BrassLever(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(BrassLever::IDENTIFIER),
+	clientStateOrder: LeverBlockState::all(),
+));
+```
+
+`LeverBlockState::all()` returns all 16 facing and activation combinations in Axolotl-MP's enum order, with inactive states first for each facing. The StartGame test confirms the direction strings and `ByteTag` activation values. It does not verify client rendering or redstone behavior for a custom lever identity.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.

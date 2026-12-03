@@ -23,6 +23,7 @@
 - [x] Add a reusable horizontal-facing definition factory for Axolotl-MP block classes such as `Ladder`.
 - [x] Add a reusable horizontal-connectable definition factory for native `Fence` and `Thin` blocks such as `GlassPane`.
 - [x] Add a native trapdoor definition factory that maps facing, half, and open state with a stable 16-state order helper.
+- [x] Add a native lever definition factory that maps all captured facing strings and activation state.
 - [x] Add `BlockStateSchema::horizontalFacing()` and shared Bedrock cardinal direction conversions for composed state schemas.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
@@ -281,6 +282,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `HorizontalFacingBlockDefinitionFactory` now maps public `HorizontalFacing` block classes such as `Ladder` to one client string property. Packet registration is covered, but an independent ladder plugin and pack example plus real-client verification remain open.
 - `HorizontalConnectableBlockDefinitionFactory` maps `Fence` and `Thin` connection state through Axolotl-MP's public `HorizontalConnectable` interface. Packet registration is covered, but independent fence and glass pane plugins and packs plus real-client verification remain open.
 - `TrapdoorBlockDefinitionFactory` now maps native facing, top-half, and open state. Packet registration is covered, but an independent trapdoor plugin and pack example plus real-client verification remain open.
+- `LeverBlockDefinitionFactory` maps the pinned Axolotl-MP `LeverFacing` enum to its eight captured Bedrock strings and activation byte. Packet registration is covered, but a lever plugin and pack example plus real-client rendering and redstone verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
