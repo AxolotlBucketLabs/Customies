@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockPalette;
+use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponentId;
 use AxolotlBucketLabs\Customies\ItemComponents;
@@ -17,6 +18,9 @@ use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\block\Block;
+use pocketmine\block\BlockBreakInfo;
+use pocketmine\block\BlockTypeInfo;
+use pocketmine\block\BlockTypeTags;
 use pocketmine\entity\Entity;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -266,6 +270,32 @@ final class DefinitionsTest extends TestCase
         $firstEnumValue = $enumValues[0];
         self::assertInstanceOf(ByteTag::class, $firstEnumValue);
         self::assertSame(0, $firstEnumValue->getValue());
+    }
+
+    public function testBlockTypeTagSetBuildsNativeBlockTypeInfoTags(): void
+    {
+        $tags = BlockTypeTagSet::of(BlockTypeTags::DIRT, "example:custom_soil");
+        $extendedTags = $tags->with("minecraft:is_pickaxe_item_destructible");
+        $typeInfo = new BlockTypeInfo(new BlockBreakInfo(1.0), $extendedTags->toArray());
+
+        self::assertSame([BlockTypeTags::DIRT, "example:custom_soil"], $tags->toArray());
+        self::assertSame([
+            BlockTypeTags::DIRT,
+            "example:custom_soil",
+            "minecraft:is_pickaxe_item_destructible",
+        ], $typeInfo->getTypeTags());
+    }
+
+    public function testBlockTypeTagSetRejectsDuplicateTags(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockTypeTagSet::of("example:soil", "example:soil");
+    }
+
+    public function testBlockTypeTagSetRejectsInvalidIdentifiers(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockTypeTagSet::of("not_namespaced");
     }
 
     public function testDefinitionsRejectHalfConfiguredSerialization(): void

@@ -49,6 +49,19 @@ Client state order is protocol metadata. It does not by itself make block materi
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
+## Server-side block type tags
+
+Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.
+
+```php
+$typeInfo = new BlockTypeInfo(
+	new BlockBreakInfo(1.5),
+	BlockTypeTagSet::of(BlockTypeTags::DIRT, "example:custom_soil")->toArray(),
+);
+```
+
+These tags configure Axolotl-MP server behavior. They are separate from the client block palette's `components` NBT and do not add palette components.
+
 ## Client palette components
 
 Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.

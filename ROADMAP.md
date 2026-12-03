@@ -6,6 +6,7 @@
 
 - [x] Adopt PHP-FIG PER Coding Style 3.0 and enforce its formatter locally and in CI.
 - [x] Add a concise source map in `AGENTS.md` linking the API, capability limits, examples, and test guidance.
+- [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
@@ -194,7 +195,8 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 ### Phase 2: Typed block data, traits, and state utilities
 
 - Map Nexly and fork block component, trait, and tag structures to current BedrockData and protocol evidence. Include sound, connection rules, interaction conditions, crop tags, geometry, collision, placement, redstone, ticking, and block-entity-related candidates.
-- Add typed block component values and a block tag list with identifier and duplicate validation.
+- [x] Add a validated server runtime tag list for Axolotl-MP's `BlockTypeInfo`. This does not model BedrockData's separately captured client palette `blockTags` field.
+- Add typed block component values and investigate the captured client palette `blockTags` field before modeling or serializing it.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
 - Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.

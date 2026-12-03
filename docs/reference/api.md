@@ -109,6 +109,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockComponentId` and `BlockPaletteKey` provide constants for the common block component identifiers and palette keys. `BlockPalette::fromNbt()` remains the extension point for additional Bedrock schemas.
 
+`BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
+
 ```php
 $palette = BlockPalette::fullCubeFaces(
 	up: "example:top",
