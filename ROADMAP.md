@@ -183,7 +183,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Confirmed Axolotl-MP allocates runtime block type IDs sequentially from `FIRST_UNUSED_BLOCK_ID`. This is separate from protocol state dictionary IDs.
 - [x] Confirmed Customies assigns protocol state dictionary indices after sorting block names by FNV-64 hash, while client `vanilla_block_data.block_id` values are sequential from the first value after the vanilla maximum. Custom palette entries use the same stable FNV-64 name ordering.
 - [x] Confirmed `ContentPacketListener` appends custom entries to the vanilla `StartGame` block palette, and the integration test preserves custom entries through BedrockProtocol encode and decode.
-- Reproduce the Hydro branch's block ID collision and rollback case against the pinned server implementation. Keep an async worker or restart regression only if it covers behavior not already exercised by Customies integration tests.
+- [x] Verify the collision boundary for the pinned Axolotl-MP implementation. Runtime block type IDs are sequential and network state IDs are assigned by the state dictionary, so Hydro's hashed-ID proposal is not applicable. Integration coverage confirms a duplicate custom palette identifier is rejected before native registration and leaves the existing block intact.
 - Compare Hydro's documented fixes for placement direction, state ownership, connection lookup, selection bounds, wildcard recipe metadata, and NBT ingredient matching with current Customies code and Axolotl-MP behavior. Promote only uncovered cases to implementation work.
 - Track visual client claims such as blue mining or farming tooltip lines separately from item registry schema. Confirm whether the supported client exposes these lines for custom items before adding requirements to a component API.
 - Decide which Nexly source-level convenience APIs have a real migration value beyond the README feature set.
@@ -341,6 +341,8 @@ The 2026-12-03 inventory has 24 Markdown files under `docs` with about 31,300 wo
 - [HydroGames entity support](https://github.com/HydroGames-dev/Customies-lotl/tree/e3d3aa2b8acfe356c20e636055685993a9e2aa56).
 - [HydroGames recipes](https://github.com/HydroGames-dev/Customies-lotl/tree/85dc52e6d8527f46a16aadb9ffbd83d485003b58).
 - [Axolotl-MP `CraftingManager` at the pinned revision](https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/crafting/CraftingManager.php).
+- [Axolotl-MP `BlockTypeIds` at the pinned revision](https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/block/BlockTypeIds.php).
+- [Axolotl-MP `BlockStateDictionary` at the pinned revision](https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/network/mcpe/convert/BlockStateDictionary.php).
 - [PowerNukkitX custom content audit](docs/maintenance/audits/powernukkitx.md).
 - [Customies supported capabilities](docs/reference/capabilities.md).
 - [Customies public API reference](docs/reference/api.md).
