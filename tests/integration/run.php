@@ -669,6 +669,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
     ),
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
+        ->destructibleByMining(1.8)
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1356,6 +1357,15 @@ $decodedBlockTags = $decodedTaggedBlock?->getStates()->getRoot()->getListTag("bl
 integrationAssert(
     $decodedBlockTags?->getAllValues() === ["minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"],
     "StartGamePacket must preserve captured block palette tags through BedrockProtocol serialization",
+);
+$decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::DESTRUCTIBLE_BY_MINING)
+    ?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::VALUE);
+integrationAssert(
+    $decodedMiningValue instanceof pocketmine\nbt\tag\FloatTag
+        && abs($decodedMiningValue->getValue() - 1.8) < 0.000001,
+    "StartGamePacket must preserve the captured mining value as a FloatTag",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
