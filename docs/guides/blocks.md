@@ -25,7 +25,14 @@ $blocks->register(new BlockDefinition(
 ));
 ```
 
-Use `BlockPalette::fromNbt()` for custom geometry, materials, collision data, or palette properties.
+Use `withCustomGeometry()` to replace the geometry payload on a palette while keeping its material instances:
+
+```php
+$palette = BlockPalette::fullCube("example:stone_slab")
+    ->withCustomGeometry("geometry.example.stone_slab");
+```
+
+The helper writes the captured geometry compound and accepts the resource-pack geometry identifier as caller-defined data. It does not create the model asset or establish that a client renders it. Use `BlockPalette::fromNbt()` for custom materials, collision data, or palette properties.
 
 ## State model
 
@@ -88,6 +95,8 @@ These tags configure Axolotl-MP server behavior. They are separate from the clie
 `BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. Customies verifies the field survives the Axolotl-MP packet round trip. That does not verify how a retail client applies each tag, and the capture is newer than the pinned server version.
 
 `BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured `minecraft:support.shape` string component. The same BedrockData capture contains 32 records with this component, all with the `stair` value. It does not contain a `fence` example, so Customies does not expose that value as a typed enum case. The packet test verifies serialization only. It does not verify client collision, placement, or support behavior. Configure server collision and interaction through the Axolotl-MP block class as needed.
+
+`BlockPalette::withCustomGeometry()` replaces the palette's `minecraft:geometry` component with the compound captured for `minecraft:red_shrub` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). The helper preserves the palette's other components, including material instances. It writes an empty `bone_visibility` compound, four captured strings, and five zero-valued `ByteTag` flags. Only the geometry identifier comes from the caller. The unit and StartGame packet tests check this shape and its tag types. Client rendering is unverified.
 
 `BlockPalette::destructibleByMining($value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`. All 98 entries with this component in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use that tag type. This value does not set Axolotl-MP's server-side break time. Configure that through `BlockBreakInfo`. The packet test confirms NBT serialization, but client behavior remains unverified.
 

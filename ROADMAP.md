@@ -8,6 +8,7 @@
 - [x] Add a concise source map in `AGENTS.md` linking the API, capability limits, examples, and test guidance.
 - [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
 - [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
+- [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
@@ -230,6 +231,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::selectionBox()` with captured byte and fixed-length float-list fields. Unit and StartGame packet tests verify the NBT types and values without asserting coordinate units or client targeting behavior.
 - [x] Add `BlockPalette::collisionBox()` and an immutable bounds value object for the captured enabled flag and box-list shapes. Unit and StartGame packet tests verify empty and populated lists and float field types. Client behavior and coordinate units remain unverified.
 - [x] Add typed liquid detection rules with captured byte and string fields. Unit and StartGame packet tests cover the observed rule forms. Multiple-rule client behavior remains unverified.
+- [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.

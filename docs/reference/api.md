@@ -113,7 +113,7 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 ## BlockRegistry
 
-`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. `BlockDefinition::fullCube()` creates a full-cube block definition and defaults the texture key to the identifier. Use `BlockPalette::fullCube($textureKey)` when you want to construct the palette separately. `BlockPalette::fullCubeFaces()` assigns textures per face and `withStateProperties()` adds the client palette's property value lists. Use `BlockPalette::fromNbt()` when client palette data needs other custom fields.
+`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. `BlockDefinition::fullCube()` creates a full-cube block definition and defaults the texture key to the identifier. Use `BlockPalette::fullCube($textureKey)` when you want to construct the palette separately. `BlockPalette::fullCubeFaces()` assigns textures per face and `withStateProperties()` adds the client palette's property value lists. `BlockPalette::withCustomGeometry()` replaces the geometry payload while preserving material instances. Use `BlockPalette::fromNbt()` when client palette data needs other custom fields.
 
 `BlockComponentId` and `BlockPaletteKey` provide constants for the common block component identifiers and palette keys. `BlockPalette::fromNbt()` remains the extension point for additional Bedrock schemas.
 
@@ -122,6 +122,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
+
+`BlockPalette::withCustomGeometry(string $geometryIdentifier)` replaces `minecraft:geometry` with the captured protocol 2225 compound shape and preserves other palette components. The helper accepts a resource-pack geometry identifier as caller-defined data. The component fields survive a StartGame packet round trip, but client rendering is unverified.
 
 `BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured support shape string. The enum exposes only values observed in the versioned BedrockData capture.
 
