@@ -1,6 +1,6 @@
 # CustomEntities_RP
 
-Provides the client entity definition, robot geometry, texture, and wheel animation for `customentities:robot`.
+Provides the client entity definition, robot geometry, texture, and wheel animation for `customentities:robot`. The `customentities:robot_spawn_egg` item icon reuses the attributed robot texture.
 
 ## Install
 

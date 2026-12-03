@@ -1,6 +1,6 @@
 # Custom entities
 
-Registers `customentities:robot` as a server entity, provides a command to spawn it, and restores a sample serial value through a custom NBT factory.
+Registers `customentities:robot` as a server entity, restores a sample serial value through a custom NBT factory, and adds a matching `customentities:robot_spawn_egg` item.
 
 ## Install
 
@@ -8,8 +8,8 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-An operator can run `/customrobot` to spawn the server entity. The pack includes Microsoft's robot geometry and wheel animation.
+An operator can run `/customrobot` to spawn the server entity. The robot spawn egg is registered in the Items creative category and uses the matching pack icon. Retail-client use of the custom spawn egg has not been verified.
 
 ## API
 
-The example covers `EntityRegistry`, actor identifier synchronization, a custom creation factory, and entity save data. It does not provide behavior-pack AI, movement, or spawn eggs. See the [entity guide](../../../docs/guides/entities.md).
+The example covers `EntityRegistry`, actor identifier synchronization, a custom creation factory, entity save data, and `EntitySpawnEggFactory`. It does not provide behavior-pack AI or movement. See the [entity guide](../../../docs/guides/entities.md).

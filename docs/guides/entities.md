@@ -48,4 +48,4 @@ flowchart TB
     Registry -.->|identifier must match| Pack
 ```
 
-The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) registers a static robot entity and an in-game spawn command. Its pack supplies the matching client model and animation. Entity properties, custom animation controllers, and Add-On AI component replication are not provided by this API.
+The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) registers a robot entity, a custom save factory, and a spawn egg item whose icon is supplied by the matching pack. The server callback and registry packet are covered by tests. Retail-client spawn egg use is not verified. Entity properties, custom animation controllers, and Add-On AI component replication are not provided by this API.
