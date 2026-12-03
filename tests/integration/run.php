@@ -745,6 +745,22 @@ $blocks->register(AxolotlBucketLabs\Customies\FenceBlockDefinitionFactory::creat
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\FenceBlockState::all(),
 ));
+$fenceGateIdentifier = "consumer_a:integration_fence_gate";
+$blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::create(
+    identifier: $fenceGateIdentifier,
+    facingPropertyName: "consumer_a:fence_gate_facing",
+    openPropertyName: "consumer_a:fence_gate_open",
+    inWallPropertyName: "consumer_a:fence_gate_in_wall",
+    className: pocketmine\block\FenceGate::class,
+    factory: static fn(int $typeId): pocketmine\block\FenceGate => new pocketmine\block\FenceGate(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Fence Gate",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        pocketmine\block\utils\WoodType::OAK,
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceGateIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\FenceGateBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1504,6 +1520,36 @@ foreach ($expectedFencePropertyNames as $index => $propertyName) {
 integrationAssert(
     $fencePropertiesAreValid,
     "StartGamePacket must include four boolean connection states for a native fence archetype",
+);
+$decodedFenceGatePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $fenceGateIdentifier) {
+        $decodedFenceGatePaletteEntry = $entry;
+        break;
+    }
+}
+$decodedFenceGateProperties = $decodedFenceGatePaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedFenceGateFacing = $decodedFenceGateProperties[0] ?? null;
+$decodedFenceGateOpen = $decodedFenceGateProperties[1] ?? null;
+$decodedFenceGateInWall = $decodedFenceGateProperties[2] ?? null;
+integrationAssert(
+    count($decodedFenceGateProperties ?? []) === 3
+        && $decodedFenceGateFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedFenceGateFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_facing"
+        && $decodedFenceGateFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_WEST,
+        ]
+        && $decodedFenceGateOpen instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedFenceGateOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_open"
+        && $decodedFenceGateOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedFenceGateInWall instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedFenceGateInWall->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_in_wall"
+        && $decodedFenceGateInWall->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include typed facing, open, and in-wall states for a native fence gate archetype",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
