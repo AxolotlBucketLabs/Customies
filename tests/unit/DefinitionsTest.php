@@ -6,6 +6,9 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockComponentId;
+use AxolotlBucketLabs\Customies\BlockLiquidDetectionRule;
+use AxolotlBucketLabs\Customies\BlockLiquidTouchBehavior;
+use AxolotlBucketLabs\Customies\BlockLiquidType;
 use AxolotlBucketLabs\Customies\BlockConnectionDirection;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
 use AxolotlBucketLabs\Customies\BlockPalette;
@@ -547,6 +550,66 @@ final class DefinitionsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new BlockPaletteCollisionBox(new Vector3(5.0, 0.0, 0.0), new Vector3(4.0, 1.0, 1.0));
+    }
+
+    public function testBlockPaletteBuildsCapturedLiquidDetectionRule(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->liquidDetection(new BlockLiquidDetectionRule(
+                canContainLiquid: true,
+                liquidType: BlockLiquidType::WATER,
+                onLiquidTouches: BlockLiquidTouchBehavior::BLOCKING,
+                stopsLiquidFromDirection: false,
+                useLiquidClipping: false,
+            ))
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::LIQUID_DETECTION);
+
+        self::assertNotNull($component);
+        $rules = $component->getListTag(BlockPaletteKey::DETECTION_RULES, CompoundTag::class);
+        self::assertNotNull($rules);
+        self::assertCount(1, $rules);
+        $rule = $rules->getValue()[0];
+        self::assertInstanceOf(CompoundTag::class, $rule);
+
+        self::assertInstanceOf(ByteTag::class, $rule->getTag(BlockPaletteKey::CAN_CONTAIN_LIQUID));
+        self::assertInstanceOf(StringTag::class, $rule->getTag(BlockPaletteKey::LIQUID_TYPE));
+        self::assertInstanceOf(StringTag::class, $rule->getTag(BlockPaletteKey::ON_LIQUID_TOUCHES));
+        self::assertInstanceOf(ByteTag::class, $rule->getTag(BlockPaletteKey::STOPS_LIQUID_FROM_DIRECTION));
+        self::assertInstanceOf(ByteTag::class, $rule->getTag(BlockPaletteKey::USE_LIQUID_CLIPPING));
+        self::assertSame(1, $rule->getByte(BlockPaletteKey::CAN_CONTAIN_LIQUID));
+        self::assertSame("water", $rule->getString(BlockPaletteKey::LIQUID_TYPE));
+        self::assertSame("blocking", $rule->getString(BlockPaletteKey::ON_LIQUID_TOUCHES));
+        self::assertSame(0, $rule->getByte(BlockPaletteKey::STOPS_LIQUID_FROM_DIRECTION));
+        self::assertSame(0, $rule->getByte(BlockPaletteKey::USE_LIQUID_CLIPPING));
+    }
+
+    public function testBlockPaletteRequiresLiquidDetectionRules(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->liquidDetection();
+    }
+
+    public function testBlockPaletteBuildsCapturedPoppedLiquidDetectionRule(): void
+    {
+        $rule = BlockPalette::fullCube("test:block")
+            ->liquidDetection(new BlockLiquidDetectionRule(
+                canContainLiquid: false,
+                liquidType: BlockLiquidType::WATER,
+                onLiquidTouches: BlockLiquidTouchBehavior::POPPED,
+                stopsLiquidFromDirection: false,
+                useLiquidClipping: false,
+            ))
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::LIQUID_DETECTION)
+            ?->getListTag(BlockPaletteKey::DETECTION_RULES, CompoundTag::class)
+            ?->getValue()[0] ?? null;
+
+        self::assertInstanceOf(CompoundTag::class, $rule);
+        self::assertSame(0, $rule->getByte(BlockPaletteKey::CAN_CONTAIN_LIQUID));
+        self::assertSame("popped", $rule->getString(BlockPaletteKey::ON_LIQUID_TOUCHES));
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void

@@ -24,6 +24,12 @@ final class BlockPaletteKey
     public const ORIGIN = "origin";
     public const SIZE = "size";
     public const BOXES = "boxes";
+    public const DETECTION_RULES = "detectionRules";
+    public const CAN_CONTAIN_LIQUID = "canContainLiquid";
+    public const LIQUID_TYPE = "liquidType";
+    public const ON_LIQUID_TOUCHES = "onLiquidTouches";
+    public const STOPS_LIQUID_FROM_DIRECTION = "stopsLiquidFromDirection";
+    public const USE_LIQUID_CLIPPING = "use_liquid_clipping";
     public const MIN_X = "minX";
     public const MAX_X = "maxX";
     public const MIN_Y = "minY";

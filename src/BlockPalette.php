@@ -247,6 +247,21 @@ final class BlockPalette
         );
     }
 
+    public function liquidDetection(BlockLiquidDetectionRule ...$rules): self
+    {
+        if ($rules === []) {
+            throw new InvalidArgumentException("At least one block liquid detection rule is required");
+        }
+
+        return $this->withComponent(
+            BlockComponentId::LIQUID_DETECTION,
+            CompoundTag::create()->setTag(BlockPaletteKey::DETECTION_RULES, new ListTag(array_map(
+                static fn(BlockLiquidDetectionRule $rule): CompoundTag => $rule->toNbt(),
+                $rules,
+            ), NBT::TAG_Compound)),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);
