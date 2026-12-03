@@ -22,6 +22,8 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\color\Color;
 use pocketmine\inventory\CreativeCategory;
+use pocketmine\item\Food;
+use pocketmine\item\ItemIdentifier;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -31,8 +33,77 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 
+final class ItemComponentsTestFood extends Food
+{
+    public function __construct(
+        ItemIdentifier $identifier,
+        private int $nutrition,
+        private float $saturation,
+        private bool $requiresHunger = true,
+    ) {
+        parent::__construct($identifier, "Test Food");
+    }
+
+    public function getFoodRestore(): int
+    {
+        return $this->nutrition;
+    }
+
+    public function getSaturationRestore(): float
+    {
+        return $this->saturation;
+    }
+
+    public function requiresHunger(): bool
+    {
+        return $this->requiresHunger;
+    }
+}
+
 final class ItemComponentsTest extends TestCase
 {
+    public function testFoodPresetCopiesNativeFoodValuesIntoTypedComponent(): void
+    {
+        $food = ItemComponents::forFood(new ItemComponentsTestFood(new ItemIdentifier(45), 5, 6.0))
+            ->toItemData("test:food", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FOOD);
+
+        self::assertNotNull($food);
+        self::assertSame(5, $food->getInt(ItemDataKey::NUTRITION));
+        self::assertSame(0.6, $food->getFloat(ItemDataKey::SATURATION_MODIFIER));
+        self::assertSame(0, $food->getByte(ItemDataKey::CAN_ALWAYS_EAT));
+    }
+
+    public function testFoodPresetMapsNativeHungerRuleToCanAlwaysEat(): void
+    {
+        $food = ItemComponents::forFood(new ItemComponentsTestFood(new ItemIdentifier(45), 2, 0.0, requiresHunger: false))
+            ->toItemData("test:always_eat", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FOOD);
+
+        self::assertNotNull($food);
+        self::assertSame(1, $food->getByte(ItemDataKey::CAN_ALWAYS_EAT));
+    }
+
+    public function testFoodPresetAllowsZeroNutritionAndSaturation(): void
+    {
+        $food = ItemComponents::forFood(new ItemComponentsTestFood(new ItemIdentifier(45), 0, 0.0))
+            ->toItemData("test:empty_food", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FOOD);
+
+        self::assertNotNull($food);
+        self::assertSame(0, $food->getInt(ItemDataKey::NUTRITION));
+        self::assertSame(0.0, $food->getFloat(ItemDataKey::SATURATION_MODIFIER));
+    }
+
+    public function testFoodPresetRejectsSaturationThatCannotBeRepresented(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::forFood(new ItemComponentsTestFood(new ItemIdentifier(45), 0, 1.0));
+    }
+
     public function testAttackDamageUsesProtocolShortRange(): void
     {
         $components = ItemComponents::create()

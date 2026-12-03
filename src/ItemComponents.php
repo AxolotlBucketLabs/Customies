@@ -15,6 +15,7 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\color\Color;
+use pocketmine\item\Food;
 use InvalidArgumentException;
 
 final class ItemComponents
@@ -28,6 +29,7 @@ final class ItemComponents
     public const MAX_COMPOSTING_CHANCE = 100;
     public const MAX_MOVEMENT_MODIFIER = 1.0;
     public const DEFAULT_MOVEMENT_MODIFIER = 0.35;
+    private const SATURATION_RESTORE_PER_NUTRITION = 2.0;
 
     private function __construct(
         private CompoundTag $components,
@@ -37,6 +39,24 @@ final class ItemComponents
     public static function create(): self
     {
         return new self(new CompoundTag(), new CompoundTag());
+    }
+
+    public static function forFood(Food $food): self
+    {
+        $nutrition = $food->getFoodRestore();
+        $saturationRestore = $food->getSaturationRestore();
+        if ($nutrition < 0 || !is_finite($saturationRestore) || $saturationRestore < 0) {
+            throw new InvalidArgumentException("Native food nutrition and saturation must be non-negative and finite");
+        }
+        if ($nutrition === 0 && $saturationRestore > 0) {
+            throw new InvalidArgumentException("Cannot derive food saturation with positive saturation and zero nutrition");
+        }
+
+        $saturationModifier = $nutrition === 0
+            ? 0.0
+            : $saturationRestore / ($nutrition * self::SATURATION_RESTORE_PER_NUTRITION);
+
+        return self::create()->food($nutrition, $saturationModifier, !$food->requiresHunger());
     }
 
     public function icon(string $textureKey): self
