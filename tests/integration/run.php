@@ -672,6 +672,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ->destructibleByMining(1.8)
         ->redstoneConductivity(true, false)
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
+        ->destructionParticles(48, "", AxolotlBucketLabs\Customies\BlockParticleTintMethod::NONE)
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1386,6 +1387,18 @@ $decodedPrecipitationBehavior = $decodedTaggedBlock?->getStates()->getRoot()
 integrationAssert(
     $decodedPrecipitationBehavior === AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING->value,
     "StartGamePacket must preserve the captured precipitation behavior string",
+);
+$decodedDestructionParticles = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::DESTRUCTION_PARTICLES);
+integrationAssert(
+    $decodedDestructionParticles?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PARTICLE_COUNT) instanceof pocketmine\nbt\tag\IntTag
+        && $decodedDestructionParticles->getInt(AxolotlBucketLabs\Customies\BlockPaletteKey::PARTICLE_COUNT) === 48
+        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === ""
+        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === "none",
+    "StartGamePacket must preserve captured destruction particle field types and values",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
