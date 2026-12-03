@@ -15,6 +15,7 @@
 - [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
+- [x] Cover stable FNV-64 custom palette ordering and contiguous client block ID assignment in the StartGame integration test.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.

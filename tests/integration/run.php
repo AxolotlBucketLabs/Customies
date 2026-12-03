@@ -1237,6 +1237,28 @@ $sentStartGame->encode($startGameWriter);
 $decodedStartGame = new pocketmine\network\mcpe\protocol\StartGamePacket();
 $decodedStartGame->decode(new pmmp\encoding\ByteBufferReader($startGameWriter->getData()));
 integrationAssert($decodedStartGame->levelSettings->experiments->getExperiments()["data_driven_items"] ?? false, "StartGamePacket must preserve the custom-content experiment through BedrockProtocol serialization");
+$vanillaBlockNames = [];
+$maxVanillaBlockId = 0;
+foreach ($vanillaPaletteEntries as $entry) {
+    $vanillaBlockNames[$entry->getName()] = true;
+    $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+    if ($blockData !== null) {
+        $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt("block_id", -1));
+    }
+}
+$customPaletteEntries = array_values(array_filter(
+    $decodedStartGame->blockPalette,
+    static fn(pocketmine\network\mcpe\protocol\types\BlockPaletteEntry $entry): bool => !isset($vanillaBlockNames[$entry->getName()]),
+));
+$customPaletteNames = array_map(static fn(pocketmine\network\mcpe\protocol\types\BlockPaletteEntry $entry): string => $entry->getName(), $customPaletteEntries);
+$expectedCustomPaletteNames = $customPaletteNames;
+usort($expectedCustomPaletteNames, static fn(string $left, string $right): int => strcmp(hash("fnv164", $left), hash("fnv164", $right)) ?: strcmp($left, $right));
+integrationAssert($customPaletteNames === $expectedCustomPaletteNames, "StartGame custom block palette must use stable FNV-64 identifier ordering");
+$firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
+foreach ($customPaletteEntries as $offset => $entry) {
+    $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+    integrationAssert($blockData?->getInt("block_id", -1) === $firstCustomBlockId + $offset, "StartGame custom block IDs must be contiguous after the vanilla palette");
+}
 $decodedStartGameBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
     if ($entry->getName() === "consumer_a:storage_block") {
