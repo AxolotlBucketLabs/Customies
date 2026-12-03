@@ -153,6 +153,22 @@ final class BlockPalette
         );
     }
 
+    /**
+     * Writes the protocol 2225 field types captured for minecraft:destruction_particles.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function destructionParticles(int $particleCount, string $texture, BlockParticleTintMethod $tintMethod): self
+    {
+        return $this->withComponent(
+            BlockComponentId::DESTRUCTION_PARTICLES,
+            CompoundTag::create()
+                ->setInt(BlockPaletteKey::PARTICLE_COUNT, $particleCount)
+                ->setString(BlockPaletteKey::TEXTURE, $texture)
+                ->setString(BlockPaletteKey::TINT_METHOD, $tintMethod->value),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);

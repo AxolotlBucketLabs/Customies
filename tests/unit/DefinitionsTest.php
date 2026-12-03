@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockComponentId;
+use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
@@ -29,6 +30,7 @@ use pocketmine\entity\Entity;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
+use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\item\Item;
 
@@ -378,6 +380,31 @@ final class DefinitionsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $palette->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING);
+    }
+
+    public function testBlockPaletteBuildsCapturedDestructionParticleFields(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->destructionParticles(48, "", BlockParticleTintMethod::NONE)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::DESTRUCTION_PARTICLES) ?? CompoundTag::create();
+
+        self::assertInstanceOf(IntTag::class, $component->getTag(BlockPaletteKey::PARTICLE_COUNT));
+        self::assertInstanceOf(StringTag::class, $component->getTag(BlockPaletteKey::TEXTURE));
+        self::assertInstanceOf(StringTag::class, $component->getTag(BlockPaletteKey::TINT_METHOD));
+        self::assertSame(48, $component->getInt(BlockPaletteKey::PARTICLE_COUNT));
+        self::assertSame("", $component->getString(BlockPaletteKey::TEXTURE));
+        self::assertSame("none", $component->getString(BlockPaletteKey::TINT_METHOD));
+    }
+
+    public function testBlockPaletteRejectsRepeatedDestructionParticleComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->destructionParticles(48, "", BlockParticleTintMethod::NONE);
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->destructionParticles(48, "other", BlockParticleTintMethod::NONE);
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
