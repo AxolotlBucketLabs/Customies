@@ -91,6 +91,15 @@ These tags configure Axolotl-MP server behavior. They are separate from the clie
 
 `BlockPalette::destructibleByMining($value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`. All 98 entries with this component in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use that tag type. This value does not set Axolotl-MP's server-side break time. Configure that through `BlockBreakInfo`. The packet test confirms NBT serialization, but client behavior remains unverified.
 
+Use `BlockPalette::redstoneConductivity()` to build the two captured fields without writing NBT keys or converting booleans manually:
+
+```php
+$palette = BlockPalette::fullCube("example:signal_block")
+    ->redstoneConductivity(allowsWireToStepDown: true, redstoneConductor: false);
+```
+
+All 96 entries with `minecraft:redstone_conductivity` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use `ByteTag` for both fields, with values `0` or `1`. Customies verifies those types and values survive packet serialization. This palette component does not add redstone behavior to the Axolotl-MP block, and client behavior remains unverified.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components

@@ -127,6 +127,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::destructibleByMining(float $value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`, matching the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). This registry value does not configure Axolotl-MP's server-side break time, which comes from the block's `BlockBreakInfo`. Packet serialization is tested. Client behavior is unverified.
 
+`BlockPalette::redstoneConductivity(bool $allowsWireToStepDown, bool $redstoneConductor)` writes both captured values as `ByteTag` fields. It only adds client palette data and does not enable server-side redstone behavior. Packet serialization is tested. Client behavior is unverified.
+
 `BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
 
 ```php
