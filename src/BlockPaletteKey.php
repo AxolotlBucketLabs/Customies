@@ -23,6 +23,13 @@ final class BlockPaletteKey
     public const ENABLED = "enabled";
     public const ORIGIN = "origin";
     public const SIZE = "size";
+    public const BOXES = "boxes";
+    public const MIN_X = "minX";
+    public const MAX_X = "maxX";
+    public const MIN_Y = "minY";
+    public const MAX_Y = "maxY";
+    public const MIN_Z = "minZ";
+    public const MAX_Z = "maxZ";
     public const TEXTURE = "texture";
     public const RENDER_METHOD = "render_method";
     public const WILDCARD_FACE = "*";

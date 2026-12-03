@@ -223,6 +223,30 @@ final class BlockPalette
         );
     }
 
+    /**
+     * Writes the captured collision enable flag and min/max float boxes without coordinate scaling.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function collisionBox(bool $enabled, BlockPaletteCollisionBox ...$boxes): self
+    {
+        return $this->withComponent(
+            BlockComponentId::COLLISION_BOX,
+            CompoundTag::create()
+                ->setByte(BlockPaletteKey::ENABLED, (int) $enabled)
+                ->setTag(BlockPaletteKey::BOXES, new ListTag(array_map(
+                    static fn(BlockPaletteCollisionBox $box): CompoundTag => CompoundTag::create()
+                        ->setFloat(BlockPaletteKey::MIN_X, $box->minX)
+                        ->setFloat(BlockPaletteKey::MAX_X, $box->maxX)
+                        ->setFloat(BlockPaletteKey::MIN_Y, $box->minY)
+                        ->setFloat(BlockPaletteKey::MAX_Y, $box->maxY)
+                        ->setFloat(BlockPaletteKey::MIN_Z, $box->minZ)
+                        ->setFloat(BlockPaletteKey::MAX_Z, $box->maxZ),
+                    $boxes,
+                ))),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);

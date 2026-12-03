@@ -9,6 +9,7 @@ use AxolotlBucketLabs\Customies\BlockComponentId;
 use AxolotlBucketLabs\Customies\BlockConnectionDirection;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
 use AxolotlBucketLabs\Customies\BlockPalette;
+use AxolotlBucketLabs\Customies\BlockPaletteCollisionBox;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
 use AxolotlBucketLabs\Customies\BlockSupportShape;
@@ -29,6 +30,7 @@ use pocketmine\block\BlockTypeInfo;
 use pocketmine\block\BlockTypeTags;
 use pocketmine\entity\Entity;
 use pocketmine\math\Vector3;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
@@ -481,6 +483,70 @@ final class DefinitionsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $palette->selectionBox(false, new Vector3(0.0, 0.0, 0.0), new Vector3(16.0, 16.0, 16.0));
+    }
+
+    public function testBlockPaletteBuildsCapturedCollisionBox(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->collisionBox(true, new BlockPaletteCollisionBox(
+                new Vector3(3.0, 4.0, 9.0),
+                new Vector3(13.0, 11.0, 16.0),
+            ))
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::COLLISION_BOX);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(ByteTag::class, $component->getTag(BlockPaletteKey::ENABLED));
+        self::assertSame(1, $component->getByte(BlockPaletteKey::ENABLED));
+        $boxes = $component->getListTag(BlockPaletteKey::BOXES, CompoundTag::class);
+        self::assertNotNull($boxes);
+        self::assertSame(NBT::TAG_Compound, $boxes->getTagType());
+        self::assertCount(1, $boxes);
+        $box = $boxes->getValue()[0];
+        self::assertInstanceOf(CompoundTag::class, $box);
+
+        foreach ([
+            BlockPaletteKey::MIN_X => 3.0,
+            BlockPaletteKey::MAX_X => 13.0,
+            BlockPaletteKey::MIN_Y => 4.0,
+            BlockPaletteKey::MAX_Y => 11.0,
+            BlockPaletteKey::MIN_Z => 9.0,
+            BlockPaletteKey::MAX_Z => 16.0,
+        ] as $key => $value) {
+            self::assertInstanceOf(FloatTag::class, $box->getTag($key));
+            self::assertSame($value, $box->getFloat($key));
+        }
+    }
+
+    public function testBlockPaletteBuildsCapturedEmptyCollisionBoxList(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->collisionBox(false)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::COLLISION_BOX);
+
+        self::assertNotNull($component);
+        self::assertSame(0, $component->getByte(BlockPaletteKey::ENABLED));
+        $boxes = $component->getListTag(BlockPaletteKey::BOXES);
+        self::assertNotNull($boxes);
+        self::assertSame(NBT::TAG_End, $boxes->getTagType());
+        self::assertCount(0, $boxes);
+    }
+
+    public function testBlockPaletteRejectsRepeatedCollisionBoxComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")->collisionBox(false);
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->collisionBox(true);
+    }
+
+    public function testBlockPaletteCollisionBoxRejectsReversedBounds(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockPaletteCollisionBox(new Vector3(5.0, 0.0, 0.0), new Vector3(4.0, 1.0, 1.0));
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
