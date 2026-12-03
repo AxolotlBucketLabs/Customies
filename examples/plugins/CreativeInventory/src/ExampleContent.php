@@ -17,31 +17,33 @@ use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 use pocketmine\item\VanillaItems;
 
-final class ExampleContent{
-	public const ITEM_ID = "creativeinventory:elixir";
-	public const BLOCK_ID = "creativeinventory:herb_planter";
-	private const GROUP_NAME = "itemGroup.name.customies_creativeinventory_herbalism";
+final class ExampleContent
+{
+    public const ITEM_ID = "creativeinventory:elixir";
+    public const BLOCK_ID = "creativeinventory:herb_planter";
+    private const GROUP_NAME = "itemGroup.name.customies_creativeinventory_herbalism";
 
-	public static function register(ItemRegistry $items, BlockRegistry $blocks) : void{
-		$items->register(new ItemDefinition(
-			identifier: self::ITEM_ID,
-			factory: static fn(int $typeId) : Item => new Item(new ItemIdentifier($typeId), "Elixir"),
-			components: ItemComponents::create()->icon(self::ITEM_ID),
-			creativeInfo: new CreativeInventoryInfo(
-				category: CreativeCategory::NATURE,
-				groupName: self::GROUP_NAME,
-				groupIcon: VanillaItems::HONEY_BOTTLE()
-			)
-		));
-		$blocks->register(new BlockDefinition(
-			identifier: self::BLOCK_ID,
-			factory: static fn(int $typeId) : HerbPlanterBlock => new HerbPlanterBlock(new BlockIdentifier($typeId)),
-			palette: BlockPalette::fullCube("moss_block"),
-			creativeInfo: new CreativeInventoryInfo(
-				category: CreativeCategory::NATURE,
-				groupName: self::GROUP_NAME,
-				groupIcon: VanillaItems::HONEY_BOTTLE()
-			)
-		));
-	}
+    public static function register(ItemRegistry $items, BlockRegistry $blocks): void
+    {
+        $items->register(new ItemDefinition(
+            identifier: self::ITEM_ID,
+            factory: static fn(int $typeId): Item => new Item(new ItemIdentifier($typeId), "Elixir"),
+            components: ItemComponents::create()->icon(self::ITEM_ID),
+            creativeInfo: new CreativeInventoryInfo(
+                category: CreativeCategory::NATURE,
+                groupName: self::GROUP_NAME,
+                groupIcon: VanillaItems::HONEY_BOTTLE(),
+            ),
+        ));
+        $blocks->register(new BlockDefinition(
+            identifier: self::BLOCK_ID,
+            factory: static fn(int $typeId): HerbPlanterBlock => new HerbPlanterBlock(new BlockIdentifier($typeId)),
+            palette: BlockPalette::fullCube("moss_block"),
+            creativeInfo: new CreativeInventoryInfo(
+                category: CreativeCategory::NATURE,
+                groupName: self::GROUP_NAME,
+                groupIcon: VanillaItems::HONEY_BOTTLE(),
+            ),
+        ));
+    }
 }

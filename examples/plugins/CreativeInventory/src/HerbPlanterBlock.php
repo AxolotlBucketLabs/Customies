@@ -9,8 +9,10 @@ use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockTypeInfo;
 
-final class HerbPlanterBlock extends Block{
-	public function __construct(BlockIdentifier $identifier){
-		parent::__construct($identifier, "Herb Planter", new BlockTypeInfo(new BlockBreakInfo(0.6)));
-	}
+final class HerbPlanterBlock extends Block
+{
+    public function __construct(BlockIdentifier $identifier)
+    {
+        parent::__construct($identifier, "Herb Planter", new BlockTypeInfo(new BlockBreakInfo(0.6)));
+    }
 }
