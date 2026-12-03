@@ -8,6 +8,7 @@ use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockComponentId;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
 use AxolotlBucketLabs\Customies\BlockSupportShape;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
@@ -356,6 +357,27 @@ final class DefinitionsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $palette->redstoneConductivity(false, true);
+    }
+
+    public function testBlockPaletteBuildsCapturedPrecipitationInteractionString(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::PRECIPITATION_INTERACTIONS) ?? CompoundTag::create();
+
+        self::assertInstanceOf(StringTag::class, $component->getTag(BlockPaletteKey::PRECIPITATION_BEHAVIOR));
+        self::assertSame("snowlogging", $component->getString(BlockPaletteKey::PRECIPITATION_BEHAVIOR));
+    }
+
+    public function testBlockPaletteRejectsRepeatedPrecipitationInteractionComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->precipitationInteractions(BlockPrecipitationBehavior::NONE);
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING);
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void

@@ -145,6 +145,14 @@ final class BlockPalette
         );
     }
 
+    public function precipitationInteractions(BlockPrecipitationBehavior $behavior): self
+    {
+        return $this->withComponent(
+            BlockComponentId::PRECIPITATION_INTERACTIONS,
+            CompoundTag::create()->setString(BlockPaletteKey::PRECIPITATION_BEHAVIOR, $behavior->value),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);

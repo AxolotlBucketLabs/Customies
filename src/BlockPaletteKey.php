@@ -15,6 +15,7 @@ final class BlockPaletteKey
     public const VALUE = "value";
     public const ALLOWS_WIRE_TO_STEP_DOWN = "allowsWireToStepDown";
     public const REDSTONE_CONDUCTOR = "redstoneConductor";
+    public const PRECIPITATION_BEHAVIOR = "precipitation_behavior";
     public const TEXTURE = "texture";
     public const RENDER_METHOD = "render_method";
     public const WILDCARD_FACE = "*";
