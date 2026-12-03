@@ -247,8 +247,20 @@ final class ItemComponentsTest extends TestCase
 
         self::assertSame(1, $properties->getByte("hand_equipped"));
         self::assertSame(1, $properties->getByte("foil"));
-        self::assertNull($components->getTag("minecraft:hand_equipped"));
+        self::assertSame(1, $components->getCompoundTag(ItemComponentId::HAND_EQUIPPED)?->getByte(ItemDataKey::VALUE));
         self::assertSame(1, $components->getCompoundTag("minecraft:glint")?->getByte("value"));
+    }
+
+    public function testHandEquippedPreservesFalseInBothRegistryLocations(): void
+    {
+        $components = ItemComponents::create()
+            ->handEquipped(false)
+            ->toItemData("test:non_hand_equipped", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        self::assertSame(0, $components->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)?->getByte(ItemPropertyId::HAND_EQUIPPED));
+        self::assertSame(0, $components->getCompoundTag(ItemComponentId::HAND_EQUIPPED)?->getByte(ItemDataKey::VALUE));
     }
 
     public function testItemDataRejectsAStackSizeAboveTheNativeItemMaximum(): void

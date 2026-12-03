@@ -16,6 +16,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->icon("customies:protocol_probe")
     ->attackDamage(7)
     ->miningSpeed(0.0)
+    ->handEquipped()
     ->itemTags(["example:protocol_tool"])
     ->enchantable(slot: AxolotlBucketLabs\Customies\EnchantableSlot::MELEE_SPEAR, value: 13)
     ->cooldown(category: "spear", duration: 0.5, type: AxolotlBucketLabs\Customies\ItemCooldownType::ATTACK)
@@ -85,6 +86,7 @@ protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegist
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
 protocolAssert($decodedMiningSpeed instanceof pocketmine\nbt\tag\FloatTag && $decodedMiningSpeed->getValue() === 0.0, "ItemRegistryPacket must preserve mining speed as a float item property");
+protocolAssert($decodedProperties?->getByte(AxolotlBucketLabs\Customies\ItemPropertyId::HAND_EQUIPPED) === 1 && $decodedComponents->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::HAND_EQUIPPED)?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) === 1, "ItemRegistryPacket must preserve the hand-equipped item property and component");
 protocolAssert($decodedProperties?->getString(AxolotlBucketLabs\Customies\ItemPropertyId::ENCHANTABLE_SLOT) === "melee_spear", "ItemRegistryPacket must preserve the enchantable slot item property");
 protocolAssert($decodedProperties?->getInt(AxolotlBucketLabs\Customies\ItemPropertyId::ENCHANTABLE_VALUE) === 13, "ItemRegistryPacket must preserve the enchantable value item property as an integer");
 protocolAssert($decodedEnchantable?->getString(AxolotlBucketLabs\Customies\ItemDataKey::SLOT) === "melee_spear" && $decodedEnchantable->getByte(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) === 13, "ItemRegistryPacket must preserve the enchantable component string and byte fields");

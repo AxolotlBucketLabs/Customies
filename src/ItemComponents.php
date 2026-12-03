@@ -318,6 +318,7 @@ final class ItemComponents
         }
         self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::CAN_DESTROY_IN_CREATIVE, ItemComponentId::CAN_DESTROY_IN_CREATIVE, true);
         self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::FOIL, ItemComponentId::GLINT, null);
+        self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::HAND_EQUIPPED, ItemComponentId::HAND_EQUIPPED, null);
         if ($creativeInfo !== null) {
             $itemProperties->setInt(ItemPropertyId::CREATIVE_CATEGORY, match ($creativeInfo->category) {
                 CreativeCategory::CONSTRUCTION => 1,
