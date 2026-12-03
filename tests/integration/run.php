@@ -777,6 +777,19 @@ $blocks->register(AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::create
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($doorIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\DoorBlockState::all(),
 ));
+$ladderIdentifier = "consumer_a:integration_ladder";
+$blocks->register(AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::create(
+    identifier: $ladderIdentifier,
+    propertyName: "consumer_a:ladder_facing",
+    className: pocketmine\block\Ladder::class,
+    factory: static fn(int $typeId): pocketmine\block\Ladder => new pocketmine\block\Ladder(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Ladder",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ladderIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\HorizontalFacingBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1600,6 +1613,27 @@ integrationAssert(
         && $decodedDoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_open"
         && $decodedDoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, half, hinge, and open states for a native door archetype",
+);
+$decodedLadderPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $ladderIdentifier) {
+        $decodedLadderPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedLadderFacing = $decodedLadderPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)
+    ?->getValue()[0] ?? null;
+integrationAssert(
+    $decodedLadderFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLadderFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:ladder_facing"
+        && $decodedLadderFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::NORTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::EAST,
+            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::SOUTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::WEST,
+        ],
+    "StartGamePacket must include the four horizontal states for a native ladder archetype",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
