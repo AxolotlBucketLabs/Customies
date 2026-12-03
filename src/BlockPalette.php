@@ -7,6 +7,7 @@ namespace AxolotlBucketLabs\Customies;
 use InvalidArgumentException;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
+use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 
 final class BlockPalette
@@ -78,6 +79,29 @@ final class BlockPalette
         }
         $data = clone $this->data;
         $data->setTag(BlockPaletteKey::PROPERTIES, new ListTag($paletteProperties));
+        return new self($data);
+    }
+
+    public function withBlockTags(string ...$tags): self
+    {
+        if ($tags === []) {
+            throw new InvalidArgumentException("At least one block palette tag is required");
+        }
+        if ($this->data->getTag(BlockPaletteKey::BLOCK_TAGS) !== null) {
+            throw new InvalidArgumentException("Block palette tags are already defined");
+        }
+        foreach ($tags as $tag) {
+            Identifier::assertValid($tag, allowVanillaNamespace: true);
+        }
+        if (count(array_unique($tags)) !== count($tags)) {
+            throw new InvalidArgumentException("Block palette tags must be unique");
+        }
+
+        $data = clone $this->data;
+        $data->setTag(BlockPaletteKey::BLOCK_TAGS, new ListTag(array_map(
+            static fn(string $tag): StringTag => new StringTag($tag),
+            $tags,
+        )));
         return new self($data);
     }
 

@@ -8,6 +8,7 @@ final class BlockPaletteKey
 {
     public const COMPONENTS = "components";
     public const PROPERTIES = "properties";
+    public const BLOCK_TAGS = "blockTags";
     public const NAME = "name";
     public const ENUM = "enum";
     public const TEXTURE = "texture";

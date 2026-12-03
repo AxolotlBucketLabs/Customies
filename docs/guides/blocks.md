@@ -62,6 +62,8 @@ $typeInfo = new BlockTypeInfo(
 
 These tags configure Axolotl-MP server behavior. They are separate from the client block palette's `components` NBT and do not add palette components.
 
+`BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. Customies verifies the field survives the Axolotl-MP packet round trip. That does not verify how a retail client applies each tag, and the capture is newer than the pinned server version.
+
 ## Client palette components
 
 Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.

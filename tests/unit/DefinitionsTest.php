@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockPalette;
+use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponentId;
@@ -24,6 +25,7 @@ use pocketmine\block\BlockTypeTags;
 use pocketmine\entity\Entity;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\StringTag;
 use pocketmine\item\Item;
 
 final class DefinitionsTest extends TestCase
@@ -270,6 +272,34 @@ final class DefinitionsTest extends TestCase
         $firstEnumValue = $enumValues[0];
         self::assertInstanceOf(ByteTag::class, $firstEnumValue);
         self::assertSame(0, $firstEnumValue->getValue());
+    }
+
+    public function testBlockPaletteBuildsCapturedStringTagList(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_tag");
+        $blockTags = $palette->toNbt()->getListTag(BlockPaletteKey::BLOCK_TAGS, StringTag::class);
+
+        self::assertNotNull($blockTags);
+        self::assertSame(["minecraft:is_pickaxe_item_destructible", "example:custom_tag"], $blockTags->getAllValues());
+    }
+
+    public function testBlockPaletteRejectsEmptyTagList(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withBlockTags();
+    }
+
+    public function testBlockPaletteRejectsDuplicateTags(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withBlockTags("example:custom_tag", "example:custom_tag");
+    }
+
+    public function testBlockPaletteRejectsInvalidTagIdentifiers(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withBlockTags("not_namespaced");
     }
 
     public function testBlockTypeTagSetBuildsNativeBlockTypeInfoTags(): void

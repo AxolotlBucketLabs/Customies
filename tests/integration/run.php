@@ -659,6 +659,17 @@ $blockId = registerIntegrationBlock(
     static fn(int $typeId, pocketmine\data\bedrock\block\convert\BlockStateReader $reader) => new pocketmine\block\Block(new pocketmine\block\BlockIdentifier($typeId), "Storage Block", new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0))),
     pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
 );
+$taggedBlockIdentifier = "consumer_a:tagged_block";
+$blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+    identifier: $taggedBlockIdentifier,
+    factory: static fn(int $typeId) => new pocketmine\block\Block(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Tagged Block",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
+        ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1160,6 +1171,18 @@ foreach ($decodedStartGame->blockPalette as $entry) {
 }
 $decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
 integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt("block_id", -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
+$decodedTaggedBlock = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $taggedBlockIdentifier) {
+        $decodedTaggedBlock = $entry;
+        break;
+    }
+}
+$decodedBlockTags = $decodedTaggedBlock?->getStates()->getRoot()->getListTag("blockTags", pocketmine\nbt\tag\StringTag::class);
+integrationAssert(
+    $decodedBlockTags?->getAllValues() === ["minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"],
+    "StartGamePacket must preserve captured block palette tags through BedrockProtocol serialization",
+);
 $registeredItemPacket = pocketmine\network\mcpe\protocol\ItemRegistryPacket::create(pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries());
 $registeredItemWriter = new pmmp\encoding\ByteBufferWriter();
 $registeredItemPacket->encode($registeredItemWriter);

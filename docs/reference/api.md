@@ -111,6 +111,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
+`BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
+
 ```php
 $palette = BlockPalette::fullCubeFaces(
 	up: "example:top",
