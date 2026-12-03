@@ -193,6 +193,16 @@ final class BlockPalette
         );
     }
 
+    /**
+     * Writes the empty minecraft:replaceable compound captured for protocol 2225.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function replaceable(): self
+    {
+        return $this->withComponent(BlockComponentId::REPLACEABLE, CompoundTag::create());
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);

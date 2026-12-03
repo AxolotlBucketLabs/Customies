@@ -438,6 +438,26 @@ final class DefinitionsTest extends TestCase
         );
     }
 
+    public function testBlockPaletteBuildsCapturedEmptyReplaceableComponent(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->replaceable()
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getTag(BlockComponentId::REPLACEABLE);
+
+        self::assertInstanceOf(CompoundTag::class, $component);
+        self::assertCount(0, $component);
+    }
+
+    public function testBlockPaletteRejectsRepeatedReplaceableComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")->replaceable();
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->replaceable();
+    }
+
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
     {
         $palette = BlockPalette::fromNbt(CompoundTag::create()->setTag(
