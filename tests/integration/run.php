@@ -696,6 +696,24 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ))
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
+$slabIdentifier = "consumer_a:integration_slab";
+$blocks->register(AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::create(
+    identifier: $slabIdentifier,
+    statePropertyName: "consumer_a:slab_type",
+    className: pocketmine\block\Slab::class,
+    factory: static fn(int $typeId): pocketmine\block\Slab => new pocketmine\block\Slab(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($slabIdentifier)
+        ->withCustomGeometry("geometry.integration_slab"),
+    clientStateOrder: [
+        pocketmine\block\utils\SlabType::DOUBLE,
+        pocketmine\block\utils\SlabType::TOP,
+        pocketmine\block\utils\SlabType::BOTTOM,
+    ],
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1373,6 +1391,26 @@ foreach ($decodedStartGame->blockPalette as $entry) {
 }
 $decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
 integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt("block_id", -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
+$decodedSlabPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $slabIdentifier) {
+        $decodedSlabPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedSlabProperties = $decodedSlabPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class);
+$decodedSlabProperty = $decodedSlabProperties?->getValue()[0] ?? null;
+integrationAssert(
+    $decodedSlabProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedSlabProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:slab_type"
+        && $decodedSlabProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::BOTTOM,
+            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::TOP,
+            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::DOUBLE,
+        ],
+    "StartGamePacket must include the typed palette states for a native slab archetype",
+);
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
     if ($entry->getName() === $taggedBlockIdentifier) {
