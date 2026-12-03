@@ -139,6 +139,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `LeverBlockDefinitionFactory::create()` maps native `LeverFacing` and activation to caller-named client properties. Its facing values match the pinned Axolotl-MP `ValueMappings`, and `LeverBlockState::all()` returns all 16 combinations in native enum order. Axolotl-MP supplies server placement and interaction. Client rendering and redstone behavior for a custom lever identity remain unverified.
 
+`ButtonBlockDefinitionFactory::create()` maps an Axolotl-MP `Button`'s six-way facing and pressed state to caller-named properties. Facing values follow the pinned `AnyFacing` conversion. `ButtonBlockState::all()` returns 12 combinations in a stable order. Palette facing values are integers and pressed values are booleans. Custom rendering and interaction remain unverified.
+
 `AgeableBlockDefinitionFactory::create()` maps an Axolotl-MP `Ageable` block's integer age to a caller-named property. The configured maximum must match `Ageable::getMaxAge()`. Pass a client state order containing each age exactly once. `AgeableBlockState::all($maxAge)` returns zero through the maximum. `VANILLA_STATE_AGE` and `VANILLA_STATE_GROWTH` name observed vanilla states. The factory serializes age as an integer state and does not implement growth behavior.
 
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.

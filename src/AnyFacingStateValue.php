@@ -7,6 +7,11 @@ namespace AxolotlBucketLabs\Customies;
 use InvalidArgumentException;
 use pocketmine\math\Facing;
 
+/**
+ * Maps Axolotl-MP facing values to the pinned Bedrock integer state values.
+ *
+ * @see https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/data/bedrock/block/convert/property/ValueMappings.php
+ */
 final class AnyFacingStateValue
 {
     public const DOWN = 0;

@@ -190,6 +190,24 @@ $blocks->register(TrapdoorBlockDefinitionFactory::create(
 
 `TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client rendering and interaction remain unverified.
 
+## Button archetype
+
+Use `ButtonBlockDefinitionFactory` with an Axolotl-MP `Button` subclass to map six-way facing and pressed state. The facing values follow the pinned Axolotl-MP `AnyFacing` mapping. Define the two client property names in the matching resource-pack block definition.
+
+```php
+$blocks->register(ButtonBlockDefinitionFactory::create(
+	identifier: CopperButton::IDENTIFIER,
+	facingPropertyName: CopperButton::FACING_PROPERTY,
+	pressedPropertyName: CopperButton::PRESSED_PROPERTY,
+	className: CopperButton::class,
+	factory: static fn(int $typeId): CopperButton => new CopperButton(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(CopperButton::IDENTIFIER),
+	clientStateOrder: ButtonBlockState::all(),
+));
+```
+
+`ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing. The StartGame test verifies that facing values are `IntTag`s and pressed values are `ByteTag`s. The factory does not create button geometry or client permutations. Client rendering and interaction for a custom button identity remain unverified.
+
 ## Lever archetype
 
 Use `LeverBlockDefinitionFactory` with an Axolotl-MP `Lever` subclass to map its facing and activated state. The factory uses the eight `LeverFacing` values and the cardinal direction strings from the pinned server mappings. Axolotl-MP supplies server placement, interaction, and activation state.

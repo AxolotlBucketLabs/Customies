@@ -284,6 +284,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `TrapdoorBlockDefinitionFactory` now maps native facing, top-half, and open state. Packet registration is covered, but an independent trapdoor plugin and pack example plus real-client verification remain open.
 - `LeverBlockDefinitionFactory` maps the pinned Axolotl-MP `LeverFacing` enum to its eight captured Bedrock strings and activation byte. Packet registration is covered, but a lever plugin and pack example plus real-client rendering and redstone verification remain open.
 - `AgeableBlockDefinitionFactory` maps `Ageable` blocks to an integer state with a caller-selected property name and complete client order. Unit and StartGame palette tests verify the integer tag type and native Wheat maximum. Crop-specific examples and real-client growth and rendering verification remain open.
+- `ButtonBlockDefinitionFactory` maps native `Button` facing and pressed state using the pinned Axolotl-MP six-way facing values. Unit round trips and StartGame palette tests verify `IntTag` facing and `ByteTag` pressed values. A button plugin and pack example plus real-client rendering and interaction verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
