@@ -170,6 +170,15 @@ final class ItemComponents
             ], NBT::TAG_Int)));
     }
 
+    public function bundleInteraction(int $numViewableSlots): self
+    {
+        if ($numViewableSlots < 0) {
+            throw new InvalidArgumentException("Bundle viewable slot count must be non-negative");
+        }
+        return $this->component(ItemComponentId::BUNDLE_INTERACTION, CompoundTag::create()
+            ->setInt(ItemDataKey::NUM_VIEWABLE_SLOTS, $numViewableSlots));
+    }
+
     public function fireResistant(bool $enabled = true): self
     {
         return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()

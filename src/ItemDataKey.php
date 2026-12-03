@@ -34,6 +34,7 @@ final class ItemDataKey
     public const MIN = "min";
     public const MAX = "max";
     public const MOVEMENT_MODIFIER = "movement_modifier";
+    public const NUM_VIEWABLE_SLOTS = "num_viewable_slots";
     public const NUTRITION = "nutrition";
     public const NAME = "name";
     public const ON_USE_ACTION = "on_use_action";

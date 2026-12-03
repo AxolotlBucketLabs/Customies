@@ -24,6 +24,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->fuel(1600.0)
     ->compostable(65)
     ->dyeable(pocketmine\color\Color::fromRGB(0x175882))
+    ->bundleInteraction(12)
     ->projectile(AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, minimumCriticalPower: 1.0)
     ->record(comparatorSignal: 15, duration: 71.0, soundEvent: "record.11")
     ->swingDuration(0.85)
@@ -98,6 +99,7 @@ $decodedCompostable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Cust
 $decodedDyeable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::DYEABLE);
 $decodedDefaultColor = $decodedDyeable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT_COLOR, pocketmine\nbt\tag\IntTag::class);
 $decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::PROJECTILE);
+$decodedBundleInteraction = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::BUNDLE_INTERACTION);
 $decodedRecord = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::RECORD);
 $decodedSwingDuration = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_DURATION);
 $decodedSwingSounds = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_SOUNDS);
@@ -116,6 +118,7 @@ protocolAssert($decodedFuel?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::
 protocolAssert($decodedCompostable?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::COMPOSTING_CHANCE) === 65, "ItemRegistryPacket must preserve composting chance as a byte component");
 protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_Int && $decodedDefaultColor->getAllValues() === [0x17, 0x58, 0x82], "ItemRegistryPacket must preserve the dyeable default color as an RGB integer list");
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
+protocolAssert($decodedBundleInteraction?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUM_VIEWABLE_SLOTS) === 12, "ItemRegistryPacket must preserve bundle viewable slots as an integer component");
 protocolAssert($decodedRecord?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::COMPARATOR_SIGNAL) === 15 && $decodedRecord->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 71.0 && $decodedRecord->getString(AxolotlBucketLabs\Customies\ItemDataKey::SOUND_EVENT) === "record.11", "ItemRegistryPacket must preserve record integer, float, and string fields");
 protocolAssert(abs(($decodedSwingDuration?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) ?? -1.0) - 0.85) < 0.00001, "ItemRegistryPacket must preserve swing duration as a float component");
 protocolAssert($decodedSwingSounds?->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_HIT) === "item.protocol_probe.attack_hit" && $decodedSwingSounds->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_MISS) === "item.protocol_probe.attack_miss", "ItemRegistryPacket must preserve caller-defined swing sound event strings");

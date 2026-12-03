@@ -446,6 +446,25 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->swingSounds("item.example.attack_hit", " ");
     }
 
+    public function testBundleInteractionBuildsCapturedIntegerSlotCount(): void
+    {
+        $component = ItemComponents::create()
+            ->bundleInteraction(12)
+            ->toItemData("test:bundle", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::BUNDLE_INTERACTION);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(IntTag::class, $component->getTag(ItemDataKey::NUM_VIEWABLE_SLOTS));
+        self::assertSame(12, $component->getInt(ItemDataKey::NUM_VIEWABLE_SLOTS));
+    }
+
+    public function testBundleInteractionRejectsNegativeSlotCounts(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->bundleInteraction(-1);
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()
