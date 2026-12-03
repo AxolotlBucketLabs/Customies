@@ -65,6 +65,34 @@ final class ItemComponentsTestFood extends Food
 
 final class ItemComponentsTest extends TestCase
 {
+    public function testDurablePresetCopiesMaxDurabilityAndFireResistance(): void
+    {
+        $components = ItemComponents::forDurable(new Armor(
+            new ItemIdentifier(45),
+            "Test Fireproof Durable Item",
+            new ArmorTypeInfo(defensePoints: 6, maxDurability: 240, armorSlot: ArmorInventory::SLOT_CHEST, fireProof: true),
+        ))->toItemData("test:durable", 45)->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        $durability = $components->getCompoundTag(ItemComponentId::DURABILITY);
+        $fireResistance = $components->getCompoundTag(ItemComponentId::FIRE_RESISTANT);
+        self::assertNotNull($durability);
+        self::assertNotNull($fireResistance);
+        self::assertSame(240, $durability->getInt(ItemDataKey::MAX_DURABILITY));
+        self::assertSame(1, $fireResistance->getByte(ItemDataKey::VALUE));
+    }
+
+    public function testDurablePresetOmitsFalseFireResistance(): void
+    {
+        $components = ItemComponents::forDurable(new Armor(
+            new ItemIdentifier(45),
+            "Test Durable Item",
+            new ArmorTypeInfo(defensePoints: 6, maxDurability: 240, armorSlot: ArmorInventory::SLOT_CHEST),
+        ))->toItemData("test:durable", 45)->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNull($components?->getTag(ItemComponentId::FIRE_RESISTANT));
+    }
+
     public function testArmorPresetDerivesDurabilitySlotAndProtection(): void
     {
         $components = ItemComponents::forArmor(new Armor(

@@ -17,6 +17,7 @@ use pocketmine\nbt\tag\Tag;
 use pocketmine\color\Color;
 use pocketmine\inventory\ArmorInventory;
 use pocketmine\item\Armor;
+use pocketmine\item\Durable;
 use pocketmine\item\Food;
 use InvalidArgumentException;
 
@@ -71,11 +72,13 @@ final class ItemComponents
             default => throw new InvalidArgumentException("Native armor uses unsupported wearable slot " . $armor->getArmorSlot()),
         };
 
-        $components = self::create()
-            ->maxDurability($armor->getMaxDurability())
-            ->wearable($slot, $armor->getDefensePoints());
+        return self::forDurable($armor)->wearable($slot, $armor->getDefensePoints());
+    }
 
-        return $armor->isFireProof() ? $components->fireResistant() : $components;
+    public static function forDurable(Durable $item): self
+    {
+        $components = self::create()->maxDurability($item->getMaxDurability());
+        return $item->isFireProof() ? $components->fireResistant() : $components;
     }
 
     public function icon(string $textureKey): self
