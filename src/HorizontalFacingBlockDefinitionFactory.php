@@ -7,16 +7,14 @@ namespace AxolotlBucketLabs\Customies;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\block\utils\HorizontalFacing;
-use pocketmine\data\bedrock\block\BlockStateStringValues;
-use pocketmine\math\Facing;
 
 /** Builds a state schema for Axolotl-MP blocks that expose native horizontal facing. */
 final class HorizontalFacingBlockDefinitionFactory
 {
-    public const NORTH = BlockStateStringValues::MC_CARDINAL_DIRECTION_NORTH;
-    public const EAST = BlockStateStringValues::MC_CARDINAL_DIRECTION_EAST;
-    public const SOUTH = BlockStateStringValues::MC_CARDINAL_DIRECTION_SOUTH;
-    public const WEST = BlockStateStringValues::MC_CARDINAL_DIRECTION_WEST;
+    public const NORTH = HorizontalFacingStateValue::NORTH;
+    public const EAST = HorizontalFacingStateValue::EAST;
+    public const SOUTH = HorizontalFacingStateValue::SOUTH;
+    public const WEST = HorizontalFacingStateValue::WEST;
 
     private function __construct() {}
 
@@ -39,42 +37,21 @@ final class HorizontalFacingBlockDefinitionFactory
         $clientStateOrder = self::validateClientStateOrder($clientStateOrder);
 
         $schema = BlockStateSchema::create($identifier, $className, $factory)
-            ->string(
+            ->horizontalFacing(
                 $propertyName,
-                [self::NORTH, self::EAST, self::SOUTH, self::WEST],
-                static fn(HorizontalFacing $block): string => self::value($block->getFacing()),
-                static function (HorizontalFacing $block, string $value): void {
-                    $block->setFacing(self::facing($value));
+                static fn(HorizontalFacing $block): int => $block->getFacing(),
+                static function (HorizontalFacing $block, int $facing): void {
+                    $block->setFacing($facing);
                 },
             )
             ->clientStateOrder(array_map(
-                static fn(HorizontalFacingBlockState $state): array => [$propertyName => self::value($state->facing)],
+                static fn(HorizontalFacingBlockState $state): array => [
+                    $propertyName => HorizontalFacingStateValue::fromNativeFacing($state->facing),
+                ],
                 $clientStateOrder,
             ));
 
         return $schema->definition($palette, $creativeInfo);
-    }
-
-    private static function value(int $facing): string
-    {
-        return match ($facing) {
-            Facing::NORTH => self::NORTH,
-            Facing::EAST => self::EAST,
-            Facing::SOUTH => self::SOUTH,
-            Facing::WEST => self::WEST,
-            default => throw new InvalidArgumentException("Block facing must be horizontal"),
-        };
-    }
-
-    private static function facing(string $value): int
-    {
-        return match ($value) {
-            self::NORTH => Facing::NORTH,
-            self::EAST => Facing::EAST,
-            self::SOUTH => Facing::SOUTH,
-            self::WEST => Facing::WEST,
-            default => throw new InvalidArgumentException("Unknown block facing $value"),
-        };
     }
 
     /**

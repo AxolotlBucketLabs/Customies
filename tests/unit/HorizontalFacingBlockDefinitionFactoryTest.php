@@ -8,6 +8,7 @@ use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory;
 use AxolotlBucketLabs\Customies\HorizontalFacingBlockState;
+use AxolotlBucketLabs\Customies\HorizontalFacingStateValue;
 use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -55,6 +56,27 @@ final class HorizontalFacingBlockDefinitionFactoryTest extends TestCase
             [Facing::NORTH, Facing::EAST, Facing::SOUTH, Facing::WEST],
             array_map(static fn(HorizontalFacingBlockState $state): int => $state->facing, HorizontalFacingBlockState::all()),
         );
+    }
+
+    public function testMapsNativeDirectionsToBedrockValuesAndBack(): void
+    {
+        $values = [
+            Facing::NORTH => HorizontalFacingStateValue::NORTH,
+            Facing::EAST => HorizontalFacingStateValue::EAST,
+            Facing::SOUTH => HorizontalFacingStateValue::SOUTH,
+            Facing::WEST => HorizontalFacingStateValue::WEST,
+        ];
+
+        foreach ($values as $facing => $value) {
+            self::assertSame($value, HorizontalFacingStateValue::fromNativeFacing($facing));
+            self::assertSame($facing, HorizontalFacingStateValue::toNativeFacing($value));
+        }
+    }
+
+    public function testRejectsUnknownBedrockFacingValue(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        HorizontalFacingStateValue::toNativeFacing("up");
     }
 
     public function testRejectsNonHorizontalFacing(): void

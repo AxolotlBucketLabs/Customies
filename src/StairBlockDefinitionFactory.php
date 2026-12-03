@@ -8,7 +8,6 @@ use InvalidArgumentException;
 use pocketmine\block\Stair;
 use pocketmine\block\utils\StairShape;
 use pocketmine\data\bedrock\block\BlockStateStringValues as StringValues;
-use pocketmine\math\Facing;
 
 /**
  * Builds a state schema for Axolotl-MP's native stair behavior.
@@ -16,10 +15,10 @@ use pocketmine\math\Facing;
  */
 final class StairBlockDefinitionFactory
 {
-    public const FACING_NORTH = StringValues::MC_CARDINAL_DIRECTION_NORTH;
-    public const FACING_EAST = StringValues::MC_CARDINAL_DIRECTION_EAST;
-    public const FACING_SOUTH = StringValues::MC_CARDINAL_DIRECTION_SOUTH;
-    public const FACING_WEST = StringValues::MC_CARDINAL_DIRECTION_WEST;
+    public const FACING_NORTH = HorizontalFacingStateValue::NORTH;
+    public const FACING_EAST = HorizontalFacingStateValue::EAST;
+    public const FACING_SOUTH = HorizontalFacingStateValue::SOUTH;
+    public const FACING_WEST = HorizontalFacingStateValue::WEST;
 
     public const CORNER_NONE = StringValues::MC_CORNER_NONE;
     public const CORNER_INNER_LEFT = StringValues::MC_CORNER_INNER_LEFT;
@@ -50,12 +49,11 @@ final class StairBlockDefinitionFactory
         $clientStateOrder = self::validateClientStateOrder($clientStateOrder);
 
         $schema = BlockStateSchema::create($identifier, $className, $factory)
-            ->string(
+            ->horizontalFacing(
                 $facingPropertyName,
-                [self::FACING_NORTH, self::FACING_EAST, self::FACING_SOUTH, self::FACING_WEST],
-                static fn(Stair $stair): string => self::facingValue($stair->getFacing()),
-                static function (Stair $stair, string $value): void {
-                    $stair->setFacing(self::facing($value));
+                static fn(Stair $stair): int => $stair->getFacing(),
+                static function (Stair $stair, int $facing): void {
+                    $stair->setFacing($facing);
                 },
             )
             ->boolean(
@@ -81,7 +79,7 @@ final class StairBlockDefinitionFactory
             )
             ->clientStateOrder(array_map(
                 static fn(StairBlockState $state): array => [
-                    $facingPropertyName => self::facingValue($state->facing),
+                    $facingPropertyName => HorizontalFacingStateValue::fromNativeFacing($state->facing),
                     $upsideDownPropertyName => $state->upsideDown,
                     $cornerPropertyName => self::cornerValue($state->shape),
                 ],
@@ -89,28 +87,6 @@ final class StairBlockDefinitionFactory
             ));
 
         return $schema->definition($palette, $creativeInfo);
-    }
-
-    private static function facingValue(int $facing): string
-    {
-        return match ($facing) {
-            Facing::NORTH => self::FACING_NORTH,
-            Facing::EAST => self::FACING_EAST,
-            Facing::SOUTH => self::FACING_SOUTH,
-            Facing::WEST => self::FACING_WEST,
-            default => throw new InvalidArgumentException("Stair facing must be horizontal"),
-        };
-    }
-
-    private static function facing(string $value): int
-    {
-        return match ($value) {
-            self::FACING_NORTH => Facing::NORTH,
-            self::FACING_EAST => Facing::EAST,
-            self::FACING_SOUTH => Facing::SOUTH,
-            self::FACING_WEST => Facing::WEST,
-            default => throw new InvalidArgumentException("Unknown stair facing $value"),
-        };
     }
 
     private static function cornerValue(StairShape $shape): string

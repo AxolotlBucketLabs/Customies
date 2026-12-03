@@ -77,6 +77,30 @@ final class BlockStateSchema
     }
 
     /**
+     * Maps Axolotl-MP facing integers to the four Bedrock cardinal direction strings.
+     *
+     * @param \Closure(TBlock) : int $read
+     * @param \Closure(TBlock, int) : void $write
+     * @return $this
+     */
+    public function horizontalFacing(string $name, \Closure $read, \Closure $write): self
+    {
+        return $this->string(
+            $name,
+            [
+                HorizontalFacingStateValue::NORTH,
+                HorizontalFacingStateValue::EAST,
+                HorizontalFacingStateValue::SOUTH,
+                HorizontalFacingStateValue::WEST,
+            ],
+            static fn(Block $block): string => HorizontalFacingStateValue::fromNativeFacing($read($block)),
+            static function (Block $block, string $value) use ($write): void {
+                $write($block, HorizontalFacingStateValue::toNativeFacing($value));
+            },
+        );
+    }
+
+    /**
      * Lists the client-visible state combinations in client metadata order.
      *
      * @param array<array-key, mixed> $states

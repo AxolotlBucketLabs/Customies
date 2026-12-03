@@ -6,8 +6,6 @@ namespace AxolotlBucketLabs\Customies;
 
 use InvalidArgumentException;
 use pocketmine\block\FenceGate;
-use pocketmine\data\bedrock\block\BlockStateStringValues;
-use pocketmine\math\Facing;
 
 /**
  * Builds a state schema for Axolotl-MP's native fence gate behavior.
@@ -15,10 +13,10 @@ use pocketmine\math\Facing;
  */
 final class FenceGateBlockDefinitionFactory
 {
-    public const FACING_NORTH = BlockStateStringValues::MC_CARDINAL_DIRECTION_NORTH;
-    public const FACING_EAST = BlockStateStringValues::MC_CARDINAL_DIRECTION_EAST;
-    public const FACING_SOUTH = BlockStateStringValues::MC_CARDINAL_DIRECTION_SOUTH;
-    public const FACING_WEST = BlockStateStringValues::MC_CARDINAL_DIRECTION_WEST;
+    public const FACING_NORTH = HorizontalFacingStateValue::NORTH;
+    public const FACING_EAST = HorizontalFacingStateValue::EAST;
+    public const FACING_SOUTH = HorizontalFacingStateValue::SOUTH;
+    public const FACING_WEST = HorizontalFacingStateValue::WEST;
 
     private function __construct() {}
 
@@ -43,12 +41,11 @@ final class FenceGateBlockDefinitionFactory
         $clientStateOrder = self::validateClientStateOrder($clientStateOrder);
 
         $schema = BlockStateSchema::create($identifier, $className, $factory)
-            ->string(
+            ->horizontalFacing(
                 $facingPropertyName,
-                [self::FACING_NORTH, self::FACING_EAST, self::FACING_SOUTH, self::FACING_WEST],
-                static fn(FenceGate $gate): string => self::facingValue($gate->getFacing()),
-                static function (FenceGate $gate, string $value): void {
-                    $gate->setFacing(self::facing($value));
+                static fn(FenceGate $gate): int => $gate->getFacing(),
+                static function (FenceGate $gate, int $facing): void {
+                    $gate->setFacing($facing);
                 },
             )
             ->boolean(
@@ -67,7 +64,7 @@ final class FenceGateBlockDefinitionFactory
             )
             ->clientStateOrder(array_map(
                 static fn(FenceGateBlockState $state): array => [
-                    $facingPropertyName => self::facingValue($state->facing),
+                    $facingPropertyName => HorizontalFacingStateValue::fromNativeFacing($state->facing),
                     $openPropertyName => $state->open,
                     $inWallPropertyName => $state->inWall,
                 ],
@@ -75,28 +72,6 @@ final class FenceGateBlockDefinitionFactory
             ));
 
         return $schema->definition($palette, $creativeInfo);
-    }
-
-    private static function facingValue(int $facing): string
-    {
-        return match ($facing) {
-            Facing::NORTH => self::FACING_NORTH,
-            Facing::EAST => self::FACING_EAST,
-            Facing::SOUTH => self::FACING_SOUTH,
-            Facing::WEST => self::FACING_WEST,
-            default => throw new InvalidArgumentException("Fence gate facing must be horizontal"),
-        };
-    }
-
-    private static function facing(string $value): int
-    {
-        return match ($value) {
-            self::FACING_NORTH => Facing::NORTH,
-            self::FACING_EAST => Facing::EAST,
-            self::FACING_SOUTH => Facing::SOUTH,
-            self::FACING_WEST => Facing::WEST,
-            default => throw new InvalidArgumentException("Unknown fence gate facing $value"),
-        };
     }
 
     /**
