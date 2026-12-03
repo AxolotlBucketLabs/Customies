@@ -101,6 +101,10 @@ Omit `components` to register an item without data-driven component data. When c
 
 The component callback runs synchronously during startup, after the item factory. Customies closes registration when Axolotl-MP first sends a content initialization packet.
 
+## Legacy items
+
+Use `ItemDefinition::legacy()` when a workflow specifically needs the protocol's legacy item version. `LegacyItemComponents` builds its separate root payload with typed helpers. For a complete registration example, see [LegacyItem](../../examples/plugins/LegacyItem/README.md). This path sends legacy registry data only. It does not establish whether a retail client displays or renders the custom item.
+
 ```mermaid
 sequenceDiagram
     participant Consumer as Consumer plugin

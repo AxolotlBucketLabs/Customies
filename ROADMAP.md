@@ -209,7 +209,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add a `Durable` preset for maximum durability and native fire resistance, and use it in tool and weapon examples.
 - [x] Add a `Tool` preset for native attack damage, durability, and fire resistance, and use it in tool and weapon examples. Digger tags and mining speed remain explicit.
 - Evaluate presets for other native item classes individually. Derive only documented client registry defaults and do not imply that they supply server-side behavior.
-- Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
+- [x] Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
 
 **Exit:** Each mapped field has a tested network tag type and documented source provenance. Client presentation and server gameplay are listed separately, and unverified tooltip behavior is not advertised as supported.
 

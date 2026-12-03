@@ -14,6 +14,7 @@ flowchart LR
 | Capability | Plugin | Resource pack | Demonstrates |
 | --- | --- | --- | --- |
 | Items | [CustomItems](plugins/CustomItems/README.md) | [CustomItems_RP](packs/CustomItems_RP/README.md) | Data-driven item ID and icon. |
+| Legacy items | [LegacyItem](plugins/LegacyItem/README.md) | None | Legacy item version and typed legacy fields. |
 | Components | [CustomComponents](plugins/CustomComponents/README.md) | [CustomComponents_RP](packs/CustomComponents_RP/README.md) | Glint and hand-equipped item components. |
 | Blocks | [CustomBlocks](plugins/CustomBlocks/README.md) | [CustomBlocks_RP](packs/CustomBlocks_RP/README.md) | Full-cube block, block item, and texture. |
 | Block states | [BlockPermutations](plugins/BlockPermutations/README.md) | [BlockPermutations_RP](packs/BlockPermutations_RP/README.md) | Boolean state serialization and client state order. |
