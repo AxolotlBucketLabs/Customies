@@ -91,6 +91,26 @@ $blocks->register(StairBlockDefinitionFactory::create(
 
 `StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings. Packet registration and property tag types are covered. Retail-client rendering and interaction remain unverified.
 
+## Fence archetype
+
+Use `FenceBlockDefinitionFactory` with an Axolotl-MP `Fence` subclass to map native north, east, south, and west connections to four boolean client states. Axolotl-MP's `Fence` supplies server connection updates and collision boxes.
+
+```php
+$blocks->register(FenceBlockDefinitionFactory::create(
+	identifier: WoodenFence::IDENTIFIER,
+	northPropertyName: WoodenFence::NORTH_PROPERTY,
+	eastPropertyName: WoodenFence::EAST_PROPERTY,
+	southPropertyName: WoodenFence::SOUTH_PROPERTY,
+	westPropertyName: WoodenFence::WEST_PROPERTY,
+	className: WoodenFence::class,
+	factory: static fn(int $typeId): WoodenFence => new WoodenFence(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(WoodenFence::IDENTIFIER),
+	clientStateOrder: FenceBlockState::all(),
+));
+```
+
+`FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties. It does not generate the client model or connection permutations. Retail-client fence rendering and interaction remain unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.

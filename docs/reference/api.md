@@ -123,6 +123,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `StairBlockDefinitionFactory::create()` maps native stair facing, upside-down, and corner properties to caller-named client states. Pass a typed `StairBlockState` client order. `StairBlockState::all()` returns the 40 combinations in the documented Customies order, and the state value constants match Axolotl-MP's native mappings. Customies builds the schema and callbacks. Axolotl-MP supplies the server stair behavior. The factory does not generate client geometry or state permutations.
 
+`FenceBlockDefinitionFactory::create()` maps an Axolotl-MP `Fence`'s north, east, south, and west connections to caller-named boolean client states. `FenceBlockState::all()` returns the 16 combinations in a stable order. Customies builds the palette properties and state callbacks. Axolotl-MP supplies server connection and collision behavior. The factory does not generate client models or permutations.
+
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
