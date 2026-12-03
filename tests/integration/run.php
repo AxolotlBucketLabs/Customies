@@ -835,6 +835,20 @@ $blocks->register(AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::creat
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($leverIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\LeverBlockState::all(),
 ));
+$ageableIdentifier = "consumer_a:integration_wheat";
+$blocks->register(AxolotlBucketLabs\Customies\AgeableBlockDefinitionFactory::create(
+    identifier: $ageableIdentifier,
+    agePropertyName: "consumer_a:wheat_growth",
+    maxAge: pocketmine\block\Crops::MAX_AGE,
+    className: pocketmine\block\Wheat::class,
+    factory: static fn(int $typeId): pocketmine\block\Wheat => new pocketmine\block\Wheat(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Wheat",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ageableIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\AgeableBlockState::all(pocketmine\block\Crops::MAX_AGE),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1765,6 +1779,23 @@ integrationAssert(
         && $decodedLeverActivated->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lever_activated"
         && $decodedLeverActivated->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the captured lever facing strings and boolean activation state",
+);
+$decodedAgeablePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $ageableIdentifier) {
+        $decodedAgeablePaletteEntry = $entry;
+        break;
+    }
+}
+$decodedAgeableProperties = $decodedAgeablePaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedWheatGrowth = $decodedAgeableProperties[0] ?? null;
+integrationAssert(
+    count($decodedAgeableProperties ?? []) === 1
+        && $decodedWheatGrowth instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedWheatGrowth->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:wheat_growth"
+        && $decodedWheatGrowth->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5, 6, 7],
+    "StartGamePacket must include the ageable growth values as IntTags",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
