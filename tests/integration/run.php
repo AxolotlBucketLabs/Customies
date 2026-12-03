@@ -668,6 +668,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
+        ->withCustomGeometry("geometry.integration_tagged_block")
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
         ->redstoneConductivity(true, false)
@@ -1503,6 +1504,18 @@ $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
 integrationAssert(
     $decodedSupportShape === "stair",
     "StartGamePacket must preserve the captured support shape component through BedrockProtocol serialization",
+);
+$decodedGeometry = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+$decodedGeometryBoneVisibility = $decodedGeometry?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::BONE_VISIBILITY);
+integrationAssert(
+    $decodedGeometryBoneVisibility instanceof pocketmine\nbt\tag\CompoundTag
+        && count($decodedGeometryBoneVisibility) === 0
+        && $decodedGeometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) === "geometry.integration_tagged_block"
+        && $decodedGeometry->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedGeometry->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) === 0,
+    "StartGamePacket must preserve captured custom geometry fields and tag types",
 );
 $registeredItemPacket = pocketmine\network\mcpe\protocol\ItemRegistryPacket::create(pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries());
 $registeredItemWriter = new pmmp\encoding\ByteBufferWriter();
