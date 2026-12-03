@@ -6,12 +6,8 @@ namespace AxolotlBucketLabs\Customies;
 
 use InvalidArgumentException;
 use pocketmine\block\Fence;
-use pocketmine\math\Facing;
 
-/**
- * Builds a state schema for Axolotl-MP's native fence connections.
- * The caller supplies the client state order declared by the resource pack.
- */
+/** Convenience wrapper for the native fence connection definition. */
 final class FenceBlockDefinitionFactory
 {
     private function __construct() {}
@@ -35,48 +31,28 @@ final class FenceBlockDefinitionFactory
         array $clientStateOrder,
         ?CreativeInventoryInfo $creativeInfo = null,
     ): BlockDefinition {
-        $clientStateOrder = self::validateClientStateOrder($clientStateOrder);
+        $connectionStates = [];
+        foreach (self::validateClientStateOrder($clientStateOrder) as $state) {
+            $connectionStates[] = new HorizontalConnectionBlockState(
+                $state->north,
+                $state->east,
+                $state->south,
+                $state->west,
+            );
+        }
 
-        $schema = BlockStateSchema::create($identifier, $className, $factory)
-            ->boolean(
-                $northPropertyName,
-                static fn(Fence $fence): bool => $fence->isConnectedAt(Facing::NORTH),
-                static function (Fence $fence, bool $connected): void {
-                    $fence->setConnectedAt(Facing::NORTH, $connected);
-                },
-            )
-            ->boolean(
-                $eastPropertyName,
-                static fn(Fence $fence): bool => $fence->isConnectedAt(Facing::EAST),
-                static function (Fence $fence, bool $connected): void {
-                    $fence->setConnectedAt(Facing::EAST, $connected);
-                },
-            )
-            ->boolean(
-                $southPropertyName,
-                static fn(Fence $fence): bool => $fence->isConnectedAt(Facing::SOUTH),
-                static function (Fence $fence, bool $connected): void {
-                    $fence->setConnectedAt(Facing::SOUTH, $connected);
-                },
-            )
-            ->boolean(
-                $westPropertyName,
-                static fn(Fence $fence): bool => $fence->isConnectedAt(Facing::WEST),
-                static function (Fence $fence, bool $connected): void {
-                    $fence->setConnectedAt(Facing::WEST, $connected);
-                },
-            )
-            ->clientStateOrder(array_map(
-                static fn(FenceBlockState $state): array => [
-                    $northPropertyName => $state->north,
-                    $eastPropertyName => $state->east,
-                    $southPropertyName => $state->south,
-                    $westPropertyName => $state->west,
-                ],
-                $clientStateOrder,
-            ));
-
-        return $schema->definition($palette, $creativeInfo);
+        return HorizontalConnectableBlockDefinitionFactory::create(
+            identifier: $identifier,
+            northPropertyName: $northPropertyName,
+            eastPropertyName: $eastPropertyName,
+            southPropertyName: $southPropertyName,
+            westPropertyName: $westPropertyName,
+            className: $className,
+            factory: $factory,
+            palette: $palette,
+            clientStateOrder: $connectionStates,
+            creativeInfo: $creativeInfo,
+        );
     }
 
     /**
