@@ -335,6 +335,29 @@ final class DefinitionsTest extends TestCase
         $palette->destructibleByMining(2.0);
     }
 
+    public function testBlockPaletteBuildsCapturedRedstoneConductivityByteTags(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->redstoneConductivity(true, false)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::REDSTONE_CONDUCTIVITY);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(ByteTag::class, $component->getTag(BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN));
+        self::assertInstanceOf(ByteTag::class, $component->getTag(BlockPaletteKey::REDSTONE_CONDUCTOR));
+        self::assertSame(1, $component->getByte(BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN));
+        self::assertSame(0, $component->getByte(BlockPaletteKey::REDSTONE_CONDUCTOR));
+    }
+
+    public function testBlockPaletteRejectsRepeatedRedstoneConductivityComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")->redstoneConductivity(true, false);
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->redstoneConductivity(false, true);
+    }
+
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
     {
         $palette = BlockPalette::fromNbt(CompoundTag::create()->setTag(

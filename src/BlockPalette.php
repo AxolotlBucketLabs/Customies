@@ -130,6 +130,21 @@ final class BlockPalette
         );
     }
 
+    /**
+     * Writes the protocol 2225 ByteTag fields captured for minecraft:redstone_conductivity.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function redstoneConductivity(bool $allowsWireToStepDown, bool $redstoneConductor): self
+    {
+        return $this->withComponent(
+            BlockComponentId::REDSTONE_CONDUCTIVITY,
+            CompoundTag::create()
+                ->setByte(BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN, (int) $allowsWireToStepDown)
+                ->setByte(BlockPaletteKey::REDSTONE_CONDUCTOR, (int) $redstoneConductor),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);
