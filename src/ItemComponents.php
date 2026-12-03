@@ -21,6 +21,8 @@ final class ItemComponents
     public const MIN_STACK_SIZE = 1;
     public const MAX_STACK_SIZE = 99;
     public const DEFAULT_STACK_SIZE = 64;
+    public const MIN_ENCHANTABLE_VALUE = 0;
+    public const MAX_ENCHANTABLE_VALUE = 127;
     public const MAX_MOVEMENT_MODIFIER = 1.0;
     public const DEFAULT_MOVEMENT_MODIFIER = 0.35;
 
@@ -94,6 +96,23 @@ final class ItemComponents
             ItemDataKey::ITEM_TAGS,
             new ListTag($registryTags, NBT::TAG_String),
         );
+    }
+
+    public function enchantable(string $slot, int $value): self
+    {
+        if (preg_match('/^[a-z0-9_.-]+$/D', $slot) !== 1) {
+            throw new InvalidArgumentException("Item enchantable slot must be a lowercase token");
+        }
+        if ($value < self::MIN_ENCHANTABLE_VALUE || $value > self::MAX_ENCHANTABLE_VALUE) {
+            throw new InvalidArgumentException("Item enchantable value must be between " . self::MIN_ENCHANTABLE_VALUE . " and " . self::MAX_ENCHANTABLE_VALUE);
+        }
+
+        return $this
+            ->itemProperty(ItemPropertyId::ENCHANTABLE_SLOT, new StringTag($slot))
+            ->itemProperty(ItemPropertyId::ENCHANTABLE_VALUE, new IntTag($value))
+            ->component(ItemComponentId::ENCHANTABLE, CompoundTag::create()
+                ->setTag(ItemDataKey::SLOT, new StringTag($slot))
+                ->setTag(ItemDataKey::VALUE, new ByteTag($value)));
     }
 
     public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null): self

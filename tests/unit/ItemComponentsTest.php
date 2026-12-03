@@ -119,6 +119,51 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->itemTags(["tool" => "example:tool"]);
     }
 
+    public function testEnchantableBuildsBothPropertyAndComponentTypes(): void
+    {
+        $components = ItemComponents::create()
+            ->enchantable("melee_spear", 13)
+            ->toItemData("test:spear", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        $properties = $components->getCompoundTag(ItemDataKey::ITEM_PROPERTIES);
+        self::assertNotNull($properties);
+        self::assertSame("melee_spear", $properties->getString(ItemPropertyId::ENCHANTABLE_SLOT));
+        self::assertSame(13, $properties->getInt(ItemPropertyId::ENCHANTABLE_VALUE));
+
+        $enchantable = $components->getCompoundTag(ItemComponentId::ENCHANTABLE);
+        self::assertNotNull($enchantable);
+        self::assertSame("melee_spear", $enchantable->getString(ItemDataKey::SLOT));
+        self::assertSame(13, $enchantable->getByte(ItemDataKey::VALUE));
+    }
+
+    public function testEnchantablePreservesAZeroValue(): void
+    {
+        $components = ItemComponents::create()
+            ->enchantable("none", 0)
+            ->toItemData("test:non_enchantable", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS);
+
+        self::assertNotNull($components);
+        $properties = $components->getCompoundTag(ItemDataKey::ITEM_PROPERTIES);
+        self::assertNotNull($properties);
+        self::assertSame(0, $properties->getInt(ItemPropertyId::ENCHANTABLE_VALUE));
+        self::assertSame(0, $components->getCompoundTag(ItemComponentId::ENCHANTABLE)?->getByte(ItemDataKey::VALUE));
+    }
+
+    public function testEnchantableRejectsInvalidSlots(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->enchantable("invalid slot", 1);
+    }
+
+    public function testEnchantableRejectsValuesOutsideTheByteRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->enchantable("melee_spear", 128);
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()
