@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies;
 
 use InvalidArgumentException;
+use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\nbt\NBT;
+
+use function is_finite;
 
 final class BlockPalette
 {
@@ -203,6 +207,22 @@ final class BlockPalette
         return $this->withComponent(BlockComponentId::REPLACEABLE, CompoundTag::create());
     }
 
+    /**
+     * Writes the captured byte flag and three-float origin and size lists.
+     *
+     * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
+     */
+    public function selectionBox(bool $enabled, Vector3 $origin, Vector3 $size): self
+    {
+        return $this->withComponent(
+            BlockComponentId::SELECTION_BOX,
+            CompoundTag::create()
+                ->setByte(BlockPaletteKey::ENABLED, (int) $enabled)
+                ->setTag(BlockPaletteKey::ORIGIN, self::vectorList($origin))
+                ->setTag(BlockPaletteKey::SIZE, self::vectorList($size)),
+        );
+    }
+
     public function withComponent(string $identifier, Tag $value): self
     {
         Identifier::assertValid($identifier, allowVanillaNamespace: true);
@@ -238,5 +258,20 @@ final class BlockPalette
         return CompoundTag::create()
             ->setString(BlockPaletteKey::TEXTURE, $textureKey)
             ->setString(BlockPaletteKey::RENDER_METHOD, $renderMethod);
+    }
+
+    private static function vectorList(Vector3 $vector): ListTag
+    {
+        $coordinates = [$vector->x, $vector->y, $vector->z];
+        foreach ($coordinates as $coordinate) {
+            if (!is_finite((float) $coordinate)) {
+                throw new InvalidArgumentException("Block palette vector coordinates must be finite");
+            }
+        }
+
+        return new ListTag(array_map(
+            static fn(float|int $coordinate): FloatTag => new FloatTag((float) $coordinate),
+            $coordinates,
+        ), NBT::TAG_Float);
     }
 }

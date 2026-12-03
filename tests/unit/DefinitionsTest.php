@@ -28,6 +28,7 @@ use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockTypeInfo;
 use pocketmine\block\BlockTypeTags;
 use pocketmine\entity\Entity;
+use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
@@ -456,6 +457,30 @@ final class DefinitionsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $palette->replaceable();
+    }
+
+    public function testBlockPaletteBuildsCapturedSelectionBox(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->selectionBox(true, new Vector3(-5.0, 8.0, 1.0), new Vector3(10.0, 3.0, 7.0))
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::SELECTION_BOX);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(ByteTag::class, $component->getTag(BlockPaletteKey::ENABLED));
+        self::assertSame(1, $component->getByte(BlockPaletteKey::ENABLED));
+        self::assertSame([-5.0, 8.0, 1.0], $component->getListTag(BlockPaletteKey::ORIGIN, FloatTag::class)?->getAllValues());
+        self::assertSame([10.0, 3.0, 7.0], $component->getListTag(BlockPaletteKey::SIZE, FloatTag::class)?->getAllValues());
+    }
+
+    public function testBlockPaletteRejectsRepeatedSelectionBoxComponent(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->selectionBox(true, new Vector3(-5.0, 8.0, 1.0), new Vector3(10.0, 3.0, 7.0));
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->selectionBox(false, new Vector3(0.0, 0.0, 0.0), new Vector3(16.0, 16.0, 16.0));
     }
 
     public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void

@@ -20,6 +20,9 @@ final class BlockPaletteKey
     public const TINT_METHOD = "tint_method";
     public const ACCEPTS_CONNECTIONS_FROM = "accepts_connections_from";
     public const ENABLED_DIRECTIONS = "enabled_directions";
+    public const ENABLED = "enabled";
+    public const ORIGIN = "origin";
+    public const SIZE = "size";
     public const TEXTURE = "texture";
     public const RENDER_METHOD = "render_method";
     public const WILDCARD_FACE = "*";
