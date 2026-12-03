@@ -100,6 +100,15 @@ $palette = BlockPalette::fullCube("example:signal_block")
 
 All 96 entries with `minecraft:redstone_conductivity` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use `ByteTag` for both fields, with values `0` or `1`. Customies verifies those types and values survive packet serialization. This palette component does not add redstone behavior to the Axolotl-MP block, and client behavior remains unverified.
 
+`BlockPalette::precipitationInteractions()` writes the captured `precipitation_behavior` string:
+
+```php
+$palette = BlockPalette::fullCube("example:snowlogging_block")
+    ->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING);
+```
+
+The protocol 2225 capture contains the values `none` and `snowlogging`. `BlockPrecipitationBehavior` exposes those observed values without claiming the enum is exhaustive. The packet test verifies the string value only. Client interpretation remains unverified.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components

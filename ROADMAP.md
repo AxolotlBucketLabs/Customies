@@ -222,6 +222,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::withComponent()` as a generic, duplicate-safe extension point. It does not claim schema validation.
 - [x] Add `BlockPalette::destructibleByMining()` with the captured protocol 2225 `FloatTag` value. Unit and StartGame packet tests cover its NBT type. Client behavior remains unverified.
 - [x] Add `BlockPalette::redstoneConductivity()` with captured `ByteTag` fields. Unit and StartGame packet tests cover both boolean values. It does not implement server redstone behavior, and client behavior remains unverified.
+- [x] Add `BlockPalette::precipitationInteractions()` with the captured string field and an enum for observed values. Unit and StartGame packet tests cover the string. Client behavior remains unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
