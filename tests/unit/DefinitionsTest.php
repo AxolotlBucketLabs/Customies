@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
+use AxolotlBucketLabs\Customies\BlockComponentId;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\BlockSupportShape;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponentId;
@@ -300,6 +302,30 @@ final class DefinitionsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         BlockPalette::fullCube("test:block")->withBlockTags("not_namespaced");
+    }
+
+    public function testBlockPaletteBuildsCapturedSupportShapeComponent(): void
+    {
+        $components = BlockPalette::fullCube("test:block")
+            ->supportShape(BlockSupportShape::STAIR)
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS);
+
+        self::assertSame(BlockSupportShape::STAIR->value, $components?->getCompoundTag(BlockComponentId::SUPPORT)?->getString(BlockPaletteKey::SHAPE));
+    }
+
+    public function testBlockPaletteRejectsRepeatedSupportShapeComponent(): void
+    {
+        $palette = BlockPalette::fromNbt(CompoundTag::create()->setTag(
+            BlockPaletteKey::COMPONENTS,
+            CompoundTag::create()->setTag(
+                BlockComponentId::SUPPORT,
+                CompoundTag::create()->setString(BlockPaletteKey::SHAPE, BlockSupportShape::STAIR->value),
+            ),
+        ));
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->supportShape(BlockSupportShape::STAIR);
     }
 
     public function testBlockTypeTagSetBuildsNativeBlockTypeInfoTags(): void

@@ -105,6 +105,25 @@ final class BlockPalette
         return new self($data);
     }
 
+    public function supportShape(BlockSupportShape $shape): self
+    {
+        $data = clone $this->data;
+        $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        if ($components === null) {
+            throw new InvalidArgumentException("Block palette data must include a components compound");
+        }
+        if ($components->getTag(BlockComponentId::SUPPORT) !== null) {
+            throw new InvalidArgumentException("Block palette support shape is already defined");
+        }
+
+        $components->setTag(
+            BlockComponentId::SUPPORT,
+            CompoundTag::create()->setString(BlockPaletteKey::SHAPE, $shape->value),
+        );
+
+        return new self($data);
+    }
+
     public static function fromNbt(CompoundTag $data): self
     {
         if ($data->getCompoundTag(BlockPaletteKey::COMPONENTS) === null) {

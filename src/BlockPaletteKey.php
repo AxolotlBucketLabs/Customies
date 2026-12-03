@@ -11,6 +11,7 @@ final class BlockPaletteKey
     public const BLOCK_TAGS = "blockTags";
     public const NAME = "name";
     public const ENUM = "enum";
+    public const SHAPE = "shape";
     public const TEXTURE = "texture";
     public const RENDER_METHOD = "render_method";
     public const WILDCARD_FACE = "*";

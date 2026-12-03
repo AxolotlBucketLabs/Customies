@@ -8,6 +8,7 @@
 - [x] Add a concise source map in `AGENTS.md` linking the API, capability limits, examples, and test guidance.
 - [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
 - [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
+- [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
@@ -198,6 +199,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Map Nexly and fork block component, trait, and tag structures to current BedrockData and protocol evidence. Include sound, connection rules, interaction conditions, crop tags, geometry, collision, placement, redstone, ticking, and block-entity-related candidates.
 - [x] Add a validated server runtime tag list for Axolotl-MP's `BlockTypeInfo`. This does not model BedrockData's separately captured client palette `blockTags` field.
 - [x] Add `BlockPalette::withBlockTags()` for the captured client palette string list. Packet serialization is covered. Client effects remain unverified for the pinned server and client.
+- [x] Add `BlockPalette::supportShape()` for the captured `stair` value. The `fence` value remains unmodeled until a BDS capture confirms it.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.

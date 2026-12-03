@@ -113,6 +113,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
 
+`BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured support shape string. The enum exposes only values observed in the versioned BedrockData capture.
+
 ```php
 $palette = BlockPalette::fullCubeFaces(
 	up: "example:top",

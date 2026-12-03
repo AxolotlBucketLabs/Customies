@@ -64,6 +64,8 @@ These tags configure Axolotl-MP server behavior. They are separate from the clie
 
 `BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. Customies verifies the field survives the Axolotl-MP packet round trip. That does not verify how a retail client applies each tag, and the capture is newer than the pinned server version.
 
+`BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured `minecraft:support.shape` string component. The same BedrockData capture contains 32 records with this component, all with the `stair` value. It does not contain a `fence` example, so Customies does not expose that value as a typed enum case. The packet test verifies serialization only. It does not verify client collision, placement, or support behavior. Configure server collision and interaction through the Axolotl-MP block class as needed.
+
 ## Client palette components
 
 Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.

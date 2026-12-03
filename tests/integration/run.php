@@ -668,7 +668,8 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
-        ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"),
+        ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
+        ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
     $blocks,
@@ -1182,6 +1183,14 @@ $decodedBlockTags = $decodedTaggedBlock?->getStates()->getRoot()->getListTag("bl
 integrationAssert(
     $decodedBlockTags?->getAllValues() === ["minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"],
     "StartGamePacket must preserve captured block palette tags through BedrockProtocol serialization",
+);
+$decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::SUPPORT)
+    ?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::SHAPE);
+integrationAssert(
+    $decodedSupportShape === "stair",
+    "StartGamePacket must preserve the captured support shape component through BedrockProtocol serialization",
 );
 $registeredItemPacket = pocketmine\network\mcpe\protocol\ItemRegistryPacket::create(pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries());
 $registeredItemWriter = new pmmp\encoding\ByteBufferWriter();
