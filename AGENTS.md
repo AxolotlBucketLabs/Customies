@@ -9,6 +9,14 @@ Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-b
 - Register custom content during `STARTUP`, before Axolotl-MP sends startup content packets.
 - Read [`docs/maintenance/README.md`](docs/maintenance/README.md), [`upstream-sources.md`](docs/maintenance/upstream-sources.md), [`review-log.md`](docs/maintenance/review-log.md), and relevant audit records before maintenance work.
 
+## Source map
+
+- Public definitions and typed schema values live under `src/`. Item, block, and entity registration is explicit through `src/registry/`.
+- Native recipe adapters live in `src/crafting/`. Axolotl-MP lifecycle hooks and guarded compatibility adapters live in `src/integration/`.
+- Read [`docs/reference/api.md`](docs/reference/api.md) for API contracts and [`docs/reference/capabilities.md`](docs/reference/capabilities.md) for supported behavior and limits.
+- Match a documented workflow to [`examples/README.md`](examples/README.md) and its independent plugin under `examples/plugins/`.
+- Use [`docs/maintenance/testing.md`](docs/maintenance/testing.md) to choose the test boundary and exact command. Do not infer client behavior from packet or server tests.
+
 ## Quality and workflow
 
 - Target PHP 8.4. Keep PHPStan at `level: max` with zero errors. Do not add baselines or suppressions for legitimate defects.
