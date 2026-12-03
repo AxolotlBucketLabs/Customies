@@ -18,6 +18,7 @@
 - [x] Add a native slab definition factory that maps `SlabType` to a validated client string state and caller-supplied order.
 - [x] Add a native stair definition factory that maps facing, half, and corner states with a stable 40-state order helper.
 - [x] Add a native fence definition factory that maps four horizontal connections to boolean palette states and a stable 16-state order helper.
+- [x] Add a native fence gate definition factory that maps facing, open, and in-wall state with a stable 16-state order helper.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
 - [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
 - [x] Add a reusable durable item preset derived from Axolotl-MP's `Durable` API, with maximum durability and conditional native fire resistance.
@@ -269,6 +270,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `SlabBlockDefinitionFactory` now maps the native Axolotl-MP `Slab` behavior to typed client state data. An independent slab plugin and pack example, plus real-client verification, remain open.
 - `StairBlockDefinitionFactory` now maps the native Axolotl-MP `Stair` behavior to facing, half, and corner states. Packet registration is covered, but an independent stair plugin and pack example plus real-client verification remain open.
 - `FenceBlockDefinitionFactory` now maps the native Axolotl-MP `Fence` connections to four boolean client states. Packet registration is covered, but an independent fence plugin and pack example plus real-client verification remain open.
+- `FenceGateBlockDefinitionFactory` now maps the native Axolotl-MP `FenceGate` facing, open, and in-wall states. Packet registration is covered, but an independent fence gate plugin and pack example plus real-client verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 

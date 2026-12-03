@@ -111,6 +111,25 @@ $blocks->register(FenceBlockDefinitionFactory::create(
 
 `FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties. It does not generate the client model or connection permutations. Retail-client fence rendering and interaction remain unverified.
 
+## Fence gate archetype
+
+Use `FenceGateBlockDefinitionFactory` with an Axolotl-MP `FenceGate` subclass to map facing, open, and in-wall state to three typed client properties. Axolotl-MP's class supplies server placement, interaction, wall checks, and collision behavior.
+
+```php
+$blocks->register(FenceGateBlockDefinitionFactory::create(
+	identifier: OakFenceGate::IDENTIFIER,
+	facingPropertyName: OakFenceGate::FACING_PROPERTY,
+	openPropertyName: OakFenceGate::OPEN_PROPERTY,
+	inWallPropertyName: OakFenceGate::IN_WALL_PROPERTY,
+	className: OakFenceGate::class,
+	factory: static fn(int $typeId): OakFenceGate => new OakFenceGate(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(OakFenceGate::IDENTIFIER),
+	clientStateOrder: FenceGateBlockState::all(),
+));
+```
+
+`FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client fence gate rendering and interaction remain unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
