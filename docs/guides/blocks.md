@@ -150,6 +150,23 @@ $blocks->register(DoorBlockDefinitionFactory::create(
 
 `DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical. The factory does not generate client models or state permutations. Retail-client door rendering and interaction remain unverified.
 
+## Horizontal-facing blocks
+
+Use `HorizontalFacingBlockDefinitionFactory` for an Axolotl-MP block class that implements `HorizontalFacing`, such as `Ladder`. It maps the native direction to one caller-named string property.
+
+```php
+$blocks->register(HorizontalFacingBlockDefinitionFactory::create(
+	identifier: CopperLadder::IDENTIFIER,
+	propertyName: CopperLadder::FACING_PROPERTY,
+	className: CopperLadder::class,
+	factory: static fn(int $typeId): CopperLadder => new CopperLadder(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(CopperLadder::IDENTIFIER),
+	clientStateOrder: HorizontalFacingBlockState::all(),
+));
+```
+
+`HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior. Customies only builds state mappings and palette properties. Retail-client ladder rendering and interaction remain unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
