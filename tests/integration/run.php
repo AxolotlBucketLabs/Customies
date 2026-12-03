@@ -681,6 +681,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
             AxolotlBucketLabs\Customies\BlockConnectionDirection::WEST,
         )
         ->replaceable()
+        ->selectionBox(true, new pocketmine\math\Vector3(-5.0, 8.0, 1.0), new pocketmine\math\Vector3(10.0, 3.0, 7.0))
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1423,6 +1424,16 @@ $decodedReplaceable = $decodedTaggedBlock?->getStates()->getRoot()
 integrationAssert(
     $decodedReplaceable instanceof pocketmine\nbt\tag\CompoundTag && count($decodedReplaceable) === 0,
     "StartGamePacket must preserve the captured empty replaceable component",
+);
+$decodedSelectionBox = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::SELECTION_BOX);
+integrationAssert(
+    $decodedSelectionBox?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedSelectionBox->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) === 1
+        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ORIGIN, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [-5.0, 8.0, 1.0]
+        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::SIZE, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [10.0, 3.0, 7.0],
+    "StartGamePacket must preserve the captured selection box byte and float lists",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
