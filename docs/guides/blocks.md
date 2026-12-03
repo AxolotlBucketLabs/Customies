@@ -154,6 +154,21 @@ $palette = BlockPalette::fullCube("example:shelf_mushroom")
 
 Both `minecraft:selection_box` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use a `ByteTag` for `enabled` and three `FloatTag`s each for `origin` and `size`. The helper serializes coordinates without scaling. Its unit and client targeting effect are not inferred from the field names. The packet test verifies the captured shape only.
 
+`BlockPalette::collisionBox()` accepts one or more `BlockPaletteCollisionBox` values:
+
+```php
+$palette = BlockPalette::fullCube("example:shelf_mushroom")
+    ->collisionBox(
+        enabled: true,
+        boxes: new BlockPaletteCollisionBox(
+            new Vector3(3.0, 4.0, 9.0),
+            new Vector3(13.0, 11.0, 16.0),
+        ),
+    );
+```
+
+Each box uses minimum and maximum `Vector3` values. Customies stores finite bounds as six `FloatTag`s and rejects reversed bounds. It does not apply unit scaling. The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) has one disabled empty `boxes` list and one enabled list containing a compound. The empty list uses `TAG_End`, while the populated list uses `TAG_Compound`. The tests cover both shapes and the populated StartGame packet. Client collision behavior and coordinate units remain unverified.
+
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
 ## Client palette components
