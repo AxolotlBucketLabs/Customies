@@ -1,6 +1,14 @@
 # Customies Roadmap
 
-**Status:** Draft for user review. Audit findings and implementation phases are combined in this single roadmap. Implementation has not started.
+**Status:** Implementation in progress. Audit findings, implementation phases, and progress are tracked in this single roadmap.
+
+## Implementation progress
+
+- [x] Adopt PHP-FIG PER Coding Style 3.0 and enforce its formatter locally and in CI.
+- [x] Add a concise source map in `AGENTS.md` linking the API, capability limits, examples, and test guidance.
+- [ ] Complete the parity inventory and evidence checks in Phase 0.
+- [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
+- [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
 
 **Baseline:** Customies commit `676cd81` in the local workspace. Nexly `main` snapshot `17d834d5673843abf0367645c0166aef5184d377`, MymaQc fork commit `83b6981694d51e1426fb1adc8da829df24ec598a`, and Root-Studios fork commit `61a05cbd210156a29363bd915f934bb68b410845`.
 
@@ -255,7 +263,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 ### Agent-first developer experience
 
 - Optimize repository navigation and task completion for agents working with a human reviewer. Keep typed PHP as the single source path for generated and handwritten content.
-- Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence.
+- Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence. `AGENTS.md` now links the primary source areas and usage references. Fresh-context agent checks and further API-to-example-to-test tracing remain open.
 - Validate the guidance with fresh-context Codex, Claude, ChatGPT, and Antigravity tasks. Each agent should find the correct API, produce a small change, and run only the relevant checks without inventing support.
 - Make common human workflows approachable through copy-ready examples and presets. Keep typed definitions and raw NBT available for customization.
 - Keep defaults visible and overridable. Errors should name the field, expected shape, and a concrete fix.
@@ -264,10 +272,10 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 ### Refactor sequence
 
-The project already uses PSR-4 and PHPStan `level: max`. `tools/lint.php` checks PHP syntax, but there is no coding-style check. The `src` tree has 36 PHP files across public definitions, `registry`, `crafting`, and `integration`. `ItemComponents`, `BlockRegistry`, and `BlockStatePaletteAdapter` are the largest files and should receive a cohesion review, not an automatic split.
+The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces PHP-FIG PER Coding Style 3.0 locally and in CI. `tools/lint.php` checks PHP syntax. The `src` tree has 36 PHP files across public definitions, `registry`, `crafting`, and `integration`. `ItemComponents`, `BlockRegistry`, and `BlockStatePaletteAdapter` are the largest files and should receive a cohesion review, not an automatic split.
 
 1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
-2. **Adopt one standard.** Pin PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/), keep PSR-4, add one compatible formatter/checker, and apply formatting in a separate behavior-preserving change.
+2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
 3. **Refactor by seam.** Review NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
 4. **Prove agent usability.** Keep `AGENTS.md` concise, connect API docs to examples and tests, and validate common change tasks with fresh-context agents before adding tool-specific instruction files.
 5. **Review human API usability.** Try common workflows as a beginner and an experienced plugin author. Add helpers only when they reduce setup and keep behavior inspectable.
@@ -289,7 +297,7 @@ The 2026-12-03 inventory has 24 Markdown files under `docs` with about 31,300 wo
 
 ### Standard references
 
-- [PHP-FIG PER Coding Style](https://www.php-fig.org/per/coding-style/) is the proposed current PHP style standard. It updates the PSR-12 guidance for newer PHP syntax.
+- [PHP-FIG PER Coding Style](https://www.php-fig.org/per/coding-style/) is the selected PHP style standard enforced by the project. It updates the PSR-12 guidance for newer PHP syntax.
 - [PHP-FIG PSR-4](https://www.php-fig.org/psr/psr-4/) describes the class-to-file autoload convention already configured in `composer.json`.
 - [Diátaxis](https://diataxis.fr/) is a useful content-type model for keeping tutorial, task guidance, explanation, and reference needs distinct. The current docs layout already follows these categories in part.
 
