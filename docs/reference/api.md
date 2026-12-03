@@ -141,6 +141,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockPalette::collisionBox(bool $enabled, BlockPaletteCollisionBox ...$boxes)` writes the captured byte flag and a list of min/max float compounds. Each `BlockPaletteCollisionBox` copies finite, ordered bounds from two `Vector3` values. Coordinates are not scaled. An empty box list is encoded with `TAG_End`, matching the capture. Packet serialization is tested. Client behavior and coordinate units are unverified.
 
+`BlockPalette::liquidDetection(BlockLiquidDetectionRule ...$rules)` writes a nonempty `detectionRules` list. Each rule uses three `ByteTag` booleans and two `StringTag` values. `BlockLiquidType` and `BlockLiquidTouchBehavior` expose observed values only, not exhaustive allowlists. The packet test verifies the captured rule shape. Client behavior, including multiple rules, is unverified.
+
 `BlockPalette::withComponent(string $identifier, Tag $value)` adds a single cloned component value, validates its namespaced identifier, and rejects duplicates. It leaves component schema validation to the caller. Use `fromNbt()` to provide complete palette data.
 
 ```php
