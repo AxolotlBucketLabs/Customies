@@ -72,6 +72,25 @@ $blocks->register(SlabBlockDefinitionFactory::create(
 
 List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations. Packet and server registration are covered, but retail-client slab rendering and interaction are not verified.
 
+## Stair archetype
+
+Use `StairBlockDefinitionFactory` with an Axolotl-MP `Stair` subclass to map native facing, half, and corner state to three typed client properties. Axolotl-MP's `Stair` supplies server placement, neighbor corner recalculation, collision, and support-face behavior.
+
+```php
+$blocks->register(StairBlockDefinitionFactory::create(
+	identifier: StoneStair::IDENTIFIER,
+	facingPropertyName: StoneStair::FACING_PROPERTY,
+	upsideDownPropertyName: StoneStair::UPSIDE_DOWN_PROPERTY,
+	cornerPropertyName: StoneStair::CORNER_PROPERTY,
+	className: StoneStair::class,
+	factory: static fn(int $typeId): StoneStair => new StoneStair(new BlockIdentifier($typeId)),
+	palette: BlockPalette::fullCube(StoneStair::IDENTIFIER),
+	clientStateOrder: StairBlockState::all(),
+));
+```
+
+`StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings. Packet registration and property tag types are covered. Retail-client rendering and interaction remain unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
