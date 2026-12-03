@@ -673,6 +673,13 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ->redstoneConductivity(true, false)
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
         ->destructionParticles(48, "", AxolotlBucketLabs\Customies\BlockParticleTintMethod::NONE)
+        ->connectionRule(
+            "none",
+            AxolotlBucketLabs\Customies\BlockConnectionDirection::SOUTH,
+            AxolotlBucketLabs\Customies\BlockConnectionDirection::NORTH,
+            AxolotlBucketLabs\Customies\BlockConnectionDirection::EAST,
+            AxolotlBucketLabs\Customies\BlockConnectionDirection::WEST,
+        )
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1399,6 +1406,15 @@ integrationAssert(
         && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) instanceof pocketmine\nbt\tag\StringTag
         && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === "none",
     "StartGamePacket must preserve captured destruction particle field types and values",
+);
+$decodedConnectionRule = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::CONNECTION_RULE);
+integrationAssert(
+    $decodedConnectionRule?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::ACCEPTS_CONNECTIONS_FROM) === "none"
+        && $decodedConnectionRule->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED_DIRECTIONS, pocketmine\nbt\tag\StringTag::class)?->getAllValues()
+            === ["south", "north", "east", "west"],
+    "StartGamePacket must preserve the captured connection rule target and directions",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
