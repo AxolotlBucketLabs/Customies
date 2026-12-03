@@ -14,6 +14,7 @@
 - [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
 - [x] Add a typed block state schema for boolean, integer, and string properties with generated NBT and callbacks plus validated explicit client order.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
+- [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
 - [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
@@ -201,6 +202,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Preserve valid `0`, `false`, and empty values. Do not use truthiness or PHP scalar inference to omit fields or decide Bedrock NBT types.
 - Keep `ItemComponents::component()` and `itemProperty()` as forward-compatible escape hatches.
 - [x] Add an opt-in `Food` preset that derives nutrition, saturation, and hunger requirements from Axolotl-MP's `Food` API.
+- [x] Add an opt-in `Armor` preset that derives durability, wearable slot, protection, stack size, and fire resistance from Axolotl-MP's `Armor` API.
 - Evaluate presets for other native item classes individually. Derive only documented client registry defaults and do not imply that they supply server-side behavior.
 - Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
 
