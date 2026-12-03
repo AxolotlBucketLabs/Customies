@@ -670,6 +670,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
+        ->redstoneConductivity(true, false)
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1366,6 +1367,16 @@ integrationAssert(
     $decodedMiningValue instanceof pocketmine\nbt\tag\FloatTag
         && abs($decodedMiningValue->getValue() - 1.8) < 0.000001,
     "StartGamePacket must preserve the captured mining value as a FloatTag",
+);
+$decodedRedstoneConductivity = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::REDSTONE_CONDUCTIVITY);
+integrationAssert(
+    $decodedRedstoneConductivity?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) === 1
+        && $decodedRedstoneConductivity->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) === 0,
+    "StartGamePacket must preserve captured redstone conductivity byte fields",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
