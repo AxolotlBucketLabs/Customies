@@ -761,6 +761,22 @@ $blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::c
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceGateIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\FenceGateBlockState::all(),
 ));
+$doorIdentifier = "consumer_a:integration_door";
+$blocks->register(AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::create(
+    identifier: $doorIdentifier,
+    facingPropertyName: "consumer_a:door_facing",
+    topPropertyName: "consumer_a:door_top",
+    hingeRightPropertyName: "consumer_a:door_hinge_right",
+    openPropertyName: "consumer_a:door_open",
+    className: pocketmine\block\Door::class,
+    factory: static fn(int $typeId): pocketmine\block\Door => new pocketmine\block\Door(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Door",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($doorIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\DoorBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1550,6 +1566,40 @@ integrationAssert(
         && $decodedFenceGateInWall->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_in_wall"
         && $decodedFenceGateInWall->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, open, and in-wall states for a native fence gate archetype",
+);
+$decodedDoorPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $doorIdentifier) {
+        $decodedDoorPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedDoorProperties = $decodedDoorPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedDoorFacing = $decodedDoorProperties[0] ?? null;
+$decodedDoorTop = $decodedDoorProperties[1] ?? null;
+$decodedDoorHingeRight = $decodedDoorProperties[2] ?? null;
+$decodedDoorOpen = $decodedDoorProperties[3] ?? null;
+integrationAssert(
+    count($decodedDoorProperties ?? []) === 4
+        && $decodedDoorFacing instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedDoorFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_facing"
+        && $decodedDoorFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_WEST,
+        ]
+        && $decodedDoorTop instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedDoorTop->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_top"
+        && $decodedDoorTop->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedDoorHingeRight instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedDoorHingeRight->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_hinge_right"
+        && $decodedDoorHingeRight->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedDoorOpen instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedDoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_open"
+        && $decodedDoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include typed facing, half, hinge, and open states for a native door archetype",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
