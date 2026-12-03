@@ -680,6 +680,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
             AxolotlBucketLabs\Customies\BlockConnectionDirection::EAST,
             AxolotlBucketLabs\Customies\BlockConnectionDirection::WEST,
         )
+        ->replaceable()
         ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
 ));
 registerIntegrationBlock(
@@ -1415,6 +1416,13 @@ integrationAssert(
         && $decodedConnectionRule->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED_DIRECTIONS, pocketmine\nbt\tag\StringTag::class)?->getAllValues()
             === ["south", "north", "east", "west"],
     "StartGamePacket must preserve the captured connection rule target and directions",
+);
+$decodedReplaceable = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getTag(AxolotlBucketLabs\Customies\BlockComponentId::REPLACEABLE);
+integrationAssert(
+    $decodedReplaceable instanceof pocketmine\nbt\tag\CompoundTag && count($decodedReplaceable) === 0,
+    "StartGamePacket must preserve the captured empty replaceable component",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
