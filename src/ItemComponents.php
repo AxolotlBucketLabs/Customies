@@ -139,6 +139,15 @@ final class ItemComponents
             ->setTag(ItemDataKey::VALUE, new StringTag($value)));
     }
 
+    public function fuel(float $duration): self
+    {
+        if (!is_finite($duration) || $duration < 0) {
+            throw new InvalidArgumentException("Item fuel duration must be finite and non-negative");
+        }
+        return $this->component(ItemComponentId::FUEL, CompoundTag::create()
+            ->setTag(ItemDataKey::DURATION, new FloatTag($duration)));
+    }
+
     public function fireResistant(bool $enabled = true): self
     {
         return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()

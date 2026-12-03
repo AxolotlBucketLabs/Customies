@@ -247,6 +247,31 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->displayName(" ");
     }
 
+    public function testFuelBuildsAFloatDurationAndPreservesZero(): void
+    {
+        $component = ItemComponents::create()
+            ->fuel(0.0)
+            ->toItemData("test:fuel", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::FUEL);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::DURATION));
+        self::assertSame(0.0, $component->getFloat(ItemDataKey::DURATION));
+    }
+
+    public function testFuelRejectsNegativeDuration(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->fuel(-0.1);
+    }
+
+    public function testFuelRejectsNonFiniteDuration(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->fuel(INF);
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()
