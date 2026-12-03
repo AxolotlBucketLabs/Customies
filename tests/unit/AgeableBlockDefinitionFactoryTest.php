@@ -81,6 +81,23 @@ final class AgeableBlockDefinitionFactoryTest extends TestCase
         new AgeableBlockState(-1);
     }
 
+    public function testRejectsMaximumAgeThatDoesNotMatchBlockBehavior(): void
+    {
+        $definition = AgeableBlockDefinitionFactory::create(
+            identifier: "test:mismatched_ageable_wheat",
+            agePropertyName: "test:wheat_growth",
+            maxAge: 7,
+            className: MismatchedAgeableFactoryTestBlock::class,
+            factory: static fn(int $typeId): MismatchedAgeableFactoryTestBlock => new MismatchedAgeableFactoryTestBlock(new BlockIdentifier($typeId)),
+            palette: BlockPalette::fullCube("test:mismatched_ageable_wheat"),
+            clientStateOrder: AgeableBlockState::all(7),
+        );
+        $serializeState = $definition->serializeState ?? throw new LogicException("Ageable factory did not define a state serializer");
+
+        $this->expectException(InvalidArgumentException::class);
+        $serializeState(new MismatchedAgeableFactoryTestBlock(new BlockIdentifier(5101)));
+    }
+
     /**
      * @param list<AgeableBlockState> $clientStateOrder
      * @return BlockDefinition<AgeableFactoryTestBlock>
@@ -99,10 +116,18 @@ final class AgeableBlockDefinitionFactoryTest extends TestCase
     }
 }
 
-final class AgeableFactoryTestBlock extends Wheat
+class AgeableFactoryTestBlock extends Wheat
 {
     public function __construct(BlockIdentifier $identifier)
     {
         parent::__construct($identifier, "Factory Test", new BlockTypeInfo(new BlockBreakInfo(1.0)));
+    }
+}
+
+final class MismatchedAgeableFactoryTestBlock extends AgeableFactoryTestBlock
+{
+    public function getMaxAge(): int
+    {
+        return 6;
     }
 }

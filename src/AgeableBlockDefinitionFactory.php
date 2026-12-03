@@ -43,8 +43,12 @@ final class AgeableBlockDefinitionFactory
             ->integer(
                 $agePropertyName,
                 range(0, $maxAge),
-                static fn(Ageable $block): int => $block->getAge(),
-                static function (Ageable $block, int $age): void {
+                static function (Ageable $block) use ($maxAge): int {
+                    self::assertMaximumAge($block, $maxAge);
+                    return $block->getAge();
+                },
+                static function (Ageable $block, int $age) use ($maxAge): void {
+                    self::assertMaximumAge($block, $maxAge);
                     $block->setAge($age);
                 },
             )
@@ -79,5 +83,14 @@ final class AgeableBlockDefinitionFactory
         }
 
         return $validated;
+    }
+
+    private static function assertMaximumAge(Ageable $block, int $maxAge): void
+    {
+        if ($block->getMaxAge() !== $maxAge) {
+            throw new InvalidArgumentException(
+                "Configured maximum age $maxAge does not match " . $block::class . " maximum age " . $block->getMaxAge(),
+            );
+        }
     }
 }
