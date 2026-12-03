@@ -36,6 +36,7 @@ final class ItemComponentId
     public const PIERCING_WEAPON = "minecraft:piercing_weapon";
     public const PROJECTILE = "minecraft:projectile";
     public const PUBLISHER_ON_USE_ON = "minecraft:publisher_on_use_on";
+    public const RECORD = "minecraft:record";
     public const REPAIRABLE = "minecraft:repairable";
     public const SEED = "minecraft:seed";
     public const STACKED_BY_DATA = "minecraft:stacked_by_data";

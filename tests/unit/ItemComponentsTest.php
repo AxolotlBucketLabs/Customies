@@ -371,6 +371,41 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->projectile(ProjectileEntityId::ARROW, INF);
     }
 
+    public function testRecordBuildsCapturedDataTypesWithoutTruncatingSignal(): void
+    {
+        $component = ItemComponents::create()
+            ->record(comparatorSignal: 15, duration: 71.0, soundEvent: "record.11")
+            ->toItemData("test:record", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::RECORD);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(IntTag::class, $component->getTag(ItemDataKey::COMPARATOR_SIGNAL));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::DURATION));
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::SOUND_EVENT));
+        self::assertSame(15, $component->getInt(ItemDataKey::COMPARATOR_SIGNAL));
+        self::assertSame(71.0, $component->getFloat(ItemDataKey::DURATION));
+        self::assertSame("record.11", $component->getString(ItemDataKey::SOUND_EVENT));
+    }
+
+    public function testRecordRejectsNegativeDuration(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->record(1, -0.1, "record.example");
+    }
+
+    public function testRecordRejectsNonFiniteDuration(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->record(1, INF, "record.example");
+    }
+
+    public function testRecordRejectsAnEmptySoundEvent(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->record(1, 1.0, " ");
+    }
+
     public function testWearableDefaultsToOneItemPerStack(): void
     {
         $data = ItemComponents::create()

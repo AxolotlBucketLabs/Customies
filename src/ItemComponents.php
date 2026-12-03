@@ -233,6 +233,20 @@ final class ItemComponents
             ->setTag(ItemDataKey::PROJECTILE_ENTITY, new StringTag($projectileEntity)));
     }
 
+    public function record(int $comparatorSignal, float $duration, string $soundEvent): self
+    {
+        if (!is_finite($duration) || $duration < 0) {
+            throw new InvalidArgumentException("Record duration must be finite and non-negative");
+        }
+        if (trim($soundEvent) === "") {
+            throw new InvalidArgumentException("Record sound event cannot be empty");
+        }
+        return $this->component(ItemComponentId::RECORD, CompoundTag::create()
+            ->setTag(ItemDataKey::COMPARATOR_SIGNAL, new IntTag($comparatorSignal))
+            ->setTag(ItemDataKey::DURATION, new FloatTag($duration))
+            ->setTag(ItemDataKey::SOUND_EVENT, new StringTag($soundEvent)));
+    }
+
     public function throwable(
         bool $doSwingAnimation = false,
         float $launchPowerScale = 1.0,
