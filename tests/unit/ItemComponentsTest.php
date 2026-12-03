@@ -16,6 +16,7 @@ use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\RepairAmountQuery;
 use AxolotlBucketLabs\Customies\RepairItem;
+use AxolotlBucketLabs\Customies\SeedPlantingFace;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -503,6 +504,50 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->repairable();
+    }
+
+    public function testSeedBuildsCapturedFieldTypesAndPreservesEmptyBlockList(): void
+    {
+        $component = ItemComponents::create()
+            ->seed(
+                cropResult: "minecraft:carrots",
+                plantAt: [],
+                plantAtFace: SeedPlantingFace::UP,
+                plantAtAnySolidSurface: true,
+            )
+            ->toItemData("test:carrot_seed", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::SEED);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::CROP_RESULT));
+        $plantAt = $component->getListTag(ItemDataKey::PLANT_AT);
+        self::assertNotNull($plantAt);
+        self::assertInstanceOf(ListTag::class, $plantAt);
+        self::assertSame(NBT::TAG_String, $plantAt->getTagType());
+        self::assertSame([], $plantAt->getAllValues());
+        self::assertInstanceOf(ByteTag::class, $component->getTag(ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE));
+        self::assertSame(1, $component->getByte(ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE));
+        self::assertSame("up", $component->getString(ItemDataKey::PLANT_AT_FACE));
+    }
+
+    public function testSeedSerializesPlantingBlocksAsStringTags(): void
+    {
+        $plantAt = ItemComponents::create()
+            ->seed("minecraft:carrots", ["minecraft:farmland"])
+            ->toItemData("test:carrot_seed", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::SEED)
+            ?->getListTag(ItemDataKey::PLANT_AT, StringTag::class);
+
+        self::assertNotNull($plantAt);
+        self::assertSame(["minecraft:farmland"], $plantAt->getAllValues());
+    }
+
+    public function testSeedRejectsInvalidBlockNames(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->seed("minecraft:carrots", ["not-an-identifier"]);
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void

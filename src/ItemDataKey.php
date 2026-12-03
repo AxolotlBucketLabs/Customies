@@ -13,6 +13,7 @@ final class ItemDataKey
     public const CATEGORY = "category";
     public const COMPARATOR_SIGNAL = "comparator_signal";
     public const COMPOSTING_CHANCE = "composting_chance";
+    public const CROP_RESULT = "crop_result";
     public const COOLDOWN_TIME = "cooldown_time";
     public const COOLDOWN_TYPE = "cooldown_type";
     public const DAMAGE_CHANCE = "damage_chance";
@@ -44,6 +45,9 @@ final class ItemDataKey
     public const REPAIR_AMOUNT = "repair_amount";
     public const REPAIR_ITEMS = "repair_items";
     public const ITEMS = "items";
+    public const PLANT_AT = "plant_at";
+    public const PLANT_AT_ANY_SOLID_SURFACE = "plant_at_any_solid_surface";
+    public const PLANT_AT_FACE = "plant_at_face";
     public const SATURATION_MODIFIER = "saturation_modifier";
     public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
     public const SOUND_EVENT = "sound_event";

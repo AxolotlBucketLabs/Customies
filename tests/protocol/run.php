@@ -31,6 +31,7 @@ $components = AxolotlBucketLabs\Customies\ItemComponents::create()
             AxolotlBucketLabs\Customies\RepairAmountQuery::QUARTER_MAX_DURABILITY,
         ),
     )
+    ->seed("minecraft:carrots", ["minecraft:farmland"])
     ->projectile(AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, minimumCriticalPower: 1.0)
     ->record(comparatorSignal: 15, duration: 71.0, soundEvent: "record.11")
     ->swingDuration(0.85)
@@ -107,12 +108,15 @@ $decodedDefaultColor = $decodedDyeable?->getListTag(AxolotlBucketLabs\Customies\
 $decodedProjectile = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::PROJECTILE);
 $decodedBundleInteraction = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::BUNDLE_INTERACTION);
 $decodedRepairable = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::REPAIRABLE);
+$decodedSeed = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SEED);
 $decodedRepairItems = $decodedRepairable?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::REPAIR_ITEMS, pocketmine\nbt\tag\CompoundTag::class);
 $decodedRepairEntry = $decodedRepairItems !== null && $decodedRepairItems->count() > 0 ? $decodedRepairItems->get(0) : null;
 $decodedRepairDescriptors = $decodedRepairEntry?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEMS, pocketmine\nbt\tag\CompoundTag::class);
 $decodedRepairDescriptor = $decodedRepairDescriptors !== null && $decodedRepairDescriptors->count() > 0 ? $decodedRepairDescriptors->get(0) : null;
 $decodedRepairName = $decodedRepairDescriptor?->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME);
 $decodedRepairAmountQuery = $decodedRepairEntry?->getString(AxolotlBucketLabs\Customies\ItemDataKey::REPAIR_AMOUNT);
+$decodedSeedPlantAt = $decodedSeed?->getListTag(AxolotlBucketLabs\Customies\ItemDataKey::PLANT_AT, pocketmine\nbt\tag\StringTag::class);
+$decodedSeedPlantFace = $decodedSeed?->getString(AxolotlBucketLabs\Customies\ItemDataKey::PLANT_AT_FACE);
 $decodedRecord = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::RECORD);
 $decodedSwingDuration = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_DURATION);
 $decodedSwingSounds = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::SWING_SOUNDS);
@@ -133,6 +137,7 @@ protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_I
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedBundleInteraction?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUM_VIEWABLE_SLOTS) === 12, "ItemRegistryPacket must preserve bundle viewable slots as an integer component");
 protocolAssert($decodedRepairName === "minecraft:copper_ingot" && $decodedRepairAmountQuery === AxolotlBucketLabs\Customies\RepairAmountQuery::QUARTER_MAX_DURABILITY, "ItemRegistryPacket must preserve nested repair item names and query strings");
+protocolAssert($decodedSeed?->getString(AxolotlBucketLabs\Customies\ItemDataKey::CROP_RESULT) === "minecraft:carrots" && $decodedSeedPlantAt?->getAllValues() === ["minecraft:farmland"] && $decodedSeed->getByte(AxolotlBucketLabs\Customies\ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE) === 0 && $decodedSeedPlantFace === AxolotlBucketLabs\Customies\SeedPlantingFace::UP, "ItemRegistryPacket must preserve seed string-list and byte fields");
 protocolAssert($decodedRecord?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::COMPARATOR_SIGNAL) === 15 && $decodedRecord->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::DURATION) === 71.0 && $decodedRecord->getString(AxolotlBucketLabs\Customies\ItemDataKey::SOUND_EVENT) === "record.11", "ItemRegistryPacket must preserve record integer, float, and string fields");
 protocolAssert(abs(($decodedSwingDuration?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::VALUE) ?? -1.0) - 0.85) < 0.00001, "ItemRegistryPacket must preserve swing duration as a float component");
 protocolAssert($decodedSwingSounds?->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_HIT) === "item.protocol_probe.attack_hit" && $decodedSwingSounds->getString(AxolotlBucketLabs\Customies\ItemDataKey::ATTACK_MISS) === "item.protocol_probe.attack_miss", "ItemRegistryPacket must preserve caller-defined swing sound event strings");

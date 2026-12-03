@@ -194,6 +194,45 @@ final class ItemComponents
             ->setTag(ItemDataKey::REPAIR_ITEMS, new ListTag($repairItemTags, NBT::TAG_Compound)));
     }
 
+    /** @param array<array-key, mixed> $plantAt */
+    public function seed(
+        string $cropResult,
+        array $plantAt,
+        string $plantAtFace = SeedPlantingFace::UP,
+        bool $plantAtAnySolidSurface = false,
+    ): self {
+        Identifier::assertValid($cropResult, allowVanillaNamespace: true);
+        if (!array_is_list($plantAt)) {
+            throw new InvalidArgumentException("Seed plant-at blocks must be a list of identifiers");
+        }
+        if (trim($plantAtFace) === "") {
+            throw new InvalidArgumentException("Seed plant-at face cannot be empty");
+        }
+
+        $plantAtTags = [];
+        foreach ($plantAt as $blockName) {
+            if (!is_string($blockName)) {
+                throw new InvalidArgumentException("Seed plant-at blocks must contain only identifiers");
+            }
+            Identifier::assertValid($blockName, allowVanillaNamespace: true);
+            if (in_array($blockName, $plantAtTags, true)) {
+                throw new InvalidArgumentException("Seed plant-at block $blockName is already defined");
+            }
+            $plantAtTags[] = $blockName;
+        }
+
+        $plantAtBlockTags = [];
+        foreach ($plantAtTags as $blockName) {
+            $plantAtBlockTags[] = new StringTag($blockName);
+        }
+
+        return $this->component(ItemComponentId::SEED, CompoundTag::create()
+            ->setTag(ItemDataKey::CROP_RESULT, new StringTag($cropResult))
+            ->setTag(ItemDataKey::PLANT_AT, new ListTag($plantAtBlockTags, NBT::TAG_String))
+            ->setTag(ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE, new ByteTag($plantAtAnySolidSurface ? 1 : 0))
+            ->setTag(ItemDataKey::PLANT_AT_FACE, new StringTag($plantAtFace)));
+    }
+
     public function fireResistant(bool $enabled = true): self
     {
         return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()
