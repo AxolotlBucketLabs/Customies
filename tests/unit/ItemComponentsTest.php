@@ -8,12 +8,15 @@ use AxolotlBucketLabs\Customies\DiggerComponent;
 use AxolotlBucketLabs\Customies\DiggerDestroySpeed;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
+use AxolotlBucketLabs\Customies\ItemDataKey;
+use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\ShortTag;
 
 final class ItemComponentsTest extends TestCase
@@ -37,6 +40,31 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->attackDamage(32768);
+    }
+
+    public function testMiningSpeedUsesFloatItemPropertyAndPreservesZero(): void
+    {
+        $property = ItemComponents::create()
+            ->miningSpeed(0.0)
+            ->toItemData("test:mining_speed", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)
+            ?->getTag(ItemPropertyId::MINING_SPEED);
+
+        self::assertInstanceOf(FloatTag::class, $property);
+        self::assertSame(0.0, $property->getValue());
+    }
+
+    public function testMiningSpeedRejectsNegativeValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->miningSpeed(-0.1);
+    }
+
+    public function testMiningSpeedRejectsNonFiniteValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->miningSpeed(INF);
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void

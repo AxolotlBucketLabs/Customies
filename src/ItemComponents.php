@@ -48,6 +48,14 @@ final class ItemComponents
         return $this->itemProperty(ItemPropertyId::MAX_STACK_SIZE, new IntTag($size));
     }
 
+    public function miningSpeed(float $speed): self
+    {
+        if (!is_finite($speed) || $speed < 0) {
+            throw new InvalidArgumentException("Item mining speed must be finite and non-negative");
+        }
+        return $this->itemProperty(ItemPropertyId::MINING_SPEED, new FloatTag($speed));
+    }
+
     public function maxDurability(int $durability, ?int $damageChanceMin = null, ?int $damageChanceMax = null): self
     {
         if ($durability < 1) {

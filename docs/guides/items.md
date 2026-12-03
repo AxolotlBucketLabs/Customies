@@ -31,7 +31,7 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-`ItemComponents` provides typed helpers for icons, stack size, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. `attackDamage()` stores `minecraft:damage.value` as a network `ShortTag` from 0 through 32767 and keeps the parallel item property as an `IntTag`. Item tags, mining speed, enchantability, durability, and creative placement are separate registry data. Their effect on native client descriptions such as `Farming` or `Mining Efficiency` has not been verified. `CreativeInventoryInfo` controls creative placement and group only. `WearableSlot` and `ItemUseAnimation` provide IDE-discoverable values for known Bedrock identifiers. Microsoft documents the animation field as a string, so use `component()` with a `StringTag` if a newer client value is missing from the enum. A component factory can derive values from the created item prototype, such as a tool's actual durability:
+`ItemComponents` provides typed helpers for icons, stack size, mining speed, durability, attack damage, creative destruction, digger behavior, throwable behavior, food, use timing, glint, hand rendering, and wearable slots. `attackDamage()` stores `minecraft:damage.value` as a network `ShortTag` from 0 through 32767 and keeps the parallel item property as an `IntTag`. `miningSpeed()` writes the captured `item_properties.mining_speed` field as a `FloatTag`. This registry value does not change Axolotl-MP's server-side tool behavior, and its client effect has not been verified. Item tags, enchantability, durability, and creative placement are separate registry data. Their effect on native client descriptions such as `Farming` or `Mining Efficiency` has not been verified. `CreativeInventoryInfo` controls creative placement and group only. `WearableSlot` and `ItemUseAnimation` provide IDE-discoverable values for known Bedrock identifiers. Microsoft documents the animation field as a string, so use `component()` with a `StringTag` if a newer client value is missing from the enum. A component factory can derive values from the created item prototype, such as a tool's actual durability:
 
 For custom armor, use an Axolotl-MP `Armor` subclass for server-side defense and durability, and `wearable()` for the client slot and protection value. A decoded ItemRegistry packet from Axolotl-PM 5.51.3 with Bedrock 1.26.60 (protocol 2225) contained `protection` and `slot` in the custom item's `minecraft:wearable` compound. That capture describes the encoded packet only. It does not establish whether a client accepts undocumented fields. Add-On component references describe pack JSON and are not proof of network NBT.
 
@@ -46,6 +46,7 @@ $items->register(new ItemDefinition(
 	components: static fn(IronWrench $item) : ItemComponents => ItemComponents::create()
 		->icon("example:wrench")
 		->handEquipped()
+		->miningSpeed(1.0)
 		->maxDurability($item->getMaxDurability())
 ));
 ```

@@ -15,6 +15,7 @@ $identifier = "customies:protocol_probe";
 $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->icon("customies:protocol_probe")
     ->attackDamage(7)
+    ->miningSpeed(0.0)
     ->throwable(
         doSwingAnimation: true,
         launchPowerScale: 1.5,
@@ -74,9 +75,11 @@ $decodedIcon = $component?->getComponentNbt()->getRoot()->getCompoundTag(Axolotl
 protocolAssert($decodedIcon?->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::TEXTURES)?->getString(AxolotlBucketLabs\Customies\ItemDataKey::DEFAULT) === "customies:protocol_probe", "ItemRegistryPacket must preserve the current icon component data");
 $decodedComponents = $component?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS);
 $decodedProperties = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::ITEM_PROPERTIES);
+$decodedMiningSpeed = $decodedProperties?->getTag(AxolotlBucketLabs\Customies\ItemPropertyId::MINING_SPEED);
 protocolAssert($decodedProperties?->getInt("max_stack_size") === 64, "ItemRegistryPacket must encode max stack size as an item property integer");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "ItemRegistryPacket must encode max stack size as a compound byte component");
 protocolAssert($decodedProperties?->getInt("damage") === 7, "ItemRegistryPacket must preserve attack damage as an item property integer");
+protocolAssert($decodedMiningSpeed instanceof pocketmine\nbt\tag\FloatTag && $decodedMiningSpeed->getValue() === 0.0, "ItemRegistryPacket must preserve mining speed as a float item property");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:damage")?->getShort("value") === 7, "ItemRegistryPacket must encode attack damage as a compound short component");
 protocolAssert($decodedProperties?->getByte("can_destroy_in_creative") === 1, "ItemRegistryPacket must include the default Creative destruction property");
 protocolAssert($decodedComponents?->getCompoundTag("minecraft:can_destroy_in_creative")?->getByte("value") === 1, "ItemRegistryPacket must encode the default Creative destruction component");
