@@ -179,6 +179,21 @@ final class ItemComponents
             ->setInt(ItemDataKey::NUM_VIEWABLE_SLOTS, $numViewableSlots));
     }
 
+    public function repairable(RepairItem ...$repairItems): self
+    {
+        if ($repairItems === []) {
+            throw new InvalidArgumentException("Item repair data must contain at least one repair entry");
+        }
+
+        $repairItemTags = [];
+        foreach ($repairItems as $repairItem) {
+            $repairItemTags[] = $repairItem->toTag();
+        }
+
+        return $this->component(ItemComponentId::REPAIRABLE, CompoundTag::create()
+            ->setTag(ItemDataKey::REPAIR_ITEMS, new ListTag($repairItemTags, NBT::TAG_Compound)));
+    }
+
     public function fireResistant(bool $enabled = true): self
     {
         return $this->component(ItemComponentId::FIRE_RESISTANT, CompoundTag::create()

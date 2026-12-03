@@ -14,6 +14,8 @@ use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
+use AxolotlBucketLabs\Customies\RepairAmountQuery;
+use AxolotlBucketLabs\Customies\RepairItem;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -463,6 +465,44 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->bundleInteraction(-1);
+    }
+
+    public function testRepairableBuildsCapturedItemNameAndQueryFields(): void
+    {
+        $component = ItemComponents::create()
+            ->repairable(RepairItem::forItem("minecraft:copper_ingot", RepairAmountQuery::QUARTER_MAX_DURABILITY))
+            ->toItemData("test:copper_spear", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::REPAIRABLE);
+
+        self::assertNotNull($component);
+        $repairItems = $component->getListTag(ItemDataKey::REPAIR_ITEMS, CompoundTag::class);
+        self::assertNotNull($repairItems);
+        self::assertSame(1, $repairItems->count());
+        $repairItem = $repairItems->get(0);
+        self::assertInstanceOf(CompoundTag::class, $repairItem);
+        self::assertSame(RepairAmountQuery::QUARTER_MAX_DURABILITY, $repairItem->getString(ItemDataKey::REPAIR_AMOUNT));
+        $items = $repairItem->getListTag(ItemDataKey::ITEMS, CompoundTag::class);
+        self::assertNotNull($items);
+        self::assertSame("minecraft:copper_ingot", $items->get(0)->getString(ItemDataKey::NAME));
+    }
+
+    public function testRepairItemRejectsAnEmptyItemList(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        RepairItem::forItems([], RepairAmountQuery::REMAINING_DURABILITY);
+    }
+
+    public function testRepairItemRejectsAnEmptyQuery(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        RepairItem::forItem("minecraft:copper_ingot", " ");
+    }
+
+    public function testRepairableRequiresAtLeastOneEntry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->repairable();
     }
 
     public function testWearableDefaultsToOneItemPerStack(): void

@@ -41,6 +41,9 @@ final class ItemDataKey
     public const ON_USE_RANGE = "on_use_range";
     public const PROTECTION = "protection";
     public const PROJECTILE_ENTITY = "projectile_entity";
+    public const REPAIR_AMOUNT = "repair_amount";
+    public const REPAIR_ITEMS = "repair_items";
+    public const ITEMS = "items";
     public const SATURATION_MODIFIER = "saturation_modifier";
     public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
     public const SOUND_EVENT = "sound_event";
