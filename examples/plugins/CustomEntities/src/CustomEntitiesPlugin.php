@@ -19,7 +19,7 @@ final class CustomEntitiesPlugin extends PluginBase
         if (!$customies instanceof Customies) {
             throw new PluginException("CustomiesCustomEntities requires the Customies plugin");
         }
-        EntityExampleContent::register($customies->getEntities());
+        EntityExampleContent::register($customies->getEntities(), $customies->getItems());
     }
 
     public function onCommand(CommandSender $sender, Command $command, string $label, array $args): bool

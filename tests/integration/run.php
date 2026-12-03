@@ -1129,7 +1129,10 @@ $exampleCraftingManager->registerPotionContainerChangeRecipe(
 );
 AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence\SerializationExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomGeometry\GeometryExampleContent::register($items);
-AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::register($entities);
+AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::register($entities, $items);
+
+$robotSpawnEgg = $items->get(AxolotlBucketLabs\Customies\Examples\CustomEntities\EntityExampleContent::SPAWN_EGG_ID);
+integrationAssert($robotSpawnEgg instanceof pocketmine\item\SpawnEgg, "The custom entity example must register a native spawn egg item");
 
 $consumerFixturePath = getenv("CUSTOMIES_CONSUMER_FIXTURE");
 $consumerAutoloadPath = getenv("CUSTOMIES_CONSUMER_AUTOLOAD");
