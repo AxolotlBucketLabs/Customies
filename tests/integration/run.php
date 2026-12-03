@@ -745,6 +745,22 @@ $blocks->register(AxolotlBucketLabs\Customies\FenceBlockDefinitionFactory::creat
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\FenceBlockState::all(),
 ));
+$glassPaneIdentifier = "consumer_a:integration_glass_pane";
+$blocks->register(AxolotlBucketLabs\Customies\HorizontalConnectableBlockDefinitionFactory::create(
+    identifier: $glassPaneIdentifier,
+    northPropertyName: "consumer_a:glass_pane_north",
+    eastPropertyName: "consumer_a:glass_pane_east",
+    southPropertyName: "consumer_a:glass_pane_south",
+    westPropertyName: "consumer_a:glass_pane_west",
+    className: pocketmine\block\GlassPane::class,
+    factory: static fn(int $typeId): pocketmine\block\GlassPane => new pocketmine\block\GlassPane(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Glass Pane",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($glassPaneIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\HorizontalConnectionBlockState::all(),
+));
 $fenceGateIdentifier = "consumer_a:integration_fence_gate";
 $blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::create(
     identifier: $fenceGateIdentifier,
@@ -1564,6 +1580,32 @@ foreach ($expectedFencePropertyNames as $index => $propertyName) {
 integrationAssert(
     $fencePropertiesAreValid,
     "StartGamePacket must include four boolean connection states for a native fence archetype",
+);
+$decodedGlassPanePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $glassPaneIdentifier) {
+        $decodedGlassPanePaletteEntry = $entry;
+        break;
+    }
+}
+$decodedGlassPaneProperties = $decodedGlassPanePaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$glassPanePropertiesAreValid = count($decodedGlassPaneProperties ?? []) === 4;
+foreach ([
+    "consumer_a:glass_pane_north",
+    "consumer_a:glass_pane_east",
+    "consumer_a:glass_pane_south",
+    "consumer_a:glass_pane_west",
+] as $index => $propertyName) {
+    $property = $decodedGlassPaneProperties[$index] ?? null;
+    $glassPanePropertiesAreValid = $glassPanePropertiesAreValid
+        && $property instanceof pocketmine\nbt\tag\CompoundTag
+        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
+}
+integrationAssert(
+    $glassPanePropertiesAreValid,
+    "StartGamePacket must include four boolean connection states for a native glass pane archetype",
 );
 $decodedFenceGatePaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
