@@ -415,6 +415,8 @@ The independent [NetherWartBlock example](../../examples/plugins/NetherWartBlock
 
 The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the native crop class, age factory, and captured state material permutations. Customies unit and StartGame checks cover the age and permutation helpers. The example PHAR builds and its pack loads, but retail-client growth textures remain unverified.
 
+The independent [FlowerBlock example](../../examples/plugins/FlowerBlock/README.md) registers a custom Axolotl-MP `Flower` with a cutout material and crossed-plane geometry. The native class retains its flowable, non-solid, support, and flammability behavior. Retail-client rendering remains unverified.
+
 ## Sapling blocks
 
 Use `SaplingBlockDefinitionFactory` with an Axolotl-MP `Sapling` subclass to map the native ready flag. Select a `SaplingType` in the subclass constructor to use Axolotl-MP's matching server growth behavior.

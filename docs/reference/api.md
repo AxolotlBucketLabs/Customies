@@ -163,6 +163,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `CropBlockDefinitionFactory::create()` maps an Axolotl-MP `Crops` block to a caller-named state and defaults the maximum age and client state order to the native crop values. Custom state names must remain namespaced. `AgeableBlockDefinitionFactory::create()` remains available for other `Ageable` blocks and custom maximum ages. Both serialize age as an integer state and leave growth behavior to the Axolotl-MP block. The [NetherWartBlock example](../../examples/plugins/NetherWartBlock/README.md) demonstrates the generic factory on a `NetherWartPlant`.
 
+For stateless blocks with custom models, combine `BlockDefinition`, `BlockPalette::withCustomGeometry()`, and a `BlockMaterialInstance` factory such as `alphaTestSingleSided()`. The [FlowerBlock example](../../examples/plugins/FlowerBlock/README.md) demonstrates this pattern without custom state callbacks.
+
 `SaplingBlockDefinitionFactory::create()` maps an Axolotl-MP `Sapling` subclass's ready flag to a caller-named boolean state. `SaplingBlockState::all()` lists unready before ready. The vanilla mapping names this state `age_bit`, exposed as `VANILLA_STATE_AGE_BIT`. A custom property must use a namespaced identifier. Native random growth and bonemeal behavior remains in Axolotl-MP's `Sapling` class and its selected `SaplingType`.
 
 `LeavesBlockDefinitionFactory::create()` maps native `Leaves::isNoDecay()` to a persistent boolean and `Leaves::isCheckDecay()` to an update boolean. `LeavesBlockState::all()` returns all four combinations in a stable order. The vanilla property names `persistent_bit` and `update_bit` are exposed as constants. Axolotl-MP retains leaf decay and drops. Client rendering remains unverified.

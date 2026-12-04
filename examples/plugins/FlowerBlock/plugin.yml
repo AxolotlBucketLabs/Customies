@@ -1,0 +1,8 @@
+name: CustomiesFlowerBlock
+version: 1.0.0
+main: AxolotlBucketLabs\Customies\Examples\FlowerBlock\FlowerBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\FlowerBlock
+api: 5.0.0
+load: STARTUP
+depend:
+  - Customies

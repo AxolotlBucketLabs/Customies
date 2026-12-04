@@ -1422,6 +1422,14 @@ integrationAssert(
         && $netherWartBlock->getMaxAge() === pocketmine\block\NetherWartPlant::MAX_AGE,
     "Nether Wart example must use the native ageable block and maximum age",
 );
+AxolotlBucketLabs\Customies\Examples\FlowerBlock\ExampleContent::register($blocks);
+$dandelion = $blocks->get(AxolotlBucketLabs\Customies\Examples\FlowerBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $dandelion instanceof AxolotlBucketLabs\Customies\Examples\FlowerBlock\Dandelion
+        && !$dandelion->isSolid()
+        && $dandelion->canBeFlowedInto(),
+    "Flower example must preserve the native flowable, non-solid block behavior",
+);
 AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::register($blocks);
 $hopperBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::BLOCK_ID);
 integrationAssert(

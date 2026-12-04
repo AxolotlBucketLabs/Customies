@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Flower Block",
+    "description": "Client texture and geometry for the Customies flower example.",
+    "uuid": "59579c3a-22e9-4a40-82bf-76327373d6d5",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "version": [1, 0, 0],
+      "type": "resources",
+      "uuid": "0e069818-2bb0-4fb5-8e08-0d4c42ce067f"
+    }
+  ]
+}
