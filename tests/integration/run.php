@@ -877,6 +877,20 @@ $blocks->register(AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory::crea
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($hopperIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\HopperBlockState::all(),
 ));
+$lanternIdentifier = "consumer_a:integration_lantern";
+$blocks->register(AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory::create(
+    identifier: $lanternIdentifier,
+    hangingPropertyName: "consumer_a:lantern_hanging",
+    className: pocketmine\block\Lantern::class,
+    factory: static fn(int $typeId): pocketmine\block\Lantern => new pocketmine\block\Lantern(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Lantern",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        15,
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($lanternIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\LanternBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1866,6 +1880,23 @@ integrationAssert(
         && $decodedHopperPowered->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:hopper_powered"
         && $decodedHopperPowered->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the hopper's five legal facing values and byte power state",
+);
+$decodedLanternPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $lanternIdentifier) {
+        $decodedLanternPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedLanternProperties = $decodedLanternPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedLanternHanging = $decodedLanternProperties[0] ?? null;
+integrationAssert(
+    count($decodedLanternProperties ?? []) === 1
+        && $decodedLanternHanging instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLanternHanging->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lantern_hanging"
+        && $decodedLanternHanging->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include the hanging lantern byte state",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
