@@ -220,18 +220,6 @@ The most relevant reusable work is composable block traits and presets, slab pla
 
 Branch notes report server testing but say no retail Bedrock client was connected. Rendering, animation, and client interaction claims therefore remain unverified. Customies already has a startup registration guard and async block-state integration coverage. Compare the branch's reported regression cases against existing coverage before adding duplicate checks.
 
-Reviewed branch heads:
-
-- `master`: `730cc5ceb80d405f3fe5a5afcc96b45a673844b2`.
-- `feat/block-traits-presets`: `ace343d5a5c98a23d7badf76b5a85da1113d8fd1`.
-- `claude/customies-bedrock-updates-38f3t5`: `a61ff6f9ce0a98a53a969862637fd4fa60ea3ce4`.
-- `feat/ai-made`: `6d5d19a92d635429774ac1b93c41780d3d7a851`.
-- `feat/entity-support`: `e3d3aa2b8acfe356c20e636055685993a9e2aa56`.
-- `feat/recipes`: `85dc52e6d8527f46a16aadb9ffbd83d485003b58`.
-- `feat/multi-version`: `727a36ee440ebed89d9d4837a4044bf1dc2cf4fe`.
-- `feat/preview_updates`: `b2b15d956f4950fe5668f5da1e193fc3d68c36a9`.
-- `feat/waterdog-proxy`: `9b715b4b399c381a3222795593c3b3133ad9495d`.
-
 ### Hydro block fix comparison
 
 - [Placement direction](https://github.com/HydroGames-dev/Customies-lotl/blob/ace343d5a5c98a23d7badf76b5a85da1113d8fd1/src/block/traits/PlacementDirectionTrait.php) derives client states from player yaw and pitch and updates stair corners from nearby blocks. Customies factories serialize state exposed by native Axolotl-MP blocks. The current capture set does not confirm a network `minecraft:placement_direction` component, so this trait is deferred.
