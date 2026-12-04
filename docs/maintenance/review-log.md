@@ -57,17 +57,11 @@ At local commit `912bb3a517bdf5679d0eff1cd54f497c2323aefc`, the Customies reposi
 
 ## CustomiesDevs issue and pull request review
 
-The full issue review is in [upstream-customies.md](audits/upstream-customies.md). The individual review of closed, unmerged pull requests is in [customies-closed-pulls.md](audits/customies-closed-pulls.md).
-
-On 2026-11-29, an authenticated GitHub API listing contained 53 issue records, 16 open and 37 closed, plus 69 pull requests, 5 open, 35 merged, and 29 closed without merging. Issue-index reconciliation found that 86 references had previously been counted as current issue records. Exactly 53 resolve as current issues. The other 33 do not resolve as current issue or pull request records through the API. Their existence or deletion cannot be determined from that observation. They are retained separately as unresolvable historical references with their earlier classifications.
+The [full issue review](audits/upstream-customies.md) contains issue findings, the complete disposition index, and the counts from the 2026-11-29 GitHub API snapshot. The [closed pull request review](audits/customies-closed-pulls.md) records each unmerged proposal.
 
 The [metadata snapshot](state/customiesdevs-review-state.json) records each current issue and pull request's state, `updatedAt`, comment counts, submitted review counts, PR head SHA, and commit count. Its final metadata capture was `2026-11-29T09:22:27Z`. The snapshot is for future change detection and is not a review checkpoint. It does not preserve full comment bodies or review text. Reopen any record whose metadata changes and read the changed discussion, commits, diff, and reviews before updating its disposition.
 
 The earlier issue and pull request review recorded the upstream `master` tip as `b1aa5e62364262b871976d05d20c99618bd9572a`. The exact last fully reviewed commit was not recorded. The current snapshot repeats that observed SHA, but `reviewedThroughSha` is intentionally `null`. A future maintainer must inspect commit history and establish a new reviewed cursor rather than treating the observed tip as reviewed.
-
-### Issue audit correction
-
-The current 53 issues are classified in the JSON snapshot. The old audit's historical issue index is being corrected alongside this maintenance system. Ten current reports were classified as already resolved, two as valid improvements implemented, twenty-five as partially applicable, two as not applicable, and fourteen as unverified. These dispositions describe the previous investigation. They must be reopened if issue metadata or technical evidence changes.
 
 ### Open investigations
 
