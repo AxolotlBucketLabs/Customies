@@ -291,6 +291,32 @@ final class BlockStateSchemaTest extends TestCase
             });
     }
 
+    public function testIntegerStatePropertyRejectsValuesAboveNbtIntRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockStateProperty::integer(
+            self::LEVEL_PROPERTY,
+            [2147483648],
+            static fn(BlockStateSchemaTestBlock $block): int => $block->getLevel(),
+            static function (BlockStateSchemaTestBlock $block, int $value): void {
+                $block->setLevel($value);
+            },
+        );
+    }
+
+    public function testIntegerStatePropertyRejectsValuesBelowNbtIntRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockStateProperty::integer(
+            self::LEVEL_PROPERTY,
+            [-2147483649],
+            static fn(BlockStateSchemaTestBlock $block): int => $block->getLevel(),
+            static function (BlockStateSchemaTestBlock $block, int $value): void {
+                $block->setLevel($value);
+            },
+        );
+    }
+
     /** @return BlockStateSchema<BlockStateSchemaTestBlock> */
     private function schema(): BlockStateSchema
     {
