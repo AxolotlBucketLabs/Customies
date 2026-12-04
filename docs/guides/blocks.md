@@ -226,6 +226,23 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 
 `HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The StartGame test verifies facing values `0, 2, 3, 4, 5` as integers and the powered values as bytes. This only maps state data. Custom hopper inventory, transfer, and client behavior are not established by this factory.
 
+## Lantern archetype
+
+Use `LanternBlockDefinitionFactory` with an Axolotl-MP `Lantern` subclass to map its hanging state. The native block class supplies placement, support checks, light level, and collision behavior.
+
+```php
+$blocks->register(LanternBlockDefinitionFactory::create(
+    identifier: CopperLantern::IDENTIFIER,
+    hangingPropertyName: CopperLantern::HANGING_PROPERTY,
+    className: CopperLantern::class,
+    factory: static fn(int $typeId): CopperLantern => new CopperLantern(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(CopperLantern::IDENTIFIER),
+    clientStateOrder: LanternBlockState::all(),
+));
+```
+
+`LanternBlockState::all()` returns the floor and ceiling states in that order. Name the custom palette property with a namespaced identifier such as `example:copper_lantern_hanging`. Axolotl-MP's vanilla state mapping calls the property `hanging`, exposed as `LanternBlockDefinitionFactory::VANILLA_STATE_HANGING`. The factory maps server state to client metadata. The resource pack still defines the block model and its state permutations. StartGame packet coverage verifies the state enum uses byte tags. Retail-client rendering remains unverified.
+
 ## Lever archetype
 
 Use `LeverBlockDefinitionFactory` with an Axolotl-MP `Lever` subclass to map its facing and activated state. The factory uses the eight `LeverFacing` values and the cardinal direction strings from the pinned server mappings. Axolotl-MP supplies server placement, interaction, and activation state.

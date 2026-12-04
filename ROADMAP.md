@@ -23,6 +23,7 @@
 - [x] Add a reusable horizontal-facing definition factory for Axolotl-MP block classes such as `Ladder`.
 - [x] Add a reusable horizontal-connectable definition factory for native `Fence` and `Thin` blocks such as `GlassPane`.
 - [x] Add a native trapdoor definition factory that maps facing, half, and open state with a stable 16-state order helper.
+- [x] Add a native lantern definition factory that maps the hanging state and verifies byte state metadata.
 - [x] Add a native lever definition factory that maps all captured facing strings and activation state.
 - [x] Add `BlockStateSchema::horizontalFacing()` and shared Bedrock cardinal direction conversions for composed state schemas.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
@@ -268,7 +269,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 Implement archetypes in small groups. Each group must document which parts are client visuals, server state conversion, and server gameplay.
 
 1. **Directional and partial geometry:** `Stair`, `Slab`, `Wall`, `Fence`, `FenceGate`, `Door`, `Trapdoor`, `Ladder`, and `GlassPane`. Slabs and stairs include server placement and state transitions, not just palette permutations.
-2. **Simple stateful and utility blocks:** `Lever`, `Furnace`, and `Hopper`. Inventory, ticking, redstone, and block-entity behavior is included only where official Axolotl-MP exposes a supported implementation.
+2. **Simple stateful and utility blocks:** `Lever`, `Button`, `Lantern`, `Furnace`, and `Hopper`. Inventory, ticking, redstone, and block-entity behavior is included only where official Axolotl-MP exposes a supported implementation.
 3. **Nature and growth:** `Crops/Ageable`, `NetherWart`, `Wood`, `Leaves`, `Sapling`, `Farmland`, `GrassPath`, `Flower`, `Cactus`, `Slime`, and colored blocks such as wool and concrete.
 4. **Simple visual presets:** `Glass` and other block types whose server state does not need a custom interaction model.
 
@@ -287,6 +288,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - Farmland remains a candidate, not a supported factory. The pinned Axolotl-MP class has an internal water-position cache omitted from its vanilla network mapping. Customies currently requires unique serialized states and exact runtime-state restoration, which rejects a direct wetness-only factory. Revisit only with a tested way to preserve or safely canonicalize that cache.
 - `ButtonBlockDefinitionFactory` maps native `Button` facing and pressed state using the pinned Axolotl-MP six-way facing values. Unit round trips and StartGame palette tests verify `IntTag` facing and `ByteTag` pressed values. A button plugin and pack example plus real-client rendering and interaction verification remain open.
 - `HopperBlockDefinitionFactory` maps native hopper facing and powered state. Unit round trips and StartGame palette tests verify the five legal facing integers and byte power values. A hopper plugin and pack example plus inventory, transfer, and real-client verification remain open.
+- `LanternBlockDefinitionFactory` maps the native hanging state through a namespaced custom property. Unit round trips and StartGame palette tests verify the byte state type. A lantern plugin and pack example plus real-client rendering verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
