@@ -222,8 +222,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add typed byte-property helpers for captured modern item properties `allow_off_hand`, `liquid_clipped`, `should_despawn`, and `stacked_by_data`. Unit tests cover true and false byte values.
 - [x] Convert `useModifiers()` duration from seconds with Axolotl-MP's tick-rate constant and report a field-specific error when the derived item-property value exceeds the signed NBT `IntTag` range.
 - [x] Add `ItemComponents::frameCount()` with the captured `IntTag` property type. Unit coverage confirms the tag class and value. Client animation behavior remains unverified.
-- [ ] Expand legacy item helpers only for fields with reliable type and packet evidence.
-  - [x] Add captured `blockReference()`, `camera()`, and `seed()` helpers. Both item APIs now share validated `SeedComponent` serialization, with tests for captured NBT types, API parity, and invalid identifiers.
+- [x] Add typed helpers for all eight component IDs found in BedrockData's 91 legacy item records: `block`, `camera`, `foil`, `food`, `max_stack_size`, `seed`, `stacked_by_data`, and `use_duration`. Raw captures established the NBT shapes for the added `blockReference()`, `camera()`, and `seed()` helpers. Both item APIs share validated `SeedComponent` serialization.
 - Use nested value objects and enums where they replace repeated unvalidated arrays or string literals.
 - Preserve valid `0`, `false`, and empty values. Do not use truthiness or PHP scalar inference to omit fields or decide Bedrock NBT types.
 - Keep `ItemComponents::component()` and `itemProperty()` as forward-compatible escape hatches.
