@@ -70,6 +70,17 @@ $components = ItemComponents::create()
 `matchingTags()` builds the Bedrock Molang tag query from the tag list. Use `matchingQuery()` only when a custom query needs logic beyond `query.any_tag()`.
 `forBlock()` accepts a namespaced block identifier, including vanilla identifiers such as `minecraft:stone`.
 
+For placeable items, pass a list of allowed block identifiers to `blockPlacer()` with `useOn`. Customies encodes the captured `use_on` descriptor list and validates each identifier:
+
+```php
+$components = ItemComponents::create()->blockPlacer(
+	"example:crystal",
+	useOn: ["minecraft:stone", "minecraft:iron_block"]
+);
+```
+
+This describes registry data; it does not implement server item-use or placement behavior. Descriptors with state and tag filters remain available through the raw NBT component escape hatch until their nested values are confirmed by target captures.
+
 `throwable()` exposes the client component's swing, launch power, and draw duration fields:
 
 ```php

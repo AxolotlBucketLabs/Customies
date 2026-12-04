@@ -212,7 +212,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add typed geometry, material, permutation, condition, and transformation builders. Keep `BlockPalette::fromNbt()` for custom schemas and preserve explicit serializer/deserializer callbacks.
 - [x] Add `BlockStateSchema` for boolean, integer, and string properties, backed enums, horizontal facing, and lightable state. Generated values use validated Bedrock NBT types and explicit client ordering. Do not add a parallel trait abstraction.
 - [x] Cover palette state values, enum completeness, ordering, serialization, and registration boundaries through unit, StartGame, and Axolotl-MP integration checks. Phase 0 records the native runtime ID, palette ordering, and async worker findings.
-- [x] Review repeatable nested workflows against the target capture. Existing typed APIs cover item descriptors, finite enchantable slots, caller-defined sound strings, block geometry, and placement conditions. Non-empty block-placer `use_on` stays on the generic NBT escape hatch until a target capture establishes its shape.
+- [x] Review repeatable nested workflows against the target capture. Existing typed APIs cover item descriptors, finite enchantable slots, caller-defined sound strings, block geometry, and placement conditions. A target capture now supports typed block-placer `useOn` identifiers; non-empty state and tag filters remain on the generic NBT escape hatch pending exact-target captures. See the [block placer capture](docs/maintenance/review-log.md#block-placer-use_on-filter-capture-2026-12-04).
 - [x] Review reusable server behavior against Customies' native archetypes and public Axolotl-MP paths. Archetype factories delegate gameplay to native classes; state schemas describe serialization and conversion. No separate behavior trait is justified without a concrete public API gap. Revisit if one appears.
 - Keep client effects outside verification scope. Protocol serialization proves field shape only.
 
@@ -304,7 +304,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,028 whitespace-delimited words, including code, tables, and link text. The review log has 5,080 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,365 whitespace-delimited words, including code, tables, and link text. The review log has 5,321 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 The desk audit classifies 1 tutorial, 12 how-to guides, 9 references, and 2 explanations; `docs/index.md` is the landing page. Item, block, entity, and recipe adoption needs are directly confirmed by the user. No search analytics, support-ticket corpus, or user-test results were provided, so numeric rubric scores and additional page gaps are not inferred. Keep the long API reference and review log for their separate contract and evidence roles; remove duplicated narration when it can be verified safely.
 
