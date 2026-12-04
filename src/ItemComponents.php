@@ -101,7 +101,7 @@ final class ItemComponents
             ->setTag(ItemDataKey::TEXTURES, CompoundTag::create()->setString(ItemDataKey::DEFAULT, $textureKey)));
     }
 
-    /** @param array<array-key, mixed> $useOn */
+    /** @param list<string|BlockPlacerTarget> $useOn */
     public function blockPlacer(
         string $blockIdentifier,
         bool $alignedPlacement = false,
@@ -110,20 +110,7 @@ final class ItemComponents
         array $useOn = [],
     ): self {
         Identifier::assertValid($blockIdentifier, allowVanillaNamespace: true);
-        if (!array_is_list($useOn)) {
-            throw new InvalidArgumentException("Block placer use_on targets must be a list of block identifiers");
-        }
-        $useOnDescriptors = [];
-        foreach ($useOn as $useOnBlockIdentifier) {
-            if (!is_string($useOnBlockIdentifier)) {
-                throw new InvalidArgumentException("Block placer use_on targets must contain only block identifiers");
-            }
-            Identifier::assertValid($useOnBlockIdentifier, allowVanillaNamespace: true);
-            $useOnDescriptors[] = CompoundTag::create()
-                ->setString(ItemDataKey::NAME, $useOnBlockIdentifier)
-                ->setTag(ItemDataKey::STATES, new CompoundTag())
-                ->setString(ItemDataKey::TAGS, "");
-        }
+        $useOnDescriptors = self::serializeBlockPlacerTargets($useOn);
         return $this->component(ItemComponentId::BLOCK_PLACER, CompoundTag::create()
             ->setTag(ItemDataKey::ALIGNED_PLACEMENT, new ByteTag($alignedPlacement ? 1 : 0))
             ->setTag(ItemDataKey::BLOCK, new StringTag($blockIdentifier))
@@ -644,6 +631,29 @@ final class ItemComponents
         $destination = $target === $this->components ? $copy->components : $copy->itemProperties;
         $destination->setTag($name, clone $value);
         return $copy;
+    }
+
+    /**
+     * @param mixed $useOn
+     * @return list<CompoundTag>
+     */
+    private static function serializeBlockPlacerTargets(mixed $useOn): array
+    {
+        if (!is_array($useOn) || !array_is_list($useOn)) {
+            throw new InvalidArgumentException("Block placer use_on targets must be a list of block identifiers or BlockPlacerTarget values");
+        }
+
+        $descriptors = [];
+        foreach ($useOn as $target) {
+            if (is_string($target)) {
+                $target = BlockPlacerTarget::block($target);
+            }
+            if (!$target instanceof BlockPlacerTarget) {
+                throw new InvalidArgumentException("Block placer use_on targets must be block identifiers or BlockPlacerTarget values");
+            }
+            $descriptors[] = $target->toTag();
+        }
+        return $descriptors;
     }
 
     /** @param array<array-key, mixed> $itemNames */

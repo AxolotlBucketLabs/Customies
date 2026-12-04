@@ -18,6 +18,7 @@ use AxolotlBucketLabs\Customies\ItemTagId;
 use AxolotlBucketLabs\Customies\KineticWeaponComponent;
 use AxolotlBucketLabs\Customies\KineticWeaponConditions;
 use AxolotlBucketLabs\Customies\CameraComponent;
+use AxolotlBucketLabs\Customies\BlockPlacerTarget;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\RepairAmountQuery;
 use AxolotlBucketLabs\Customies\RepairItem;
@@ -43,6 +44,12 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
+use ReflectionMethod;
+
+enum ItemComponentsTestStoneType: int
+{
+    case GRANITE = 0;
+}
 
 final class ItemComponentsTestFood extends Food
 {
@@ -1023,10 +1030,75 @@ final class ItemComponentsTest extends TestCase
         self::assertSame("", $second->getString(ItemDataKey::TAGS));
     }
 
+    public function testBlockPlacerBuildsTypedStateAndTagFilters(): void
+    {
+        $component = ItemComponents::create()
+            ->blockPlacer("test:custom_block", useOn: [
+                BlockPlacerTarget::withStates("minecraft:granite", [
+                    "stone_type" => ItemComponentsTestStoneType::GRANITE,
+                    "snowy" => false,
+                    "variant" => "smooth",
+                ]),
+                BlockPlacerTarget::matchingTags("q.any_tag('stone')"),
+            ])
+            ->toItemData("test:custom_block", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::BLOCK_PLACER);
+
+        self::assertNotNull($component);
+        $useOn = $component->getListTag(ItemDataKey::USE_ON, CompoundTag::class);
+        self::assertNotNull($useOn);
+        self::assertSame(NBT::TAG_Compound, $useOn->getTagType());
+        self::assertCount(2, $useOn);
+
+        $stateTarget = $useOn->get(0);
+        self::assertSame("minecraft:granite", $stateTarget->getString(ItemDataKey::NAME));
+        $states = $stateTarget->getCompoundTag(ItemDataKey::STATES);
+        self::assertNotNull($states);
+        self::assertInstanceOf(IntTag::class, $states->getTag("stone_type"));
+        self::assertSame(0, $states->getInt("stone_type"));
+        self::assertInstanceOf(ByteTag::class, $states->getTag("snowy"));
+        self::assertSame(0, $states->getByte("snowy"));
+        self::assertInstanceOf(StringTag::class, $states->getTag("variant"));
+        self::assertSame("smooth", $states->getString("variant"));
+        self::assertSame("", $stateTarget->getString(ItemDataKey::TAGS));
+
+        $tagTarget = $useOn->get(1);
+        self::assertSame("", $tagTarget->getString(ItemDataKey::NAME));
+        self::assertSame([], $tagTarget->getCompoundTag(ItemDataKey::STATES)?->getValue());
+        self::assertSame("q.any_tag('stone')", $tagTarget->getString(ItemDataKey::TAGS));
+    }
+
+    public function testBlockPlacerStateFilterRejectsEmptyAndUnrepresentableValues(): void
+    {
+        try {
+            BlockPlacerTarget::withStates("minecraft:stone", []);
+            self::fail("Expected an empty block state filter to be rejected");
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString("at least one state", $exception->getMessage());
+        }
+
+        try {
+            BlockPlacerTarget::withStates("minecraft:stone", ["stone_type" => 2147483648]);
+            self::fail("Expected an out-of-range NBT integer to be rejected");
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString("IntTag", $exception->getMessage());
+        }
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->withBlockPlacerStatesUnchecked(["stone_type" => 0.5]);
+    }
+
+    public function testBlockPlacerTagFilterRejectsEmptyExpression(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPlacerTarget::matchingTags("  ");
+    }
+
     public function testBlockPlacerRejectsNonListUseOnTargets(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        ItemComponents::create()->blockPlacer("test:custom_block", useOn: ["target" => "minecraft:stone"]);
+        $this->withBlockPlacerTargetsUnchecked(["target" => "minecraft:stone"]);
     }
 
     public function testBlockPlacerRejectsInvalidUseOnIdentifier(): void
@@ -1038,7 +1110,7 @@ final class ItemComponentsTest extends TestCase
     public function testBlockPlacerRejectsNonStringUseOnTarget(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        ItemComponents::create()->blockPlacer("test:custom_block", useOn: [false]);
+        $this->withBlockPlacerTargetsUnchecked([false]);
     }
 
     public function testBlockPlacerReplaceItemRequiresMatchingIdentifier(): void
@@ -1496,6 +1568,25 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ItemComponents::create()->throwable(maxDrawDuration: 1, minDrawDuration: 2);
+    }
+
+    /** @param mixed $states */
+    private function withBlockPlacerStatesUnchecked(mixed $states): void
+    {
+        (new ReflectionMethod(BlockPlacerTarget::class, "withStates"))->invoke(null, "minecraft:stone", $states);
+    }
+
+    /** @param mixed $targets */
+    private function withBlockPlacerTargetsUnchecked(mixed $targets): void
+    {
+        (new ReflectionMethod(ItemComponents::class, "blockPlacer"))->invoke(
+            ItemComponents::create(),
+            "test:custom_block",
+            false,
+            true,
+            false,
+            $targets,
+        );
     }
 
     /** @return list<string> */

@@ -14,7 +14,12 @@ function protocolAssert(bool $condition, string $message): void
 $identifier = "customies:protocol_probe";
 $components = AxolotlBucketLabs\Customies\ItemComponents::create()
     ->icon("customies:protocol_probe")
-    ->blockPlacer("customies:protocol_block", useOn: ["minecraft:stone", "minecraft:iron_block"])
+    ->blockPlacer("customies:protocol_block", useOn: [
+        "minecraft:stone",
+        "minecraft:iron_block",
+        AxolotlBucketLabs\Customies\BlockPlacerTarget::withStates("minecraft:granite", ["stone_type" => 0]),
+        AxolotlBucketLabs\Customies\BlockPlacerTarget::matchingTags("q.any_tag('stone')"),
+    ])
     ->attackDamage(7)
     ->miningSpeed(0.0)
     ->handEquipped()
@@ -122,6 +127,8 @@ $decodedBlockPlacerAligned = $decodedBlockPlacer?->getByte(AxolotlBucketLabs\Cus
 $decodedBlockPlacerBlock = $decodedBlockPlacer?->getString(AxolotlBucketLabs\Customies\ItemDataKey::BLOCK);
 $decodedBlockPlacerIcon = $decodedBlockPlacer?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::CAN_USE_BLOCK_AS_ICON);
 $decodedBlockPlacerReplace = $decodedBlockPlacer?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::REPLACE_BLOCK_ITEM);
+$decodedBlockPlacerStateFilter = $decodedBlockPlacerUseOn !== null && $decodedBlockPlacerUseOn->count() > 2 ? $decodedBlockPlacerUseOn->get(2) : null;
+$decodedBlockPlacerTagFilter = $decodedBlockPlacerUseOn !== null && $decodedBlockPlacerUseOn->count() > 3 ? $decodedBlockPlacerUseOn->get(3) : null;
 $decodedStorageWeightLimit = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_LIMIT);
 $decodedStorageWeightModifier = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_WEIGHT_MODIFIER);
 $decodedStorageItem = $decodedComponents?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::STORAGE_ITEM);
@@ -156,7 +163,9 @@ protocolAssert($decodedCompostable?->getByte(AxolotlBucketLabs\Customies\ItemDat
 protocolAssert($decodedDefaultColor?->getTagType() === pocketmine\nbt\NBT::TAG_Int && $decodedDefaultColor->getAllValues() === [0x17, 0x58, 0x82], "ItemRegistryPacket must preserve the dyeable default color as an RGB integer list");
 protocolAssert($decodedProjectile?->getFloat(AxolotlBucketLabs\Customies\ItemDataKey::MINIMUM_CRITICAL_POWER) === 1.0 && $decodedProjectile->getString(AxolotlBucketLabs\Customies\ItemDataKey::PROJECTILE_ENTITY) === AxolotlBucketLabs\Customies\ProjectileEntityId::ARROW, "ItemRegistryPacket must preserve projectile float and string fields");
 protocolAssert($decodedBundleInteraction?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUM_VIEWABLE_SLOTS) === 12, "ItemRegistryPacket must preserve bundle viewable slots as an integer component");
-protocolAssert($decodedBlockPlacerAligned === 0 && $decodedBlockPlacerBlock === "customies:protocol_block" && $decodedBlockPlacerIcon === 1 && $decodedBlockPlacerReplace === 0 && $decodedBlockPlacerUseOn?->getTagType() === pocketmine\nbt\NBT::TAG_Compound && $decodedBlockPlacerUseOn->count() === 2 && $decodedBlockPlacerUseOn->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:stone" && $decodedBlockPlacerUseOn->get(0)->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::STATES)?->count() === 0 && $decodedBlockPlacerUseOn->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::TAGS) === "", "ItemRegistryPacket must preserve captured block placer descriptor fields and compound list schema");
+protocolAssert($decodedBlockPlacerAligned === 0 && $decodedBlockPlacerBlock === "customies:protocol_block" && $decodedBlockPlacerIcon === 1 && $decodedBlockPlacerReplace === 0 && $decodedBlockPlacerUseOn?->getTagType() === pocketmine\nbt\NBT::TAG_Compound && $decodedBlockPlacerUseOn->count() === 4 && $decodedBlockPlacerUseOn->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:stone" && $decodedBlockPlacerUseOn->get(0)->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::STATES)?->count() === 0 && $decodedBlockPlacerUseOn->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::TAGS) === "", "ItemRegistryPacket must preserve captured block placer descriptor fields and compound list schema");
+protocolAssert($decodedBlockPlacerStateFilter?->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:granite" && $decodedBlockPlacerStateFilter->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::STATES)?->getInt("stone_type") === 0 && $decodedBlockPlacerStateFilter->getString(AxolotlBucketLabs\Customies\ItemDataKey::TAGS) === "", "ItemRegistryPacket must preserve typed block placer state filters");
+protocolAssert($decodedBlockPlacerTagFilter?->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "" && $decodedBlockPlacerTagFilter->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::STATES)?->count() === 0 && $decodedBlockPlacerTagFilter->getString(AxolotlBucketLabs\Customies\ItemDataKey::TAGS) === "q.any_tag('stone')", "ItemRegistryPacket must preserve tag-only block placer filters");
 protocolAssert($decodedStorageWeightLimit?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::MAX_WEIGHT_LIMIT) === 64 && $decodedStorageWeightModifier?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::WEIGHT_IN_STORAGE_ITEM) === 4, "ItemRegistryPacket must preserve bundle storage weight fields as integers");
 protocolAssert($decodedStorageItem?->getByte(AxolotlBucketLabs\Customies\ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS) === 1 && $decodedStorageItem->getInt(AxolotlBucketLabs\Customies\ItemDataKey::MAX_SLOTS) === 64 && $decodedStorageAllowedItems?->getTagType() === pocketmine\nbt\NBT::TAG_Compound && $decodedStorageAllowedItems->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:stone" && $decodedStorageAllowedItems->get(1)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:iron_ingot" && $decodedStorageBannedItems?->get(0)->getString(AxolotlBucketLabs\Customies\ItemDataKey::NAME) === "minecraft:shulker_box", "ItemRegistryPacket must preserve storage flags, non-empty compound item filters, and slots");
 protocolAssert($decodedRepairName === "minecraft:copper_ingot" && $decodedRepairAmountQuery === AxolotlBucketLabs\Customies\RepairAmountQuery::QUARTER_MAX_DURABILITY, "ItemRegistryPacket must preserve nested repair item names and query strings");
