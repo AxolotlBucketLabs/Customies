@@ -1,0 +1,9 @@
+name: CustomiesLadderBlock
+main: AxolotlBucketLabs\Customies\Examples\LadderBlock\LadderBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LadderBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak ladder with native support, climbing, and typed facing states.

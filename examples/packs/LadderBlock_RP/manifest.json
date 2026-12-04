@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ladder Block",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "uuid": "30010db8-7bbc-46ed-b0bd-4a8a59cbef93",
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "description": "Client texture and geometry for the Customies ladder example."
+  },
+  "modules": [
+    {
+      "uuid": "f5b7dab0-fb28-4f43-b504-7c5d34b21674",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources"
+    }
+  ]
+}
