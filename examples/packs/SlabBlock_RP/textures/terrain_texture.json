@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "SlabBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "slabblock:oak_slab_side": {
+      "textures": "textures/blocks/oak_slab_side"
+    },
+    "slabblock:oak_slab_end": {
+      "textures": "textures/blocks/oak_slab_end"
+    }
+  }
+}

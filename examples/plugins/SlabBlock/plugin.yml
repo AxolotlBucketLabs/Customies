@@ -1,0 +1,9 @@
+name: CustomiesSlabBlock
+main: AxolotlBucketLabs\Customies\Examples\SlabBlock\SlabBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\SlabBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak slab with native placement and typed client states.

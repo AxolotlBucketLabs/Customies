@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Slab Block",
+    "description": "Client textures and geometry for the Customies slab example.",
+    "uuid": "b519925e-27f7-4224-9ce6-5674e63c6287",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "285feae6-cd5e-4f1e-b97d-1486decb9d3c",
+      "version": [1, 0, 0]
+    }
+  ]
+}
