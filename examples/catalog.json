@@ -36,6 +36,10 @@
       "pack": "StairBlock_RP"
     },
     {
+      "directory": "DoorBlock",
+      "pack": "DoorBlock_RP"
+    },
+    {
       "directory": "LanternBlock",
       "pack": "LanternBlock_RP"
     },
@@ -92,6 +96,7 @@
     "SlabBlock_RP",
     "FenceBlock_RP",
     "StairBlock_RP",
+    "DoorBlock_RP",
     "LanternBlock_RP",
     "CropBlock_RP",
     "CustomEntities_RP",

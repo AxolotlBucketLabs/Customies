@@ -1,0 +1,9 @@
+name: CustomiesDoorBlock
+main: AxolotlBucketLabs\Customies\Examples\DoorBlock\DoorBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\DoorBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak door with native placement, interaction, and typed client states.

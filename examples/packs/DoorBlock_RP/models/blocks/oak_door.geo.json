@@ -1,0 +1,309 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.north.left.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.north.left.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.north.right.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.north.right.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.east.left.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.east.left.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.east.right.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.east.right.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.south.left.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.south.left.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.south.right.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.south.right.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.west.left.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.west.left.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.west.right.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.doorblock.oak_door.west.right.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "door",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        }
+    ]
+}

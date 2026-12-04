@@ -1,0 +1,29 @@
+{
+  "header": {
+    "name": "Door Block",
+    "uuid": "2b797cbc-d38f-4a8b-8f13-fd1e245fb85f",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "description": "Client texture and geometry for the Customies door example."
+  },
+  "format_version": 2,
+  "modules": [
+    {
+      "type": "resources",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "uuid": "b4bfcbe3-8820-4dd1-9b85-b8d6af6c021e"
+    }
+  ]
+}
