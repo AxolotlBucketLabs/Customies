@@ -27,7 +27,7 @@ final class BlockItemIdMapAdapter
 
         $blockToItem[$identifier] = $identifier;
         $itemToBlock[$identifier] = $identifier;
-        AxolotlInternalProperties::write($map, "blockToItemId", $blockToItem, "array");
-        AxolotlInternalProperties::write($map, "itemToBlockId", $itemToBlock, "array");
+        AxolotlInternalProperties::writeArray($map, "blockToItemId", $blockToItem);
+        AxolotlInternalProperties::writeArray($map, "itemToBlockId", $itemToBlock);
     }
 }

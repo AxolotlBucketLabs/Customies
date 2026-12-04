@@ -62,7 +62,7 @@ final class BlockStatePaletteAdapter
         foreach ([self::STATE_DICTIONARY_STATES, self::STATE_DATA_TO_ID_LOOKUP] as $property) {
             AxolotlInternalProperties::assertArrayProperty($dictionary, $property);
         }
-        AxolotlInternalProperties::assertProperty($dictionary, self::ID_META_TO_STATE_ID_CACHE, "array", nullable: true);
+        AxolotlInternalProperties::assertNullableArrayProperty($dictionary, self::ID_META_TO_STATE_ID_CACHE);
         $translator = TypeConverter::getInstance()->getBlockTranslator();
         AxolotlInternalProperties::assertArrayProperty($translator, self::TRANSLATOR_NETWORK_ID_CACHE);
         $this->assertFallbackProperty($translator);
@@ -229,15 +229,15 @@ final class BlockStatePaletteAdapter
             $stateDataLookup[$name] = $propertyLookup;
         }
 
-        AxolotlInternalProperties::write($dictionary, self::STATE_DICTIONARY_STATES, $states, "array");
-        AxolotlInternalProperties::write($dictionary, self::STATE_DATA_TO_ID_LOOKUP, $stateDataLookup, "array");
-        AxolotlInternalProperties::write($dictionary, self::ID_META_TO_STATE_ID_CACHE, null, "array", nullable: true);
-        AxolotlInternalProperties::write($translator, self::TRANSLATOR_NETWORK_ID_CACHE, [], "array");
+        AxolotlInternalProperties::writeArray($dictionary, self::STATE_DICTIONARY_STATES, $states);
+        AxolotlInternalProperties::writeArray($dictionary, self::STATE_DATA_TO_ID_LOOKUP, $stateDataLookup);
+        AxolotlInternalProperties::writeNullableArray($dictionary, self::ID_META_TO_STATE_ID_CACHE, null);
+        AxolotlInternalProperties::writeArray($translator, self::TRANSLATOR_NETWORK_ID_CACHE, []);
         $fallbackId = $dictionary->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
         if ($fallbackId === null) {
             throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must remain in the block state dictionary");
         }
-        AxolotlInternalProperties::write($translator, self::TRANSLATOR_FALLBACK_STATE_ID, $fallbackId, "int");
+        AxolotlInternalProperties::writeInt($translator, self::TRANSLATOR_FALLBACK_STATE_ID, $fallbackId);
     }
 
     private static function stateKey(BlockStateData $state): string
@@ -247,7 +247,7 @@ final class BlockStatePaletteAdapter
 
     private function assertFallbackProperty(BlockTranslator $translator): void
     {
-        AxolotlInternalProperties::assertProperty($translator, self::TRANSLATOR_FALLBACK_STATE_ID, "int");
+        AxolotlInternalProperties::assertIntProperty($translator, self::TRANSLATOR_FALLBACK_STATE_ID);
         $fallback = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary()->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
         if ($fallback === null) {
             throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must exist in the block state dictionary");

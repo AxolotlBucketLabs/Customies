@@ -48,8 +48,8 @@ final class ItemTypeDictionaryAdapter
         $intToString[$numericId] = $identifier;
         $stringToInt[$identifier] = $numericId;
         $entries[] = $entry;
-        AxolotlInternalProperties::write($dictionary, self::INTEGER_TO_STRING_ID_MAP, $intToString, "array");
-        AxolotlInternalProperties::write($dictionary, self::STRING_TO_INTEGER_ID_MAP, $stringToInt, "array");
-        AxolotlInternalProperties::write($dictionary, self::ITEM_TYPES, $entries, "array");
+        AxolotlInternalProperties::writeArray($dictionary, self::INTEGER_TO_STRING_ID_MAP, $intToString);
+        AxolotlInternalProperties::writeArray($dictionary, self::STRING_TO_INTEGER_ID_MAP, $stringToInt);
+        AxolotlInternalProperties::writeArray($dictionary, self::ITEM_TYPES, $entries);
     }
 }

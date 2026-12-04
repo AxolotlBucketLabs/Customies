@@ -16,10 +16,13 @@ use pocketmine\network\mcpe\protocol\serializer\ItemTypeDictionary;
 
 final class AxolotlInternalProperties
 {
+    private const ARRAY_TYPE = "array";
+    private const INTEGER_TYPE = "int";
+
     /** @return array<array-key, mixed> */
     public static function readArray(object $target, string $name): array
     {
-        $property = self::property($target, $name, "array", nullable: false);
+        $property = self::property($target, $name, self::ARRAY_TYPE, nullable: false);
         $value = $property->getValue($target);
         if (!is_array($value)) {
             throw new \UnexpectedValueException(get_debug_type($target) . "::$name must contain an array");
@@ -29,17 +32,34 @@ final class AxolotlInternalProperties
 
     public static function assertArrayProperty(object $target, string $name): void
     {
-        self::property($target, $name, "array", nullable: false);
+        self::property($target, $name, self::ARRAY_TYPE, nullable: false);
     }
 
-    public static function assertProperty(object $target, string $name, string $type, bool $nullable = false): void
+    public static function assertNullableArrayProperty(object $target, string $name): void
     {
-        self::property($target, $name, $type, $nullable);
+        self::property($target, $name, self::ARRAY_TYPE, nullable: true);
     }
 
-    public static function write(object $target, string $name, mixed $value, string $type, bool $nullable = false): void
+    public static function assertIntProperty(object $target, string $name): void
     {
-        self::property($target, $name, $type, $nullable)->setValue($target, $value);
+        self::property($target, $name, self::INTEGER_TYPE, nullable: false);
+    }
+
+    /** @param array<array-key, mixed> $value */
+    public static function writeArray(object $target, string $name, array $value): void
+    {
+        self::property($target, $name, self::ARRAY_TYPE, nullable: false)->setValue($target, $value);
+    }
+
+    /** @param array<array-key, mixed>|null $value */
+    public static function writeNullableArray(object $target, string $name, ?array $value): void
+    {
+        self::property($target, $name, self::ARRAY_TYPE, nullable: true)->setValue($target, $value);
+    }
+
+    public static function writeInt(object $target, string $name, int $value): void
+    {
+        self::property($target, $name, self::INTEGER_TYPE, nullable: false)->setValue($target, $value);
     }
 
     private static function property(object $target, string $name, string $type, bool $nullable): ReflectionProperty
