@@ -81,48 +81,15 @@ For each future entry, include the date, source, branch or release channel, exac
 
 Use status labels defined in [the maintenance procedure](README.md#tracking-rules). Update the source registry when a project's priority, availability, or technical value changes. Avoid adding empty review records for sources with no meaningful change.
 
-## Consumer ecosystem and Lifesteal pilot
+## Consumer migration patterns
 
-On 2026-11-29, the consumer inventory was established from repository metadata, README files, plugin manifests, Composer manifests, source call sites, resource-pack files, and repository licenses. Exact source branches and starting commits are recorded in [consumer-ecosystem.json](consumer-ecosystem.json). Consumer issue and pull request histories were not audited.
+The [consumer inventory](consumer-ecosystem.md) holds current merge, dependency, and workflow status. Its [machine-readable records](consumer-ecosystem.json) retain source revisions, licenses, commit histories, and verification details. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
 
-Ten repositories with declared source licenses were forked under [NhanAZ-Plugins](https://github.com/NhanAZ-Plugins). Their local customies-integration branches retain the observed source commits. No source changes were pushed. BDCustomBackPacks and IronChests were not forked because neither declares a license. IronChests also attributes textures and mechanics to another mod. Their source may be read only for concrete technical questions.
+The Lifesteal migration replaced reflection-based resource-pack setup with Axolotl-MP's public resource-pack API and moved items from legacy factories to `ItemRegistry`. Its record in the JSON inventory retains historical build checks. It did not verify retail-client rendering.
 
-The review added GoldRushCore as an unlicensed historical consumer, CustomItemAPI as a GPL-3.0 historical alternative, and retained AxolotlBucketLabs/NPC as a non-Customies actor integration reference. It classified archived, old API, inactive, optional-only, and asset-provenance cases in the JSON inventory. Root source licenses are not assumed to cover every pack asset.
+PrismGhostBlock confirmed that `BlockRegistry` supports a custom server collision shape and palette data. Its plugin tracks client overlays by session and chunk and prunes them by view area. Integration checks covered runtime IDs, normal and liquid block update packets, and pack loading. They did not verify retail-client rendering.
 
-The first migration was made in Lifesteal, upstream GabBiswajit/Lifesteal main at 508744b1e3c3c7f8b2ed710e418ce0f68c750ad6. Local branch customies-integration contains:
-
-| Commit | Change |
-| --- | --- |
-| 1bd16eab0e6f06612ede81d48e573e87546b9780 | Replaced reflection into Axolotl-MP's resource-pack manager with setResourcePacksRequired(). |
-| 1d24e17a2312e12cad93b2a76b04e503f475da34 | Removed an invalid empty library entry from the Poggit manifest. |
-| 413d1d7f30ce99e9e64619278a7b9c080173edc2 | Replaced legacy item factory and component-trait usage with the current ItemRegistry API. |
-| 4619cd61835b59a1a0cf83171dab1fccbdd5a795 | Replaced the broken Composer workflow with the DevTools v4.1.3 build workflow and updated installation docs. |
-
-PHP 8.4.27 and 8.5.13 syntax checks passed. DevTools v4.1.3 built and inspected the PHAR on both runtimes. Extraction confirmed resources/Lifesteal.mcpack is included. The source's heart texture key was checked against the pack atlas. YAML parsing and DevTools project diagnostics passed. No unit tests or PHPStan configuration were added. Axolotl-MP startup, network behavior, and retail-client rendering were not tested.
-
-Customies' DevTools action and CLI pins were updated from v4.1.1 to v4.1.3 after inspecting the complete release diff. The composite action and CLI builder files have no changes between those tags. Customies' build workflow remains pinned to one full commit SHA for both interfaces.
-
-### PrismGhostBlock migration
-
-The local [PrismGhostBlock fork](https://github.com/NhanAZ-Plugins/PrismGhostBlock) starts from upstream `pm-pl/PrismGhostBlock` main at `3e0e03d476b4596e18e70be880775365901ba500`. Its `customies-integration` branch replaces the legacy factory with `BlockRegistry`, removes reflection-based resource-pack changes, and tracks client overlays per session and chunk with view-area pruning. The plugin remains GPL-3.0. The bundled resource pack was not modified.
-
-The unit test passed on PHP 8.4.27 and 8.5.13. Integration checks against the local Customies and Axolotl-MP source passed on both versions for block registration, server collision boxes, dynamic palette components, runtime IDs, normal and liquid `UpdateBlockPacket` round trips, and pack loading. PHPStan at `level: max` reported zero errors on both versions. DevTools 4.1.3 doctor, build, and inspect passed on both versions. The resulting PHAR hashes match: `096f091870d85b77212e1a2b4517c243ad4873f01168cb2a266959fb3eb66211`.
-
-These checks do not boot the plugin through the server plugin manager or verify rendering in a retail client. The source revision required for integration is not publicly fetchable. No remote CI run exists. The signed local migration commit is `3e9db1c398cb05a20f2c0514e1671c81f122c2ea`.
-
-### Oceanite migration
-
-The local [Oceanite fork](https://github.com/NhanAZ-Plugins/Oceanite) starts from upstream `Azvyl/Oceanite` master at `cea5fcb3ed1197bdd89e5dfd986608e7cdf8aae6`. Its `customies-integration` branch replaces the legacy item factory and component trait with `ItemRegistry`, removes reflection from resource-pack setup, registers recipes during startup, and provides explicit item factories accepted by the DevTools PHAR analyzer. The migration commit is `3aa930d48d0632dc0dad1c69eacdffc9eee26ef4`. `git verify-commit` reports a good signature with unknown owner trust.
-
-On PHP 8.4.27 and 8.5.13, syntax checks passed for 16 PHP files, the Axolotl-MP source integration test passed, and PHPStan at `level: max` reported zero errors. Integration assertions cover ten item registrations, creative entries, component identifiers and textures, digger components and the shovel tag query, item network translation, durability persistence, ten recipes, and resource-pack loading and atlas keys. DevTools 4.1.3 doctor, build, and inspect passed on both PHP versions. The PHARs contain `plugin.yml`, the registered source, and the bundled `.mcpack`. Both have SHA-256 `ebbbccad7b62a0a58a567fb2d40c151e28c385175960c7218cd5ae2ba388b78e`. The workflow YAML parsed on both versions.
-
-The PHP source declares MIT. The unchanged `resources/Oceanite V1.1.mcpack` has SHA-256 `3E719A1BDF4DE51B28E3D29CE768E2DDF26894DAFC9C0C37FABD8775A164F83F`. The original README links to the [MCPEDL Oceanite listing](https://mcpedl.com/oceanite/), which identifies TrueCowboy and a publication date of 2024-04-03. The upstream source tip is dated 2023-06-02. The exact pack files have no documented license or attribution, so their provenance remains unverified. This blocks publication of the migrated branch or a build unless rights are confirmed or the pack is replaced with licensed assets.
-
-The integration runner exercises Axolotl-MP and BedrockProtocol code in-process. It does not start the full server, capture a client session, or verify retail-client rendering. The local commit is not pushed, and hosted CI has not run. The required Customies and Axolotl-MP revisions remain unavailable through clean public checkouts.
-
-This migration cannot be cleanly installed or tested from public sources yet. Axolotl-MP stable 5.51.2 at 208bd1202ccbda139b67b2ca9088d8eb08549b66 lacks DynamicContentRegistry. Required source f57fce93764fc0d22ec255771e9ccc623eb175a6 was not publicly fetchable, and the Customies target repository returned HTTP 404. DevTools v4.1.3 is public at ced366aefd00f3023100319bb69bc1d650a91ccc. No remote GitHub Actions runs exist for these local branches.
-
-Next, assess the remaining licensed consumers for use cases not already covered by Lifesteal, PrismGhostBlock, Oceanite, and NoBedrockBridging. Do not label a consumer compatible until the pinned server and Customies revisions are publicly accessible and server startup and network behavior are verified.
+Oceanite migrated to `ItemRegistry`, explicit item factories, and startup recipe registration. Its integration checks exercised digger data and shovel tag queries, supporting the typed item helpers. Its original pack lacked file-level license evidence and was replaced with attributed MIT assets before merge. The inventory retains migration, asset, and check records.
 
 ### NoBedrockBridging migration and dialogue-close fix (2026-11-29)
 
