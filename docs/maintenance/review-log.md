@@ -83,73 +83,29 @@ Use status labels defined in [the maintenance procedure](README.md#tracking-rule
 
 ## Consumer migration patterns
 
-The [consumer inventory](consumer-ecosystem.md) holds current merge, dependency, and workflow status. Its [machine-readable records](consumer-ecosystem.json) retain source revisions, licenses, commit histories, and verification details. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
+The [consumer inventory](consumer-ecosystem.md) holds current merge, dependency, asset-license, and workflow status. Its [machine-readable records](consumer-ecosystem.json) retain source revisions, licenses, commit histories, and verification details. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
 
-The Lifesteal migration replaced reflection-based resource-pack setup with Axolotl-MP's public resource-pack API and moved items from legacy factories to `ItemRegistry`. Its record in the JSON inventory retains historical build checks. It did not verify retail-client rendering.
-
-PrismGhostBlock confirmed that `BlockRegistry` supports a custom server collision shape and palette data. Its plugin tracks client overlays by session and chunk and prunes them by view area. Integration checks covered runtime IDs, normal and liquid block update packets, and pack loading. They did not verify retail-client rendering.
-
-Oceanite migrated to `ItemRegistry`, explicit item factories, and startup recipe registration. Its integration checks exercised digger data and shovel tag queries, supporting the typed item helpers. Its original pack lacked file-level license evidence and was replaced with attributed MIT assets before merge. The inventory retains migration, asset, and check records.
+PrismGhostBlock demonstrates that `BlockRegistry` can register a custom server collision shape alongside palette data. Oceanite exercised typed digger data and shovel tag queries. Lifesteal and the other migrated consumers use the public item and resource-pack registration paths. These migrations do not establish retail-client rendering.
 
 ### NoBedrockBridging migration and dialogue-close fix (2026-11-29)
 
-The [NoBedrockBridging fork](https://github.com/NhanAZ-Plugins/NoBedrockBridging) starts from upstream commit `38b60d6007017315f1992dd736955df7be2a0767`. Migration commit: `014f1cb2ae69956780c91624167da6b68fddd0b5`. Dialogue-close fix: `ba4b7c6021ea2130e25349db0770ecfcc21ac3a8`. The Customies fixture commit is `e5ca7c5473849dc13f04eb08211a4e37cdde942f`.
-
-Golem reproduced a stuck movement lock. `NpcRequestPacket::REQUEST_EXECUTE_CLOSING_COMMANDS` did not remove the active dialogue from `NpcDialogueManager`, so the close callback never ran. The plugin now associates each player with the active dialogue actor ID, ignores close requests for other actors, and removes the matching dialogue through the manager. The callback then releases the movement lock. The same headless scenario verifies block-placement cancellation, damage, quit, permission bypass, and flight bypass.
-
-On PHP 8.4.27 and 8.5.13, `composer run check`, DevTools builds, PHAR validation, and server plugin loading passed. The final PHAR SHA-256 is `41551f07798e0f9d90a3a5f3f8a30d838c8ed237f4ae2b2a899541ee818b5f7a`. Both commits pass `git verify-commit`; the local key's owner trust is unknown.
-
-A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, 100 input packets, and clean disconnect. Capture verification found 834 events and 369 blobs with no issues. The capture includes the 120,104-byte resource pack and `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`. Golem verified server behavior; the client did not verify dialogue interaction or retail rendering.
-
-The PHP 8.5 network run exposed a separate Axolotl-MP deprecation. `openssl_pkey_derive()` deprecated its key-length argument in PHP 8.5. Axolotl-MP commit `62529b294e5d789db51abdb50e1d93132b0792e5` removes the argument and adds a symmetric ECDH regression test. The focused test passed on PHP 8.4.27 and 8.5.13 with three assertions. See the [PHP manual](https://www.php.net/manual/en/function.openssl-pkey-derive.php).
-
-The local fork and required Axolotl-MP revision are unpublished, so clean public installation and hosted CI remain blocked. No retail Minecraft client was used. Do not infer retail rendering from the server and protocol checks.
+The migration registers a custom entity through the supported API. Its offline packet capture includes `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`, which confirms actor-identifier serialization but not client spawning or rendering. Dialogue handling and an Axolotl-MP PHP 8.5 deprecation were consumer and server fixes, not Customies API work. The inventory retains exact commits, licensing, and verification records.
 
 ### AddFoods migration (2026-11-30)
 
-The local [AddFoods fork](https://github.com/NhanAZ-Plugins/AddFoods) starts from upstream `Refaltor77/AddFoods` main at `0473152e34cc7adb78d1177929b02b7c46bc868e`. Commit `d2a866155440793bfa9edd953a4361a3a9e9c6b8` migrates its nine foods to Customies `ItemRegistry`, consolidates repeated item classes, corrects the Bedrock saturation modifier, and registers the bundled pack through Axolotl-MP's public resource-pack manager. The cheese identifier remains `addfoods:chesse` to preserve existing item data. The upstream README mentions recipes, but the source contains no recipe registrations.
-
-Composer validation, PHP lint, PHPStan at `level: max`, five PHPUnit tests, resource-pack checks, and the Customies consumer integration fixture passed on PHP 8.4.27 and 8.5.13. The fixture checks all nine item component NBT entries, nutrition, saturation modifiers, texture keys, and serialization. DevTools 4.1.3 doctor, build, inspection, and PHAR loading checks passed on both runtimes. Both builds have SHA-256 `10ab9db486edd7f544702eafe16a95dd16807a37124dd1ccb3a6745a9a49d4`.
-
-Golem 0.7.0 with GolemAgent 0.2.0 loaded the built PHAR on Axolotl-PM `5.51.3+dev` under PHP 8.5.13. Its headless scenario verified all food registrations, the resource-pack manager entry, and a simulated player holding a custom item. This does not verify retail-client rendering or the eating animation. The commit has a valid OpenPGP signature. Git reports unknown owner trust.
-
-The exact Customies and Axolotl-MP revisions remain unpublished. The workflow requires the `CUSTOMIES_SOURCE_REF` and `AXOLOTL_PM_ANALYSIS_REF` repository variables to point to public compatible commit SHAs. Hosted GitHub Actions has not run. The resource pack is unchanged from upstream and the repository declares GPL-3.0. No separate asset provenance notice was found.
-
-The shared Axolotl-MP source checkout now includes commit `62529b294e5d789db51abdb50e1d93132b0792e5`, whose parent is the previously recorded custom-content API revision `f57fce93764fc0d22ec255771e9ccc623eb175a6`. The updated commit is the revision used by the PHP 8.5 server check. Neither revision is publicly fetchable from a clean checkout.
-
-Next, assess the remaining licensed consumer projects for useful content patterns not covered by Oceanite, Lifesteal, PrismGhostBlock, NoBedrockBridging, and AddFoods. Keep asset provenance checks separate from repository code licenses.
+The AddFoods migration moved its food items to `ItemRegistry` and corrected a Bedrock saturation modifier. Its README advertises recipes, but the reviewed source did not register any. Exact revisions, licensing, hosted checks, and package evidence are retained in the consumer inventory. Client rendering and eating animation remain unverified.
 
 ## CopperVanillaMods consumer migration and recipe correction (2026-11-30)
 
-The local [CopperVanillaMods fork](https://github.com/NhanAZ-Plugins/CopperVanillaMods) is based on upstream Refaltor77/CopperVanillaMods main at 0ce8dc903fe475c3c4a8cca2aba50e55b6e1767e. Signed commit cf4805fe430186d21958a244cc9840234871e148 migrates nine copper items, blocks, tools, armor, and pack registration to the current Customies API. Follow-up signed commit 84ae6c9fabfb764c853f3f83300f35b5371eb587 fixes recipe shapes.
-
-The inherited recipes used blank outer rows and columns and duplicated mirrored orientations. Axolotl-MP `ShapedRecipe` documents that recipes must not be padded. Its matcher already checks horizontal mirrors. A new integration assertion reproduced the mismatch for the padded copper helmet pattern. The consumer now registers nine minimal recipes once each. The integration fixture constructs grids and verifies every output through Axolotl-MP `CraftingManager::matchRecipe()`.
-
-Composer checks, syntax validation, PHPStan at `level: max`, PHPUnit (one test and 156 assertions), resource-pack checks, and Customies/Axolotl-MP integration passed on PHP 8.4.27 and PHP 8.5.13. DevTools 4.1.3 doctor, build, and inspect passed on both versions. Both PHARs contain 69 files and match at SHA-256 `273eb46da139260bcd0d1251df8168ea1093feee19d3e26069ad32e5eccb2a25`.
-
-Golem 0.7.0 and GolemAgent 0.2.0 loaded the PHAR on Axolotl-PM `5.51.3+dev` with PHP 8.5.13. The headless scenario verified nine item registrations, nine successful crafting matches, pack registration, durability persistence, and a held custom item.
-
-A PHP 8.5.13 BedrockDebugProxy client completed offline login, resource-pack exchange, spawn, a five-second stability interval, and disconnect. The capture had 762 events and 347 blobs with no write errors, drops, truncations, or decode errors. Raw packet payloads were decoded on PHP 8.4 using Axolotl-MP BedrockProtocol classes. `ItemRegistryPacket` contained nine copper identifiers with runtime IDs 20328 through 20336. `CreativeContentPacket` contained all nine items. `CraftingDataPacket` contained each of the nine normalized recipes. This does not verify retail-client rendering.
-
-The consumer's source and pack are unchanged except for package wiring. The repository declares GPL-3.0. No separate asset-level provenance notice was found. The Customies source commit `b05f2d5393b9865d68f3c2417f706df5883222c7` and Axolotl-MP revision `62529b294e5d789db51abdb50e1d93132b0792e5` were used. Neither is publicly fetchable. Hosted CI did not run, and clean public dependency installation remains blocked.
-
-Disposition: migrated locally. Recipe defect confirmed and fixed in the consumer. No Axolotl-MP code change was warranted because the server matcher already supports mirrored recipes. Next review the remaining licensed consumer sources, starting with NetherReactor, after resolving the zombie-pigman asset provenance question.
+The inherited recipe definitions padded patterns with empty outer rows and duplicated mirrored orientations. Axolotl-MP's matcher already handles horizontal mirrors. The integration fixture reproduced and verified normalized recipes, so no server matcher change was needed. Current source revisions, license, merge, and workflow state are recorded in the consumer inventory.
 
 ## NetherReactor consumer migration (2026-11-30)
 
-The local [NetherReactor fork](https://github.com/NhanAZ-Plugins/NetherReactor) starts from upstream `IvanCraft623/NetherReactor` main at `146d73e3864604cae8717b53ac465d40156538a9`. Signed commit `cbb329c5b55b60e59955d0da0d96be2c8a047f40` fixes reactor progress persistence by writing the value as a short. Migration commit `be72a225895fbef55d3b55ef9a78072e0b65faa9` replaces legacy numeric block registration with Customies `BlockRegistry`, registers the three Bedrock block states and recipe, uses the native entity registry when MobPlugin is available, validates structure data, and removes the unlicensed zombie-pigman texture.
-
-Composer validation, PHP lint, resource-pack validation, PHPStan at `level: max`, five PHPUnit tests, and Customies/Axolotl-MP integration checks passed on PHP 8.4.27 and 8.5.13. DevTools 4.1.3 built the plugin PHAR. Axolotl-MP loaded its entry point, pack resources, and shaded `libCustomPack` virion. The artifact SHA-256 is `8c2ec2fa6447e0ec868328af401322a3374f247077db775c1cc1adfdb2bc8e38`.
-
-Golem 0.7.0 with GolemAgent 0.2.0 verified the three block states, denied and permitted activation, progress save and restore across a server restart, and completion to the used state on Axolotl-PM `5.51.3+dev` under PHP 8.5.13. A BedrockDebugProxy network client completed resource-pack exchange. The capture includes the resource-pack offer, accepted and downloaded responses, the pack stack, and `StartGame.Blocks` entries for `ivancraft623:nether_reactor_core` with `inactive`, `active`, and `used` states. This does not verify retail-client rendering. MobPlugin was absent, so pigman AI and spawning remain untested.
-
-The source declares LGPL-3.0-or-later. The removed pigman texture had no asset-specific redistribution license. Retained block textures, geometry, and localization also lack file-level licensing evidence. The fork has not been pushed. The Customies and Axolotl-MP revisions required by the build are not publicly fetchable, hosted CI has not run, and the resource pack must not be published until asset redistribution rights are confirmed or those assets are replaced with licensed material.
+NetherReactor uses `BlockRegistry` for three persisted states. Its migration also fixed a consumer-owned progress value that needed short serialization. Captured `StartGame` data confirms server registration, not retail-client rendering. Source revisions, asset-license limits, and verification records are in the consumer inventory.
 
 ## PowerNukkitX custom content review (2026-11-30)
 
-The [PowerNukkitX audit](audits/powernukkitx.md) records reviewed revisions, API ownership, issue and pull request findings, and the captured Customies protocol evidence. PNX's station and armor-trim implementations confirm that those features need server-owned metadata, synchronization, and transaction handling. The pinned Axolotl-MP source lacks those extension points. Customies should use native Axolotl-MP APIs for block entities and enchantments, and should not reproduce PNX registry internals.
-
-PNX issue #2450 informed integration assertions for custom item network conversion at counts one and two. They check Axolotl-MP type conversion, not retail-client inventory behavior. The audit's offline capture verifies observed server packet contents, not retail rendering. PNX source is LGPL-3.0. No PNX code or assets were reused, and no PNX server runtime was tested.
+The [PowerNukkitX audit](audits/powernukkitx.md) holds the reviewed revisions, API ownership, issue and pull request findings, packet captures, and licensing. Its station and armor-trim implementations show that those workflows require server-owned metadata and transaction support absent from the pinned Axolotl-MP API. Treat PNX as comparative evidence, not a protocol specification, and do not reproduce its registry internals.
 
 ## Consumer migration status
 
