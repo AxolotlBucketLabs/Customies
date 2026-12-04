@@ -26,6 +26,12 @@ use function usort;
 
 final class BlockStatePaletteAdapter
 {
+    private const STATE_DICTIONARY_STATES = "states";
+    private const STATE_DATA_TO_ID_LOOKUP = "stateDataToStateIdLookup";
+    private const ID_META_TO_STATE_ID_CACHE = "idMetaToStateIdLookupCache";
+    private const TRANSLATOR_NETWORK_ID_CACHE = "networkIdCache";
+    private const TRANSLATOR_FALLBACK_STATE_ID = "fallbackStateId";
+
     /** @var array<string, true> */
     private array $vanillaBlockNames = [];
 
@@ -53,12 +59,12 @@ final class BlockStatePaletteAdapter
         $this->firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
 
         $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
-        foreach (["states", "stateDataToStateIdLookup"] as $property) {
+        foreach ([self::STATE_DICTIONARY_STATES, self::STATE_DATA_TO_ID_LOOKUP] as $property) {
             AxolotlInternalProperties::assertArrayProperty($dictionary, $property);
         }
-        AxolotlInternalProperties::assertProperty($dictionary, "idMetaToStateIdLookupCache", "array", nullable: true);
+        AxolotlInternalProperties::assertProperty($dictionary, self::ID_META_TO_STATE_ID_CACHE, "array", nullable: true);
         $translator = TypeConverter::getInstance()->getBlockTranslator();
-        AxolotlInternalProperties::assertArrayProperty($translator, "networkIdCache");
+        AxolotlInternalProperties::assertArrayProperty($translator, self::TRANSLATOR_NETWORK_ID_CACHE);
         $this->assertFallbackProperty($translator);
     }
 
@@ -223,15 +229,15 @@ final class BlockStatePaletteAdapter
             $stateDataLookup[$name] = $propertyLookup;
         }
 
-        AxolotlInternalProperties::write($dictionary, "states", $states, "array");
-        AxolotlInternalProperties::write($dictionary, "stateDataToStateIdLookup", $stateDataLookup, "array");
-        AxolotlInternalProperties::write($dictionary, "idMetaToStateIdLookupCache", null, "array", nullable: true);
-        AxolotlInternalProperties::write($translator, "networkIdCache", [], "array");
+        AxolotlInternalProperties::write($dictionary, self::STATE_DICTIONARY_STATES, $states, "array");
+        AxolotlInternalProperties::write($dictionary, self::STATE_DATA_TO_ID_LOOKUP, $stateDataLookup, "array");
+        AxolotlInternalProperties::write($dictionary, self::ID_META_TO_STATE_ID_CACHE, null, "array", nullable: true);
+        AxolotlInternalProperties::write($translator, self::TRANSLATOR_NETWORK_ID_CACHE, [], "array");
         $fallbackId = $dictionary->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
         if ($fallbackId === null) {
             throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must remain in the block state dictionary");
         }
-        AxolotlInternalProperties::write($translator, "fallbackStateId", $fallbackId, "int");
+        AxolotlInternalProperties::write($translator, self::TRANSLATOR_FALLBACK_STATE_ID, $fallbackId, "int");
     }
 
     private static function stateKey(BlockStateData $state): string
@@ -241,7 +247,7 @@ final class BlockStatePaletteAdapter
 
     private function assertFallbackProperty(BlockTranslator $translator): void
     {
-        AxolotlInternalProperties::assertProperty($translator, "fallbackStateId", "int");
+        AxolotlInternalProperties::assertProperty($translator, self::TRANSLATOR_FALLBACK_STATE_ID, "int");
         $fallback = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary()->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, []));
         if ($fallback === null) {
             throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must exist in the block state dictionary");
