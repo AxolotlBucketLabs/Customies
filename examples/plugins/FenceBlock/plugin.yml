@@ -1,0 +1,9 @@
+name: CustomiesFenceBlock
+main: AxolotlBucketLabs\Customies\Examples\FenceBlock\FenceBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\FenceBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak fence with native connections and typed client states.

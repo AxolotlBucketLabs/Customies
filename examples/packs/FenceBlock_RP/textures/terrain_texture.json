@@ -1,0 +1,11 @@
+{
+  "resource_pack_name": "FenceBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "fenceblock:oak_fence_side": {
+      "textures": "textures/blocks/oak_fence_side"
+    }
+  }
+}

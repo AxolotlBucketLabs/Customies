@@ -1,0 +1,373 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.isolated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.east",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.east_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.east_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.east_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_east",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_east_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_east_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.fenceblock.oak_fence.north_east_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 2,
+                "visible_bounds_height": 2,
+                "visible_bounds_offset": [0, 0.75, 0]
+            },
+            "bones": [
+                {
+                    "name": "fence",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [6, 0, 6], "size": [4, 24, 4], "uv": [0, 0]},
+                        {"origin": [7, 6, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 0], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [8, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [8, 12, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [7, 6, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 8], "size": [2, 3, 8], "uv": [0, 0]},
+                        {"origin": [0, 6, 7], "size": [8, 3, 2], "uv": [0, 0]},
+                        {"origin": [0, 12, 7], "size": [8, 3, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        }
+    ]
+}
