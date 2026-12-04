@@ -111,6 +111,12 @@ final class ItemComponents
             ->setTag(ItemDataKey::USE_ON, new ListTag([], NBT::TAG_End)));
     }
 
+    public function blockReference(string $blockIdentifier): self
+    {
+        Identifier::assertValid($blockIdentifier, allowVanillaNamespace: true);
+        return $this->component(ItemComponentId::BLOCK, new StringTag($blockIdentifier));
+    }
+
     public function maxStackSize(int $size): self
     {
         if ($size < self::MIN_STACK_SIZE || $size > self::MAX_STACK_SIZE) {

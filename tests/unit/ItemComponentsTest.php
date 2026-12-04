@@ -645,6 +645,24 @@ final class ItemComponentsTest extends TestCase
         );
     }
 
+    public function testBlockReferenceWritesCapturedStringIdentifier(): void
+    {
+        $component = ItemComponents::create()
+            ->blockReference("test:camera_block")
+            ->toItemData("test:camera_item", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getTag(ItemComponentId::BLOCK);
+
+        self::assertInstanceOf(StringTag::class, $component);
+        self::assertSame("test:camera_block", $component->getValue());
+    }
+
+    public function testBlockReferenceRejectsInvalidIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->blockReference("invalid block");
+    }
+
     public function testUseModifiersWritesOptionalCapturedFields(): void
     {
         $data = ItemComponents::create()
