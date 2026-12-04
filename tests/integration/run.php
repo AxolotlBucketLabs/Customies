@@ -1402,6 +1402,7 @@ AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::register($bloc
 AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\PillarBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\SlabBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::register($items);
@@ -1483,6 +1484,9 @@ integrationAssert($exampleLamp instanceof AxolotlBucketLabs\Customies\Examples\L
 $exampleSlab = $blocks->get(AxolotlBucketLabs\Customies\Examples\SlabBlock\ExampleContent::BLOCK_ID);
 integrationAssert($exampleSlab instanceof AxolotlBucketLabs\Customies\Examples\SlabBlock\OakSlab, "The slab example must use Axolotl-MP's native slab behavior");
 integrationAssert(count(iterator_to_array($exampleSlab->generateStatePermutations())) === 3, "The slab example must generate its bottom, top, and double states");
+$exampleLantern = $blocks->get(AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID);
+integrationAssert($exampleLantern instanceof AxolotlBucketLabs\Customies\Examples\LanternBlock\OakLantern, "The lantern example must use Axolotl-MP's native lantern behavior");
+integrationAssert(count(iterator_to_array($exampleLantern->generateStatePermutations())) === 2, "The lantern example must generate its floor and hanging states");
 $exampleDieStates = array_values(iterator_to_array($exampleDie->generateStatePermutations()));
 integrationAssert(count($exampleDieStates) === 2, "The numbered die must generate the two states declared by its client palette");
 
@@ -2561,6 +2565,7 @@ $foundExampleBlockPalette = false;
 $foundRedDiePalette = false;
 $foundPillarExamplePalette = false;
 $foundSlabExamplePalette = false;
+$foundLanternExamplePalette = false;
 $foundLightableExamplePalette = false;
 foreach ($paletteEntries as $entry) {
     if ($entry->getName() === "consumer_a:storage_block") {
@@ -2578,6 +2583,9 @@ foreach ($paletteEntries as $entry) {
     if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\SlabBlock\ExampleContent::BLOCK_ID) {
         $foundSlabExamplePalette = true;
     }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID) {
+        $foundLanternExamplePalette = true;
+    }
     if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::BLOCK_ID) {
         $foundLightableExamplePalette = true;
     }
@@ -2586,6 +2594,7 @@ integrationAssert($foundBlockPalette, "Custom block palette entry must be includ
 integrationAssert($foundExampleBlockPalette && $foundRedDiePalette, "Both independent example block palette entries must be included in StartGame data");
 integrationAssert($foundPillarExamplePalette, "The native pillar example palette entry must be included in StartGame data");
 integrationAssert($foundSlabExamplePalette, "The native slab example palette entry must be included in StartGame data");
+integrationAssert($foundLanternExamplePalette, "The native lantern example palette entry must be included in StartGame data");
 integrationAssert($foundLightableExamplePalette, "The native lightable example palette entry must be included in StartGame data");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();

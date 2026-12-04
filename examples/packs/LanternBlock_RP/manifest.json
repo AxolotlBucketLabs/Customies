@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Lantern Block",
+    "description": "Client textures and geometry for the Customies lantern example.",
+    "uuid": "f1044c67-ddf1-401c-9ee7-af0cac46efa7",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "fd6fc98a-44a3-424f-9610-0e1bb6cce94f",
+      "version": [1, 0, 0]
+    }
+  ]
+}

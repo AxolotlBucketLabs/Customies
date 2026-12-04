@@ -1,0 +1,9 @@
+name: CustomiesLanternBlock
+main: AxolotlBucketLabs\Customies\Examples\LanternBlock\LanternBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LanternBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak lantern with native support and hanging state.
