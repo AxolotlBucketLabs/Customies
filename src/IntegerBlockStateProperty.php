@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
@@ -15,9 +16,6 @@ use pocketmine\nbt\tag\Tag;
  */
 final class IntegerBlockStateProperty extends BlockStateProperty
 {
-    private const MIN_NBT_INT = -0x80000000;
-    private const MAX_NBT_INT = 0x7fffffff;
-
     /**
      * @param array<array-key, int> $values
      * @return non-empty-list<int>
@@ -28,9 +26,7 @@ final class IntegerBlockStateProperty extends BlockStateProperty
             throw new InvalidArgumentException("Integer block state values must be a nonempty list without duplicates");
         }
         foreach ($values as $value) {
-            if ($value < self::MIN_NBT_INT || $value > self::MAX_NBT_INT) {
-                throw new InvalidArgumentException("Integer block state values must fit signed NBT Int tags");
-            }
+            NbtTagRange::assertInt($value, "Integer block state value");
         }
         return $values;
     }

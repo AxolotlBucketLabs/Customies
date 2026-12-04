@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
@@ -50,6 +51,9 @@ final class BackedEnumBlockStateProperty extends BlockStateProperty
         foreach ($values as $value) {
             if (get_class($value) !== $this->enumClass) {
                 throw new InvalidArgumentException("Backed enum block state values must come from one enum class");
+            }
+            if (is_int($value->value)) {
+                NbtTagRange::assertInt($value->value, "Integer-backed block state enum value");
             }
 
             $key = self::backingValueKey($value->value);

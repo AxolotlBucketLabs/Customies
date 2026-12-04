@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use InvalidArgumentException;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -21,8 +22,6 @@ use function is_finite;
 final readonly class BlockTransformation
 {
     public const OBSERVED_HAS_JSON_VERSION_BEFORE_VALIDATION = 0;
-    private const MIN_ROTATION = -0x80000000;
-    private const MAX_ROTATION = 0x7fffffff;
 
     public function __construct(
         public int $rotationX = 0,
@@ -42,9 +41,7 @@ final readonly class BlockTransformation
         public float $translationZ = 0.0,
     ) {
         foreach ([$rotationX, $rotationY, $rotationZ] as $rotation) {
-            if ($rotation < self::MIN_ROTATION || $rotation > self::MAX_ROTATION) {
-                throw new InvalidArgumentException("Block transformation rotations must fit signed NBT Int tags");
-            }
+            NbtTagRange::assertInt($rotation, "Block transformation rotation");
         }
 
         foreach ([

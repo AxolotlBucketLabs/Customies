@@ -36,6 +36,11 @@ enum BlockStateSchemaTestLevel: int
     case HIGH = 1;
 }
 
+enum BlockStateSchemaOutOfRangeLevel: int
+{
+    case ABOVE_NBT_RANGE = 2147483648;
+}
+
 final class BlockStateSchemaTestBlock extends Block
 {
     public function __construct(
@@ -244,6 +249,17 @@ final class BlockStateSchemaTest extends TestCase
         $property->deserialize($block, $reader);
         self::assertSame(0, $block->getLevel());
         $reader->checkUnreadProperties();
+    }
+
+    public function testIntegerBackedEnumRejectsValuesOutsideNbtIntRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockStateProperty::backedEnum(
+            self::LEVEL_PROPERTY,
+            [BlockStateSchemaOutOfRangeLevel::ABOVE_NBT_RANGE],
+            static fn(BlockStateSchemaTestBlock $block): BlockStateSchemaOutOfRangeLevel => BlockStateSchemaOutOfRangeLevel::ABOVE_NBT_RANGE,
+            static function (BlockStateSchemaTestBlock $block, BlockStateSchemaOutOfRangeLevel $value): void {},
+        );
     }
 
     public function testBackedEnumRejectsUnknownDeserializedValues(): void
