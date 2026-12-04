@@ -905,6 +905,20 @@ $blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($saplingIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
 ));
+$pillarIdentifier = "consumer_a:integration_pillar";
+$pillarAxisProperty = "consumer_a:pillar_axis";
+$blocks->register(AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::create(
+    identifier: $pillarIdentifier,
+    axisPropertyName: $pillarAxisProperty,
+    className: pocketmine\block\SimplePillar::class,
+    factory: static fn(int $typeId): pocketmine\block\SimplePillar => new pocketmine\block\SimplePillar(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Pillar",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($pillarIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\PillarBlockState::all(),
+));
 $wallIdentifier = "consumer_a:integration_wall";
 $wallPostProperty = "consumer_a:wall_post";
 $wallNorthProperty = "consumer_a:wall_north";
@@ -1987,6 +2001,27 @@ integrationAssert(
         && $decodedWallPost->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $wallConnectionPropertiesMatch,
     "StartGamePacket must include the wall post byte and four string connection states",
+);
+$decodedPillarPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $pillarIdentifier) {
+        $decodedPillarPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedPillarProperties = $decodedPillarPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedPillarAxis = $decodedPillarProperties[0] ?? null;
+integrationAssert(
+    count($decodedPillarProperties ?? []) === 1
+        && $decodedPillarAxis instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedPillarAxis->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $pillarAxisProperty
+        && $decodedPillarAxis->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_X,
+            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_Y,
+            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_Z,
+        ],
+    "StartGamePacket must include the pillar axis as the x, y, z string state",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
