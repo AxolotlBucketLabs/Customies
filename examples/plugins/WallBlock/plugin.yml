@@ -1,0 +1,8 @@
+name: CustomiesWallBlock
+version: 1.0.0
+main: AxolotlBucketLabs\Customies\Examples\WallBlock\WallBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\WallBlock
+api: 5.0.0
+load: STARTUP
+depend:
+  - Customies

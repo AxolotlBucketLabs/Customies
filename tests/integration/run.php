@@ -1415,6 +1415,12 @@ AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::register($blocks
 AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\WallBlock\ExampleContent::register($blocks);
+$wallBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\WallBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $wallBlock instanceof AxolotlBucketLabs\Customies\Examples\WallBlock\StoneWall,
+    "Custom wall example must register its native Axolotl-MP Wall subclass",
+);
 AxolotlBucketLabs\Customies\Examples\FurnaceBlock\ExampleContent::register($blocks);
 $furnaceBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\FurnaceBlock\ExampleContent::BLOCK_ID);
 integrationAssert(

@@ -291,6 +291,10 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 
 `HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The factory maps state only. Axolotl-MP's `Hopper` can open an already registered `TileHopper` when the block's `BlockIdentifier` binds that class, but its scheduled update does not implement redstone or item transfer.
 
+## Wall archetype
+
+Use `WallBlockDefinitionFactory` to serialize the post flag and four horizontal connection values of an Axolotl-MP `Wall` subclass. `WallBlockState::all()` supplies the complete 162-state schema, including `tall` connection values. The pinned Axolotl-MP wall currently recalculates `none` and `short` connections only. The independent [WallBlock example](../../examples/plugins/WallBlock/README.md) maps those native connection combinations to custom geometry. Its center post and geometry are illustrative, and retail-client rendering remains unverified.
+
 ## Furnace archetype
 
 Use `FurnaceBlockDefinitionFactory` to map the facing and lit state of an Axolotl-MP `Furnace` subclass:

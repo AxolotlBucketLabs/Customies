@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Wall Block",
+    "description": "Client texture and connection geometry for the Customies wall example.",
+    "uuid": "02f1fa82-fb9f-4549-823e-3da24e771086",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources",
+      "uuid": "0e835626-2084-47b4-8e8c-6a7370da1040"
+    }
+  ]
+}
