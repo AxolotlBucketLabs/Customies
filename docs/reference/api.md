@@ -73,7 +73,7 @@ ItemDefinition::legacy(
 		->useDuration(32)
 );
 ```
-- `maxStackSize()` accepts values from 1 through 99 and cannot exceed the native item's `getMaxStackSize()`. If omitted, Customies uses that native maximum. `useModifiers()` requires a positive duration and accepts a movement modifier from 0 through 1. The movement modifier defaults to 0.35. Optional captured fields write `emit_vibrations` as a byte and `start_sound` and `start_using` as strings.
+- `maxStackSize()` accepts values from 1 through 99 and cannot exceed the native item's `getMaxStackSize()`. If omitted, Customies uses that native maximum. `useModifiers()` requires a positive duration in seconds. It converts the duration to ticks using Axolotl-MP's tick rate and rejects a derived value outside the signed NBT `IntTag` range. It accepts a movement modifier from 0 through 1, defaulting to 0.35. Optional captured fields write `emit_vibrations` as a byte and `start_sound` and `start_using` as strings.
 - Omit `components` to register an item with no item component data. Customies retains the legacy item version and sends an empty item data compound.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.

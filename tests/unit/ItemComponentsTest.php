@@ -768,6 +768,27 @@ final class ItemComponentsTest extends TestCase
         self::assertNull($component->getTag(ItemDataKey::START_USING));
     }
 
+    public function testUseModifiersRejectsDurationOutsideSignedIntTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Item use duration in ticks must fit a signed NBT IntTag");
+        ItemComponents::create()->useModifiers(duration: 107374182.4);
+    }
+
+    public function testUseModifiersPreservesTruncationWhenConvertedTicksFitIntTagRange(): void
+    {
+        $data = ItemComponents::create()
+            ->useModifiers(duration: 107374182.375)
+            ->toItemData("test:max_use_duration", 45);
+
+        self::assertSame(
+            2147483647,
+            $data->getCompoundTag(ItemDataKey::COMPONENTS)
+                ?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)
+                ?->getInt(ItemPropertyId::USE_DURATION),
+        );
+    }
+
     public function testProjectileBuildsCapturedStringAndFloatFields(): void
     {
         $component = ItemComponents::create()

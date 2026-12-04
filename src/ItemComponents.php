@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
@@ -21,6 +22,7 @@ use pocketmine\item\Durable;
 use pocketmine\item\Food;
 use pocketmine\item\Tool;
 use pocketmine\network\mcpe\protocol\CreativeContentPacket;
+use pocketmine\Server;
 use InvalidArgumentException;
 
 final class ItemComponents
@@ -573,6 +575,10 @@ final class ItemComponents
         if ($startUsing !== null && trim($startUsing) === "") {
             throw new InvalidArgumentException("Item use start mode cannot be empty");
         }
+        $useDurationTicks = NbtTagRange::intFromFloat(
+            $duration * Server::TARGET_TICKS_PER_SECOND,
+            "Item use duration in ticks",
+        );
         $useModifiers = CompoundTag::create()
             ->setTag(ItemDataKey::USE_DURATION, new FloatTag($duration))
             ->setTag(ItemDataKey::MOVEMENT_MODIFIER, new FloatTag($movementModifier));
@@ -586,7 +592,7 @@ final class ItemComponents
             $useModifiers->setString(ItemDataKey::START_USING, $startUsing);
         }
         return $this
-            ->itemProperty(ItemPropertyId::USE_DURATION, new IntTag((int) ($duration * 20)))
+            ->itemProperty(ItemPropertyId::USE_DURATION, new IntTag($useDurationTicks))
             ->component(ItemComponentId::USE_MODIFIERS, $useModifiers);
     }
 

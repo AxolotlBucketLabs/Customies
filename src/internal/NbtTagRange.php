@@ -6,6 +6,8 @@ namespace AxolotlBucketLabs\Customies\internal;
 
 use InvalidArgumentException;
 
+use function is_finite;
+
 /** @internal */
 final class NbtTagRange
 {
@@ -22,6 +24,17 @@ final class NbtTagRange
     public static function assertInt(int $value, string $field): void
     {
         self::assertRange($value, self::SIGNED_INT_MIN, self::SIGNED_INT_MAX, $field, "IntTag");
+    }
+
+    public static function intFromFloat(float $value, string $field): int
+    {
+        if (!is_finite($value)) {
+            throw new InvalidArgumentException("$field must fit a signed NBT IntTag");
+        }
+
+        $integer = (int) $value;
+        self::assertInt($integer, $field);
+        return $integer;
     }
 
     private static function assertRange(int $value, int $min, int $max, string $field, string $tagType): void
