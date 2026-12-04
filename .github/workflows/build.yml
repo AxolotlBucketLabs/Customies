@@ -104,6 +104,9 @@ jobs:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
         run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer run test:integration
 
+      - name: Use Axolotl-PM PHP for PHAR packaging
+        run: echo "$GITHUB_WORKSPACE/.php-bin/bin/php7/bin" >> "$GITHUB_PATH"
+
       - name: Build and verify Customies PHAR with DevTools
         id: build
         uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
