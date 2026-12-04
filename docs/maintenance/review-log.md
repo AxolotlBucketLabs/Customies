@@ -6,7 +6,7 @@ Later entries supersede earlier status statements. PHP 8.5 and Golem results are
 
 ## Current baseline
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-05.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
@@ -190,6 +190,12 @@ The probe supplied `minecraft:stone` and `minecraft:iron_ingot` as allowed items
 ## Block placer use_on filter capture (2026-12-04)
 
 The BedrockData probe supplied `minecraft:iron_block`, a descriptor whose content input used `minecraft:stone` plus `stone_type: "granite"`, and a tag-only descriptor using `q.any_tag('stone')`. Official BDS `1.26.60.6` (build `52886189`, SHA-1 `1f711a75d6098782f76b35a7e2c5f1be6f9066e8`) accepted the pack; Gophertunnel `v1.63.0` captured protocol `2225`. BDS normalized the state-filter entry to `name: "minecraft:granite"`, `stone_type: Int(0)`, empty tags. It serialized the tag-only entry with empty name and states and the expression in `tags: String`. Separate probes confirmed BDS rejects combining a tag expression with a block name or state map. The project schema accepts boolean, integer, or string state inputs; only the integer-normalized state and tag-only shapes were captured from BDS. Customies' `BlockPlacerTarget` maps these scalar types to Byte, Int, and String NBT, supports backed enums, and keeps the existing identifier-string shorthand. Unit and protocol round-trip tests verify encoding. These captures do not prove query matching, client placement, or server item-use behavior.
+
+## Wool and concrete palette structure (2026-12-05)
+
+The server checkout pins [`axolotl-pm/bedrock-data` `6.10.0+bedrock-1.26.60`](https://github.com/axolotl-pm/BedrockData/commit/aeb5f24894f1873dde6f7b4f39490ad85ce59094). Its `protocol_info.json` identifies Bedrock `1.26.60.6` and protocol `2225`. The [BedrockData README](https://github.com/axolotl-pm/BedrockData/blob/aeb5f24894f1873dde6f7b4f39490ad85ce59094/README.md) attributes `canonical_block_states.nbt` to `pmmp/bds-mod-mapping` and defines each list position as a network state ID. The file SHA-256 is `88b8c903ac75d46247bed5ff785c0c050068d28440190f7412d697b045d2d51f`.
+
+Parsing the unchanged NBT with Axolotl-MP's `BlockStateDictionary::loadPaletteFromString()` found all 16 standard color-specific wool identifiers and all 16 concrete identifiers. Every entry has an empty state map. This evidence supports separate color-specific block identifiers; it does not support a shared `color` block-state property or a color permutation order. This is packaged palette data derived from BDS mod mapping, not a live BDS content-validation or gameplay capture. It establishes identifiers and serialized state maps only, not client rendering or gameplay.
 
 ## Enchantable slot validation (2026-12-04)
 
