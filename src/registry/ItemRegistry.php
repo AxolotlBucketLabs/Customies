@@ -7,7 +7,6 @@ namespace AxolotlBucketLabs\Customies\registry;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\ItemDefinition;
 use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\LegacyItemComponents;
 use AxolotlBucketLabs\Customies\internal\ItemResultValidator;
@@ -48,7 +47,7 @@ final class ItemRegistry
         $prototype = clone $factoryResult;
         $prototypeClass = get_class($prototype);
         if ($components instanceof \Closure) {
-            $components = self::assertItemComponents($components(clone $prototype));
+            $components = ItemResultValidator::assertItemComponents($components(clone $prototype));
         }
         $componentBased = $components instanceof ItemComponents;
         if ($serializeData !== null && $deserializeData !== null) {
@@ -73,7 +72,7 @@ final class ItemRegistry
             default => new CompoundTag(),
         };
         if ($componentBased) {
-            $componentData = self::assertComponentData($componentData, $typeId, $identifier);
+            $componentData = ItemResultValidator::assertComponentData($componentData, $typeId, $identifier);
         }
 
         $entry = new ItemTypeEntry(
@@ -118,25 +117,4 @@ final class ItemRegistry
         return $item;
     }
 
-    private static function assertComponentData(mixed $value, int $typeId, string $identifier): CompoundTag
-    {
-        if (!$value instanceof CompoundTag) {
-            throw new \InvalidArgumentException("Item component data factory must return a CompoundTag");
-        }
-        if ($value->getString(ItemDataKey::NAME, "") !== $identifier || $value->getInt(ItemDataKey::ID, -1) !== $typeId) {
-            throw new \InvalidArgumentException("Item component data must declare the registered name and type ID");
-        }
-        if ($value->getCompoundTag(ItemDataKey::COMPONENTS) === null) {
-            throw new \InvalidArgumentException("Item component data must include a components compound");
-        }
-        return $value;
-    }
-
-    private static function assertItemComponents(mixed $value): ItemComponents
-    {
-        if (!$value instanceof ItemComponents) {
-            throw new \UnexpectedValueException("Custom item component factory must return ItemComponents");
-        }
-        return $value;
-    }
 }
