@@ -340,6 +340,8 @@ $blocks->register(LeverBlockDefinitionFactory::create(
 
 `LeverBlockState::all()` returns all 16 facing and activation combinations in Axolotl-MP's enum order, with inactive states first for each facing.
 
+See the independent [LeverBlock example](../../examples/plugins/LeverBlock/README.md) for all 16 direction and activation permutations. The pack geometry is illustrative because Axolotl-MP exposes no lever collision boxes for deriving client models. Retail-client rendering remains unverified.
+
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
 Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, string, and backed-enum properties and validates values before serialization. Backed enums serialize as `IntTag` or `StringTag` according to their declared backing type. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
