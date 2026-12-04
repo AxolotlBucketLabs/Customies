@@ -428,6 +428,28 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 
 The independent [SaplingBlock example](../../examples/plugins/SaplingBlock/README.md) changes its alpha-tested texture when ready. Its crossed-plane model is illustrative because native saplings have no collision geometry. Retail-client rendering remains unverified.
 
+## Leaves archetype
+
+Use `LeavesBlockDefinitionFactory` with an Axolotl-MP `Leaves` subclass to map native no-decay and check-decay flags to two boolean palette properties.
+
+```php
+$blocks->register(LeavesBlockDefinitionFactory::create(
+    identifier: ExampleContent::BLOCK_ID,
+    persistentPropertyName: ExampleContent::PERSISTENT_PROPERTY,
+    updatePropertyName: ExampleContent::UPDATE_PROPERTY,
+    className: OakLeaves::class,
+    factory: static fn(int $typeId): OakLeaves => new OakLeaves(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(ExampleContent::TEXTURE)->withMaterialInstances([
+        BlockPaletteKey::WILDCARD_FACE => BlockMaterialInstance::alphaTestSingleSided(ExampleContent::TEXTURE),
+    ]),
+    clientStateOrder: LeavesBlockState::all(),
+));
+```
+
+`LeavesBlockState::all()` supplies the four persistent and update combinations. Axolotl-MP marks player-placed leaves persistent. The native oak drop table produces vanilla oak saplings, apples, or sticks according to its chance rules. Override drops when a custom leaves block must produce a custom sapling item.
+
+See the independent [LeavesBlock example](../../examples/plugins/LeavesBlock/README.md) for registration and an alpha-tested pack texture. Retail-client rendering remains unverified.
+
 ## Pillar archetype
 
 Use `PillarBlockDefinitionFactory` with an Axolotl-MP block implementing `PillarRotation`, such as a `SimplePillar` subclass, to map its native axis to a client string state.

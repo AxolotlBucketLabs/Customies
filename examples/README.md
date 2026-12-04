@@ -32,6 +32,7 @@ flowchart LR
 | Lantern blocks | [LanternBlock](plugins/LanternBlock/README.md) | [LanternBlock_RP](packs/LanternBlock_RP/README.md) | Native floor and hanging states with conditional client geometry. |
 | Crop blocks | [CropBlock](plugins/CropBlock/README.md) | [CropBlock_RP](packs/CropBlock_RP/README.md) | Native crop growth, age state mapping, and captured material permutations. |
 | Sapling blocks | [SaplingBlock](plugins/SaplingBlock/README.md) | [SaplingBlock_RP](packs/SaplingBlock_RP/README.md) | Native readiness, fertilizer growth, and a conditional cutout material. |
+| Leaves blocks | [LeavesBlock](plugins/LeavesBlock/README.md) | [LeavesBlock_RP](packs/LeavesBlock_RP/README.md) | Native persistent and decay flags with alpha-tested foliage. |
 | Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |
 | Entities | [CustomEntities](plugins/CustomEntities/README.md) | [CustomEntities_RP](packs/CustomEntities_RP/README.md) | Server entity, spawn egg factory, and client model. |
 | Tools | [CustomTools](plugins/CustomTools/README.md) | [CustomTools_RP](packs/CustomTools_RP/README.md) | Native pickaxe behavior and durability. |
