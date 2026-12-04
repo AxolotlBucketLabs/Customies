@@ -18,7 +18,7 @@ Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-b
 
   | Surface | Guide and API | Example | Focused tests |
   | --- | --- | --- | --- |
-  | Items | [`items.md`](docs/guides/items.md), [`typed item API`](docs/reference/api.md#typed-item-components) | [`CustomItems`](examples/plugins/CustomItems/README.md), [`LegacyItem`](examples/plugins/LegacyItem/README.md) | `ItemComponentsTest`, `LegacyItemComponentsTest` |
+  | Items | [`items.md`](docs/guides/items.md), [`typed item API`](docs/reference/api.md#typed-item-components) | [`CustomItems`](examples/plugins/CustomItems/README.md), [`CustomComponents`](examples/plugins/CustomComponents/README.md), [`LegacyItem`](examples/plugins/LegacyItem/README.md) | `ItemComponentsTest`, `LegacyItemComponentsTest` |
   | Blocks | [`blocks.md`](docs/guides/blocks.md), `BlockPalette`, `BlockStateSchema` | [`BlockPermutations`](examples/plugins/BlockPermutations/README.md), [`PillarBlock`](examples/plugins/PillarBlock/README.md) | `BlockStateSchemaTest`, `*BlockDefinitionFactoryTest` |
   | Entities | [`entities.md`](docs/guides/entities.md), `EntityDefinition`, `EntityRegistry` | [`CustomEntities`](examples/plugins/CustomEntities/README.md) | `EntitySpawnEggFactoryTest`, `tests/integration/run.php` |
   | Recipes | [`creative-and-crafting.md`](docs/guides/creative-and-crafting.md), `src/crafting/` | [`CraftingRecipes`](examples/plugins/CraftingRecipes/README.md) | `*RecipeFactoryTest`, `tests/protocol/run.php` |
