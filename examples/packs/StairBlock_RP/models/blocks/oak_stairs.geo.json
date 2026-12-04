@@ -1,0 +1,821 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.bottom.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.bottom.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.bottom.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.bottom.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.bottom.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.top.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.top.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.top.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.top.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.north.top.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.bottom.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.bottom.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.bottom.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.bottom.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.bottom.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.top.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.top.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.top.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.top.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.east.top.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.bottom.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.bottom.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.bottom.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.bottom.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.bottom.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.top.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.top.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.top.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [16, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.top.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.south.top.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.bottom.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.bottom.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.bottom.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 8, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.bottom.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.bottom.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 8, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.top.straight",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.top.inner_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 8], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.top.inner_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [8, 0, 0], "size": [8, 8, 8], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.top.outer_left",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 8], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.stairblock.oak_stairs.west.top.outer_right",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "stair",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 8, 0], "size": [16, 8, 16], "uv": [0, 0]},
+                        {"origin": [0, 0, 0], "size": [8, 8, 8], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        }
+    ]
+}

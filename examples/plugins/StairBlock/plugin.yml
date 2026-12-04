@@ -1,0 +1,9 @@
+name: CustomiesStairBlock
+main: AxolotlBucketLabs\Customies\Examples\StairBlock\StairBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\StairBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers oak stairs with native placement and typed client states.

@@ -1403,6 +1403,7 @@ AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::register(
 AxolotlBucketLabs\Customies\Examples\PillarBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\SlabBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\FenceBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\StairBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
@@ -1488,6 +1489,9 @@ integrationAssert(count(iterator_to_array($exampleSlab->generateStatePermutation
 $exampleFence = $blocks->get(AxolotlBucketLabs\Customies\Examples\FenceBlock\ExampleContent::BLOCK_ID);
 integrationAssert($exampleFence instanceof AxolotlBucketLabs\Customies\Examples\FenceBlock\OakFence, "The fence example must use Axolotl-MP's native fence behavior");
 integrationAssert(count(iterator_to_array($exampleFence->generateStatePermutations())) === 16, "The fence example must generate every native horizontal connection state");
+$exampleStair = $blocks->get(AxolotlBucketLabs\Customies\Examples\StairBlock\ExampleContent::BLOCK_ID);
+integrationAssert($exampleStair instanceof AxolotlBucketLabs\Customies\Examples\StairBlock\OakStair, "The stair example must use Axolotl-MP's native stair behavior");
+integrationAssert(count(iterator_to_array($exampleStair->generateStatePermutations())) === 40, "The stair example must generate every native facing, half, and corner state");
 $exampleLantern = $blocks->get(AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID);
 integrationAssert($exampleLantern instanceof AxolotlBucketLabs\Customies\Examples\LanternBlock\OakLantern, "The lantern example must use Axolotl-MP's native lantern behavior");
 integrationAssert(count(iterator_to_array($exampleLantern->generateStatePermutations())) === 2, "The lantern example must generate its floor and hanging states");
@@ -2571,6 +2575,8 @@ $foundPillarExamplePalette = false;
 $foundSlabExamplePalette = false;
 $foundFenceExamplePalette = false;
 $fencePaletteEntry = null;
+$foundStairExamplePalette = false;
+$stairPaletteEntry = null;
 $foundLanternExamplePalette = false;
 $foundLightableExamplePalette = false;
 foreach ($paletteEntries as $entry) {
@@ -2593,6 +2599,10 @@ foreach ($paletteEntries as $entry) {
         $foundFenceExamplePalette = true;
         $fencePaletteEntry = $entry;
     }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\StairBlock\ExampleContent::BLOCK_ID) {
+        $foundStairExamplePalette = true;
+        $stairPaletteEntry = $entry;
+    }
     if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID) {
         $foundLanternExamplePalette = true;
     }
@@ -2605,6 +2615,7 @@ integrationAssert($foundExampleBlockPalette && $foundRedDiePalette, "Both indepe
 integrationAssert($foundPillarExamplePalette, "The native pillar example palette entry must be included in StartGame data");
 integrationAssert($foundSlabExamplePalette, "The native slab example palette entry must be included in StartGame data");
 integrationAssert($foundFenceExamplePalette, "The native fence example palette entry must be included in StartGame data");
+integrationAssert($foundStairExamplePalette, "The native stair example palette entry must be included in StartGame data");
 integrationAssert($foundLanternExamplePalette, "The native lantern example palette entry must be included in StartGame data");
 integrationAssert($foundLightableExamplePalette, "The native lightable example palette entry must be included in StartGame data");
 
@@ -2627,6 +2638,25 @@ foreach ($fencePermutations ?? [] as $permutation) {
     $fenceGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($fenceGeometryIdentifiers)) === 16, "Each native fence connection combination must select a distinct geometry variant");
+
+if ($stairPaletteEntry === null) {
+    throw new RuntimeException("The native stair example palette entry is missing from StartGame data");
+}
+$stairPermutations = $stairPaletteEntry->getStates()->getRoot()->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    pocketmine\nbt\tag\CompoundTag::class,
+);
+integrationAssert($stairPermutations !== null && count($stairPermutations) === 40, "The stair palette must include all native facing, half, and corner geometry permutations");
+$stairGeometryIdentifiers = [];
+foreach ($stairPermutations ?? [] as $permutation) {
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    if ($geometry === null) {
+        throw new RuntimeException("Each stair state permutation must select a geometry");
+    }
+    $stairGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+}
+integrationAssert(count(array_unique($stairGeometryIdentifiers)) === 40, "Each native stair state combination must select a distinct geometry variant");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
 $exampleDieMetadata = [];

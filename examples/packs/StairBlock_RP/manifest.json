@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Stair Block",
+    "description": "Client texture and geometry for the Customies stair example.",
+    "uuid": "3eaf2df5-9ff0-4d73-9346-9172eb30e52e",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "uuid": "2d859df3-76cc-4cf3-8cd5-dda5e894ce41",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources"
+    }
+  ]
+}
