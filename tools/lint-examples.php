@@ -290,6 +290,29 @@ foreach ($plugins as $plugin) {
         if (preg_match_all('/self::face\("([^"]+)"\)/', $source, $matches) !== false) {
             $pluginTextureReferences[$name] = [...($pluginTextureReferences[$name] ?? []), ...$matches[1]];
         }
+        if (preg_match_all('/BlockPalette::fullCube\("([^"]+)"\)/', $source, $matches) !== false) {
+            foreach ($matches[1] as $textureReference) {
+                if (str_contains($textureReference, ":")) {
+                    $pluginTextureReferences[$name][] = $textureReference;
+                }
+            }
+        }
+        if (preg_match_all('/BlockPalette::fullCubeFaces\((.*?)\)/s', $source, $paletteCalls) !== false) {
+            foreach ($paletteCalls[1] as $paletteCall) {
+                if (preg_match_all('/(?:up|down|north|south|east|west):\s*(?:"([^"]+)"|self::([A-Z0-9_]+))/', $paletteCall, $textureMatches, PREG_SET_ORDER) !== false) {
+                    foreach ($textureMatches as $textureMatch) {
+                        $literalReference = $textureMatch[1] ?? "";
+                        $constantName = $textureMatch[2] ?? "";
+                        $textureReference = $literalReference !== "" ? $literalReference : ($sourceConstants[$constantName] ?? null);
+                        if ($textureReference === null) {
+                            $errors[] = "$name has an unresolved face texture constant in " . relativeToRoot($sourceFile->getPathname(), $root);
+                        } elseif (str_contains($textureReference, ":")) {
+                            $pluginTextureReferences[$name][] = $textureReference;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

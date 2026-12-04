@@ -380,7 +380,7 @@ $blocks->register(PillarBlockDefinitionFactory::create(
 ));
 ```
 
-`PillarBlockState::all()` returns the X, Y, and Z axes in Bedrock value order. The vanilla state name and axis values are exposed as `PillarBlockDefinitionFactory::VANILLA_STATE_PILLAR_AXIS` and `AXIS_X`, `AXIS_Y`, and `AXIS_Z`. Name the custom palette property with a namespaced identifier such as `example:log_axis`. The factory maps the native `PillarRotation::getAxis()` and `setAxis()` state. The resource pack still defines the model and its axis permutations. StartGame packet coverage verifies that the axis enum is a string list. Retail-client rendering remains unverified.
+`PillarBlockState::all()` returns the X, Y, and Z axes in Bedrock value order. The vanilla state name and axis values are exposed as `PillarBlockDefinitionFactory::VANILLA_STATE_PILLAR_AXIS` and `AXIS_X`, `AXIS_Y`, and `AXIS_Z`. Name the custom palette property with a namespaced identifier such as `example:log_axis`. The factory maps the native `PillarRotation::getAxis()` and `setAxis()` state. The resource pack still defines the model and its axis permutations. The [PillarBlock example](../../examples/plugins/PillarBlock/README.md) shows the registration with a fixed full-cube palette and does not implement axis-aware client materials. StartGame packet coverage verifies that the axis enum is a string list. Retail-client rendering remains unverified.
 
 ## Wall archetype
 

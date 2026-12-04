@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "PillarBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "pillarblock:oak_pillar_side": {
+      "textures": "textures/blocks/oak_pillar_side"
+    },
+    "pillarblock:oak_pillar_end": {
+      "textures": "textures/blocks/oak_pillar_end"
+    }
+  }
+}

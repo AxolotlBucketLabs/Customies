@@ -1,0 +1,9 @@
+name: CustomiesPillarBlock
+main: AxolotlBucketLabs\Customies\Examples\PillarBlock\PillarBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\PillarBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom pillar with native axis placement and typed client state.

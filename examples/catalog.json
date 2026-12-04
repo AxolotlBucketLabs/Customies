@@ -20,6 +20,10 @@
       "pack": "BlockPermutations_RP"
     },
     {
+      "directory": "PillarBlock",
+      "pack": "PillarBlock_RP"
+    },
+    {
       "directory": "CustomEntities",
       "pack": "CustomEntities_RP"
     },
@@ -61,6 +65,7 @@
     "CustomComponents_RP",
     "CustomBlocks_RP",
     "BlockPermutations_RP",
+    "PillarBlock_RP",
     "CustomEntities_RP",
     "CustomTools_RP",
     "CustomWeapons_RP",
