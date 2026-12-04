@@ -891,6 +891,20 @@ $blocks->register(AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($lanternIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\LanternBlockState::all(),
 ));
+$saplingIdentifier = "consumer_a:integration_sapling";
+$blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::create(
+    identifier: $saplingIdentifier,
+    readyPropertyName: "consumer_a:sapling_ready",
+    className: pocketmine\block\Sapling::class,
+    factory: static fn(int $typeId): pocketmine\block\Sapling => new pocketmine\block\Sapling(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Sapling",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        pocketmine\block\utils\SaplingType::OAK,
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($saplingIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1897,6 +1911,23 @@ integrationAssert(
         && $decodedLanternHanging->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lantern_hanging"
         && $decodedLanternHanging->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the hanging lantern byte state",
+);
+$decodedSaplingPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $saplingIdentifier) {
+        $decodedSaplingPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedSaplingProperties = $decodedSaplingPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedSaplingReady = $decodedSaplingProperties[0] ?? null;
+integrationAssert(
+    count($decodedSaplingProperties ?? []) === 1
+        && $decodedSaplingReady instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedSaplingReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:sapling_ready"
+        && $decodedSaplingReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include the sapling ready byte state",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
