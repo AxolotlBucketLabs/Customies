@@ -46,4 +46,13 @@ final class RecipeIngredientFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         RecipeIngredientFactory::metadataWildcard(VanillaItems::AIR());
     }
+
+    public function testExactIngredientRejectsNamedItemNbt(): void
+    {
+        $item = VanillaItems::STICK();
+        $item->setCustomName("Named stick");
+
+        $this->expectException(InvalidArgumentException::class);
+        RecipeIngredientFactory::exact($item);
+    }
 }

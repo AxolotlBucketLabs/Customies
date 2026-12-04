@@ -17,7 +17,12 @@ final class RecipeIngredientFactory
 {
     public static function exact(Item|Block $source): ExactRecipeIngredient
     {
-        return new ExactRecipeIngredient($source instanceof Block ? $source->asItem() : $source);
+        $item = $source instanceof Block ? $source->asItem() : $source;
+        if ($item->hasNamedTag()) {
+            throw new \InvalidArgumentException("Exact recipe ingredients cannot require named item NBT because Bedrock recipe descriptors cannot represent it");
+        }
+
+        return new ExactRecipeIngredient($item);
     }
 
     /** Creates an ingredient matched by an Axolotl-MP item tag. */
