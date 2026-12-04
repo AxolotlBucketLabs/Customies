@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\Examples\CreativeInventory;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
-use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
@@ -35,15 +34,15 @@ final class ExampleContent
                 groupIcon: VanillaItems::HONEY_BOTTLE(),
             ),
         ));
-        $blocks->register(new BlockDefinition(
+        $blocks->register(BlockDefinition::fullCube(
             identifier: self::BLOCK_ID,
             factory: static fn(int $typeId): HerbPlanterBlock => new HerbPlanterBlock(new BlockIdentifier($typeId)),
-            palette: BlockPalette::fullCube("moss_block"),
             creativeInfo: new CreativeInventoryInfo(
                 category: CreativeCategory::NATURE,
                 groupName: self::GROUP_NAME,
                 groupIcon: VanillaItems::HONEY_BOTTLE(),
             ),
+            textureKey: "moss_block",
         ));
     }
 }
