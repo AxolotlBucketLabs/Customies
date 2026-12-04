@@ -117,6 +117,8 @@ $blocks->register(SlabBlockDefinitionFactory::create(
 
 List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations.
 
+The independent [SlabBlock example](../../examples/plugins/SlabBlock/README.md) connects this factory to `BlockPalette::withPermutations()` and `BlockPermutation::withCustomGeometry()` for bottom, top, and double models. Its plugin and resource pack are covered by Axolotl-MP integration and pack checks. Retail-client rendering remains unverified.
+
 ## Stair archetype
 
 Use `StairBlockDefinitionFactory` with an Axolotl-MP `Stair` subclass to map native facing, half, and corner state to three typed client properties. Axolotl-MP's `Stair` supplies server placement, neighbor corner recalculation, collision, and support-face behavior.

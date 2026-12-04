@@ -9,6 +9,8 @@
 - [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
 - [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
 - [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
+- [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
+- [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
@@ -293,7 +295,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 **Exit for each group:** An independent example registers each archetype through the public registry, state round trips are covered, its resource pack is packaged, and all client claims have evidence or an explicit limitation.
 
-- `SlabBlockDefinitionFactory` now maps the native Axolotl-MP `Slab` behavior to typed client state data. An independent slab plugin and pack example, plus real-client verification, remain open.
+- `SlabBlockDefinitionFactory` maps native Axolotl-MP `Slab` behavior to typed client state data. The independent [SlabBlock example](examples/plugins/SlabBlock/README.md) covers native placement and merging, all three state values, and matching custom geometry identifiers in a resource pack. Axolotl-MP integration confirms registration and state generation. Retail-client rendering remains unverified.
 - `StairBlockDefinitionFactory` now maps the native Axolotl-MP `Stair` behavior to facing, half, and corner states. Packet registration is covered, but an independent stair plugin and pack example plus real-client verification remain open.
 - `FenceBlockDefinitionFactory` now maps the native Axolotl-MP `Fence` connections to four boolean client states. Packet registration is covered, but an independent fence plugin and pack example plus real-client verification remain open.
 - `FenceGateBlockDefinitionFactory` now maps the native Axolotl-MP `FenceGate` facing, open, and in-wall states. Packet registration is covered, but an independent fence gate plugin and pack example plus real-client verification remain open.
