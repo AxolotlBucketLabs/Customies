@@ -4,62 +4,16 @@
 
 ## Implementation progress
 
-- [x] Adopt PHP-FIG PER Coding Style 3.0 and enforce its formatter locally and in CI.
-- [x] Add a concise source map in `AGENTS.md` linking the API, capability limits, examples, and test guidance.
-- [x] Add a validated runtime block type tag set for Axolotl-MP's `BlockTypeInfo`.
-- [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
-- [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
-- [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
-- [x] Add `BlockPalette::customGeometry()` to combine captured custom geometry and named materials without full-cube defaults.
-- [x] Add `BlockDefinition::customGeometry()` for stateless custom-model blocks and use it in the Flower and Grass Path examples.
-- [x] Add native Flower and Grass Path plugin and resource-pack examples using captured custom geometry and materials. Retail-client rendering remains unverified.
-- [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
-- [x] Add an independent native fence plugin and pack example covering all 16 connection geometries. Retail-client rendering remains unverified.
-- [x] Add an independent native stair plugin and pack example covering all 40 facing, half, and corner geometries. Retail-client rendering remains unverified.
-- [x] Add an independent native door plugin and pack example covering all 32 state permutations with 16 facing, hinge, and open geometries. Retail-client rendering remains unverified.
-- [x] Add an independent native wooden trapdoor plugin and pack example covering all 16 facing, half, and open geometries. Retail-client rendering remains unverified.
-- [x] Add an independent native ladder plugin and pack example with four facing geometries. Retail-client rendering remains unverified.
-- [x] Add an independent native wooden button plugin and pack example with 12 facing and pressed permutations. The example geometry is illustrative because Axolotl-MP's button exposes no collision boxes. Retail-client rendering remains unverified.
-- [x] Add an independent native lever plugin and pack example with 16 direction and activation permutations. The example geometry is illustrative because Axolotl-MP exposes no lever collision boxes. Retail-client rendering remains unverified.
-- [x] Add an independent native fence gate plugin and pack example with 16 facing, open, and in-wall permutations. Open geometry is illustrative because Axolotl-MP returns no collision boxes while gates are open. Retail-client rendering remains unverified.
-- [x] Add an independent native glass pane plugin and pack example with 16 horizontal connection geometries and the captured alpha-test material. Retail-client rendering remains unverified.
-- [x] Add an independent native sapling plugin and pack example covering both ready states and a conditional cutout texture. The model is illustrative because native saplings have no collision geometry. Retail-client rendering remains unverified.
-- [x] Add an independent native leaves plugin and pack example covering all four persistent and update states with an alpha-tested texture. Native oak drops remain vanilla items. Retail-client rendering remains unverified.
-- [x] Add the captured stair support shape with StartGame packet round-trip coverage.
-- [x] Add a native shapeless recipe factory with exact Item and Block conversion.
-- [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
-- [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
-- [x] Add a potion container-change recipe factory with native item IDs, exact ingredients, metadata-preserving matcher coverage, and CraftingDataPacket round-trip tests. Retail-client behavior remains unverified.
-- [x] Validate shaped and shapeless recipe lists, block palette state enums and material maps, legacy food use ranges, item integer fields against signed NBT `IntTag` bounds, and digger block identifiers before building recipes or NBT.
-- [x] Add a typed block state schema for boolean, integer, and string properties with generated NBT and callbacks plus validated explicit client order.
-- [x] Add a native slab definition factory that maps `SlabType` to a validated client string state and caller-supplied order.
-- [x] Add a native stair definition factory that maps facing, half, and corner states with a stable 40-state order helper.
-- [x] Add a native fence definition factory that maps four horizontal connections to boolean palette states and a stable 16-state order helper.
-- [x] Add a native fence gate definition factory that maps facing, open, and in-wall state with a stable 16-state order helper.
-- [x] Add a native door definition factory that maps facing, half, hinge, and open state with a stable 32-state order helper.
-- [x] Add a reusable horizontal-facing definition factory for Axolotl-MP block classes such as `Ladder`.
-- [x] Add a reusable horizontal-connectable definition factory for native `Fence` and `Thin` blocks such as `GlassPane`.
-- [x] Add a native trapdoor definition factory that maps facing, half, and open state with a stable 16-state order helper.
-- [x] Add a native lantern definition factory that maps the hanging state and verifies byte state metadata.
-- [x] Add a native sapling definition factory that maps the ready flag and verifies byte state metadata.
-- [x] Add a crop definition factory that supplies Axolotl-MP's maximum age and complete client state order, while requiring the consumer-owned namespaced state property.
-- [x] Add a native wall definition factory for post and four captured connection states, with palette order coverage.
-- [x] Add a native lever definition factory that maps all captured facing strings and activation state.
-- [x] Add `BlockStateSchema::horizontalFacing()` and shared Bedrock cardinal direction conversions for composed state schemas.
-- [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
-- [x] Add an opt-in armor component preset derived from Axolotl-MP's `Armor` API, with explicit supported slot mapping and unit coverage.
-- [x] Add a reusable durable item preset derived from Axolotl-MP's `Durable` API, with maximum durability and conditional native fire resistance.
-- [x] Add a native tool component preset for attack damage, durability, and conditional fire resistance, with unit coverage.
-- [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
-- [x] Demonstrate custom entity and spawn egg registration together with a matching resource-pack icon. Retail-client spawn egg use remains unverified.
-- [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
-- [x] Add material instance factories for the captured opaque and single-sided alpha-test render methods.
-- [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
-- [x] Cover stable FNV-64 custom palette ordering and contiguous client block ID assignment in the StartGame integration test.
-- [x] Build Customies and every cataloged example plugin with pinned DevTools 4.1.3, then load their PHARs through Axolotl-MP's plugin loader.
-- [ ] Complete the parity inventory and evidence checks in Phase 0.
-- [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
-- [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
+- [x] Adopt PHP-FIG PER Coding Style 3.0, quality checks, and an agent-facing source map.
+- [x] Build typed legacy and data-driven item helpers, common item presets, and captured NBT validation. See Phase 1.
+- [x] Build typed block palette helpers, state schemas, and native archetype factories. See Phases 2 and 4.
+- [x] Add server-matched recipe factories and the native spawn egg factory. See Phases 3 and 5.
+- [x] Add standalone examples for supported item, block, recipe, and entity workflows. The [examples index](examples/README.md) lists them. Retail-client rendering remains unverified.
+- [x] Cover registration, palette ordering, packet round trips, and runtime interoperability with unit, protocol, and Axolotl-MP integration checks.
+- [x] Build Customies and all cataloged example plugins with pinned DevTools 4.1.3, then load their PHARs through Axolotl-MP.
+- [ ] Complete target-matched captures and real-client evidence for protocol-sensitive claims.
+- [ ] Complete remaining parity work where Axolotl-MP and Bedrock evidence support it, and classify technical blockers.
+- [ ] Finish the staged refactor, fresh-context agent checks, and documentation reduction.
 
 **Baseline:** Customies commit `676cd81` in the local workspace. Nexly `main` snapshot `17d834d5673843abf0367645c0166aef5184d377`, MymaQc fork commit `83b6981694d51e1426fb1adc8da829df24ec598a`, and Root-Studios fork commit `61a05cbd210156a29363bd915f934bb68b410845`.
 
