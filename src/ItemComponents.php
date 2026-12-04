@@ -133,6 +133,11 @@ final class ItemComponents
         return $this->itemProperty(ItemPropertyId::MINING_SPEED, new FloatTag($speed));
     }
 
+    public function frameCount(int $frames): self
+    {
+        return $this->itemProperty(ItemPropertyId::FRAME_COUNT, new IntTag($frames));
+    }
+
     public function allowOffHand(bool $enabled = true): self
     {
         return $this->itemProperty(ItemPropertyId::ALLOW_OFF_HAND, new ByteTag($enabled ? 1 : 0));

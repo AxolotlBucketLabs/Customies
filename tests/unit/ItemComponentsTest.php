@@ -268,6 +268,20 @@ final class ItemComponentsTest extends TestCase
         self::assertSame(0, $properties->getByte(ItemPropertyId::STACKED_BY_DATA));
     }
 
+    public function testCapturedFrameCountUsesIntTag(): void
+    {
+        $properties = ItemComponents::create()
+            ->frameCount(1)
+            ->toItemData("test:animated_item", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES);
+
+        self::assertNotNull($properties);
+        $frameCount = $properties->getTag(ItemPropertyId::FRAME_COUNT);
+        self::assertInstanceOf(IntTag::class, $frameCount);
+        self::assertSame(1, $frameCount->getValue());
+    }
+
     public function testItemTagsBuildBothRegistryLayoutsAsStringLists(): void
     {
         $expected = ["example:tools", ItemTagId::IS_SPEAR];
