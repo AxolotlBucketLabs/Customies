@@ -12,7 +12,7 @@
 - [x] Cover registration, palette ordering, packet round trips, and runtime interoperability with unit, protocol, and Axolotl-MP integration checks.
 - [x] Build Customies and all cataloged example plugins with pinned DevTools 4.1.3, then load their PHARs through Axolotl-MP.
 - [ ] Complete target-matched captures and protocol evidence for protocol-sensitive claims.
-- [ ] Complete remaining parity work where Axolotl-MP and Bedrock evidence support it, and classify technical blockers.
+- [x] Complete advertised item, block, and recipe workflows plus the requested entity API improvements within Axolotl-MP's supported surface. Remaining behavior-pack entity features, custom station enforcement, and unconfirmed archetypes are classified with their owning API or evidence gap.
 - [ ] Finish the staged refactor, fresh-context agent checks, and documentation reduction.
 
 **Baseline:** Customies commit `676cd81` in the local workspace. Nexly `main` snapshot `17d834d5673843abf0367645c0166aef5184d377`, MymaQc fork commit `83b6981694d51e1426fb1adc8da829df24ec598a`, and Root-Studios fork commit `61a05cbd210156a29363bd915f934bb68b410845`.
@@ -212,8 +212,8 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add typed geometry, material, permutation, condition, and transformation builders. Keep `BlockPalette::fromNbt()` for custom schemas and preserve explicit serializer/deserializer callbacks.
 - [x] Add `BlockStateSchema` for boolean, integer, and string properties, backed enums, horizontal facing, and lightable state. Generated values use validated Bedrock NBT types and explicit client ordering. Do not add a parallel trait abstraction.
 - [x] Cover palette state values, enum completeness, ordering, serialization, and registration boundaries through unit, StartGame, and Axolotl-MP integration checks. Phase 0 records the native runtime ID, palette ordering, and async worker findings.
-- [ ] Add nested field helpers for sounds, block descriptors, or placement conditions only when a repeatable workflow and target-matched capture establish their schema.
-- [ ] Add server behavior traits only for a specific reusable behavior available through public Axolotl-MP APIs. Palette components alone do not implement collision, placement, redstone, ticking, or block-entity behavior.
+- [x] Review repeatable nested workflows against the target capture. Existing typed APIs cover item descriptors, finite enchantable slots, caller-defined sound strings, block geometry, and placement conditions. Non-empty block-placer `use_on` stays on the generic NBT escape hatch until a target capture establishes its shape.
+- [x] Review reusable server behavior against Customies' native archetypes and public Axolotl-MP paths. Archetype factories delegate gameplay to native classes; state schemas describe serialization and conversion. No separate behavior trait is justified without a concrete public API gap. Revisit if one appears.
 - Keep client effects outside verification scope. Protocol serialization proves field shape only.
 
 **Exit:** Unit and packet tests cover schema types, invalid combinations, state ordering, and generated palette structure. Client-dependent traits remain outside verification scope and are not presented as supported behavior.
