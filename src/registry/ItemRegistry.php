@@ -43,7 +43,7 @@ final class ItemRegistry
         $typeId = ItemTypeIds::newId();
         $factory = $definition->factory;
         $factoryResult = $factory($typeId);
-        ItemResultValidator::assertItem($factoryResult, $typeId, null, "Item factory must return an Item using the assigned type ID");
+        ItemResultValidator::assertFactoryResult($factoryResult, $typeId);
         $prototype = clone $factoryResult;
         $prototypeClass = get_class($prototype);
         if ($components instanceof \Closure) {
@@ -52,7 +52,7 @@ final class ItemRegistry
         $componentBased = $components instanceof ItemComponents;
         if ($serializeData !== null && $deserializeData !== null) {
             $defaultData = ItemDataHandlersAdapter::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
-            $restoredDefault = ItemResultValidator::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
+            $restoredDefault = ItemResultValidator::assertRoundTripResult($deserializeData($typeId, $defaultData), $typeId, $prototypeClass);
             $roundTripData = ItemDataHandlersAdapter::assertSavedItemData($serializeData($restoredDefault), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
             if (!$defaultData->toNbt()->equals($roundTripData->toNbt())) {
                 throw new \InvalidArgumentException("Custom item serializer and deserializer must round trip for $identifier");

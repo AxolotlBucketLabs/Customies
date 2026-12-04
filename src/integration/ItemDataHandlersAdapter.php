@@ -58,12 +58,10 @@ final class ItemDataHandlersAdapter
             if ($deserializeData === null && $item instanceof Durable && ($damage = $data->getMeta()) > 0) {
                 $item->setDamage(min($damage, $item->getMaxDurability()));
             }
-            return ItemResultValidator::assertItem(
+            return ItemResultValidator::assertRuntimeDeserializerResult(
                 $item,
                 $typeId,
                 $prototypeClass,
-                "Custom item deserializer must return the registered item class and type ID",
-                true,
             );
         });
         StringToItemParser::getInstance()->register($identifier, static fn(string $input): Item => clone $prototype);

@@ -18,18 +18,28 @@ final class ItemResultValidator
 {
     private function __construct() {}
 
-    public static function assertItem(
-        mixed $value,
-        int $typeId,
-        ?string $expectedClass,
-        string $message,
-        bool $unexpectedValue = false,
-    ): Item {
-        if (!$value instanceof Item || $value instanceof ItemBlock || $value->getTypeId() !== $typeId || ($expectedClass !== null && get_class($value) !== $expectedClass)) {
-            if ($unexpectedValue) {
-                throw new \UnexpectedValueException($message);
-            }
-            throw new \InvalidArgumentException($message);
+    public static function assertFactoryResult(mixed $value, int $typeId): Item
+    {
+        if (!self::isValidItem($value, $typeId, null)) {
+            throw new InvalidArgumentException("Item factory must return an Item using the assigned type ID");
+        }
+
+        return $value;
+    }
+
+    public static function assertRoundTripResult(mixed $value, int $typeId, string $expectedClass): Item
+    {
+        if (!self::isValidItem($value, $typeId, $expectedClass)) {
+            throw new InvalidArgumentException("Custom item deserializer must restore the registered item class and type ID");
+        }
+
+        return $value;
+    }
+
+    public static function assertRuntimeDeserializerResult(mixed $value, int $typeId, string $expectedClass): Item
+    {
+        if (!self::isValidItem($value, $typeId, $expectedClass)) {
+            throw new UnexpectedValueException("Custom item deserializer must return the registered item class and type ID");
         }
 
         return $value;
@@ -55,5 +65,13 @@ final class ItemResultValidator
             throw new InvalidArgumentException("Item component data must include a components compound");
         }
         return $value;
+    }
+
+    /**
+     * @phpstan-assert-if-true Item $value
+     */
+    private static function isValidItem(mixed $value, int $typeId, ?string $expectedClass): bool
+    {
+        return $value instanceof Item && !$value instanceof ItemBlock && $value->getTypeId() === $typeId && ($expectedClass === null || get_class($value) === $expectedClass);
     }
 }
