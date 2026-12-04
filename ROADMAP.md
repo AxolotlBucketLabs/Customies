@@ -303,7 +303,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-05 inventory counts 25 Markdown files under `docs` and 32,868 whitespace-delimited words, including code, tables, and link text. The review log has 4,643 words. The block guide fell from 3,447 to 1,412 words after its archetype walkthroughs moved to linked examples. The item guide fell from 1,274 to 1,229 words after removing a repeated gameplay caveat. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-05 inventory counts 25 Markdown files under `docs` and 32,928 whitespace-delimited words, including code, tables, and link text. The review log has 4,643 words. The block guide fell from 3,447 to 1,404 words after its archetype walkthroughs moved to linked examples. The item guide fell from 1,274 to 1,229 words after removing a repeated gameplay caveat. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 The desk audit classifies 1 tutorial, 12 how-to guides, 9 references, and 2 explanations; `docs/index.md` is the landing page. Item, block, entity, and recipe adoption needs are directly confirmed by the user. No search analytics, support-ticket corpus, or user-test results were provided, so numeric rubric scores and additional page gaps are not inferred. Keep the long API reference and review log for their separate contract and evidence roles; remove duplicated narration when it can be verified safely.
 
