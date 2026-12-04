@@ -374,7 +374,7 @@ The 2026-12-03 inventory has 24 Markdown files under `docs` with about 31,300 wo
 
 1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
 2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. [x] Move the detailed recipe and creative-group guidance to `creative-and-crafting.md`; `best-practices.md` now links to it. Continue checking the other domain guides for repeated material.
-3. Condense the review log to current conclusions with links to existing audits and pinned evidence. **In progress:** repeated official-server verification history is now grouped by checkpoint. Review consumer migration details and older records next, preserving unresolved findings and provenance.
+3. Condense the review log to current conclusions with links to existing audits and pinned evidence. **In progress:** official-server verification history is grouped by checkpoint, and duplicated consumer migration, branch cleanup, and superseded validation records now live only in the consumer inventory. Review older records and the domain guides next, preserving unresolved findings and provenance.
 4. Keep example run instructions and license notices. Remove repeated prose only when examples remain usable on their own.
 5. Update the docs index and links with each small merge or removal. Add Markdown and link checks to the existing lint workflow, and avoid a whole-site rewrite.
 
