@@ -210,39 +210,14 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 
 ### Phase 2: Typed block data, traits, and state utilities
 
-- Map Nexly and fork block component, trait, and tag structures to current BedrockData and protocol evidence. Include sound, connection rules, interaction conditions, crop tags, geometry, collision, placement, redstone, ticking, and block-entity-related candidates.
-- [x] Add a validated server runtime tag list for Axolotl-MP's `BlockTypeInfo`. This does not model BedrockData's separately captured client palette `blockTags` field.
-- [x] Add `BlockPalette::withBlockTags()` for the captured client palette string list. Packet serialization is covered. Client effects remain unverified for the pinned server and client.
-- [x] Expose the two captured vanilla block palette tags through `BlockTagId`. Custom namespaced tags remain available to callers.
-- [x] Add `BlockPalette::supportShape()` for the captured `stair` value. The `fence` value remains unmodeled until a BDS capture confirms it.
-- [x] Add `BlockPalette::withComponent()` as a generic, duplicate-safe extension point. It does not claim schema validation.
-- [x] Add `BlockPalette::destructibleByMining()` with the captured protocol 2225 `FloatTag` value. Unit and StartGame packet tests cover its NBT type. Client behavior remains unverified.
-- [x] Add `BlockPalette::redstoneConductivity()` with captured `ByteTag` fields. Unit and StartGame packet tests cover both boolean values. It does not implement server redstone behavior, and client behavior remains unverified.
-- [x] Add `BlockPalette::precipitationInteractions()` with the captured string field and an enum for observed values. Unit and StartGame packet tests cover the string. Client behavior remains unverified.
-- [x] Add `BlockPalette::destructionParticles()` with captured `IntTag` and `StringTag` fields. Unit and StartGame packet tests cover their types and values. Client behavior remains unverified.
-- [x] Add `BlockPalette::connectionRule()` with a target string and typed direction list based on protocol 2225 captures. Unit and StartGame packet tests cover ordered values. Client behavior remains unverified.
-- [x] Name the captured `none` connection target with `BlockConnectionTarget::NONE` while preserving caller-defined target strings.
-- [x] Add `BlockPalette::replaceable()` for the empty compound captured in protocol 2225 block definitions. Unit and StartGame packet tests verify its shape. Client behavior remains unverified.
-- [x] Add `BlockPalette::selectionBox()` with captured byte and fixed-length float-list fields. Unit and StartGame packet tests verify the NBT types and values without asserting coordinate units or client targeting behavior.
-- [x] Add `BlockPalette::collisionBox()` and an immutable bounds value object for the captured enabled flag and box-list shapes. Unit and StartGame packet tests verify empty and populated lists and float field types. Client behavior and coordinate units remain unverified.
-- [x] Add typed liquid detection rules with captured byte and string fields. Unit and StartGame packet tests cover the observed rule forms. Multiple-rule client behavior remains unverified.
-- [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
-- [x] Add `BlockPalette::customGeometry()` to compose that geometry with named materials for model palettes, and use it in the FlowerBlock example.
-- [x] Add `BlockPermutation::withCustomGeometry()` using the geometry compound observed in captured block permutations. Unit and StartGame packet tests verify component placement, culling, and NBT tag types. Client behavior remains unverified.
-- [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque, rejects values outside the signed NBT byte range, and has unverified client rendering semantics.
-- [x] Add `BlockStateCondition` and `BlockPermutation` for the captured root-level component list and integer or string equality terms. Boolean terms serialize as Molang literals following Microsoft's block state sample. Unit and StartGame packet tests verify condition order, compound placement, and the captured integer transformation field. Client behavior remains unverified.
-- [x] Add `BlockPermutation::withMaterialInstances()` using the material schema captured inside the shelf mushroom permutation. Unit and StartGame packet tests verify the mappings and material compounds and their field tag types. Conditional client rendering remains unverified.
-- [x] Add `BlockTransformation` and `BlockPermutation::withTransformation()` for the captured mixed-width transformation fields. Unit and StartGame packet tests verify integer rotation, float pivot/scale/translation, and the only observed version flag byte value. Rotation inputs are validated against the signed NBT `IntTag` range. Client behavior remains unverified.
-- [x] Audit the 98 entries in the protocol 2225 block definition capture. All 12 observed component schemas and the root `blockTags` list have typed helpers. See the [capture inventory](docs/maintenance/review-log.md#protocol-2225-block-palette-component-inventory).
-- [x] Use `BlockStateSchema` for composable typed state properties, validated values, and NBT conversion. Integer states and integer-backed enum values are checked against the signed NBT `IntTag` range. Do not add a parallel data-trait abstraction. Server behavior traits remain separate candidates and require a specific reusable behavior backed by public Axolotl-MP APIs.
-- Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
-- Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.
-- Add reusable state and permutation helpers for facing, half, connection, and growth values beyond the captured equality-condition builder.
-- [x] Add a shared facing value mapper and `BlockStateSchema::horizontalFacing()` for typed direction callbacks.
-- [x] Add `BlockStateSchema::backedEnum()` for int- and string-backed enum properties with NBT type selection and validated state round trips.
-- [x] Add `BlockStateSchema::lightable()` to map Axolotl-MP's `Lightable` interface to a boolean client state without repeating access callbacks.
-- For slabs and stairs, treat client permutations and server placement as one archetype workflow. Cover merging, obstruction checks, collision, selection, support faces, drops, and persistence where Axolotl-MP provides the needed behavior.
-- Preserve `BlockPalette::fromNbt()` for new or custom schemas and preserve explicit serializer/deserializer support.
+- [x] Keep Axolotl-MP runtime `BlockTypeInfo` tags separate from the client palette `blockTags` list. `BlockTagId` names captured vanilla values; custom namespaced tags remain caller-defined.
+- [x] Add typed `BlockPalette` helpers for all 12 component schemas observed across 98 protocol 2225 block definitions: collision box, connection rule, destructible by mining, destruction particles, geometry, liquid detection, materials, precipitation interactions, redstone conductivity, replaceable, selection box, and support shape. Add a separate helper for root-level `blockTags`. The [API reference](docs/reference/api.md#block-palette) describes each field; the [review log](docs/maintenance/review-log.md#protocol-2225-block-palette-component-inventory) records capture provenance.
+- [x] Add typed geometry, material, permutation, condition, and transformation builders. Keep `BlockPalette::fromNbt()` for custom schemas and preserve explicit serializer/deserializer callbacks.
+- [x] Add `BlockStateSchema` for boolean, integer, and string properties, backed enums, horizontal facing, and lightable state. Generated values use validated Bedrock NBT types and explicit client ordering. Do not add a parallel trait abstraction.
+- [x] Cover palette state values, enum completeness, ordering, serialization, and registration boundaries through unit, StartGame, and Axolotl-MP integration checks. Phase 0 records the native runtime ID, palette ordering, and async worker findings.
+- [ ] Add nested field helpers for sounds, block descriptors, or placement conditions only when a repeatable workflow and target-matched capture establish their schema.
+- [ ] Add server behavior traits only for a specific reusable behavior available through public Axolotl-MP APIs. Palette components alone do not implement collision, placement, redstone, ticking, or block-entity behavior.
+- Keep client effects unverified until observed in a supported retail client. Protocol serialization proves field shape only.
 
 **Exit:** Unit and packet tests cover schema types, invalid combinations, state ordering, and generated palette structure. Client-dependent traits remain marked unverified until observed in a supported client.
 
