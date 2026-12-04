@@ -222,6 +222,8 @@ $blocks->register(HorizontalFacingBlockDefinitionFactory::create(
 
 `HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior.
 
+See the independent [LadderBlock example](../../examples/plugins/LadderBlock/README.md) for a native ladder plugin and four facing geometry variants derived from Axolotl-MP collision boxes. Retail-client rendering remains unverified.
+
 For a custom class that exposes facing callbacks, use `BlockStateSchema::horizontalFacing()` to add the same validated direction mapping to a larger schema.
 
 ## Trapdoor archetype
