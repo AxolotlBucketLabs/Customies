@@ -183,6 +183,8 @@ $blocks->register(FenceGateBlockDefinitionFactory::create(
 
 `FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical.
 
+See the independent [FenceGateBlock example](../../examples/plugins/FenceGateBlock/README.md) for all 16 state permutations. Its open geometry is illustrative because Axolotl-MP returns no collision boxes for open gates. Retail-client rendering remains unverified.
+
 ## Door archetype
 
 Use `DoorBlockDefinitionFactory` with an Axolotl-MP `Door` subclass to map facing, upper half, hinge side, and open state. Axolotl-MP's `Door` supplies placement of both halves, interaction, collision, and breaking behavior.

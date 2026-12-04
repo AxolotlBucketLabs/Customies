@@ -27,6 +27,7 @@ flowchart LR
 | Ladder blocks | [LadderBlock](plugins/LadderBlock/README.md) | [LadderBlock_RP](packs/LadderBlock_RP/README.md) | Native support and climbing with four directional geometry variants. |
 | Button blocks | [ButtonBlock](plugins/ButtonBlock/README.md) | [ButtonBlock_RP](packs/ButtonBlock_RP/README.md) | Native redstone timing with 12 facing and pressed geometry states. |
 | Lever blocks | [LeverBlock](plugins/LeverBlock/README.md) | [LeverBlock_RP](packs/LeverBlock_RP/README.md) | Native redstone state with 16 facing and activation geometry states. |
+| Fence gates | [FenceGateBlock](plugins/FenceGateBlock/README.md) | [FenceGateBlock_RP](packs/FenceGateBlock_RP/README.md) | Native gate behavior with 16 facing, open, and in-wall permutations. |
 | Lantern blocks | [LanternBlock](plugins/LanternBlock/README.md) | [LanternBlock_RP](packs/LanternBlock_RP/README.md) | Native floor and hanging states with conditional client geometry. |
 | Crop blocks | [CropBlock](plugins/CropBlock/README.md) | [CropBlock_RP](packs/CropBlock_RP/README.md) | Native crop growth, age state mapping, and captured material permutations. |
 | Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |
