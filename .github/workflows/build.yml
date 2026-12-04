@@ -39,11 +39,19 @@ jobs:
           pm-version-major: "5"
           install-path: ./.php-bin
 
-      - name: Check selected PHP version
+      - name: Set up PHP for Composer and quality tools
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: 8.4
+          extensions: iconv, mbstring, zip
+          coverage: none
+          tools: composer:2.11.3
+
+      - name: Check tooling PHP version and extensions
         env:
           EXPECTED_PHP: 8.4
         run: |
-          php -r 'if(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("EXPECTED_PHP")){fwrite(STDERR, "Unexpected PHP version: " . PHP_VERSION . PHP_EOL); exit(1);}'
+          php -r 'if(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("EXPECTED_PHP") || !extension_loaded("iconv")){fwrite(STDERR, "Unexpected PHP runtime or missing iconv: " . PHP_VERSION . PHP_EOL); exit(1);}'
         shell: bash
 
       - name: Cache Composer downloads
@@ -64,7 +72,7 @@ jobs:
         run: composer check-platform-reqs
 
       - name: Install Axolotl-MP production dependencies
-        run: composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer install --working-dir=.axolotl --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
 
       - name: Lint PHP style, Markdown, and examples
         run: composer run lint
@@ -87,7 +95,7 @@ jobs:
       - name: Run Axolotl-MP integration and regression checks
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
-        run: composer run test:integration
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer run test:integration
 
       - name: Build and verify Customies PHAR with DevTools
         id: build
@@ -103,7 +111,7 @@ jobs:
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
           CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
-        run: composer run test:phar
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer run test:phar
 
       - name: Check out the pinned DevTools CLI
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -138,14 +146,14 @@ jobs:
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
           CUSTOMIES_EXAMPLE_PACK_DIRECTORY: ${{ github.workspace }}/build/examples
-        run: composer run test:resource-pack
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer run test:resource-pack
 
       - name: Load Customies and every example PHAR with Axolotl-MP's plugin loader
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
           CUSTOMIES_PHAR: ${{ steps.build.outputs.phar }}
           CUSTOMIES_EXAMPLE_PHAR_DIRECTORY: ${{ github.workspace }}/build/examples
-        run: php tools/phar-examples-smoke.php
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" php tools/phar-examples-smoke.php
 
       - name: Stage validated PHARs, resource packs, and metadata
         env:

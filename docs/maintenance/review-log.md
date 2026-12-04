@@ -52,6 +52,10 @@ Local checks on PHP 8.4.27 against Axolotl-MP `f57fce93764fc0d22ec255771e9ccc623
 
 `composer run check` passed locally on PHP 8.4.27 against official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. PHPStan reported zero errors, PHPUnit passed three tests with twelve assertions, protocol round trips passed, and the integration runner exercised registry, persistence, worker, and consumer fixture paths. The integration runner also passed after a `--no-dev` install, matching consumer CI's production dependency mode. The local DevTools CLI is unavailable in this checkout. Hosted Customies runs [46435010797](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46435010797) and [46434999526](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46434999526) passed the PHP 8.4 quality, DevTools PHAR build, and PHAR load job. Retail-client rendering is unverified.
 
+### Composer tooling PHP runtime (2026-12-05)
+
+Hosted run [47427050349](https://github.com/AxolotlBucketLabs/Customies/actions/runs/47427050349) failed twice during dependency installation because the Axolotl-PM PHP runtime did not expose `ext-iconv`, required by the locked Symfony polyfill. Composer and quality/build tools now use PHP 8.4 with `iconv`; server integration and plugin-loader checks keep the Axolotl-PM PHP runtime. Hosted verification of this adjustment is pending.
+
 ## Official Axolotl-MP integration history
 
 Customies no longer depends on the local server fork's `DynamicContentRegistry`. The current integration was tested against official Axolotl-MP commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Runtime IDs, serializers, item parsing, creative content, and `EntityFactory` use public APIs. Guarded adapters handle the server's private item dictionary, block mappings, block-state dictionary, and startup actor identifiers. The packet listener adds the custom block palette and enables data-driven items. Block serializers and network state mappings are synchronized to Axolotl-MP async workers before later tasks use them.

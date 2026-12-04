@@ -8,6 +8,7 @@ Use only sources relevant to the change. Verify claims against the pinned server
 | --- | --- | --- |
 | [Axolotl-MP](https://github.com/axolotl-pm/PocketMine-MP) | `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd` | Runtime IDs, item and block behavior, persistence, plugin lifecycle, worker execution, and packet sending. Check server source before changing integration. |
 | [Axolotl BedrockProtocol](https://github.com/axolotl-pm/BedrockProtocol) | `64.0.0+bedrock-1.26.60`, commit [`f9d8b40`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364) | Packet structures, NBT serialization, and Bedrock protocol encoding. Keep wire changes in this dependency. |
+| [shivammathur/setup-php](https://github.com/shivammathur/setup-php) | `2.40.0`, commit [`eb7c497`](https://github.com/shivammathur/setup-php/commit/eb7c497e18156a6bbabfef1d3a82760b9eda3962) | PHP 8.4 CLI with `iconv` for Composer and quality tools. Axolotl-PM PHP remains the runtime for server integration and plugin-loader checks. |
 | [AxolotlBucketLabs DevTools](https://github.com/AxolotlBucketLabs/DevTools) | `v4.1.3`, commit [`ced366a`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc) | PHAR builds and plugin-loader validation. Keep the workflow action and CLI on the same pin. |
 
 The exact server and tool pins are defined by the build workflow and dependency lockfiles. Update this table only when those pins change.
