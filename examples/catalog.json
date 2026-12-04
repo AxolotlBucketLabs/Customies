@@ -24,6 +24,9 @@
       "pack": "PillarBlock_RP"
     },
     {
+      "directory": "LightableBlock"
+    },
+    {
       "directory": "CustomEntities",
       "pack": "CustomEntities_RP"
     },

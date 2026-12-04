@@ -1,0 +1,9 @@
+name: CustomiesLightableBlock
+main: AxolotlBucketLabs\Customies\Examples\LightableBlock\LightableBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LightableBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a native redstone lamp with typed light state serialization.

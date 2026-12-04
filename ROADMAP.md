@@ -305,6 +305,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `HopperBlockDefinitionFactory` maps native hopper facing and powered state. Unit round trips and StartGame palette tests verify the five legal facing integers and byte power values. A hopper plugin and pack example plus inventory, transfer, and real-client verification remain open.
 - `LanternBlockDefinitionFactory` maps the native hanging state through a namespaced custom property. Unit round trips and StartGame palette tests verify the byte state type. A lantern plugin and pack example plus real-client rendering verification remain open.
 - `PillarBlockDefinitionFactory` maps native `PillarRotation` state to a client string axis property. Unit round trips and StartGame packet tests verify the `x`, `y`, and `z` string enum in Bedrock value order. The independent [PillarBlock example](examples/plugins/PillarBlock/README.md) uses a pack with fixed full-cube face textures, not axis-aware visuals. Real-client rendering remains unverified.
+- The independent [LightableBlock example](examples/plugins/LightableBlock/README.md) demonstrates native redstone lamp state serialization using a static vanilla texture. It does not demonstrate state-dependent rendering or close the real-client verification requirement.
 
 ### Phase 5: Recipe parity and developer workflow
 

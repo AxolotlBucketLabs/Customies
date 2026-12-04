@@ -19,6 +19,7 @@ flowchart LR
 | Blocks | [CustomBlocks](plugins/CustomBlocks/README.md) | [CustomBlocks_RP](packs/CustomBlocks_RP/README.md) | Full-cube block, block item, and texture. |
 | Block states | [BlockPermutations](plugins/BlockPermutations/README.md) | [BlockPermutations_RP](packs/BlockPermutations_RP/README.md) | Boolean state serialization and client state order. |
 | Pillar blocks | [PillarBlock](plugins/PillarBlock/README.md) | [PillarBlock_RP](packs/PillarBlock_RP/README.md) | Native pillar axis placement and typed client state mapping. |
+| Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |
 | Entities | [CustomEntities](plugins/CustomEntities/README.md) | [CustomEntities_RP](packs/CustomEntities_RP/README.md) | Server entity, spawn egg factory, and client model. |
 | Tools | [CustomTools](plugins/CustomTools/README.md) | [CustomTools_RP](packs/CustomTools_RP/README.md) | Native pickaxe behavior and durability. |
 | Weapons | [CustomWeapons](plugins/CustomWeapons/README.md) | [CustomWeapons_RP](packs/CustomWeapons_RP/README.md) | Native sword behavior and durability. |
