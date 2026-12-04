@@ -203,6 +203,8 @@ $blocks->register(DoorBlockDefinitionFactory::create(
 
 `DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical.
 
+See the independent [DoorBlock example](../../examples/plugins/DoorBlock/README.md) for all 32 packet state permutations and 16 geometry variants derived from native door collision boxes. Upper and lower halves share each geometry. Retail-client rendering remains unverified.
+
 ## Horizontal-facing blocks
 
 Use `HorizontalFacingBlockDefinitionFactory` for an Axolotl-MP block class that implements `HorizontalFacing`, such as `Ladder`. It maps the native direction to one caller-named string property.

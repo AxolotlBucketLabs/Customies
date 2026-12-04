@@ -22,6 +22,7 @@ flowchart LR
 | Slab blocks | [SlabBlock](plugins/SlabBlock/README.md) | [SlabBlock_RP](packs/SlabBlock_RP/README.md) | Native slab placement, merging, and bottom, top, and double client geometry. |
 | Fence blocks | [FenceBlock](plugins/FenceBlock/README.md) | [FenceBlock_RP](packs/FenceBlock_RP/README.md) | Native fence connections mapped to all 16 client geometry states. |
 | Stair blocks | [StairBlock](plugins/StairBlock/README.md) | [StairBlock_RP](packs/StairBlock_RP/README.md) | Native stair placement, corner updates, and 40 client geometry states. |
+| Door blocks | [DoorBlock](plugins/DoorBlock/README.md) | [DoorBlock_RP](packs/DoorBlock_RP/README.md) | Native two-half doors with 32 state permutations and 16 geometry variants. |
 | Lantern blocks | [LanternBlock](plugins/LanternBlock/README.md) | [LanternBlock_RP](packs/LanternBlock_RP/README.md) | Native floor and hanging states with conditional client geometry. |
 | Crop blocks | [CropBlock](plugins/CropBlock/README.md) | [CropBlock_RP](packs/CropBlock_RP/README.md) | Native crop growth, age state mapping, and captured material permutations. |
 | Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |
