@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\integration;
 
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\internal\BlockStateKey;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\BlockTypeNames;
 use pocketmine\network\mcpe\cache\StaticPacketCache;
@@ -98,7 +99,7 @@ final class BlockStatePaletteAdapter
             if ($state->getName() !== $identifier) {
                 throw new \InvalidArgumentException("Custom block state $index has an unexpected identifier");
             }
-            $key = self::stateKey($state);
+            $key = BlockStateKey::encode($state);
             if (isset($incoming[$key]) || isset($this->customStateKeys[$key]) || $dictionary->lookupStateIdFromData($state) !== null) {
                 throw new \InvalidArgumentException("Block state " . $state->getName() . " is already registered");
             }
@@ -113,7 +114,7 @@ final class BlockStatePaletteAdapter
     {
         $this->assertAvailable($identifier, $networkStates, $paletteEntry);
         foreach ($networkStates as [$state]) {
-            $key = self::stateKey($state);
+            $key = BlockStateKey::encode($state);
             $this->customStateKeys[$key] = true;
         }
         $this->customPaletteEntries[$identifier] = $paletteEntry;
@@ -141,7 +142,7 @@ final class BlockStatePaletteAdapter
                 throw new \UnexpectedValueException("Worker block metadata for $name must be contiguous and start at zero");
             }
             $nextMetadata[$name] = $expectedMetadata + 1;
-            $key = self::stateKey($state);
+            $key = BlockStateKey::encode($state);
             if (isset($seen[$key]) || $dictionary->lookupStateIdFromData($state) !== null) {
                 throw new \UnexpectedValueException("Worker block state " . $state->getName() . " is already registered");
             }
@@ -247,11 +248,6 @@ final class BlockStatePaletteAdapter
             throw new \LogicException(BlockTypeNames::INFO_UPDATE . " must remain in the block state dictionary");
         }
         AxolotlInternalProperties::writeInt($translator, self::TRANSLATOR_FALLBACK_STATE_ID, $fallbackId);
-    }
-
-    private static function stateKey(BlockStateData $state): string
-    {
-        return $state->getName() . "\0" . BlockStateDictionaryEntry::encodeStateProperties($state->getStates());
     }
 
     private function assertFallbackProperty(BlockTranslator $translator): void

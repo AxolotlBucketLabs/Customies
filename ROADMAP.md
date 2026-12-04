@@ -306,7 +306,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
 2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
 3. **Refactor by seam.** Review NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
-   **First seam:** Client palette state-order and property validation now lives in an internal validator; `BlockRegistry` retains registration orchestration.
+   **Initial seams:** Client palette state-order and property validation lives in an internal validator. Runtime and network registration now share one canonical block-state key.
 4. **Prove agent usability.** Keep `AGENTS.md` concise, connect API docs to examples and tests, and validate common change tasks with fresh-context agents before adding tool-specific instruction files.
 5. **Review human API usability.** Try common workflows as a beginner and an experienced plugin author. Add helpers only when they reduce setup and keep behavior inspectable.
 6. **Consider a generated-code wizard.** Evaluate it after the agent path is clear. Generated PHP must use the typed API and report unsupported fields. A runtime no-code editor remains out of scope until separately approved.

@@ -10,6 +10,7 @@ use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\internal\BlockPaletteStateValidator;
+use AxolotlBucketLabs\Customies\internal\BlockStateKey;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\WorkerBlockDefinition;
 use pocketmine\block\Block;
@@ -74,7 +75,7 @@ final class BlockRegistry
             }
             $stateIds[$stateId] = true;
             $state = self::assertBlockStateData($serializeState($permutation), $identifier, "Block state serializer must return BlockStateData named $identifier");
-            $key = $state->getName() . "\0" . \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties($state->getStates());
+            $key = BlockStateKey::encode($state);
             if (isset($stateKeys[$key])) {
                 throw new \InvalidArgumentException("Block state serializer produced duplicate state data for $identifier");
             }

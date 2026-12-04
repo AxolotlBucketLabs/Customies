@@ -36,7 +36,7 @@ final class BlockPaletteStateValidator
             if (!$clientState instanceof BlockStateData || $clientState->getName() !== $identifier) {
                 throw new \InvalidArgumentException("Client state order entries must be BlockStateData named $identifier");
             }
-            $key = $clientState->getName() . "\0" . BlockStateDictionaryEntry::encodeStateProperties($clientState->getStates());
+            $key = BlockStateKey::encode($clientState);
             if (!isset($stateKeys[$key]) || isset($orderedKeys[$key])) {
                 throw new \InvalidArgumentException("Client state order for $identifier contains an unknown or repeated state");
             }
