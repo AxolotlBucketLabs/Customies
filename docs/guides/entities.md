@@ -2,6 +2,8 @@
 
 Entity registration has two distinct parts. Axolotl-MP needs a server entity class and factory for behavior and world persistence. The client needs a resource pack `client_entity` definition and visual assets if the entity should render as a custom model.
 
+Load the consumer plugin during `STARTUP`, declare `Customies` in `depend`, and register synchronously in `onEnable()`. Registration must finish before Axolotl-MP sends startup content packets. The [CustomEntities example](../../examples/plugins/CustomEntities/README.md) uses this lifecycle.
+
 Register a class that extends `Entity` and implement `getNetworkTypeId()` with the same identifier. Previously, the common case repeated a factory and save-name list:
 
 ```php
