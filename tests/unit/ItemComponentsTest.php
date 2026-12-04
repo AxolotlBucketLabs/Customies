@@ -1375,6 +1375,12 @@ final class ItemComponentsTest extends TestCase
         self::assertSame("query.any_tag('stone', 'metal')", $tagQuery);
     }
 
+    public function testDiggerBlockFactoryRejectsInvalidBlockIdentifiers(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        DiggerDestroySpeed::forBlock("minecraft:stone block", 8);
+    }
+
     public function testThrowableRejectsInvalidDrawDurationRange(): void
     {
         $this->expectException(InvalidArgumentException::class);

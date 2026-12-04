@@ -27,6 +27,7 @@ final readonly class DiggerDestroySpeed
         if (trim($blockName) === "") {
             throw new InvalidArgumentException("Digger block name cannot be empty");
         }
+        Identifier::assertValid($blockName, allowVanillaNamespace: true);
         self::validateSpeed($speed);
         return new self($blockName, null, $speed);
     }

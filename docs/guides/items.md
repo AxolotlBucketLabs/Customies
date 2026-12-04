@@ -68,6 +68,7 @@ $components = ItemComponents::create()
 ```
 
 `matchingTags()` builds the Bedrock Molang tag query from the tag list. Use `matchingQuery()` only when a custom query needs logic beyond `query.any_tag()`.
+`forBlock()` accepts a namespaced block identifier, including vanilla identifiers such as `minecraft:stone`.
 
 `throwable()` exposes the client component's swing, launch power, and draw duration fields:
 
