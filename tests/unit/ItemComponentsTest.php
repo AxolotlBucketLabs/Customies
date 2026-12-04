@@ -34,6 +34,7 @@ use pocketmine\item\Food;
 use pocketmine\item\ItemIdentifier;
 use pocketmine\item\Pickaxe;
 use pocketmine\item\ToolTier;
+use pocketmine\network\mcpe\protocol\CreativeContentPacket;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -1230,10 +1231,10 @@ final class ItemComponentsTest extends TestCase
     public function testItemDataIncludesCreativeCategoryAndGroupProperties(): void
     {
         $categories = [
-            [CreativeCategory::CONSTRUCTION, 1],
-            [CreativeCategory::NATURE, 2],
-            [CreativeCategory::EQUIPMENT, 3],
-            [CreativeCategory::ITEMS, 4],
+            [CreativeCategory::CONSTRUCTION, CreativeContentPacket::CATEGORY_CONSTRUCTION],
+            [CreativeCategory::NATURE, CreativeContentPacket::CATEGORY_NATURE],
+            [CreativeCategory::EQUIPMENT, CreativeContentPacket::CATEGORY_EQUIPMENT],
+            [CreativeCategory::ITEMS, CreativeContentPacket::CATEGORY_ITEMS],
         ];
         foreach ($categories as [$category, $bedrockCategory]) {
             $data = ItemComponents::create()
@@ -1264,7 +1265,7 @@ final class ItemComponentsTest extends TestCase
             ?->getCompoundTag("item_properties");
 
         self::assertNotNull($properties);
-        self::assertSame(4, $properties->getInt("creative_category"));
+        self::assertSame(CreativeContentPacket::CATEGORY_ITEMS, $properties->getInt("creative_category"));
         self::assertSame("none", $properties->getString("creative_group"));
     }
 

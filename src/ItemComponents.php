@@ -20,6 +20,7 @@ use pocketmine\item\Armor;
 use pocketmine\item\Durable;
 use pocketmine\item\Food;
 use pocketmine\item\Tool;
+use pocketmine\network\mcpe\protocol\CreativeContentPacket;
 use InvalidArgumentException;
 
 final class ItemComponents
@@ -661,10 +662,10 @@ final class ItemComponents
         self::synchronizeBooleanPropertyAndComponent($itemProperties, $components, ItemPropertyId::HAND_EQUIPPED, ItemComponentId::HAND_EQUIPPED, null);
         if ($creativeInfo !== null) {
             $itemProperties->setInt(ItemPropertyId::CREATIVE_CATEGORY, match ($creativeInfo->category) {
-                CreativeCategory::CONSTRUCTION => 1,
-                CreativeCategory::NATURE => 2,
-                CreativeCategory::EQUIPMENT => 3,
-                CreativeCategory::ITEMS => 4,
+                CreativeCategory::CONSTRUCTION => CreativeContentPacket::CATEGORY_CONSTRUCTION,
+                CreativeCategory::NATURE => CreativeContentPacket::CATEGORY_NATURE,
+                CreativeCategory::EQUIPMENT => CreativeContentPacket::CATEGORY_EQUIPMENT,
+                CreativeCategory::ITEMS => CreativeContentPacket::CATEGORY_ITEMS,
             });
             $itemProperties->setString(ItemPropertyId::CREATIVE_GROUP, $creativeInfo->groupName ?? "none");
         }

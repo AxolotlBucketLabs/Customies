@@ -553,7 +553,10 @@ integrationAssert($foodEntry->isComponentBased() && $foodEntry->getVersion() ===
 integrationAssert($rewardEntry !== null && !$rewardEntry->isComponentBased() && $rewardEntry->getVersion() === 0, "Items without components must use Bedrock's legacy item version");
 $foodItemProperties = $foodEntry->getComponentNbt()->getRoot()->getCompoundTag("components")?->getCompoundTag("item_properties");
 $foodNetworkComponents = $foodEntry->getComponentNbt()->getRoot()->getCompoundTag("components");
-integrationAssert($foodItemProperties?->getInt("creative_category") === 4, "Component item registration must include the Bedrock creative category metadata");
+integrationAssert(
+    $foodItemProperties?->getInt("creative_category") === pocketmine\network\mcpe\protocol\CreativeContentPacket::CATEGORY_ITEMS,
+    "Component item registration must include the Bedrock creative category metadata",
+);
 integrationAssert($foodItemProperties?->getString("creative_group") === "itemGroup.name.miscFood", "Component item registration must include the Bedrock creative group metadata");
 integrationAssert($foodItemProperties?->getInt("max_stack_size") === 64, "Component item registration must include the native max stack size as an item property");
 integrationAssert($foodNetworkComponents?->getCompoundTag("minecraft:max_stack_size")?->getByte("value") === 64, "Component item registration must include the network max stack size byte component");
