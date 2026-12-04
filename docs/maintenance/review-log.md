@@ -79,9 +79,7 @@ The earlier issue and pull request review recorded the upstream `master` tip as 
 
 ## Review record format
 
-For each future entry, include the date, source, branch or release channel, exact before and after SHAs or versions, areas inspected, findings with references, disposition, implementation commit, tests and runtime evidence, and the next checkpoint. Keep technical evidence separate from assumptions. For unavailable sources, record the attempted source and leave its checkpoint unchanged.
-
-Use status labels defined in [the maintenance procedure](README.md#tracking-rules). Update the source registry when a project's priority, availability, or technical value changes. Avoid adding empty review records for sources with no meaningful change.
+Follow the [maintenance tracking rules](README.md#tracking-rules) for record fields, dispositions, and checkpoints. Keep technical evidence separate from assumptions. For unavailable sources, record the attempt and leave the checkpoint unchanged. Do not add records for sources with no meaningful change.
 
 ## Consumer migration evidence
 
