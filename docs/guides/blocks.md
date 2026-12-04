@@ -243,6 +243,8 @@ $blocks->register(TrapdoorBlockDefinitionFactory::create(
 
 `TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical.
 
+See the independent [TrapdoorBlock example](../../examples/plugins/TrapdoorBlock/README.md) for the native wooden trapdoor, 16 state permutations, and geometry derived from Axolotl-MP collision boxes. Retail-client rendering remains unverified.
+
 ## Button archetype
 
 Use `ButtonBlockDefinitionFactory` with an Axolotl-MP `Button` subclass to map six-way facing and pressed state. The facing values follow the pinned Axolotl-MP `AnyFacing` mapping. Define the two client property names in the matching resource-pack block definition.
