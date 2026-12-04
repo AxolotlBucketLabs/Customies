@@ -265,6 +265,8 @@ $blocks->register(ButtonBlockDefinitionFactory::create(
 
 `ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing.
 
+See the independent [ButtonBlock example](../../examples/plugins/ButtonBlock/README.md) for all 12 packet permutations. Its geometry is an illustrative cuboid because Axolotl-MP's native button exposes no collision boxes for deriving client models. Retail-client rendering remains unverified.
+
 ## Hopper archetype
 
 Use `HopperBlockDefinitionFactory` with an Axolotl-MP `Hopper` subclass to map facing and powered state. The native mapping excludes upward facing and uses the classic Bedrock integer values for down and the four horizontal directions.
