@@ -7,6 +7,8 @@ namespace AxolotlBucketLabs\Customies;
 final class BlockPaletteKey
 {
     public const COMPONENTS = "components";
+    public const VANILLA_BLOCK_DATA = "vanilla_block_data";
+    public const BLOCK_ID = "block_id";
     public const PERMUTATIONS = "permutations";
     public const CONDITION = "condition";
     public const MAPPINGS = "mappings";

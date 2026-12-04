@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use AxolotlBucketLabs\Customies\BlockPaletteKey;
+
 require dirname(__DIR__, 2) . "/vendor/autoload.php";
 require dirname(__DIR__, 2) . "/tools/axolotl-server-bootstrap.php";
 require_once __DIR__ . "/ConsumerIntegrationFixture.php";
@@ -1716,9 +1718,9 @@ $vanillaBlockNames = [];
 $maxVanillaBlockId = 0;
 foreach ($vanillaPaletteEntries as $entry) {
     $vanillaBlockNames[$entry->getName()] = true;
-    $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+    $blockData = $entry->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA);
     if ($blockData !== null) {
-        $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt("block_id", -1));
+        $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt(BlockPaletteKey::BLOCK_ID, -1));
     }
 }
 $customPaletteEntries = array_values(array_filter(
@@ -1731,8 +1733,8 @@ usort($expectedCustomPaletteNames, static fn(string $left, string $right): int =
 integrationAssert($customPaletteNames === $expectedCustomPaletteNames, "StartGame custom block palette must use stable FNV-64 identifier ordering");
 $firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
 foreach ($customPaletteEntries as $offset => $entry) {
-    $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
-    integrationAssert($blockData?->getInt("block_id", -1) === $firstCustomBlockId + $offset, "StartGame custom block IDs must be contiguous after the vanilla palette");
+    $blockData = $entry->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA);
+    integrationAssert($blockData?->getInt(BlockPaletteKey::BLOCK_ID, -1) === $firstCustomBlockId + $offset, "StartGame custom block IDs must be contiguous after the vanilla palette");
 }
 $decodedStartGameBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
@@ -1741,8 +1743,8 @@ foreach ($decodedStartGame->blockPalette as $entry) {
         break;
     }
 }
-$decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
-integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt("block_id", -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
+$decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA);
+integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt(BlockPaletteKey::BLOCK_ID, -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
 $decodedSlabPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
     if ($entry->getName() === $slabIdentifier) {

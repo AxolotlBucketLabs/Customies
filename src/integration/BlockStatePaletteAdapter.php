@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\integration;
 
+use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\BlockTypeNames;
 use pocketmine\network\mcpe\cache\StaticPacketCache;
@@ -44,9 +45,9 @@ final class BlockStatePaletteAdapter
         $maxVanillaBlockId = 0;
         foreach (StaticPacketCache::getInstance()->getBlockPaletteEntries() as $entry) {
             $this->vanillaBlockNames[$entry->getName()] = true;
-            $blockData = $entry->getStates()->getRoot()->getCompoundTag("vanilla_block_data");
+            $blockData = $entry->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA);
             if ($blockData !== null) {
-                $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt("block_id", -1));
+                $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt(BlockPaletteKey::BLOCK_ID, -1));
             }
         }
         $this->firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
@@ -72,8 +73,8 @@ final class BlockStatePaletteAdapter
         if ($paletteEntry->getName() !== $identifier) {
             throw new \InvalidArgumentException("Block palette and runtime state identifiers must match");
         }
-        if ($paletteEntry->getStates()->getRoot()->getCompoundTag("vanilla_block_data") !== null) {
-            throw new \InvalidArgumentException("Custom block palette data cannot define vanilla_block_data");
+        if ($paletteEntry->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA) !== null) {
+            throw new \InvalidArgumentException("Custom block palette data cannot define " . BlockPaletteKey::VANILLA_BLOCK_DATA);
         }
         if ($networkStates === []) {
             throw new \InvalidArgumentException("Custom blocks must register at least one network state");
@@ -176,7 +177,7 @@ final class BlockStatePaletteAdapter
         $result = [];
         foreach ($entries as $offset => $entry) {
             $states = clone $entry->getStates()->getRoot();
-            $states->setTag("vanilla_block_data", CompoundTag::create()->setTag("block_id", new IntTag($this->firstCustomBlockId + $offset)));
+            $states->setTag(BlockPaletteKey::VANILLA_BLOCK_DATA, CompoundTag::create()->setTag(BlockPaletteKey::BLOCK_ID, new IntTag($this->firstCustomBlockId + $offset)));
             $result[] = new BlockPaletteEntry($entry->getName(), new CacheableNbt($states));
         }
         return $this->resolvedPaletteEntries = $result;
