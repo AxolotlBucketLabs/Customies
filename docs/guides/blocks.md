@@ -321,6 +321,29 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 
 `SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations. StartGame packet coverage verifies the byte state type. Retail-client rendering remains unverified.
 
+## Wall archetype
+
+Use `WallBlockDefinitionFactory` with an Axolotl-MP `Wall` subclass to map the post flag and four horizontal connection types.
+
+```php
+$blocks->register(WallBlockDefinitionFactory::create(
+    identifier: StoneWall::IDENTIFIER,
+    postPropertyName: StoneWall::POST_PROPERTY,
+    northConnectionPropertyName: StoneWall::NORTH_CONNECTION_PROPERTY,
+    southConnectionPropertyName: StoneWall::SOUTH_CONNECTION_PROPERTY,
+    westConnectionPropertyName: StoneWall::WEST_CONNECTION_PROPERTY,
+    eastConnectionPropertyName: StoneWall::EAST_CONNECTION_PROPERTY,
+    className: StoneWall::class,
+    factory: static fn(int $typeId): StoneWall => new StoneWall(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(StoneWall::IDENTIFIER),
+    clientStateOrder: WallBlockState::all(),
+));
+```
+
+`WallBlockState::all()` returns 162 combinations. It lists the post flag as false then true, and each direction as none, short, then tall, with east changing fastest. Each client palette property must use a namespaced identifier. The native mapping uses `wall_post_bit` and `wall_connection_type_north`, `wall_connection_type_south`, `wall_connection_type_west`, and `wall_connection_type_east`. The connection values are strings, exposed as `WallBlockDefinitionFactory::CONNECTION_NONE`, `CONNECTION_SHORT`, and `CONNECTION_TALL`.
+
+The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations. StartGame tests verify one post byte and four connection string properties. Retail-client rendering remains unverified.
+
 ## Server-side block type tags
 
 Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.

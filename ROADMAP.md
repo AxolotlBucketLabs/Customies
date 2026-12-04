@@ -25,6 +25,7 @@
 - [x] Add a native trapdoor definition factory that maps facing, half, and open state with a stable 16-state order helper.
 - [x] Add a native lantern definition factory that maps the hanging state and verifies byte state metadata.
 - [x] Add a native sapling definition factory that maps the ready flag and verifies byte state metadata.
+- [x] Add a native wall definition factory for post and four captured connection states, with palette order coverage.
 - [x] Add a native lever definition factory that maps all captured facing strings and activation state.
 - [x] Add `BlockStateSchema::horizontalFacing()` and shared Bedrock cardinal direction conversions for composed state schemas.
 - [x] Add an opt-in food component preset derived from Axolotl-MP's `Food` API, with validation and unit coverage.
@@ -287,6 +288,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `LeverBlockDefinitionFactory` maps the pinned Axolotl-MP `LeverFacing` enum to its eight captured Bedrock strings and activation byte. Packet registration is covered, but a lever plugin and pack example plus real-client rendering and redstone verification remain open.
 - `AgeableBlockDefinitionFactory` maps `Ageable` blocks to an integer state with a caller-selected property name and complete client order. Unit and StartGame palette tests verify the integer tag type and native Wheat maximum. Crop-specific examples and real-client growth and rendering verification remain open.
 - `SaplingBlockDefinitionFactory` maps native `Sapling::isReady()` to a namespaced boolean property. Unit round trips and StartGame palette tests verify the byte state type. A sapling plugin and pack example plus real-client rendering verification remain open.
+- `WallBlockDefinitionFactory` maps native wall post and connection state with all 162 combinations. Unit tests verify state round trips, and StartGame tests verify one post byte plus four connection string properties. Axolotl-MP currently recalculates short connections only. A wall plugin and pack example plus real-client rendering verification remain open.
 - Farmland remains a candidate, not a supported factory. The pinned Axolotl-MP class has an internal water-position cache omitted from its vanilla network mapping. Customies currently requires unique serialized states and exact runtime-state restoration, which rejects a direct wetness-only factory. Revisit only with a tested way to preserve or safely canonicalize that cache.
 - `ButtonBlockDefinitionFactory` maps native `Button` facing and pressed state using the pinned Axolotl-MP six-way facing values. Unit round trips and StartGame palette tests verify `IntTag` facing and `ByteTag` pressed values. A button plugin and pack example plus real-client rendering and interaction verification remain open.
 - `HopperBlockDefinitionFactory` maps native hopper facing and powered state. Unit round trips and StartGame palette tests verify the five legal facing integers and byte power values. A hopper plugin and pack example plus inventory, transfer, and real-client verification remain open.
