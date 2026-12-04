@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.grasspathblock.grass_path",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 1,
+        "visible_bounds_height": 1,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "path",
+          "pivot": [8, 0, 8],
+          "cubes": [
+            {
+              "origin": [0, 0, 0],
+              "size": [16, 15, 16],
+              "uv": {
+                "north": {"uv": [0, 1], "uv_size": [16, 15], "material_instance": "grass_path_side"},
+                "east": {"uv": [0, 1], "uv_size": [16, 15], "material_instance": "grass_path_side"},
+                "south": {"uv": [0, 1], "uv_size": [16, 15], "material_instance": "grass_path_side"},
+                "west": {"uv": [0, 1], "uv_size": [16, 15], "material_instance": "grass_path_side"},
+                "up": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "grass_path_top"},
+                "down": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "grass_path_bottom"}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

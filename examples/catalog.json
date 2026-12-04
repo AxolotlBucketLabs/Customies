@@ -92,6 +92,10 @@
       "pack": "FlowerBlock_RP"
     },
     {
+      "directory": "GrassPathBlock",
+      "pack": "GrassPathBlock_RP"
+    },
+    {
       "directory": "SaplingBlock",
       "pack": "SaplingBlock_RP"
     },
@@ -162,6 +166,7 @@
     "CropBlock_RP",
     "NetherWartBlock_RP",
     "FlowerBlock_RP",
+    "GrassPathBlock_RP",
     "SaplingBlock_RP",
     "LeavesBlock_RP",
     "CustomEntities_RP",

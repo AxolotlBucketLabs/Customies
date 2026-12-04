@@ -1,0 +1,17 @@
+{
+  "resource_pack_name": "GrassPathBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "grasspathblock:grass_path_top": {
+      "textures": "textures/blocks/grass_path_top"
+    },
+    "grasspathblock:grass_path_side": {
+      "textures": "textures/blocks/grass_path_side"
+    },
+    "grasspathblock:grass_path_bottom": {
+      "textures": "textures/blocks/grass_path_bottom"
+    }
+  }
+}

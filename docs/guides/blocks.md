@@ -428,6 +428,8 @@ The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the
 
 The independent [FlowerBlock example](../../examples/plugins/FlowerBlock/README.md) registers a custom Axolotl-MP `Flower` with a cutout material and crossed-plane geometry. The native class retains its flowable, non-solid, support, and flammability behavior. Retail-client rendering remains unverified.
 
+The [GrassPathBlock example](../../examples/plugins/GrassPathBlock/README.md) uses a custom geometry palette with separate top, side, and bottom materials. Its Axolotl-MP `GrassPath` class retains the lowered collision box, support faces, dirt drops, and conversion to vanilla dirt when a solid block is placed above. Retail-client rendering remains unverified.
+
 ## Sapling blocks
 
 Use `SaplingBlockDefinitionFactory` with an Axolotl-MP `Sapling` subclass to map the native ready flag. Select a `SaplingType` in the subclass constructor to use Axolotl-MP's matching server growth behavior.

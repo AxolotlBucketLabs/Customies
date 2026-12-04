@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Grass Path Block",
+    "description": "Client geometry and textures for the Customies grass path example.",
+    "uuid": "49de0cec-b34e-4873-93f6-18493292aa2a",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "version": [1, 0, 0],
+      "type": "resources",
+      "uuid": "c38b56e3-8249-4dfc-8e69-57a61204e183"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+name: CustomiesGrassPathBlock
+version: 1.0.0
+main: AxolotlBucketLabs\Customies\Examples\GrassPathBlock\GrassPathBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\GrassPathBlock
+api: 5.0.0
+load: STARTUP
+depend:
+  - Customies

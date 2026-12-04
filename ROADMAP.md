@@ -11,6 +11,7 @@
 - [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
 - [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
 - [x] Add `BlockPalette::customGeometry()` to combine captured custom geometry and named materials without full-cube defaults.
+- [x] Add native Flower and Grass Path plugin and resource-pack examples using captured custom geometry and materials. Retail-client rendering remains unverified.
 - [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
 - [x] Add an independent native fence plugin and pack example covering all 16 connection geometries. Retail-client rendering remains unverified.
 - [x] Add an independent native stair plugin and pack example covering all 40 facing, half, and corner geometries. Retail-client rendering remains unverified.
@@ -333,6 +334,8 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `PillarBlockDefinitionFactory` maps native `PillarRotation` state to a client string axis property. Unit round trips and StartGame packet tests verify the `x`, `y`, and `z` string enum in Bedrock value order. The independent [PillarBlock example](examples/plugins/PillarBlock/README.md) uses a pack with fixed full-cube face textures, not axis-aware visuals. Real-client rendering remains unverified.
 - The independent [LightableBlock example](examples/plugins/LightableBlock/README.md) demonstrates native redstone lamp state serialization using a static vanilla texture. It does not demonstrate state-dependent rendering or close the real-client verification requirement.
 
+- The independent [GrassPathBlock example](examples/plugins/GrassPathBlock/README.md) uses Axolotl-MP's native `GrassPath` shape, support rules, dirt drops, and conversion to vanilla dirt. Its custom palette uses top, side, and bottom materials with retail-client rendering still unverified.
+
 ### Phase 5: Recipe parity and developer workflow
 
 - [x] Add a shapeless recipe helper that creates native Axolotl-MP recipes, reusing exact Item and Block ingredient conversion with the shaped factory.
@@ -397,7 +400,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-04 inventory counts 25 Markdown files under `docs` and 36,063 whitespace-delimited words, including code, tables, and link text. The review log has 5,293 words. The `examples` tree has 103 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-04 inventory counts 25 Markdown files under `docs` and 36,121 whitespace-delimited words, including code, tables, and link text. The review log has 5,293 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
 2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. [x] Move the detailed recipe and creative-group guidance to `creative-and-crafting.md`; `best-practices.md` now links to it. Continue checking the other domain guides for repeated material.

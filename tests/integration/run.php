@@ -1430,6 +1430,14 @@ integrationAssert(
         && $dandelion->canBeFlowedInto(),
     "Flower example must preserve the native flowable, non-solid block behavior",
 );
+AxolotlBucketLabs\Customies\Examples\GrassPathBlock\ExampleContent::register($blocks);
+$grassPathBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\GrassPathBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $grassPathBlock instanceof AxolotlBucketLabs\Customies\Examples\GrassPathBlock\CustomGrassPath
+        && $grassPathBlock->getSupportType(pocketmine\math\Facing::UP) === pocketmine\block\utils\SupportType::EDGE
+        && $grassPathBlock->getSupportType(pocketmine\math\Facing::DOWN) === pocketmine\block\utils\SupportType::FULL,
+    "Grass Path example must preserve the native upper-edge and lower-full support faces",
+);
 AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::register($blocks);
 $hopperBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::BLOCK_ID);
 integrationAssert(
