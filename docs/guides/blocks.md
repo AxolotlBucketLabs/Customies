@@ -304,10 +304,6 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 
 `HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The factory maps state only. The independent [HopperBlock example](../../examples/plugins/HopperBlock/README.md) binds Axolotl-MP's registered hopper tile, which provides an openable inventory. Axolotl-MP currently leaves hopper scheduled updates, redstone, sucking, and item transfer unimplemented.
 
-## Wall archetype
-
-Use `WallBlockDefinitionFactory` to serialize the post flag and four horizontal connection values of an Axolotl-MP `Wall` subclass. `WallBlockState::all()` supplies the complete 162-state schema, including `tall` connection values. The pinned Axolotl-MP wall currently recalculates `none` and `short` connections only. The independent [WallBlock example](../../examples/plugins/WallBlock/README.md) maps those native connection combinations to custom geometry. Its center post and geometry are illustrative, and retail-client rendering remains unverified.
-
 ## Furnace archetype
 
 Use `FurnaceBlockDefinitionFactory` to map the facing and lit state of an Axolotl-MP `Furnace` subclass:
@@ -511,7 +507,7 @@ $blocks->register(WallBlockDefinitionFactory::create(
 
 `WallBlockState::all()` returns 162 combinations. It lists the post flag as false then true, and each direction as none, short, then tall, with east changing fastest. Each client palette property must use a namespaced identifier. The native mapping uses `wall_post_bit` and `wall_connection_type_north`, `wall_connection_type_south`, `wall_connection_type_west`, and `wall_connection_type_east`. The connection values are strings, exposed as `WallBlockDefinitionFactory::CONNECTION_NONE`, `CONNECTION_SHORT`, and `CONNECTION_TALL`.
 
-The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations.
+The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations. The independent [WallBlock example](../../examples/plugins/WallBlock/README.md) uses illustrative center-post geometry; retail-client rendering remains unverified.
 
 ## Server-side block type tags
 
