@@ -75,35 +75,19 @@ For each future entry, include the date, source, branch or release channel, exac
 
 Use status labels defined in [the maintenance procedure](README.md#tracking-rules). Update the source registry when a project's priority, availability, or technical value changes. Avoid adding empty review records for sources with no meaningful change.
 
-## Consumer migration patterns
+## Consumer migration evidence
 
-The [consumer inventory](consumer-ecosystem.md) holds current merge, dependency, asset-license, and workflow status. Its [machine-readable records](consumer-ecosystem.json) retain source revisions, licenses, commit histories, and verification details. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
+The [consumer inventory](consumer-ecosystem.md) and its [machine-readable records](consumer-ecosystem.json) are the sources for current merge, dependency, asset-license, workflow, revision, and verification status. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
 
-PrismGhostBlock demonstrates that `BlockRegistry` can register a custom server collision shape alongside palette data. Oceanite exercised typed digger data and shovel tag queries. Lifesteal and the other migrated consumers use the public item and resource-pack registration paths. These migrations do not establish retail-client rendering.
-
-### NoBedrockBridging migration and dialogue-close fix (2026-11-29)
-
-The migration registers a custom entity through the supported API. Its offline packet capture includes `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`, which confirms actor-identifier serialization but not client spawning or rendering. Dialogue handling and an Axolotl-MP PHP 8.5 deprecation were consumer and server fixes, not Customies API work. The inventory retains exact commits, licensing, and verification records.
-
-### AddFoods migration (2026-11-30)
-
-The AddFoods migration moved its food items to `ItemRegistry` and corrected a Bedrock saturation modifier. Its README advertises recipes, but the reviewed source did not register any. Exact revisions, licensing, hosted checks, and package evidence are retained in the consumer inventory. Client rendering and eating animation remain unverified.
-
-## CopperVanillaMods consumer migration and recipe correction (2026-11-30)
-
-The inherited recipe definitions padded patterns with empty outer rows and duplicated mirrored orientations. Axolotl-MP's matcher already handles horizontal mirrors. The integration fixture reproduced and verified normalized recipes, so no server matcher change was needed. Current source revisions, license, merge, and workflow state are recorded in the consumer inventory.
-
-## NetherReactor consumer migration (2026-11-30)
-
-NetherReactor uses `BlockRegistry` for three persisted states. Its migration also fixed a consumer-owned progress value that needed short serialization. Captured `StartGame` data confirms server registration, not retail-client rendering. Source revisions, asset-license limits, and verification records are in the consumer inventory.
+- PrismGhostBlock exercised custom server collision alongside palette data. Oceanite exercised typed digger data and shovel tag queries. Lifesteal confirms use of the public item and resource-pack APIs. These migrations do not establish retail-client rendering.
+- NoBedrockBridging registered a custom entity. Its offline capture includes `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`, confirming serialization only. Dialogue handling and an Axolotl-MP PHP 8.5 deprecation were consumer and server fixes.
+- AddFoods moved food items to `ItemRegistry` and corrected a Bedrock saturation modifier. Although its README advertises recipes, the reviewed source registered none. Client rendering and eating animation remain unverified.
+- CopperVanillaMods had padded recipe patterns and duplicate mirrored orientations. Axolotl-MP already matches horizontal mirrors, and an integration fixture verifies recipe normalization without a server matcher change.
+- NetherReactor uses `BlockRegistry` for three persisted states. Its migration fixed a consumer-owned progress value that required short serialization. Captured `StartGame` data confirms server registration, not retail-client rendering.
 
 ## PowerNukkitX custom content review (2026-11-30)
 
 The [PowerNukkitX audit](audits/powernukkitx.md) holds the reviewed revisions, API ownership, issue and pull request findings, packet captures, and licensing. Its station and armor-trim implementations show that those workflows require server-owned metadata and transaction support absent from the pinned Axolotl-MP API. Treat PNX as comparative evidence, not a protocol specification, and do not reproduce its registry internals.
-
-## Consumer migration status
-
-Current merge commits, branch status, and workflow results are maintained in [consumer-ecosystem.md](consumer-ecosystem.md). Migration-specific API findings remain in the consumer records above.
 
 ## NK Cosmetics player appearance review (2026-11-30)
 
