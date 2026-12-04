@@ -10,11 +10,11 @@ use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\LegacyItemComponents;
+use AxolotlBucketLabs\Customies\internal\ItemResultValidator;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\ItemDataHandlersAdapter;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\item\Item;
-use pocketmine\item\ItemBlock;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
@@ -44,7 +44,7 @@ final class ItemRegistry
         $typeId = ItemTypeIds::newId();
         $factory = $definition->factory;
         $factoryResult = $factory($typeId);
-        self::assertItem($factoryResult, $typeId, null, "Item factory must return an Item using the assigned type ID");
+        ItemResultValidator::assertItem($factoryResult, $typeId, null, "Item factory must return an Item using the assigned type ID");
         $prototype = clone $factoryResult;
         $prototypeClass = get_class($prototype);
         if ($components instanceof \Closure) {
@@ -53,7 +53,7 @@ final class ItemRegistry
         $componentBased = $components instanceof ItemComponents;
         if ($serializeData !== null && $deserializeData !== null) {
             $defaultData = ItemDataHandlersAdapter::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
-            $restoredDefault = self::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
+            $restoredDefault = ItemResultValidator::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
             $roundTripData = ItemDataHandlersAdapter::assertSavedItemData($serializeData($restoredDefault), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
             if (!$defaultData->toNbt()->equals($roundTripData->toNbt())) {
                 throw new \InvalidArgumentException("Custom item serializer and deserializer must round trip for $identifier");
@@ -116,17 +116,6 @@ final class ItemRegistry
         $item = clone $prototype;
         $item->setCount($amount);
         return $item;
-    }
-
-    private static function assertItem(mixed $value, int $typeId, ?string $expectedClass, string $message, bool $unexpectedValue = false): Item
-    {
-        if (!$value instanceof Item || $value instanceof ItemBlock || $value->getTypeId() !== $typeId || ($expectedClass !== null && get_class($value) !== $expectedClass)) {
-            if ($unexpectedValue) {
-                throw new \UnexpectedValueException($message);
-            }
-            throw new \InvalidArgumentException($message);
-        }
-        return $value;
     }
 
     private static function assertComponentData(mixed $value, int $typeId, string $identifier): CompoundTag

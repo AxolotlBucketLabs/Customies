@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\integration;
 
+use AxolotlBucketLabs\Customies\internal\ItemResultValidator;
 use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\item\Durable;
 use pocketmine\item\Item;
-use pocketmine\item\ItemBlock;
 use pocketmine\item\StringToItemParser;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
 
@@ -58,7 +58,7 @@ final class ItemDataHandlersAdapter
             if ($deserializeData === null && $item instanceof Durable && ($damage = $data->getMeta()) > 0) {
                 $item->setDamage(min($damage, $item->getMaxDurability()));
             }
-            return self::assertItem(
+            return ItemResultValidator::assertItem(
                 $item,
                 $typeId,
                 $prototypeClass,
@@ -77,14 +77,4 @@ final class ItemDataHandlersAdapter
         return $value;
     }
 
-    private static function assertItem(mixed $value, int $typeId, ?string $expectedClass, string $message, bool $unexpectedValue = false): Item
-    {
-        if (!$value instanceof Item || $value instanceof ItemBlock || $value->getTypeId() !== $typeId || ($expectedClass !== null && get_class($value) !== $expectedClass)) {
-            if ($unexpectedValue) {
-                throw new \UnexpectedValueException($message);
-            }
-            throw new \InvalidArgumentException($message);
-        }
-        return $value;
-    }
 }
