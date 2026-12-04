@@ -289,7 +289,7 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 ));
 ```
 
-`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The factory maps state only. Axolotl-MP's `Hopper` can open an already registered `TileHopper` when the block's `BlockIdentifier` binds that class, but its scheduled update does not implement redstone or item transfer.
+`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The factory maps state only. The independent [HopperBlock example](../../examples/plugins/HopperBlock/README.md) binds Axolotl-MP's registered hopper tile, which provides an openable inventory. Axolotl-MP currently leaves hopper scheduled updates, redstone, sucking, and item transfer unimplemented.
 
 ## Wall archetype
 

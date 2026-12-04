@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Hopper Block",
+    "description": "Client texture and facing geometry for the Customies hopper example.",
+    "uuid": "31ab3efd-f1f5-42b3-879a-ee39bc937827",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources",
+      "uuid": "db52a3da-39a3-4c21-b872-7664e2f8c09b"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ flowchart LR
 | Slab blocks | [SlabBlock](plugins/SlabBlock/README.md) | [SlabBlock_RP](packs/SlabBlock_RP/README.md) | Native slab placement, merging, and bottom, top, and double client geometry. |
 | Fence blocks | [FenceBlock](plugins/FenceBlock/README.md) | [FenceBlock_RP](packs/FenceBlock_RP/README.md) | Native fence connections mapped to all 16 client geometry states. |
 | Wall blocks | [WallBlock](plugins/WallBlock/README.md) | [WallBlock_RP](packs/WallBlock_RP/README.md) | Native wall states mapped to 16 short-connection geometry variants. |
+| Hopper blocks | [HopperBlock](plugins/HopperBlock/README.md) | [HopperBlock_RP](packs/HopperBlock_RP/README.md) | Native hopper state and openable tile inventory, without item transfer. |
 | Glass pane blocks | [GlassPaneBlock](plugins/GlassPaneBlock/README.md) | [GlassPaneBlock_RP](packs/GlassPaneBlock_RP/README.md) | Native thin-block connections mapped to 16 alpha-tested geometry states. |
 | Stair blocks | [StairBlock](plugins/StairBlock/README.md) | [StairBlock_RP](packs/StairBlock_RP/README.md) | Native stair placement, corner updates, and 40 client geometry states. |
 | Door blocks | [DoorBlock](plugins/DoorBlock/README.md) | [DoorBlock_RP](packs/DoorBlock_RP/README.md) | Native two-half doors with 32 state permutations and 16 geometry variants. |

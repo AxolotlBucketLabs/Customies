@@ -1415,6 +1415,13 @@ AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::register($blocks
 AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::register($blocks);
+$hopperBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $hopperBlock->getIdInfo()->getTileClass() === pocketmine\block\tile\Hopper::class
+        && pocketmine\block\tile\TileFactory::getInstance()->isRegistered(pocketmine\block\tile\Hopper::class),
+    "Custom hopper example must bind Axolotl-MP's registered hopper tile",
+);
 AxolotlBucketLabs\Customies\Examples\WallBlock\ExampleContent::register($blocks);
 $wallBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\WallBlock\ExampleContent::BLOCK_ID);
 integrationAssert(

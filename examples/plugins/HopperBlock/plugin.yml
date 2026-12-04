@@ -1,0 +1,8 @@
+name: CustomiesHopperBlock
+version: 1.0.0
+main: AxolotlBucketLabs\Customies\Examples\HopperBlock\HopperBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\HopperBlock
+api: 5.0.0
+load: STARTUP
+depend:
+  - Customies
