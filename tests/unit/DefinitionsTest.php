@@ -473,6 +473,41 @@ final class DefinitionsTest extends TestCase
         self::assertSame(2, $transformation->getInt(BlockTransformationKey::ROTATION_Y));
     }
 
+    public function testBlockPermutationBuildsCapturedMaterialInstances(): void
+    {
+        $component = BlockPermutation::when(BlockStateCondition::equals("growth", 1))
+            ->withMaterialInstances([
+                "large" => new BlockMaterialInstance(
+                    texture: "test:large",
+                    renderMethod: BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+                    ambientOcclusion: 0.0,
+                    packedBools: 5,
+                    tintMethod: BlockMaterialTintMethod::NONE,
+                ),
+            ])
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::MATERIAL_INSTANCES);
+        $mappings = $component?->getCompoundTag(BlockPaletteKey::MAPPINGS);
+        $large = $component?->getCompoundTag(BlockPaletteKey::MATERIALS)
+            ?->getCompoundTag("large");
+
+        self::assertNotNull($component);
+        self::assertNotNull($mappings);
+        self::assertCount(0, $mappings);
+        self::assertNotNull($large);
+        self::assertInstanceOf(FloatTag::class, $large->getTag(BlockPaletteKey::AMBIENT_OCCLUSION));
+        self::assertInstanceOf(ByteTag::class, $large->getTag(BlockPaletteKey::PACKED_BOOLS));
+        self::assertInstanceOf(StringTag::class, $large->getTag(BlockPaletteKey::RENDER_METHOD));
+        self::assertInstanceOf(StringTag::class, $large->getTag(BlockPaletteKey::TEXTURE));
+        self::assertInstanceOf(StringTag::class, $large->getTag(BlockPaletteKey::TINT_METHOD));
+        self::assertSame(0.0, $large->getFloat(BlockPaletteKey::AMBIENT_OCCLUSION));
+        self::assertSame(5, $large->getByte(BlockPaletteKey::PACKED_BOOLS));
+        self::assertSame(BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED, $large->getString(BlockPaletteKey::RENDER_METHOD));
+        self::assertSame("test:large", $large->getString(BlockPaletteKey::TEXTURE));
+        self::assertSame(BlockMaterialTintMethod::NONE, $large->getString(BlockPaletteKey::TINT_METHOD));
+    }
+
     public function testBlockTransformationBuildsCapturedMixedWidthFields(): void
     {
         $transformation = (new BlockTransformation(

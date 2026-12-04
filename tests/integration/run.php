@@ -689,7 +689,10 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
             AxolotlBucketLabs\Customies\BlockPermutation::when(AxolotlBucketLabs\Customies\BlockStateCondition::allOf(
                 AxolotlBucketLabs\Customies\BlockStateCondition::equals("growth", 0),
                 AxolotlBucketLabs\Customies\BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
-            ))->withTransformation(new AxolotlBucketLabs\Customies\BlockTransformation(rotationY: 2)),
+            ))->withTransformation(new AxolotlBucketLabs\Customies\BlockTransformation(rotationY: 2))
+                ->withMaterialInstances([
+                    "large" => AxolotlBucketLabs\Customies\BlockMaterialInstance::opaque("integration:large"),
+                ]),
         )
         ->redstoneConductivity(true, false)
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
@@ -2228,6 +2231,10 @@ $decodedPermutations = $decodedTaggedBlock?->getStates()->getRoot()
 $decodedPermutation = $decodedPermutations?->get(0);
 $decodedPermutationComponents = $decodedPermutation?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
 $decodedTransformation = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::TRANSFORMATION);
+$decodedPermutationMaterials = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES);
+$decodedPermutationMaterialMappings = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MAPPINGS);
+$decodedLargePermutationMaterial = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag("large");
 integrationAssert(
     $decodedPermutations !== null
         && count($decodedPermutations) === 1
@@ -2237,8 +2244,13 @@ integrationAssert(
         && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) instanceof pocketmine\nbt\tag\FloatTag
         && $decodedTransformation->getFloat(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) === 0.0
         && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedTransformation->getByte(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) === 0,
-    "StartGamePacket must preserve captured block permutation conditions and component tag types",
+        && $decodedTransformation->getByte(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) === 0
+        && $decodedPermutationMaterialMappings instanceof pocketmine\nbt\tag\CompoundTag
+        && count($decodedPermutationMaterialMappings) === 0
+        && $decodedLargePermutationMaterial?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::OPAQUE
+        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === "integration:large",
+    "StartGamePacket must preserve captured block permutation conditions, materials, and component tag types",
 );
 $decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)

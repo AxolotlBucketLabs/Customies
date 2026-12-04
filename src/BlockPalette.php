@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\BlockMaterialInstances;
 use InvalidArgumentException;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
@@ -70,41 +71,16 @@ final class BlockPalette
      */
     public function withMaterialInstances(array $materials): self
     {
-        $materialTags = self::materialDefinitions($materials);
+        $materialInstances = BlockMaterialInstances::toNbt($materials);
 
         $data = clone $this->data;
         $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
         if ($components === null) {
             throw new InvalidArgumentException("Block palette data must include a components compound");
         }
-        $components->setTag(BlockComponentId::MATERIAL_INSTANCES, CompoundTag::create()
-            ->setTag(BlockPaletteKey::MAPPINGS, CompoundTag::create())
-            ->setTag(BlockPaletteKey::MATERIALS, $materialTags));
+        $components->setTag(BlockComponentId::MATERIAL_INSTANCES, $materialInstances);
 
         return new self($data);
-    }
-
-    private static function materialDefinitions(mixed $materials): CompoundTag
-    {
-        if (!is_array($materials) || $materials === []) {
-            throw new InvalidArgumentException("Block material instances must be a nonempty name-to-instance map");
-        }
-
-        $definitions = CompoundTag::create();
-        foreach ($materials as $name => $material) {
-            if (!is_string($name)) {
-                throw new InvalidArgumentException("Block material names must be strings");
-            }
-            if (trim($name) === "") {
-                throw new InvalidArgumentException("Block material names must be nonempty strings");
-            }
-            if (!$material instanceof BlockMaterialInstance) {
-                throw new InvalidArgumentException("Block material maps must contain only BlockMaterialInstance values");
-            }
-            $definitions->setTag($name, $material->toNbt());
-        }
-
-        return $definitions;
     }
 
     /**

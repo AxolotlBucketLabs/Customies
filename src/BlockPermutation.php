@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\BlockMaterialInstances;
 use InvalidArgumentException;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\Tag;
@@ -11,7 +12,7 @@ use pocketmine\nbt\tag\Tag;
 /**
  * Builds one condition and component entry from captured custom block permutations.
  *
- * @see https://github.com/AxolotlBucketLabs/BedrockData/blob/latest-stable/data/versions/stable/1.26.66.1/registry/Data_Blocks/custom_blocks_nbt/shelf_mushroom.nbt
+ * @see https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/registry/Data_Blocks/custom_blocks_nbt/shelf_mushroom.nbt
  */
 final readonly class BlockPermutation
 {
@@ -41,6 +42,19 @@ final readonly class BlockPermutation
     public function withTransformation(BlockTransformation $transformation): self
     {
         return $this->withComponent(BlockComponentId::TRANSFORMATION, $transformation->toNbt());
+    }
+
+    /**
+     * Adds captured material instances to this permutation.
+     *
+     * @param array<string, BlockMaterialInstance> $materials
+     */
+    public function withMaterialInstances(array $materials): self
+    {
+        return $this->withComponent(
+            BlockComponentId::MATERIAL_INSTANCES,
+            BlockMaterialInstances::toNbt($materials),
+        );
     }
 
     public function toNbt(): CompoundTag

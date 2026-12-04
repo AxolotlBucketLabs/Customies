@@ -45,6 +45,17 @@ $palette = BlockPalette::fullCube("example:mushroom")
 
 Use `BlockMaterialInstance::opaque()` or `alphaTestSingleSided()` for the captured render methods. Use the constructor when you need captured ambient occlusion, opaque `packed_bools`, or tint fields. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here.
 
+Use the same typed material map for a state-specific permutation:
+
+```php
+$litPermutation = BlockPermutation::when(BlockStateCondition::equals("example:lit", true))
+	->withMaterialInstances([
+		"lit" => BlockMaterialInstance::opaque("example:lamp_lit"),
+	]);
+```
+
+This writes the captured material component shape under the permutation's `components`. Packet serialization is covered. Whether a client applies the conditional material map is unverified.
+
 Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
 
 ```php
