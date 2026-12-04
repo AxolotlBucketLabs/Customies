@@ -19,6 +19,13 @@ use const SORT_STRING;
 
 final class ActorIdentifierRegistry
 {
+    private const TAG_ID_LIST = "idlist";
+    private const TAG_IDENTIFIER = "id";
+    private const TAG_RUNTIME_ID = "rid";
+    private const TAG_BEHAVIOR_IDENTIFIER = "bid";
+    private const TAG_HAS_SPAWN_EGG = "hasspawnegg";
+    private const TAG_SUMMONABLE = "summonable";
+
     /** @var array<string, ?string> */
     private array $identifiers = [];
 
@@ -28,13 +35,13 @@ final class ActorIdentifierRegistry
     public function __construct()
     {
         $packet = StaticPacketCache::getInstance()->getAvailableActorIdentifiers();
-        $list = $packet->identifiers->getRoot()->getListTag("idlist");
+        $list = $packet->identifiers->getRoot()->getListTag(self::TAG_ID_LIST);
         if ($list === null) {
             throw new \LogicException("Vanilla actor identifier data does not contain an idlist");
         }
         foreach ($list as $entry) {
             if ($entry instanceof CompoundTag) {
-                $this->vanillaIdentifiers[$entry->getString("id", "")] = true;
+                $this->vanillaIdentifiers[$entry->getString(self::TAG_IDENTIFIER, "")] = true;
             }
         }
     }
@@ -58,7 +65,7 @@ final class ActorIdentifierRegistry
             return $packet;
         }
         $root = clone $packet->identifiers->getRoot();
-        $list = $root->getListTag("idlist");
+        $list = $root->getListTag(self::TAG_ID_LIST);
         if ($list === null) {
             throw new \LogicException("Actor identifier packet does not contain an idlist");
         }
@@ -67,12 +74,12 @@ final class ActorIdentifierRegistry
         $existingIdentifiers = [];
         foreach ($list as $entry) {
             if ($entry instanceof CompoundTag) {
-                $existingIdentifier = $entry->getString("id", "");
+                $existingIdentifier = $entry->getString(self::TAG_IDENTIFIER, "");
                 if (isset($existingIdentifiers[$existingIdentifier])) {
                     throw new \LogicException("Actor identifier packet contains duplicate identifier $existingIdentifier");
                 }
                 $existingIdentifiers[$existingIdentifier] = true;
-                $nextRuntimeId = max($nextRuntimeId, $entry->getInt("rid", 0));
+                $nextRuntimeId = max($nextRuntimeId, $entry->getInt(self::TAG_RUNTIME_ID, 0));
             }
         }
         $identifiers = $this->identifiers;
@@ -82,14 +89,14 @@ final class ActorIdentifierRegistry
                 throw new \LogicException("Actor identifier $identifier is already present in the outgoing packet");
             }
             $list->push(CompoundTag::create()
-                ->setTag("bid", new StringTag($behaviorIdentifier ?? ""))
-                ->setTag("hasspawnegg", new ByteTag(0))
-                ->setTag("id", new StringTag($identifier))
-                ->setTag("rid", new IntTag(++$nextRuntimeId))
-                ->setTag("summonable", new ByteTag(1)));
+                ->setTag(self::TAG_BEHAVIOR_IDENTIFIER, new StringTag($behaviorIdentifier ?? ""))
+                ->setTag(self::TAG_HAS_SPAWN_EGG, new ByteTag(0))
+                ->setTag(self::TAG_IDENTIFIER, new StringTag($identifier))
+                ->setTag(self::TAG_RUNTIME_ID, new IntTag(++$nextRuntimeId))
+                ->setTag(self::TAG_SUMMONABLE, new ByteTag(1)));
             $existingIdentifiers[$identifier] = true;
         }
-        $root->setTag("idlist", $list);
+        $root->setTag(self::TAG_ID_LIST, $list);
         return AvailableActorIdentifiersPacket::create(new CacheableNbt($root));
     }
 }

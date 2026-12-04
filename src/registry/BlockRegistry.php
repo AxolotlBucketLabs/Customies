@@ -231,7 +231,7 @@ final class BlockRegistry
                     if (!$this->isBedrockBlockStateValue($enumValue)) {
                         throw new \InvalidArgumentException("Block palette property $name has a value type unsupported by Bedrock for $identifier");
                     }
-                    $valueKey = \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties(["value" => $enumValue]);
+                    $valueKey = \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties([BlockPaletteKey::VALUE => $enumValue]);
                     if (isset($enumValues[$valueKey])) {
                         throw new \InvalidArgumentException("Block palette property $name repeats an enum value for $identifier");
                     }
@@ -251,7 +251,7 @@ final class BlockRegistry
                 throw new \InvalidArgumentException("Block palette properties for $identifier must exactly match every generated state");
             }
             foreach ($stateProperties as $name => $value) {
-                $valueKey = \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties(["value" => $value]);
+                $valueKey = \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::encodeStateProperties([BlockPaletteKey::VALUE => $value]);
                 if (!array_key_exists($valueKey, $paletteProperties[$name])) {
                     throw new \InvalidArgumentException("Block state value for property $name is missing from the palette enum for $identifier");
                 }

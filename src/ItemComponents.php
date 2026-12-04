@@ -699,7 +699,7 @@ final class ItemComponents
         if ($componentTag !== null && !$componentTag instanceof CompoundTag) {
             throw new InvalidArgumentException("Item component $componentName must be a compound");
         }
-        $componentValue = $componentTag instanceof CompoundTag ? $componentTag->getTag("value") : null;
+        $componentValue = $componentTag instanceof CompoundTag ? $componentTag->getTag(ItemDataKey::VALUE) : null;
         if ($property !== null && !$property instanceof ByteTag) {
             throw new InvalidArgumentException("Item property $propertyName must be a byte value");
         }
