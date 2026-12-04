@@ -4,6 +4,8 @@
 
 Customies clones the factory result before using it as the internal prototype. If a custom block stores mutable object properties, implement `__clone()` so cloned parser items and registry lookups do not share those values.
 
+The factories below map native Axolotl-MP states into the client palette. They do not create resource-pack geometry or state permutations. Custom block rendering and interaction have not been verified in a retail client. See the [capability reference](../reference/capabilities.md) for the current limits.
+
 ## Single-state blocks
 
 Previously, even a single-state block required separate state callbacks and palette data:
@@ -41,7 +43,7 @@ $palette = BlockPalette::fullCube("example:mushroom")
     ]);
 ```
 
-Use `BlockMaterialInstance::opaque()` or `alphaTestSingleSided()` for the captured render methods. Use the constructor when you need captured ambient occlusion, opaque `packed_bools`, or tint fields. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here. Packet serialization is covered, but client rendering is unverified.
+Use `BlockMaterialInstance::opaque()` or `alphaTestSingleSided()` for the captured render methods. Use the constructor when you need captured ambient occlusion, opaque `packed_bools`, or tint fields. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here.
 
 Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
 
@@ -55,7 +57,7 @@ $palette = BlockPalette::fullCube("example:shelf")
     );
 ```
 
-The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. `BlockTransformation` writes the captured rotation fields as integers and pivot, scale, and translation fields as floats. Its version flag uses the only observed byte value, zero. Packet serialization is tested, but client permutation behavior remains unverified.
+The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. `BlockTransformation` writes the captured rotation fields as integers and pivot, scale, and translation fields as floats. Its version flag uses the only observed byte value, zero.
 
 ## State model
 
@@ -93,7 +95,7 @@ $blocks->register(SlabBlockDefinitionFactory::create(
 ));
 ```
 
-List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations. Packet and server registration are covered, but retail-client slab rendering and interaction are not verified.
+List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations.
 
 ## Stair archetype
 
@@ -112,7 +114,7 @@ $blocks->register(StairBlockDefinitionFactory::create(
 ));
 ```
 
-`StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings. Packet registration and property tag types are covered. Retail-client rendering and interaction remain unverified.
+`StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings.
 
 ## Fence archetype
 
@@ -132,9 +134,9 @@ $blocks->register(FenceBlockDefinitionFactory::create(
 ));
 ```
 
-`FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties. It does not generate the client model or connection permutations. Retail-client fence rendering and interaction remain unverified.
+`FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties.
 
-`HorizontalConnectableBlockDefinitionFactory` provides the same mapping for any Axolotl-MP block that implements `HorizontalConnectable`, including `GlassPane` through `Thin`. Use `HorizontalConnectionBlockState::all()` with its four caller-named connection properties. `FenceBlockDefinitionFactory` remains a fence-specific convenience wrapper. Both helpers map saved server connections and client state order. Client models and connection permutations remain pack-owned and retail-client behavior is unverified.
+`HorizontalConnectableBlockDefinitionFactory` provides the same mapping for any Axolotl-MP block that implements `HorizontalConnectable`, including `GlassPane` through `Thin`. Use `HorizontalConnectionBlockState::all()` with its four caller-named connection properties. `FenceBlockDefinitionFactory` remains a fence-specific convenience wrapper. Both helpers map saved server connections and client state order.
 
 ## Fence gate archetype
 
@@ -153,7 +155,7 @@ $blocks->register(FenceGateBlockDefinitionFactory::create(
 ));
 ```
 
-`FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client fence gate rendering and interaction remain unverified.
+`FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical.
 
 ## Door archetype
 
@@ -173,7 +175,7 @@ $blocks->register(DoorBlockDefinitionFactory::create(
 ));
 ```
 
-`DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical. The factory does not generate client models or state permutations. Retail-client door rendering and interaction remain unverified.
+`DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical.
 
 ## Horizontal-facing blocks
 
@@ -190,7 +192,7 @@ $blocks->register(HorizontalFacingBlockDefinitionFactory::create(
 ));
 ```
 
-`HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior. Customies only builds state mappings and palette properties. Retail-client ladder rendering and interaction remain unverified.
+`HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior.
 
 For a custom class that exposes facing callbacks, use `BlockStateSchema::horizontalFacing()` to add the same validated direction mapping to a larger schema.
 
@@ -211,7 +213,7 @@ $blocks->register(TrapdoorBlockDefinitionFactory::create(
 ));
 ```
 
-`TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical. The factory does not generate client models or state permutations. Retail-client rendering and interaction remain unverified.
+`TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical.
 
 ## Button archetype
 
@@ -229,7 +231,7 @@ $blocks->register(ButtonBlockDefinitionFactory::create(
 ));
 ```
 
-`ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing. The StartGame test verifies that facing values are `IntTag`s and pressed values are `ByteTag`s. The factory does not create button geometry or client permutations. Client rendering and interaction for a custom button identity remain unverified.
+`ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing.
 
 ## Hopper archetype
 
@@ -247,7 +249,7 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 ));
 ```
 
-`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The StartGame test verifies facing values `0, 2, 3, 4, 5` as integers and the powered values as bytes. This only maps state data. Custom hopper inventory, transfer, and client behavior are not established by this factory.
+`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. This factory maps state data. Custom hopper inventory and transfer behavior must come from the server block implementation.
 
 ## Furnace archetype
 
@@ -265,7 +267,7 @@ $blocks->register(FurnaceBlockDefinitionFactory::create(
 ));
 ```
 
-`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. This factory does not register a custom furnace tile or create client geometry and permutations. Packet registration is covered, but client rendering and custom block-entity behavior are unverified.
+`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. This factory does not register a custom furnace tile.
 
 ## Lantern archetype
 
@@ -282,7 +284,7 @@ $blocks->register(LanternBlockDefinitionFactory::create(
 ));
 ```
 
-`LanternBlockState::all()` returns the floor and ceiling states in that order. Name the custom palette property with a namespaced identifier such as `example:copper_lantern_hanging`. Axolotl-MP's vanilla state mapping calls the property `hanging`, exposed as `LanternBlockDefinitionFactory::VANILLA_STATE_HANGING`. The factory maps server state to client metadata. The resource pack still defines the block model and its state permutations. StartGame packet coverage verifies the state enum uses byte tags. Retail-client rendering remains unverified.
+`LanternBlockState::all()` returns the floor and ceiling states in that order. Name the custom palette property with a namespaced identifier such as `example:copper_lantern_hanging`. Axolotl-MP's vanilla state mapping calls the property `hanging`, exposed as `LanternBlockDefinitionFactory::VANILLA_STATE_HANGING`. The factory maps server state to client metadata. The resource pack still defines the block model and its state permutations.
 
 ## Lever archetype
 
@@ -300,7 +302,7 @@ $blocks->register(LeverBlockDefinitionFactory::create(
 ));
 ```
 
-`LeverBlockState::all()` returns all 16 facing and activation combinations in Axolotl-MP's enum order, with inactive states first for each facing. The StartGame test confirms the direction strings and `ByteTag` activation values. It does not verify client rendering or redstone behavior for a custom lever identity.
+`LeverBlockState::all()` returns all 16 facing and activation combinations in Axolotl-MP's enum order, with inactive states first for each facing.
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
@@ -376,7 +378,7 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 ));
 ```
 
-`SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations. StartGame packet coverage verifies the byte state type. Retail-client rendering remains unverified.
+`SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations.
 
 ## Pillar archetype
 
@@ -393,7 +395,7 @@ $blocks->register(PillarBlockDefinitionFactory::create(
 ));
 ```
 
-`PillarBlockState::all()` returns the X, Y, and Z axes in Bedrock value order. The vanilla state name and axis values are exposed as `PillarBlockDefinitionFactory::VANILLA_STATE_PILLAR_AXIS` and `AXIS_X`, `AXIS_Y`, and `AXIS_Z`. Name the custom palette property with a namespaced identifier such as `example:log_axis`. The factory maps the native `PillarRotation::getAxis()` and `setAxis()` state. The resource pack still defines the model and its axis permutations. The [PillarBlock example](../../examples/plugins/PillarBlock/README.md) shows the registration with a fixed full-cube palette and does not implement axis-aware client materials. StartGame packet coverage verifies that the axis enum is a string list. Retail-client rendering remains unverified.
+`PillarBlockState::all()` returns the X, Y, and Z axes in Bedrock value order. The vanilla state name and axis values are exposed as `PillarBlockDefinitionFactory::VANILLA_STATE_PILLAR_AXIS` and `AXIS_X`, `AXIS_Y`, and `AXIS_Z`. Name the custom palette property with a namespaced identifier such as `example:log_axis`. The factory maps the native `PillarRotation::getAxis()` and `setAxis()` state. The resource pack still defines the model and its axis permutations. The [PillarBlock example](../../examples/plugins/PillarBlock/README.md) shows the registration with a fixed full-cube palette and does not implement axis-aware client materials.
 
 ## Wall archetype
 
@@ -416,7 +418,7 @@ $blocks->register(WallBlockDefinitionFactory::create(
 
 `WallBlockState::all()` returns 162 combinations. It lists the post flag as false then true, and each direction as none, short, then tall, with east changing fastest. Each client palette property must use a namespaced identifier. The native mapping uses `wall_post_bit` and `wall_connection_type_north`, `wall_connection_type_south`, `wall_connection_type_west`, and `wall_connection_type_east`. The connection values are strings, exposed as `WallBlockDefinitionFactory::CONNECTION_NONE`, `CONNECTION_SHORT`, and `CONNECTION_TALL`.
 
-The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations. StartGame tests verify one post byte and four connection string properties. Retail-client rendering remains unverified.
+The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations.
 
 ## Server-side block type tags
 
@@ -431,13 +433,13 @@ $typeInfo = new BlockTypeInfo(
 
 These tags configure Axolotl-MP server behavior. They are separate from the client block palette's `components` NBT and do not add palette components.
 
-`BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. Customies verifies the field survives the Axolotl-MP packet round trip. That does not verify how a retail client applies each tag, and the capture is newer than the pinned server version.
+`BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. That capture is newer than the pinned server version.
 
-`BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured `minecraft:support.shape` string component. The same BedrockData capture contains 32 records with this component, all with the `stair` value. It does not contain a `fence` example, so Customies does not expose that value as a typed enum case. The packet test verifies serialization only. It does not verify client collision, placement, or support behavior. Configure server collision and interaction through the Axolotl-MP block class as needed.
+`BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured `minecraft:support.shape` string component. The same BedrockData capture contains 32 records with this component, all with the `stair` value. It does not contain a `fence` example, so Customies does not expose that value as a typed enum case. Configure server collision and interaction through the Axolotl-MP block class as needed.
 
-`BlockPalette::withCustomGeometry()` replaces the palette's `minecraft:geometry` component with the compound captured for `minecraft:red_shrub` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). The helper preserves the palette's other components, including material instances. It writes an empty `bone_visibility` compound, four captured strings, and five zero-valued `ByteTag` flags. Only the geometry identifier comes from the caller. The unit and StartGame packet tests check this shape and its tag types. Client rendering is unverified.
+`BlockPalette::withCustomGeometry()` replaces the palette's `minecraft:geometry` component with the compound captured for `minecraft:red_shrub` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). The helper preserves the palette's other components, including material instances. It writes an empty `bone_visibility` compound, four captured strings, and five zero-valued `ByteTag` flags. Only the geometry identifier comes from the caller.
 
-`BlockPalette::destructibleByMining($value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`. All 98 entries with this component in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use that tag type. This value does not set Axolotl-MP's server-side break time. Configure that through `BlockBreakInfo`. The packet test confirms NBT serialization, but client behavior remains unverified.
+`BlockPalette::destructibleByMining($value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`. All 98 entries with this component in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use that tag type. This value does not set Axolotl-MP's server-side break time. Configure that through `BlockBreakInfo`.
 
 Use `BlockPalette::redstoneConductivity()` to build the two captured fields without writing NBT keys or converting booleans manually:
 
@@ -446,7 +448,7 @@ $palette = BlockPalette::fullCube("example:signal_block")
     ->redstoneConductivity(allowsWireToStepDown: true, redstoneConductor: false);
 ```
 
-All 96 entries with `minecraft:redstone_conductivity` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use `ByteTag` for both fields, with values `0` or `1`. Customies verifies those types and values survive packet serialization. This palette component does not add redstone behavior to the Axolotl-MP block, and client behavior remains unverified.
+All 96 entries with `minecraft:redstone_conductivity` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use `ByteTag` for both fields, with values `0` or `1`. This palette component does not add redstone behavior to the Axolotl-MP block.
 
 `BlockPalette::precipitationInteractions()` writes the captured `precipitation_behavior` string:
 
@@ -455,7 +457,7 @@ $palette = BlockPalette::fullCube("example:snowlogging_block")
     ->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING);
 ```
 
-The protocol 2225 capture contains the values `none` and `snowlogging`. `BlockPrecipitationBehavior` exposes those observed values without claiming the enum is exhaustive. The packet test verifies the string value only. Client interpretation remains unverified.
+The protocol 2225 capture contains the values `none` and `snowlogging`. `BlockPrecipitationBehavior` exposes those observed values without claiming the enum is exhaustive.
 
 `BlockPalette::destructionParticles()` writes the captured integer and string fields with their observed NBT types:
 
@@ -464,7 +466,7 @@ $palette = BlockPalette::fullCube("example:mushroom_block")
     ->destructionParticles(48, "shelf_mushroom_particle", BlockParticleTintMethod::NONE);
 ```
 
-All 66 entries with `minecraft:destruction_particles` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use an `IntTag` for `particle_count` and `StringTag`s for `texture` and `tint_method`. The captured count is `48` for all 66 entries, the texture is empty for 65 and `shelf_mushroom_particle` for one, and the tint method is `none` for all 66. The unit and packet tests include the empty texture. This records the captured schema and does not claim the client effect has been verified.
+All 66 entries with `minecraft:destruction_particles` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use an `IntTag` for `particle_count` and `StringTag`s for `texture` and `tint_method`. The captured count is `48` for all 66 entries, the texture is empty for 65 and `shelf_mushroom_particle` for one, and the tint method is `none` for all 66.
 
 `BlockPalette::connectionRule()` builds the target string and typed direction list:
 
@@ -479,7 +481,7 @@ $palette = BlockPalette::fullCube("example:side_connected_block")
     );
 ```
 
-Both `minecraft:connection_rule` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use the target `none` and the ordered direction list shown above. `BlockConnectionTarget::NONE` names the captured value. The target stays caller-controlled for future values. The packet test confirms serialization only, not client connection behavior.
+Both `minecraft:connection_rule` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use the target `none` and the ordered direction list shown above. `BlockConnectionTarget::NONE` names the captured value. The target stays caller-controlled for future values.
 
 `BlockPalette::replaceable()` adds the empty `minecraft:replaceable` compound captured for `minecraft:red_shrub`:
 
@@ -487,7 +489,7 @@ Both `minecraft:connection_rule` entries in the protocol 2225 [block definition 
 $palette = BlockPalette::fullCube("example:shrub")->replaceable();
 ```
 
-The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contains one such component, with no child tags. The StartGame packet test verifies it remains an empty compound. Client interpretation is unverified.
+The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contains one such component, with no child tags.
 
 `BlockPalette::selectionBox()` accepts Axolotl-MP `Vector3` values and writes the captured enabled flag and coordinate lists:
 
@@ -500,7 +502,7 @@ $palette = BlockPalette::fullCube("example:shelf_mushroom")
     );
 ```
 
-Both `minecraft:selection_box` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use a `ByteTag` for `enabled` and three `FloatTag`s each for `origin` and `size`. The helper serializes coordinates without scaling. Its unit and client targeting effect are not inferred from the field names. The packet test verifies the captured shape only.
+Both `minecraft:selection_box` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use a `ByteTag` for `enabled` and three `FloatTag`s each for `origin` and `size`. The helper serializes coordinates without scaling. Its unit and client targeting effect are not inferred from the field names.
 
 `BlockPalette::collisionBox()` accepts one or more `BlockPaletteCollisionBox` values:
 
@@ -515,7 +517,7 @@ $palette = BlockPalette::fullCube("example:shelf_mushroom")
     );
 ```
 
-Each box uses minimum and maximum `Vector3` values. Customies stores finite bounds as six `FloatTag`s and rejects reversed bounds. It does not apply unit scaling. The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) has one disabled empty `boxes` list and one enabled list containing a compound. The empty list uses `TAG_End`, while the populated list uses `TAG_Compound`. The tests cover both shapes and the populated StartGame packet. Client collision behavior and coordinate units remain unverified.
+Each box uses minimum and maximum `Vector3` values. Customies stores finite bounds as six `FloatTag`s and rejects reversed bounds. It does not apply unit scaling. The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) has one disabled empty `boxes` list and one enabled list containing a compound. The empty list uses `TAG_End`, while the populated list uses `TAG_Compound`.
 
 `BlockPalette::liquidDetection()` builds the captured nested rule fields with enums for observed strings:
 
@@ -530,7 +532,7 @@ $palette = BlockPalette::fullCube("example:water_permeable_block")
     ));
 ```
 
-All 66 `minecraft:liquid_detection` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contain one `detectionRules` compound. Each has `ByteTag` values for `canContainLiquid`, `stopsLiquidFromDirection`, and `use_liquid_clipping`, plus `StringTag` values for `liquidType` and `onLiquidTouches`. The observed combinations are water/blocking with `canContainLiquid` set, and water/popped with it unset. Other captured flags are zero. The component only adds palette NBT. Client behavior, including multiple rules, is unverified.
+All 66 `minecraft:liquid_detection` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contain one `detectionRules` compound. Each has `ByteTag` values for `canContainLiquid`, `stopsLiquidFromDirection`, and `use_liquid_clipping`, plus `StringTag` values for `liquidType` and `onLiquidTouches`. The observed combinations are water/blocking with `canContainLiquid` set, and water/popped with it unset. Other captured flags are zero. The component only adds palette NBT.
 
 Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
 
