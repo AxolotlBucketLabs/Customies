@@ -89,7 +89,7 @@ final class AgeableBlockDefinitionFactory
     {
         if ($block->getMaxAge() !== $maxAge) {
             throw new InvalidArgumentException(
-                "Configured maximum age $maxAge does not match " . $block::class . " maximum age " . $block->getMaxAge(),
+                "Configured maximum age $maxAge does not match block maximum age " . $block->getMaxAge(),
             );
         }
     }

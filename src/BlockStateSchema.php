@@ -11,6 +11,10 @@ use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\nbt\tag\Tag;
 
+use function class_parents;
+use function get_class;
+use function in_array;
+
 /**
  * @template TBlock of Block
  */
@@ -62,10 +66,6 @@ final class BlockStateSchema
      */
     public function lightable(string $name): self
     {
-        if (!is_a($this->className, Lightable::class, true)) {
-            throw new InvalidArgumentException("Block state schema for {$this->identifier} requires {$this->className} to implement " . Lightable::class);
-        }
-
         return $this->boolean(
             $name,
             static function (Block $block) use ($name): bool {
@@ -234,7 +234,7 @@ final class BlockStateSchema
             factory: $this->factory,
             palette: $palette,
             serializeState: function (Block $block): BlockStateData {
-                $block = $this->assertBlock($block);
+                $this->assertBlock($block);
                 $states = [];
                 foreach ($this->properties as $property) {
                     $states[$property->name] = $property->serialize($block);
@@ -242,7 +242,7 @@ final class BlockStateSchema
                 return BlockStateData::current($this->identifier, $states);
             },
             deserializeState: function (int $typeId, BlockStateReader $reader): Block {
-                $block = $this->assertBlock(($this->factory)($typeId));
+                $block = ($this->factory)($typeId);
                 foreach ($this->properties as $property) {
                     $property->deserialize($block, $reader);
                 }
@@ -317,12 +317,16 @@ final class BlockStateSchema
         return $states;
     }
 
-    /** @return TBlock */
-    private function assertBlock(mixed $block): Block
+    /** @phpstan-assert TBlock $block */
+    private function assertBlock(mixed $block): void
     {
-        if (!$block instanceof $this->className) {
+        if (!$block instanceof Block) {
             throw new InvalidArgumentException("Block state schema for {$this->identifier} requires {$this->className}");
         }
-        return $block;
+
+        $parentClasses = class_parents($block);
+        if (get_class($block) !== $this->className && !in_array($this->className, $parentClasses, true)) {
+            throw new InvalidArgumentException("Block state schema for {$this->identifier} requires {$this->className}");
+        }
     }
 }

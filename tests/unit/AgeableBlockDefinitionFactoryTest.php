@@ -94,8 +94,12 @@ final class AgeableBlockDefinitionFactoryTest extends TestCase
         );
         $serializeState = $definition->serializeState ?? throw new LogicException("Ageable factory did not define a state serializer");
 
-        $this->expectException(InvalidArgumentException::class);
-        $serializeState(new MismatchedAgeableFactoryTestBlock(new BlockIdentifier(5101)));
+        try {
+            $serializeState(new MismatchedAgeableFactoryTestBlock(new BlockIdentifier(5101)));
+            self::fail("Expected mismatched native maximum age to be rejected");
+        } catch (InvalidArgumentException $exception) {
+            self::assertSame("Configured maximum age 7 does not match block maximum age 6", $exception->getMessage());
+        }
     }
 
     /**

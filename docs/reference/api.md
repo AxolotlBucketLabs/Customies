@@ -126,7 +126,7 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockStateSchema::create($identifier, $className, $factory)` builds a stateful `BlockDefinition` from typed `boolean()`, `integer()`, `string()`, and `backedEnum()` properties. Each property provides typed read and write callbacks. Integer, string, and backed-enum properties also declare their allowed values. Backed enums map to `IntTag` or `StringTag` from their declared backing type. `clientStateOrder()` remains explicit because it is protocol metadata. The schema validates every combination and generates palette values plus serialization callbacks with the correct NBT tag types. Use direct `BlockDefinition` callbacks for state layouts outside these property types.
 
-Use `lightable($propertyName)` when the block class implements Axolotl-MP's `Lightable` interface. It maps `isLit()` and `setLit()` to a boolean property and rejects a schema class that does not implement the interface. Add both boolean values to `clientStateOrder()` in the order declared by the client pack.
+Use `lightable($propertyName)` when the block class implements Axolotl-MP's `Lightable` interface. It maps `isLit()` and `setLit()` to a boolean property. Registration's state round-trip check rejects a factory that returns a block without the interface. Add both boolean values to `clientStateOrder()` in the order declared by the client pack.
 
 Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Axolotl-MP's native facing integers. It serializes only the four horizontal directions as Bedrock cardinal direction strings. `HorizontalFacingStateValue` exposes those values and the conversion helpers for other typed schemas.
 
@@ -249,7 +249,17 @@ See [creative inventory and crafting](../guides/creative-and-crafting.md) for ca
 
 ## ShapedRecipeFactory
 
-`ShapedRecipeFactory::fromGrid(array $grid, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from a rectangular grid with one to three rows and columns. Standard recipes should provide all nine cells and use `VanillaItems::AIR()` for each empty slot. Each cell also accepts an `Item`, `Block`, `RecipeIngredient`, or `null`. Item and block cells become native `ExactRecipeIngredient` instances. A supplied `RecipeIngredient` is preserved. Empty outer rows and columns are trimmed before constructing the native recipe. The grid must contain at least one ingredient and have equal-width rows.
+`ShapedRecipeFactory::fromPattern(array $pattern, array $ingredientsBySymbol, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from one to three equal-width strings. Each non-space printable ASCII symbol needs one mapped `Item`, `Block`, or `RecipeIngredient`. Missing or unused mappings and air ingredients are rejected. Spaces are empty cells, and empty outer rows and columns are trimmed.
+
+```php
+$recipe = ShapedRecipeFactory::fromPattern(
+	[" A ", " S ", " S "],
+	["A" => VanillaItems::AMETHYST_SHARD(), "S" => VanillaItems::STICK()],
+	[$customOutput],
+);
+```
+
+`ShapedRecipeFactory::fromGrid(array $grid, array $results) : ShapedRecipe` is available when recipe cells are built by position at runtime. The grid accepts one to three equal-width rows and columns. Each cell accepts an `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become native `ExactRecipeIngredient` instances, while `VanillaItems::AIR()` and `null` represent empty cells. Empty outer rows and columns are trimmed, and the grid must contain at least one ingredient. Both methods require a nonempty result list without air items.
 
 ```php
 $recipe = ShapedRecipeFactory::fromGrid([

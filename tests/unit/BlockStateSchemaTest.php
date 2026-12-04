@@ -202,10 +202,22 @@ final class BlockStateSchemaTest extends TestCase
         self::assertTrue($restored->isLit());
     }
 
-    public function testLightableRejectsBlockClassesWithoutTheInterface(): void
+    public function testLightableRejectsBlocksWithoutTheInterfaceDuringStateSerialization(): void
     {
+        $definition = BlockStateSchema::create(
+            "customies_test:not_lightable",
+            BlockStateSchemaTestBlock::class,
+            static fn(int $typeId): BlockStateSchemaTestBlock => new BlockStateSchemaTestBlock(new BlockIdentifier($typeId)),
+        )->lightable("customies_test:lit")
+            ->clientStateOrder([
+                ["customies_test:lit" => false],
+                ["customies_test:lit" => true],
+            ])
+            ->definition(BlockPalette::fullCube("customies_test:not_lightable"));
+        $serializeState = $definition->serializeState ?? throw new \LogicException("Lightable schema did not define a state serializer");
+
         $this->expectException(InvalidArgumentException::class);
-        $this->schema()->lightable("customies_test:lit");
+        $serializeState(new BlockStateSchemaTestBlock(new BlockIdentifier(5000)));
     }
 
     public function testIntegerBackedEnumWritesAndReadsIntegerStateTags(): void

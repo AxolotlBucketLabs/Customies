@@ -11,6 +11,8 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 
+use function get_class;
+
 /**
  * @template TBlock of Block
  * @template TEnum of \BackedEnum
@@ -41,12 +43,12 @@ final class BackedEnumBlockStateProperty extends BlockStateProperty
         }
 
         $firstValue = $values[0];
-        $this->enumClass = $firstValue::class;
+        $this->enumClass = get_class($firstValue);
         $this->integerBacked = is_int($firstValue->value);
         $validatedValues = [];
         $valuesByBackingValue = [];
         foreach ($values as $value) {
-            if ($value::class !== $this->enumClass) {
+            if (get_class($value) !== $this->enumClass) {
                 throw new InvalidArgumentException("Backed enum block state values must come from one enum class");
             }
 
@@ -91,7 +93,7 @@ final class BackedEnumBlockStateProperty extends BlockStateProperty
 
     public function tagFor(mixed $value): Tag
     {
-        if (!$value instanceof \BackedEnum || $value::class !== $this->enumClass) {
+        if (!$value instanceof \BackedEnum || get_class($value) !== $this->enumClass) {
             throw new InvalidArgumentException("Block state property {$this->name} requires {$this->enumClass}");
         }
 
