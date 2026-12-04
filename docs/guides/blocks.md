@@ -308,6 +308,8 @@ $blocks->register(LanternBlockDefinitionFactory::create(
 
 `LanternBlockState::all()` returns the floor and ceiling states in that order. Name the custom palette property with a namespaced identifier such as `example:copper_lantern_hanging`. Axolotl-MP's vanilla state mapping calls the property `hanging`, exposed as `LanternBlockDefinitionFactory::VANILLA_STATE_HANGING`. The factory maps server state to client metadata. The resource pack still defines the block model and its state permutations.
 
+The independent [LanternBlock example](../../examples/plugins/LanternBlock/README.md) uses a captured material map and a conditional geometry permutation for the hanging state. Integration checks native placement state serialization and palette registration. Retail-client rendering remains unverified.
+
 ## Lever archetype
 
 Use `LeverBlockDefinitionFactory` with an Axolotl-MP `Lever` subclass to map its facing and activated state. The factory uses the eight `LeverFacing` values and the cardinal direction strings from the pinned server mappings. Axolotl-MP supplies server placement, interaction, and activation state.
