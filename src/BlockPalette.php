@@ -65,6 +65,24 @@ final class BlockPalette
     }
 
     /**
+     * Builds a palette with captured custom geometry and named material instances.
+     *
+     * @param array<string, BlockMaterialInstance> $materials
+     */
+    public static function customGeometry(
+        string $geometryIdentifier,
+        array $materials,
+        string $culling = "",
+    ): self {
+        $palette = new self(CompoundTag::create()
+            ->setTag(BlockPaletteKey::COMPONENTS, CompoundTag::create()));
+
+        return $palette
+            ->withCustomGeometry($geometryIdentifier, $culling)
+            ->withMaterialInstances($materials);
+    }
+
+    /**
      * Replaces material instances with the captured mappings and materials structure.
      * The captured mappings compound is empty. Use fromNbt() and withComponent() for custom mappings.
      *

@@ -189,6 +189,8 @@ For stateless blocks with custom models, combine `BlockDefinition`, `BlockPalett
 
 `BlockPalette::withCustomGeometry(string $geometryIdentifier, string $culling = "")` replaces `minecraft:geometry` with the captured protocol 2225 compound shape and preserves other palette components. The geometry identifier is caller-defined. The optional culling value is empty or a namespaced identifier. Client rendering is unverified.
 
+`BlockPalette::customGeometry(string $geometryIdentifier, array $materials, string $culling = "")` creates a palette with the captured custom geometry and named `BlockMaterialInstance` values. It is a shortcut for model palettes that do not need full-cube defaults. Client rendering is unverified.
+
 `BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured support shape string. The enum exposes only values observed in the versioned BedrockData capture.
 
 `BlockPalette::destructibleByMining(float $value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`, matching the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). This registry value does not configure Axolotl-MP's server-side break time, which comes from the block's `BlockBreakInfo`. Client behavior is unverified.

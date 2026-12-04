@@ -10,6 +10,7 @@
 - [x] Add a typed block palette tag list with StartGame packet round-trip coverage.
 - [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
 - [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
+- [x] Add `BlockPalette::customGeometry()` to combine captured custom geometry and named materials without full-cube defaults.
 - [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
 - [x] Add an independent native fence plugin and pack example covering all 16 connection geometries. Retail-client rendering remains unverified.
 - [x] Add an independent native stair plugin and pack example covering all 40 facing, half, and corner geometries. Retail-client rendering remains unverified.
@@ -270,6 +271,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::collisionBox()` and an immutable bounds value object for the captured enabled flag and box-list shapes. Unit and StartGame packet tests verify empty and populated lists and float field types. Client behavior and coordinate units remain unverified.
 - [x] Add typed liquid detection rules with captured byte and string fields. Unit and StartGame packet tests cover the observed rule forms. Multiple-rule client behavior remains unverified.
 - [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
+- [x] Add `BlockPalette::customGeometry()` to compose that geometry with named materials for model palettes, and use it in the FlowerBlock example.
 - [x] Add `BlockPermutation::withCustomGeometry()` using the geometry compound observed in captured block permutations. Unit and StartGame packet tests verify component placement, culling, and NBT tag types. Client behavior remains unverified.
 - [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque, rejects values outside the signed NBT byte range, and has unverified client rendering semantics.
 - [x] Add `BlockStateCondition` and `BlockPermutation` for the captured root-level component list and integer or string equality terms. Boolean terms serialize as Molang literals following Microsoft's block state sample. Unit and StartGame packet tests verify condition order, compound placement, and the captured integer transformation field. Client behavior remains unverified.
@@ -395,7 +397,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,993 whitespace-delimited words, including code, tables, and link text. The review log has 5,293 words. The `examples` tree has 103 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-04 inventory counts 25 Markdown files under `docs` and 36,063 whitespace-delimited words, including code, tables, and link text. The review log has 5,293 words. The `examples` tree has 103 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
 2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. [x] Move the detailed recipe and creative-group guidance to `creative-and-crafting.md`; `best-practices.md` now links to it. Continue checking the other domain guides for repeated material.

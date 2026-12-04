@@ -21,11 +21,12 @@ final class ExampleContent
 
     public static function register(BlockRegistry $blocks): void
     {
-        $palette = BlockPalette::fullCube(self::TEXTURE)
-            ->withCustomGeometry(self::GEOMETRY)
-            ->withMaterialInstances([
+        $palette = BlockPalette::customGeometry(
+            geometryIdentifier: self::GEOMETRY,
+            materials: [
                 self::MATERIAL => BlockMaterialInstance::alphaTestSingleSided(self::TEXTURE),
-            ]);
+            ],
+        );
 
         $blocks->register(new BlockDefinition(
             identifier: self::BLOCK_ID,

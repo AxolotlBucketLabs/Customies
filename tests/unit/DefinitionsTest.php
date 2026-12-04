@@ -417,6 +417,36 @@ final class DefinitionsTest extends TestCase
         self::assertSame(BlockMaterialTintMethod::NONE, $small->getString(BlockPaletteKey::TINT_METHOD));
     }
 
+    public function testBlockPaletteBuildsCustomGeometryWithNamedMaterials(): void
+    {
+        $palette = BlockPalette::customGeometry(
+            geometryIdentifier: "geometry.test.flower",
+            materials: [
+                "flower" => BlockMaterialInstance::alphaTestSingleSided("test:flower"),
+            ],
+            culling: "test:culling.flower",
+        );
+        $components = $palette->toNbt()->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        $geometry = $components?->getCompoundTag(BlockComponentId::GEOMETRY);
+        $materialComponent = $components?->getCompoundTag(BlockComponentId::MATERIAL_INSTANCES);
+        $materials = $materialComponent?->getCompoundTag(BlockPaletteKey::MATERIALS);
+        $flower = $materials?->getCompoundTag("flower");
+
+        self::assertNotNull($components);
+        self::assertCount(2, $components);
+        self::assertNotNull($geometry);
+        self::assertSame("geometry.test.flower", $geometry->getString(BlockPaletteKey::GEOMETRY_IDENTIFIER));
+        self::assertSame("test:culling.flower", $geometry->getString(BlockPaletteKey::CULLING));
+        self::assertNotNull($materialComponent?->getCompoundTag(BlockPaletteKey::MAPPINGS));
+        self::assertNull($materialComponent->getTag(BlockPaletteKey::WILDCARD_FACE));
+        self::assertNotNull($flower);
+        self::assertSame("test:flower", $flower->getString(BlockPaletteKey::TEXTURE));
+        self::assertSame(
+            BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+            $flower->getString(BlockPaletteKey::RENDER_METHOD),
+        );
+    }
+
     public function testBlockPaletteRejectsEmptyMaterialMap(): void
     {
         $this->expectException(InvalidArgumentException::class);

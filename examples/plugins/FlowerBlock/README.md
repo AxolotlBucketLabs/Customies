@@ -12,4 +12,4 @@ Find Custom Dandelion in the Nature creative category. The plugin uses Axolotl-M
 
 ## API
 
-The example registers a stateless native block with `BlockDefinition`, `BlockPalette::withCustomGeometry()`, and `BlockMaterialInstance::alphaTestSingleSided()`. See the [block guide](../../../docs/guides/blocks.md).
+The example registers a stateless native block with `BlockDefinition` and `BlockPalette::customGeometry()`. See the [block guide](../../../docs/guides/blocks.md).

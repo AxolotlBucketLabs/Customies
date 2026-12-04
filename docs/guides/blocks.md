@@ -43,6 +43,17 @@ $palette = BlockPalette::fullCube("example:mushroom")
     ]);
 ```
 
+When building a model palette from scratch, `BlockPalette::customGeometry()` combines the geometry and named material components without creating full-cube defaults:
+
+```php
+$palette = BlockPalette::customGeometry(
+    geometryIdentifier: "geometry.example.flower",
+    materials: [
+        "flower" => BlockMaterialInstance::alphaTestSingleSided("example:flower"),
+    ],
+);
+```
+
 Use `BlockMaterialInstance::opaque()` or `alphaTestSingleSided()` for the captured render methods. Use the constructor when you need captured ambient occlusion, opaque `packed_bools`, or tint fields. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here.
 
 Use the same typed material map for a state-specific permutation:
