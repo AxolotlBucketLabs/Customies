@@ -54,7 +54,7 @@ Local checks on PHP 8.4.27 against Axolotl-MP `f57fce93764fc0d22ec255771e9ccc623
 
 ### Composer tooling PHP runtime (2026-12-05)
 
-Hosted run [47427050349](https://github.com/AxolotlBucketLabs/Customies/actions/runs/47427050349) failed twice during dependency installation because the Axolotl-PM PHP runtime did not expose `ext-iconv`, required by the locked Symfony polyfill. Composer and quality/build tools now use PHP 8.4 with `iconv`; server integration and plugin-loader checks keep the Axolotl-PM PHP runtime. Hosted verification of this adjustment is pending.
+Hosted run [47427050349](https://github.com/AxolotlBucketLabs/Customies/actions/runs/47427050349) failed twice during dependency installation because the Axolotl-PM PHP runtime did not expose `ext-iconv`, required by the locked Symfony polyfill. Run [47430000973](https://github.com/AxolotlBucketLabs/Customies/actions/runs/47430000973) passed setup, dependency installation, and lint, but PHPStan also needs Axolotl-PM PHP to resolve `ThreadSafeArray`; it exposed missing imports of the shared `Identifier` class after the namespace refactor. Composer, lint, unit/protocol tests, and builds now use PHP 8.4 with `iconv`; PHPStan and server/plugin-loader checks use Axolotl-PM PHP. Hosted verification of these corrections is pending.
 
 ## Official Axolotl-MP integration history
 

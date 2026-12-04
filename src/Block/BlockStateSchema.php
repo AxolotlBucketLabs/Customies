@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\Block;
 
 use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Identifier;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\block\utils\Lightable;

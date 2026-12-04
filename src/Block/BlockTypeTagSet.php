@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Block;
 
+use AxolotlBucketLabs\Customies\Identifier;
 use InvalidArgumentException;
 
 /**

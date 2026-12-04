@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Block;
 
+use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\Item\ItemDataKey;
 use AxolotlBucketLabs\Customies\Internal\NbtTagRange;
 use BackedEnum;

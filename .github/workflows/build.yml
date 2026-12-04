@@ -87,7 +87,7 @@ jobs:
       - name: Analyze all first-party PHP at maximum level
         env:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.axolotl
-        run: composer run analyse
+        run: PATH="$GITHUB_WORKSPACE/.php-bin/bin/php7/bin:$PATH" composer run analyse
 
       - name: Run PHPUnit tests
         env:

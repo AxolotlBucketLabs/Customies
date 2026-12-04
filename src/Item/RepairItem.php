@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Item;
 
+use AxolotlBucketLabs\Customies\Identifier;
 use InvalidArgumentException;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;

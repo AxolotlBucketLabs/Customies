@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AxolotlBucketLabs\Customies\Item;
 
 use AxolotlBucketLabs\Customies\Block\BlockPlacerTarget;
+use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\Internal\NbtTagRange;
 use AxolotlBucketLabs\Customies\Internal\ItemComponentsSerializer;
 use pocketmine\nbt\NBT;
