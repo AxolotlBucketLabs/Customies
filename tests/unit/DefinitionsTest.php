@@ -570,6 +570,18 @@ final class DefinitionsTest extends TestCase
         BlockStateCondition::equals("state", "quoted'value");
     }
 
+    public function testBlockStateConditionBuildsBooleanEqualityTerms(): void
+    {
+        self::assertSame(
+            "query.block_state('example:lit') == true",
+            BlockStateCondition::equals("example:lit", true)->toMolang(),
+        );
+        self::assertSame(
+            "query.block_state('example:lit') == false",
+            BlockStateCondition::equals("example:lit", false)->toMolang(),
+        );
+    }
+
     public function testBlockStateConditionRequiresTermsForAllOf(): void
     {
         $this->expectException(InvalidArgumentException::class);

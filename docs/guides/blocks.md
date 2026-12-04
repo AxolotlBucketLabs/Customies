@@ -57,7 +57,7 @@ $palette = BlockPalette::fullCube("example:shelf")
     );
 ```
 
-The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. `BlockTransformation` writes the captured rotation fields as integers and pivot, scale, and translation fields as floats. Its version flag uses the only observed byte value, zero.
+The condition builder accepts captured integer and string equality terms plus boolean equality terms written as Molang `true` or `false`, as shown in [Microsoft's block state example](https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Reference/Content/BlockReference/Examples/BlockStatesAndPermutations.md). `allOf()` joins terms with `&&`. This builds the captured root-level permutation list shape, but does not verify how a client applies it. `BlockTransformation` writes the captured rotation fields as integers and pivot, scale, and translation fields as floats. Its version flag uses the only observed byte value, zero.
 
 ## State model
 

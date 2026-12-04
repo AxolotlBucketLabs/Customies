@@ -7,7 +7,8 @@ namespace AxolotlBucketLabs\Customies;
 use InvalidArgumentException;
 
 use function implode;
-use function is_int;
+use function is_bool;
+use function is_string;
 use function preg_match;
 
 /**
@@ -19,10 +20,12 @@ final readonly class BlockStateCondition
 {
     private function __construct(private string $expression) {}
 
-    public static function equals(string $propertyName, int|string $value): self
+    public static function equals(string $propertyName, int|string|bool $value): self
     {
         self::assertToken($propertyName, "Block state property name");
-        if (is_string($value)) {
+        if (is_bool($value)) {
+            $literal = $value ? "true" : "false";
+        } elseif (is_string($value)) {
             self::assertToken($value, "Block state string value");
             $literal = "'" . $value . "'";
         } else {
