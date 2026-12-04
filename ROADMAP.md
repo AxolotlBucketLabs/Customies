@@ -53,6 +53,7 @@
 - [x] Add material instance factories for the captured opaque and single-sided alpha-test render methods.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
 - [x] Cover stable FNV-64 custom palette ordering and contiguous client block ID assignment in the StartGame integration test.
+- [x] Build Customies and every cataloged example plugin with pinned DevTools 4.1.3, then load their PHARs through Axolotl-MP's plugin loader.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.
 - [ ] Implement and verify the item, block, entity, and recipe API work in Phases 1 through 6.
 - [ ] Complete the staged refactor, agent usability review, and documentation reduction below.
