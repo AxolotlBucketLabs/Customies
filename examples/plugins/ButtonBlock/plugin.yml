@@ -1,0 +1,9 @@
+name: CustomiesButtonBlock
+main: AxolotlBucketLabs\Customies\Examples\ButtonBlock\ButtonBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\ButtonBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak button with native support, redstone timing, and typed states.

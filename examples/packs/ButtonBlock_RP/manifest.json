@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "modules": [
+    {
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources",
+      "uuid": "c1a27329-5bb0-4578-a7b6-14f56c460209"
+    }
+  ],
+  "header": {
+    "name": "Button Block",
+    "description": "Client texture and geometry for the Customies button example.",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "uuid": "75578e6e-7976-4046-9250-0dca9d0ebffb"
+  }
+}
