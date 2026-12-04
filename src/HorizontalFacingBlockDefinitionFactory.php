@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use InvalidArgumentException;
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use pocketmine\block\Block;
 use pocketmine\block\utils\HorizontalFacing;
 
@@ -59,17 +59,6 @@ final class HorizontalFacingBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Horizontal-facing block state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof HorizontalFacingBlockState) {
-                throw new InvalidArgumentException("Horizontal-facing block state order must contain HorizontalFacingBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, HorizontalFacingBlockState::class, "Horizontal-facing block state order");
     }
 }

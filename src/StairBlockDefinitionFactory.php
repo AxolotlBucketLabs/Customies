@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use InvalidArgumentException;
 use pocketmine\block\Stair;
 use pocketmine\block\utils\StairShape;
@@ -117,17 +118,6 @@ final class StairBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Stair client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof StairBlockState) {
-                throw new InvalidArgumentException("Stair client state order must contain StairBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, StairBlockState::class, "Stair client state order");
     }
 }

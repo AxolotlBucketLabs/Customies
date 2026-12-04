@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use InvalidArgumentException;
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use pocketmine\block\Block;
 use pocketmine\block\utils\HorizontalConnectable;
 use pocketmine\math\Facing;
@@ -82,17 +82,6 @@ final class HorizontalConnectableBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Horizontal connection state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof HorizontalConnectionBlockState) {
-                throw new InvalidArgumentException("Horizontal connection state order must contain HorizontalConnectionBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, HorizontalConnectionBlockState::class, "Horizontal connection state order");
     }
 }
