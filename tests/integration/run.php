@@ -856,10 +856,8 @@ $blocks->register(AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::creat
     clientStateOrder: AxolotlBucketLabs\Customies\LeverBlockState::all(),
 ));
 $ageableIdentifier = "consumer_a:integration_wheat";
-$blocks->register(AxolotlBucketLabs\Customies\AgeableBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\CropBlockDefinitionFactory::create(
     identifier: $ageableIdentifier,
-    agePropertyName: "consumer_a:wheat_growth",
-    maxAge: pocketmine\block\Crops::MAX_AGE,
     className: pocketmine\block\Wheat::class,
     factory: static fn(int $typeId): pocketmine\block\Wheat => new pocketmine\block\Wheat(
         new pocketmine\block\BlockIdentifier($typeId),
@@ -867,7 +865,7 @@ $blocks->register(AxolotlBucketLabs\Customies\AgeableBlockDefinitionFactory::cre
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ageableIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\AgeableBlockState::all(pocketmine\block\Crops::MAX_AGE),
+    agePropertyName: "consumer_a:wheat_growth",
 ));
 $leavesIdentifier = "consumer_a:integration_leaves";
 $leavesPersistentProperty = "consumer_a:leaves_persistent";

@@ -347,21 +347,19 @@ The [BlockPermutations example](../../examples/plugins/BlockPermutations/README.
 
 ## Ageable blocks
 
-Use `AgeableBlockDefinitionFactory` for a block implementing Axolotl-MP's `Ageable` interface, such as a crop subclass. It maps the block's integer age to one caller-named client state. Axolotl-MP maps vanilla Wheat, Beetroot, Carrot, and Potato blocks to the `growth` state with values from zero through `Crops::MAX_AGE`. Custom blocks can use their own namespaced state.
+Use `CropBlockDefinitionFactory` for an Axolotl-MP `Crops` subclass. Pass a namespaced age property. The helper defaults the age limit and client state order to Axolotl-MP's native crop values. Override the state order when the resource pack declares a different layout.
 
 ```php
-$blocks->register(AgeableBlockDefinitionFactory::create(
+$blocks->register(CropBlockDefinitionFactory::create(
 	identifier: ExampleCrop::IDENTIFIER,
-	agePropertyName: ExampleCrop::GROWTH_PROPERTY,
-	maxAge: ExampleCrop::MAX_AGE,
+	agePropertyName: ExampleCrop::AGE_PROPERTY,
 	className: ExampleCrop::class,
 	factory: static fn(int $typeId): ExampleCrop => new ExampleCrop(new BlockIdentifier($typeId)),
 	palette: BlockPalette::fullCube(ExampleCrop::TEXTURE),
-	clientStateOrder: AgeableBlockState::all(ExampleCrop::MAX_AGE),
 ));
 ```
 
-`AgeableBlockState::all($maxAge)` returns ages from zero through the configured maximum. Pass each age exactly once, in the same order as the client block definition. The factory requires the configured maximum to match `Ageable::getMaxAge()` and serializes values as integer NBT tags (`IntTag`). It maps age only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
+`AgeableBlockDefinitionFactory` remains available for non-crop `Ageable` blocks and custom maximum ages. Both factories require the maximum to match `Ageable::getMaxAge()` and serialize age as an integer NBT tag (`IntTag`). They map state only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
 
 ## Sapling blocks
 
