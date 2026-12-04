@@ -525,16 +525,37 @@ final class ItemComponents
             ->setTag(ItemDataKey::USING_CONVERTS_TO, CompoundTag::create()));
     }
 
-    public function useModifiers(float $duration, float $movementModifier = self::DEFAULT_MOVEMENT_MODIFIER): self
-    {
+    public function useModifiers(
+        float $duration,
+        float $movementModifier = self::DEFAULT_MOVEMENT_MODIFIER,
+        ?bool $emitVibrations = null,
+        ?string $startSound = null,
+        ?string $startUsing = null,
+    ): self {
         if (!is_finite($duration) || $duration <= 0 || !is_finite($movementModifier) || $movementModifier < 0 || $movementModifier > self::MAX_MOVEMENT_MODIFIER) {
             throw new \InvalidArgumentException("Item use duration must be positive and movement modifier must be between 0 and " . self::MAX_MOVEMENT_MODIFIER);
         }
+        if ($startSound !== null && trim($startSound) === "") {
+            throw new InvalidArgumentException("Item use start sound cannot be empty");
+        }
+        if ($startUsing !== null && trim($startUsing) === "") {
+            throw new InvalidArgumentException("Item use start mode cannot be empty");
+        }
+        $useModifiers = CompoundTag::create()
+            ->setTag(ItemDataKey::USE_DURATION, new FloatTag($duration))
+            ->setTag(ItemDataKey::MOVEMENT_MODIFIER, new FloatTag($movementModifier));
+        if ($emitVibrations !== null) {
+            $useModifiers->setTag(ItemDataKey::EMIT_VIBRATIONS, new ByteTag($emitVibrations ? 1 : 0));
+        }
+        if ($startSound !== null) {
+            $useModifiers->setString(ItemDataKey::START_SOUND, $startSound);
+        }
+        if ($startUsing !== null) {
+            $useModifiers->setString(ItemDataKey::START_USING, $startUsing);
+        }
         return $this
             ->itemProperty(ItemPropertyId::USE_DURATION, new IntTag((int) ($duration * 20)))
-            ->component(ItemComponentId::USE_MODIFIERS, CompoundTag::create()
-                ->setTag(ItemDataKey::USE_DURATION, new FloatTag($duration))
-                ->setTag(ItemDataKey::MOVEMENT_MODIFIER, new FloatTag($movementModifier)));
+            ->component(ItemComponentId::USE_MODIFIERS, $useModifiers);
     }
 
     public function component(string $identifier, Tag $value): self

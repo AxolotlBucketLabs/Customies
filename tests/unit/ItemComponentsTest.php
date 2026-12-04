@@ -645,6 +645,46 @@ final class ItemComponentsTest extends TestCase
         );
     }
 
+    public function testUseModifiersWritesOptionalCapturedFields(): void
+    {
+        $data = ItemComponents::create()
+            ->useModifiers(
+                duration: 72000.0,
+                movementModifier: 1.0,
+                emitVibrations: false,
+                startSound: "item.netherite_spear.use",
+                startUsing: "always",
+            )
+            ->toItemData("test:use_modifiers", 45);
+        $component = $data->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::USE_MODIFIERS);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::USE_DURATION));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::MOVEMENT_MODIFIER));
+        self::assertInstanceOf(ByteTag::class, $component->getTag(ItemDataKey::EMIT_VIBRATIONS));
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::START_SOUND));
+        self::assertInstanceOf(StringTag::class, $component->getTag(ItemDataKey::START_USING));
+        self::assertSame(0, $component->getByte(ItemDataKey::EMIT_VIBRATIONS));
+        self::assertSame("item.netherite_spear.use", $component->getString(ItemDataKey::START_SOUND));
+        self::assertSame("always", $component->getString(ItemDataKey::START_USING));
+        self::assertSame(1_440_000, $data->getCompoundTag(ItemDataKey::COMPONENTS)?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES)?->getInt(ItemPropertyId::USE_DURATION));
+    }
+
+    public function testUseModifiersLeavesOptionalCapturedFieldsUnsetByDefault(): void
+    {
+        $component = ItemComponents::create()
+            ->useModifiers(duration: 2.0)
+            ->toItemData("test:basic_use_modifiers", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::USE_MODIFIERS);
+
+        self::assertNotNull($component);
+        self::assertNull($component->getTag(ItemDataKey::EMIT_VIBRATIONS));
+        self::assertNull($component->getTag(ItemDataKey::START_SOUND));
+        self::assertNull($component->getTag(ItemDataKey::START_USING));
+    }
+
     public function testProjectileBuildsCapturedStringAndFloatFields(): void
     {
         $component = ItemComponents::create()

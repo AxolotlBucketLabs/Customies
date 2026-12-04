@@ -72,7 +72,7 @@ ItemDefinition::legacy(
 		->useDuration(32)
 );
 ```
-- `maxStackSize()` accepts values from 1 through 99 and cannot exceed the native item's `getMaxStackSize()`. If omitted, Customies uses that native maximum. `useModifiers()` requires a positive duration and accepts a movement modifier from 0 through 1. The movement modifier defaults to 0.35.
+- `maxStackSize()` accepts values from 1 through 99 and cannot exceed the native item's `getMaxStackSize()`. If omitted, Customies uses that native maximum. `useModifiers()` requires a positive duration and accepts a movement modifier from 0 through 1. The movement modifier defaults to 0.35. Optional captured fields write `emit_vibrations` as a byte and `start_sound` and `start_using` as strings.
 - Omit `components` to register an item with no item component data. Customies retains the legacy item version and sends an empty item data compound.
 - Serialization callbacks must be supplied as a pair and round trip a `SavedItemData` value.
 - `get()` returns a cloned item or throws for an unknown identifier.
@@ -105,6 +105,7 @@ ItemDefinition::legacy(
 | `piercingWeapon()` | Uses `ItemFloatRange` for the captured `reach` and `creative_reach` float pairs, plus a float `hitbox_margin`. Client combat behavior remains unverified. |
 | `kineticWeapon()` | Uses `KineticWeaponComponent`, `KineticWeaponConditions`, and `ItemFloatRange` for the captured nested spear data. Durations and delay are `ShortTag`; measurements are `FloatTag`. Client behavior remains unverified. |
 | `camera()` | Uses `CameraComponent` to write the six captured camera fields as `FloatTag`s. Client behavior remains unverified. |
+| `useModifiers()` | Keeps its existing duration and movement defaults. Optional capture fields write `emit_vibrations` as a byte and `start_sound` and `start_using` as strings. Passing `false` is preserved as a byte zero. |
 | `swingDuration()`, `swingSounds()` | Writes a float duration and caller-defined hit/miss sound strings. These fields do not implement server-side attack behavior. |
 | `bundleInteraction()`, `storageItem()`, `storageWeightLimit()`, `storageWeightModifier()` | Writes captured slot counts, flags, item-name descriptors, and integer weights. Empty item filters use `TAG_End` lists. Axolotl-MP does not implement bundle storage behavior. |
 | `repairable()` | `RepairItem` builds item-name descriptors and a caller-defined repair Molang query. `RepairAmountQuery` names two captured vanilla queries. This component does not implement server-side repair behavior. |

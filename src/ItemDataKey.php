@@ -31,6 +31,7 @@ final class ItemDataKey
     public const DAMAGE_MULTIPLIER = "damage_multiplier";
     public const DEFAULT = "default";
     public const DEFAULT_COLOR = "default_color";
+    public const EMIT_VIBRATIONS = "emit_vibrations";
     public const DESTROY_SPEEDS = "destroy_speeds";
     public const DURATION = "duration";
     public const DO_SWING_ANIMATION = "do_swing_animation";
@@ -81,6 +82,8 @@ final class ItemDataKey
     public const SOUND_EVENT = "sound_event";
     public const SPEED = "speed";
     public const SLOT = "slot";
+    public const START_SOUND = "start_sound";
+    public const START_USING = "start_using";
     public const TAGS = "tags";
     public const TEXTURES = "textures";
     public const TYPE = "type";
