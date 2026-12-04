@@ -120,7 +120,7 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 ## BlockRegistry
 
-`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. `BlockDefinition::fullCube()` creates a full-cube block definition and defaults the texture key to the identifier. Use `BlockPalette::fullCube($textureKey)` when you want to construct the palette separately. `BlockPalette::fullCubeFaces()` assigns textures per face and `withStateProperties()` adds the client palette's property value lists. `BlockPalette::withCustomGeometry()` replaces the geometry payload while preserving material instances. Use `BlockPalette::fromNbt()` when client palette data needs other custom fields.
+`register(BlockDefinition $definition) : int` registers a block and returns the server block type ID. `BlockDefinition::fullCube()` creates a full-cube block definition and defaults the texture key to the identifier. Use `BlockPalette::fullCube($textureKey)` when you want to construct the palette separately. `BlockPalette::fullCubeFaces()` assigns textures per face and `withStateProperties()` adds client property enums from nonempty, ordered lists of NBT tags that all use the same tag type. `BlockPalette::withCustomGeometry()` replaces the geometry payload while preserving material instances. Use `BlockPalette::fromNbt()` when client palette data needs other custom fields.
 
 `BlockComponentId` and `BlockPaletteKey` provide constants for the common block component identifiers and palette keys. `BlockPalette::fromNbt()` remains the extension point for additional Bedrock schemas.
 

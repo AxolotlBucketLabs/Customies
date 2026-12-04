@@ -13,6 +13,7 @@ use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\nbt\NBT;
 
+use function array_is_list;
 use function is_finite;
 
 final class BlockPalette
@@ -121,25 +122,56 @@ final class BlockPalette
      */
     public function withStateProperties(array $properties): self
     {
-        if ($properties === []) {
-            throw new InvalidArgumentException("At least one block state property is required");
-        }
         if ($this->data->getTag(BlockPaletteKey::PROPERTIES) !== null) {
             throw new InvalidArgumentException("Block palette state properties are already defined");
         }
-        $paletteProperties = [];
-        foreach ($properties as $name => $values) {
-            Identifier::assertValid($name, allowVanillaNamespace: true);
-            if ($values === []) {
-                throw new InvalidArgumentException("Block state property $name must have a nonempty list of values");
-            }
-            $paletteProperties[] = CompoundTag::create()
-                ->setString(BlockPaletteKey::NAME, $name)
-                ->setTag(BlockPaletteKey::ENUM, new ListTag(array_map(static fn(Tag $value): Tag => clone $value, $values)));
-        }
+        $paletteProperties = self::statePropertyDefinitions($properties);
         $data = clone $this->data;
         $data->setTag(BlockPaletteKey::PROPERTIES, new ListTag($paletteProperties));
         return new self($data);
+    }
+
+    /**
+     * @return list<CompoundTag>
+     */
+    private static function statePropertyDefinitions(mixed $properties): array
+    {
+        if (!is_array($properties) || $properties === []) {
+            throw new InvalidArgumentException("At least one block state property is required");
+        }
+
+        $definitions = [];
+        foreach ($properties as $name => $values) {
+            if (!is_string($name)) {
+                throw new InvalidArgumentException("Block state property names must be strings");
+            }
+            Identifier::assertValid($name, allowVanillaNamespace: true);
+            if (!is_array($values) || !array_is_list($values)) {
+                throw new InvalidArgumentException("Block state property $name values must be a list of NBT tags");
+            }
+            if ($values === []) {
+                throw new InvalidArgumentException("Block state property $name must have a nonempty list of values");
+            }
+
+            $enumValues = [];
+            $tagType = null;
+            foreach ($values as $value) {
+                if (!$value instanceof Tag) {
+                    throw new InvalidArgumentException("Block state property $name values must contain only NBT tags");
+                }
+                if ($tagType !== null && $value->getType() !== $tagType) {
+                    throw new InvalidArgumentException("Block state property $name values must use one NBT tag type");
+                }
+                $tagType = $value->getType();
+                $enumValues[] = clone $value;
+            }
+
+            $definitions[] = CompoundTag::create()
+                ->setString(BlockPaletteKey::NAME, $name)
+                ->setTag(BlockPaletteKey::ENUM, new ListTag($enumValues));
+        }
+
+        return $definitions;
     }
 
     public function withBlockTags(string ...$tags): self

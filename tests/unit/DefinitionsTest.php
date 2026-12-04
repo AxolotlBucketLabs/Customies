@@ -36,6 +36,7 @@ use AxolotlBucketLabs\Customies\LegacyItemComponents;
 use AxolotlBucketLabs\Customies\WearableSlot;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use pocketmine\block\Block;
 use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockTypeInfo;
@@ -294,6 +295,34 @@ final class DefinitionsTest extends TestCase
         $firstEnumValue = $enumValues[0];
         self::assertInstanceOf(ByteTag::class, $firstEnumValue);
         self::assertSame(0, $firstEnumValue->getValue());
+    }
+
+    public function testBlockPaletteRejectsSparseStatePropertyValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block state property test:powered values must be a list of NBT tags");
+        $this->withStatePropertiesUnchecked(["test:powered" => [1 => new ByteTag(1)]]);
+    }
+
+    public function testBlockPaletteRejectsNonTagStatePropertyValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block state property test:powered values must contain only NBT tags");
+        $this->withStatePropertiesUnchecked(["test:powered" => ["not-a-tag"]]);
+    }
+
+    public function testBlockPaletteRejectsMixedStatePropertyTagTypes(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block state property test:powered values must use one NBT tag type");
+        $this->withStatePropertiesUnchecked(["test:powered" => [new ByteTag(1), new StringTag("on")]]);
+    }
+
+    public function testBlockPaletteRejectsNonStringStatePropertyNames(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block state property names must be strings");
+        $this->withStatePropertiesUnchecked([[new ByteTag(1)]]);
     }
 
     public function testBlockPaletteBuildsCapturedStringTagList(): void
@@ -950,6 +979,15 @@ final class DefinitionsTest extends TestCase
             identifier: "test:item",
             factory: static fn(int $typeId): Item => throw new \LogicException("Not invoked by the definition"),
             serializeData: static fn(Item $item): \pocketmine\data\bedrock\item\SavedItemData => throw new \LogicException("Not invoked"),
+        );
+    }
+
+    /** @param mixed $properties */
+    private function withStatePropertiesUnchecked(mixed $properties): void
+    {
+        (new ReflectionMethod(BlockPalette::class, "withStateProperties"))->invoke(
+            BlockPalette::fullCube("test:block"),
+            $properties,
         );
     }
 }
