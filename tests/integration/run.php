@@ -1522,7 +1522,7 @@ integrationAssert(
         && $tagIngredientDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
         && $metadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
         && $metadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
-        && $metadataWildcardDescriptor->getMeta() === 0x7fff,
+        && $metadataWildcardDescriptor->getMeta() === pocketmine\crafting\json\RecipeIngredientData::WILDCARD_META_VALUE,
     "CraftingDataPacket conversion must preserve item-tag and wildcard-metadata descriptors",
 );
 $wildcardCraftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
@@ -1537,7 +1537,7 @@ integrationAssert(
         && $decodedTagDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
         && $decodedMetadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
         && $decodedMetadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
-        && $decodedMetadataWildcardDescriptor->getMeta() === 0x7fff,
+        && $decodedMetadataWildcardDescriptor->getMeta() === pocketmine\crafting\json\RecipeIngredientData::WILDCARD_META_VALUE,
     "CraftingDataPacket must round trip item-tag and wildcard-metadata ingredient descriptors",
 );
 foreach ([1, 2] as $count) {
