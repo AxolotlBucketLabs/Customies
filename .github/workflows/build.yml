@@ -32,13 +32,6 @@ jobs:
           path: .axolotl
           persist-credentials: false
 
-      - name: Set up Axolotl-PM PHP
-        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
-        with:
-          php-version: 8.4
-          pm-version-major: "5"
-          install-path: ./.php-bin
-
       - name: Set up PHP for Composer and quality tools
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -46,6 +39,20 @@ jobs:
           extensions: iconv, mbstring, zip
           coverage: none
           tools: composer:2.11.3
+
+      - name: Capture tooling PHP path
+        run: |
+          echo "TOOLING_PHP_BIN=$(dirname "$(command -v php)")" >> "$GITHUB_ENV"
+
+      - name: Set up Axolotl-PM PHP
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: 8.4
+          pm-version-major: "5"
+          install-path: ./.php-bin
+
+      - name: Keep tooling PHP ahead of Axolotl-PM PHP
+        run: echo "$TOOLING_PHP_BIN" >> "$GITHUB_PATH"
 
       - name: Check tooling PHP version and extensions
         env:
