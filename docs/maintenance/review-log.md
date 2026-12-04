@@ -115,22 +115,7 @@ Microsoft's [wearable component reference](https://learn.microsoft.com/en-us/min
 
 AddFoods now models food entries with readonly value objects instead of nested associative arrays. CopperVanillaMods uses a typed recipe-pattern object. SpectreZone stores player return data as a named object. NoBedrockBridging uses `EntityDefinition`'s default factory instead of repeating the entity registration callbacks.
 
-On PHP 8.4.27, the local Customies quality suite passed with PHPStan at maximum level, 11 PHPUnit tests and 39 assertions, packet round trips, official Axolotl-MP integration, DevTools PHAR loading, and all 13 example PHARs and resource packs. All nine maintained direct consumers passed `composer check` against the same Customies source and official Axolotl-MP checkout. The consumer PHARs were built and loaded through Axolotl-MP where applicable.
-
-GitHub Actions passed for Customies and all nine consumer commits. Each consumer workflow now pins the tested Customies commit, `f5be6d464acc2f665f744b11b3f534c162f624ba`.
-
-| Repository | Commit | Hosted workflow |
-| --- | --- | --- |
-| [Customies](https://github.com/AxolotlBucketLabs/Customies) | [`f5be6d46`](https://github.com/AxolotlBucketLabs/Customies/commit/f5be6d464acc2f665f744b11b3f534c162f624ba) | [Passed](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46579265768) |
-| [AddFoods](https://github.com/NhanAZ-Plugins/AddFoods) | [`80a60556`](https://github.com/NhanAZ-Plugins/AddFoods/commit/80a60556f8dd1974992bdfbdf699ea75414de6bb) | [Passed](https://github.com/NhanAZ-Plugins/AddFoods/actions/runs/46579918926) |
-| [CopperVanillaMods](https://github.com/NhanAZ-Plugins/CopperVanillaMods) | [`71466bdf`](https://github.com/NhanAZ-Plugins/CopperVanillaMods/commit/71466bdf7c844d58cf389c27b4e3f5c919195bd3) | [Passed](https://github.com/NhanAZ-Plugins/CopperVanillaMods/actions/runs/46579959831) |
-| [NetherReactor](https://github.com/NhanAZ-Plugins/NetherReactor) | [`5a281c0e`](https://github.com/NhanAZ-Plugins/NetherReactor/commit/5a281c0e892bfc2ce22c9ddf4984ba0a1a926e29) | [Passed](https://github.com/NhanAZ-Plugins/NetherReactor/actions/runs/46579955168) |
-| [Oceanite](https://github.com/NhanAZ-Plugins/Oceanite) | [`a8468ccb`](https://github.com/NhanAZ-Plugins/Oceanite/commit/a8468ccbdd05e77f6bdd40e9c02f56c5a8990142) | [Passed](https://github.com/NhanAZ-Plugins/Oceanite/actions/runs/46579944941) |
-| [PrismGhostBlock](https://github.com/NhanAZ-Plugins/PrismGhostBlock) | [`f972089e`](https://github.com/NhanAZ-Plugins/PrismGhostBlock/commit/f972089edb01888c16d26139e3ab3a3cf371349a) | [Passed](https://github.com/NhanAZ-Plugins/PrismGhostBlock/actions/runs/46579929687) |
-| [SimplySickles](https://github.com/NhanAZ-Plugins/SimplySickles) | [`0144d47a`](https://github.com/NhanAZ-Plugins/SimplySickles/commit/0144d47aed6466a83205f8571db94fd214504b9b) | [Passed](https://github.com/NhanAZ-Plugins/SimplySickles/actions/runs/46579949268) |
-| [SpectreZone](https://github.com/NhanAZ-Plugins/SpectreZone) | [`1e0b9303`](https://github.com/NhanAZ-Plugins/SpectreZone/commit/1e0b93030ee0810e5a995f6a0a042bbb2a69f0c2) | [Passed](https://github.com/NhanAZ-Plugins/SpectreZone/actions/runs/46579934423) |
-| [Lifesteal](https://github.com/NhanAZ-Plugins/Lifesteal) | [`07bbe3f9`](https://github.com/NhanAZ-Plugins/Lifesteal/commit/07bbe3f98fe42abf81a3e4f41b5da994009c9ae8) | [Passed](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46579939583) |
-| [NoBedrockBridging](https://github.com/NhanAZ-Plugins/NoBedrockBridging) | [`b8254ede`](https://github.com/NhanAZ-Plugins/NoBedrockBridging/commit/b8254ede2bd194856bf8067c33015223a6c4f91f) | [Passed](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46579924052) |
+On PHP 8.4.27, the local Customies quality suite passed with PHPStan at maximum level, PHPUnit, packet round trips, official Axolotl-MP integration, DevTools PHAR loading, and all 13 example PHARs and resource packs. All nine maintained direct consumers passed `composer check` against the same Customies source and official Axolotl-MP checkout. The [consumer validation record](consumer-ecosystem.md#typed-api-adoption-validation) holds the exact commits and hosted workflow links.
 
 ## API ergonomics follow-up (2026-12-01)
 
