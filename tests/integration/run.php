@@ -905,6 +905,28 @@ $blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($saplingIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
 ));
+$wallIdentifier = "consumer_a:integration_wall";
+$wallPostProperty = "consumer_a:wall_post";
+$wallNorthProperty = "consumer_a:wall_north";
+$wallSouthProperty = "consumer_a:wall_south";
+$wallWestProperty = "consumer_a:wall_west";
+$wallEastProperty = "consumer_a:wall_east";
+$blocks->register(AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::create(
+    identifier: $wallIdentifier,
+    postPropertyName: $wallPostProperty,
+    northConnectionPropertyName: $wallNorthProperty,
+    southConnectionPropertyName: $wallSouthProperty,
+    westConnectionPropertyName: $wallWestProperty,
+    eastConnectionPropertyName: $wallEastProperty,
+    className: pocketmine\block\Wall::class,
+    factory: static fn(int $typeId): pocketmine\block\Wall => new pocketmine\block\Wall(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Wall",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($wallIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\WallBlockState::all(),
+));
 registerIntegrationBlock(
     $blocks,
     "consumer_b:shared_group_block",
@@ -1928,6 +1950,43 @@ integrationAssert(
         && $decodedSaplingReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:sapling_ready"
         && $decodedSaplingReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the sapling ready byte state",
+);
+$decodedWallPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $wallIdentifier) {
+        $decodedWallPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedWallProperties = $decodedWallPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedWallPost = $decodedWallProperties[0] ?? null;
+$decodedWallConnections = array_slice($decodedWallProperties ?? [], 1);
+$expectedWallConnectionProperties = [
+    $wallNorthProperty,
+    $wallSouthProperty,
+    $wallWestProperty,
+    $wallEastProperty,
+];
+$wallConnectionPropertiesMatch = count($decodedWallConnections) === count($expectedWallConnectionProperties);
+foreach ($expectedWallConnectionProperties as $index => $propertyName) {
+    $property = $decodedWallConnections[$index] ?? null;
+    $wallConnectionPropertiesMatch = $wallConnectionPropertiesMatch
+        && $property instanceof pocketmine\nbt\tag\CompoundTag
+        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_NONE,
+            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_SHORT,
+            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_TALL,
+        ];
+}
+integrationAssert(
+    count($decodedWallProperties ?? []) === 5
+        && $decodedWallPost instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedWallPost->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $wallPostProperty
+        && $decodedWallPost->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $wallConnectionPropertiesMatch,
+    "StartGamePacket must include the wall post byte and four string connection states",
 );
 $decodedTaggedBlock = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
