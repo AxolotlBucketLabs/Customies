@@ -133,6 +133,26 @@ final class ItemComponents
         return $this->itemProperty(ItemPropertyId::MINING_SPEED, new FloatTag($speed));
     }
 
+    public function allowOffHand(bool $enabled = true): self
+    {
+        return $this->itemProperty(ItemPropertyId::ALLOW_OFF_HAND, new ByteTag($enabled ? 1 : 0));
+    }
+
+    public function liquidClipped(bool $enabled = true): self
+    {
+        return $this->itemProperty(ItemPropertyId::LIQUID_CLIPPED, new ByteTag($enabled ? 1 : 0));
+    }
+
+    public function shouldDespawn(bool $enabled = true): self
+    {
+        return $this->itemProperty(ItemPropertyId::SHOULD_DESPAWN, new ByteTag($enabled ? 1 : 0));
+    }
+
+    public function stackedByData(bool $enabled = true): self
+    {
+        return $this->itemProperty(ItemPropertyId::STACKED_BY_DATA, new ByteTag($enabled ? 1 : 0));
+    }
+
     /** @param array<array-key, mixed> $tags */
     public function itemTags(array $tags): self
     {

@@ -250,6 +250,24 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->miningSpeed(INF);
     }
 
+    public function testCapturedBooleanItemPropertiesUseBytesAndPreserveFalse(): void
+    {
+        $properties = ItemComponents::create()
+            ->allowOffHand()
+            ->liquidClipped(false)
+            ->shouldDespawn()
+            ->stackedByData(false)
+            ->toItemData("test:boolean_properties", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemDataKey::ITEM_PROPERTIES);
+
+        self::assertNotNull($properties);
+        self::assertSame(1, $properties->getByte(ItemPropertyId::ALLOW_OFF_HAND));
+        self::assertSame(0, $properties->getByte(ItemPropertyId::LIQUID_CLIPPED));
+        self::assertSame(1, $properties->getByte(ItemPropertyId::SHOULD_DESPAWN));
+        self::assertSame(0, $properties->getByte(ItemPropertyId::STACKED_BY_DATA));
+    }
+
     public function testItemTagsBuildBothRegistryLayoutsAsStringLists(): void
     {
         $expected = ["example:tools", ItemTagId::IS_SPEAR];
