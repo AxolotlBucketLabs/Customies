@@ -1496,6 +1496,18 @@ integrationAssert(
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
+$namedExactItem = pocketmine\item\VanillaItems::STICK();
+$namedExactItem->setCustomName("Named stick");
+$nativeNamedExactIngredient = new pocketmine\crafting\ExactRecipeIngredient($namedExactItem);
+$namedExactWireDescriptor = $typeConverter->coreRecipeIngredientToNet($nativeNamedExactIngredient)->getDescriptor();
+integrationAssert(
+    $nativeNamedExactIngredient->accepts($namedExactItem)
+        && !$nativeNamedExactIngredient->accepts(pocketmine\item\VanillaItems::STICK())
+        && $namedExactWireDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
+        && $namedExactWireDescriptor->getId() === pocketmine\world\format\io\GlobalItemDataHandlers::getSerializer()
+            ->serializeType(pocketmine\item\VanillaItems::STICK())->getName(),
+    "Axolotl-MP exact recipe matching can require named item NBT that the Bedrock item descriptor omits",
+);
 $wildcardRecipe = AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory::fromIngredients(
     [
         AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory::byItemTag(AxolotlBucketLabs\Customies\ItemTagId::PLANKS),
