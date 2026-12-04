@@ -37,14 +37,11 @@ The helper writes the captured geometry compound and accepts the resource-pack g
 ```php
 $palette = BlockPalette::fullCube("example:mushroom")
     ->withMaterialInstances([
-        "small" => new BlockMaterialInstance(
-            texture: "example:mushroom_small",
-            renderMethod: BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
-        ),
+        "small" => BlockMaterialInstance::alphaTestSingleSided(texture: "example:mushroom_small"),
     ]);
 ```
 
-`BlockMaterialInstance` can also write the captured ambient occlusion float, opaque `packed_bools` byte, and tint method string. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here. Packet serialization is covered, but client rendering is unverified.
+Use `BlockMaterialInstance::opaque()` or `alphaTestSingleSided()` for the captured render methods. Use the constructor when you need captured ambient occlusion, opaque `packed_bools`, or tint fields. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here. Packet serialization is covered, but client rendering is unverified.
 
 Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
 

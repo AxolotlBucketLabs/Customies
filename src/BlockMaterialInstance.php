@@ -41,6 +41,16 @@ final readonly class BlockMaterialInstance
         }
     }
 
+    public static function opaque(string $texture): self
+    {
+        return new self($texture, BlockMaterialRenderMethod::OPAQUE);
+    }
+
+    public static function alphaTestSingleSided(string $texture): self
+    {
+        return new self($texture, BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED);
+    }
+
     public function toNbt(): CompoundTag
     {
         $tag = CompoundTag::create()

@@ -35,6 +35,7 @@
 - [x] Add an entity spawn egg item factory around Axolotl-MP's native `SpawnEgg` behavior with location and rotation callback coverage.
 - [x] Demonstrate custom entity and spawn egg registration together with a matching resource-pack icon. Retail-client spawn egg use remains unverified.
 - [x] Add a validated single-component palette insertion helper for verified caller-owned NBT.
+- [x] Add material instance factories for the captured opaque and single-sided alpha-test render methods.
 - [x] Verify rejected block default-state registration leaves no runtime, parser, deserializer, or Customies registry entries.
 - [x] Cover stable FNV-64 custom palette ordering and contiguous client block ID assignment in the StartGame integration test.
 - [ ] Complete the parity inventory and evidence checks in Phase 0.

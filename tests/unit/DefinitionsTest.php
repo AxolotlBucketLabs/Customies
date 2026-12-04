@@ -370,6 +370,18 @@ final class DefinitionsTest extends TestCase
         new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, ambientOcclusion: INF);
     }
 
+    public function testBlockMaterialInstanceProvidesCapturedRenderMethodFactories(): void
+    {
+        self::assertSame(
+            BlockMaterialRenderMethod::OPAQUE,
+            BlockMaterialInstance::opaque("test:opaque")->toNbt()->getString(BlockPaletteKey::RENDER_METHOD),
+        );
+        self::assertSame(
+            BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+            BlockMaterialInstance::alphaTestSingleSided("test:cutout")->toNbt()->getString(BlockPaletteKey::RENDER_METHOD),
+        );
+    }
+
     public function testBlockPaletteBuildsCapturedPermutations(): void
     {
         $permutation = BlockPermutation::when(BlockStateCondition::allOf(
