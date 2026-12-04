@@ -396,6 +396,18 @@ final class ItemComponentsTest extends TestCase
         self::assertSame(0, $components->getCompoundTag(ItemComponentId::ENCHANTABLE)?->getByte(ItemDataKey::VALUE));
     }
 
+    public function testEnchantableAcceptsEverySupportedSlot(): void
+    {
+        $slots = EnchantableSlot::values();
+        self::assertCount(25, $slots);
+        self::assertSame($slots, array_values(array_unique($slots)));
+
+        foreach ($slots as $slot) {
+            self::assertTrue(EnchantableSlot::isSupported($slot));
+            ItemComponents::create()->enchantable($slot, 1);
+        }
+    }
+
     public function testEnchantableRejectsInvalidSlots(): void
     {
         $this->expectException(InvalidArgumentException::class);
