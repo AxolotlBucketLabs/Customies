@@ -110,8 +110,6 @@ $craftingManager->registerPotionContainerChangeRecipe($recipe);
 
 Axolotl-MP creates the result by preserving the serialized input metadata and NBT while replacing its item ID. Choose input and output types that can safely share that data. Integration coverage verifies the native matcher and the encoded and decoded packet IDs. Retail-client brewing behavior remains unverified.
 
-Use the concise pattern form for static recipes, or a full grid when the recipe is assembled from runtime positions. The factories trim unused outer rows and columns, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
-
 The server recipe registration and client recipe packet are separate integration points. `RecipeIngredientFactory::exact()` rejects items with named NBT because the Bedrock recipe input descriptor contains an item ID and metadata, not an NBT predicate. The native exact matcher can compare named NBT on the server, but that constraint is absent from the packet. Integration coverage checks this mismatch. Keep recipe matching rules aligned with the fields the client can send.
 
 Custom crafting stations are not supported on official Axolotl-MP. Bedrock recipe packets carry a station tag, but Axolotl-MP currently sends shaped recipes as `crafting_table` recipes and does not validate the open station when processing a craft request. Registering a custom block with a `minecraft:crafting_table` client component does not add server-side station handling.
