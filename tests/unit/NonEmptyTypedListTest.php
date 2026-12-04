@@ -7,15 +7,16 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
-use stdClass;
+
+final class ExampleTypedListValue {}
 
 final class NonEmptyTypedListTest extends TestCase
 {
     public function testReturnsAListOfTheExpectedType(): void
     {
-        $value = new stdClass();
+        $value = new ExampleTypedListValue();
 
-        self::assertSame([$value], NonEmptyTypedList::validate([$value], stdClass::class, "Example states"));
+        self::assertSame([$value], NonEmptyTypedList::validate([$value], ExampleTypedListValue::class, "Example states"));
     }
 
     public function testRejectsAnEmptyList(): void
@@ -23,7 +24,7 @@ final class NonEmptyTypedListTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Example states must be a nonempty list");
 
-        NonEmptyTypedList::validate([], stdClass::class, "Example states");
+        NonEmptyTypedList::validate([], ExampleTypedListValue::class, "Example states");
     }
 
     public function testRejectsAnAssociativeArray(): void
@@ -31,14 +32,14 @@ final class NonEmptyTypedListTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Example states must be a nonempty list");
 
-        NonEmptyTypedList::validate(["first" => new stdClass()], stdClass::class, "Example states");
+        NonEmptyTypedList::validate(["first" => new ExampleTypedListValue()], ExampleTypedListValue::class, "Example states");
     }
 
     public function testReportsTheExpectedTypeForAnInvalidValue(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Example states must contain stdClass values");
+        $this->expectExceptionMessage("Example states must contain ExampleTypedListValue values");
 
-        NonEmptyTypedList::validate([new \DateTimeImmutable()], stdClass::class, "Example states");
+        NonEmptyTypedList::validate([new \DateTimeImmutable()], ExampleTypedListValue::class, "Example states");
     }
 }

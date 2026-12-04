@@ -6,7 +6,10 @@ namespace AxolotlBucketLabs\Customies\internal;
 
 use InvalidArgumentException;
 
-/** @internal */
+use function get_class;
+use function is_object;
+
+/** @internal Validates lists whose value types are final classes or enums. */
 final class NonEmptyTypedList
 {
     private function __construct() {}
@@ -28,7 +31,7 @@ final class NonEmptyTypedList
         /** @var list<TValue> $validated */
         $validated = [];
         foreach ($values as $value) {
-            if (!$value instanceof $expectedClass) {
+            if (!is_object($value) || get_class($value) !== $expectedClass) {
                 throw new InvalidArgumentException("$description must contain $expectedTypeName values");
             }
             $validated[] = $value;
