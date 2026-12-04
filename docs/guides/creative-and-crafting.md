@@ -37,7 +37,7 @@ flowchart TB
 
 ## Recipes
 
-Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. For a compact definition, use `ShapedRecipeFactory::fromPattern()` with one to three equal-width rows and a symbol-to-ingredient map:
+Register recipes during startup with Axolotl-MP's `CraftingManager`, not through the Customies registry. For recipes that use Customies items, declare the consumer plugin with `load: STARTUP` and `depend: Customies`, then register items and recipes from `onEnable()` before startup content packets are sent. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. See [registration lifecycle](../reference/api.md#registration-lifecycle) for the registration window. For a compact definition, use `ShapedRecipeFactory::fromPattern()` with one to three equal-width rows and a symbol-to-ingredient map:
 
 ```php
 $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromPattern(
