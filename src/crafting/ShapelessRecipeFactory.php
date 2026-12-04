@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\crafting;
 
+use AxolotlBucketLabs\Customies\internal\RecipeResultValidator;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\crafting\RecipeIngredient;
@@ -30,7 +31,7 @@ final class ShapelessRecipeFactory
         if ($results === []) {
             throw new InvalidArgumentException("A shapeless recipe must have at least one result item");
         }
-        self::assertResultItems($results);
+        RecipeResultValidator::assertItems($results, "Shapeless");
 
         $recipeIngredients = [];
         foreach ($ingredients as $ingredient) {
@@ -42,24 +43,6 @@ final class ShapelessRecipeFactory
                 throw new InvalidArgumentException("Shapeless recipe ingredients must be items, blocks, or recipe ingredients");
             }
         }
-        foreach ($results as $result) {
-            if ($result->isNull()) {
-                throw new InvalidArgumentException("Shapeless recipe results must be nonempty items");
-            }
-        }
-
         return new ShapelessRecipe($recipeIngredients, $results, $type);
-    }
-
-    private static function assertResultItems(mixed $results): void
-    {
-        if (!is_array($results) || !array_is_list($results)) {
-            throw new InvalidArgumentException("Shapeless recipe results must be a list");
-        }
-        foreach ($results as $result) {
-            if (!$result instanceof Item) {
-                throw new InvalidArgumentException("Shapeless recipe results must contain only items");
-            }
-        }
     }
 }

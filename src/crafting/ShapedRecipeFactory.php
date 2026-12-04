@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\crafting;
 
+use AxolotlBucketLabs\Customies\internal\RecipeResultValidator;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\crafting\RecipeIngredient;
@@ -125,12 +126,7 @@ final class ShapedRecipeFactory
         if ($results === []) {
             throw new InvalidArgumentException("A shaped recipe must have at least one result item");
         }
-        self::assertResultItems($results);
-        foreach ($results as $result) {
-            if ($result->isNull()) {
-                throw new InvalidArgumentException("Shaped recipe results must be nonempty items");
-            }
-        }
+        RecipeResultValidator::assertItems($results, "Shaped");
 
         if ($grid === [] || count($grid) > self::MAX_GRID_ROWS) {
             throw new InvalidArgumentException("A shaped recipe grid must have between 1 and " . self::MAX_GRID_ROWS . " rows");
@@ -209,15 +205,4 @@ final class ShapedRecipeFactory
         }
     }
 
-    private static function assertResultItems(mixed $results): void
-    {
-        if (!is_array($results) || !array_is_list($results)) {
-            throw new InvalidArgumentException("Shaped recipe results must be a list");
-        }
-        foreach ($results as $result) {
-            if (!$result instanceof Item) {
-                throw new InvalidArgumentException("Shaped recipe results must contain only items");
-            }
-        }
-    }
 }
