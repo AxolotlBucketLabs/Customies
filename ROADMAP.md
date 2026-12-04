@@ -355,7 +355,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 ### Agent-first developer experience
 
 - Optimize repository navigation and task completion for agents working with a human reviewer. Keep typed PHP as the single source path for generated and handwritten content.
-- Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence. `AGENTS.md` now links the primary source areas and usage references. Fresh-context agent checks and further API-to-example-to-test tracing remain open.
+- Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence. `AGENTS.md` now maps item, block, entity, and recipe guides and APIs to examples and focused tests. Fresh-context agent checks remain open.
 - Validate the guidance with fresh-context Codex, Claude, ChatGPT, and Antigravity tasks. Each agent should find the correct API, produce a small change, and run only the relevant checks without inventing support.
 - Make common human workflows approachable through copy-ready examples and presets. Keep typed definitions and raw NBT available for customization.
 - Keep defaults visible and overridable. Errors should name the field, expected shape, and a concrete fix.

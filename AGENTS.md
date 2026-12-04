@@ -14,7 +14,16 @@ Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-b
 - Public definitions and typed schema values live under `src/`. Item, block, and entity registration is explicit through `src/registry/`.
 - Native recipe adapters live in `src/crafting/`. Axolotl-MP lifecycle hooks and guarded compatibility adapters live in `src/integration/`.
 - Read [`docs/reference/api.md`](docs/reference/api.md) for API contracts and [`docs/reference/capabilities.md`](docs/reference/capabilities.md) for supported behavior and limits.
-- Match a documented workflow to [`examples/README.md`](examples/README.md) and its independent plugin under `examples/plugins/`.
+- Follow a workflow from its guide to a working example and focused tests:
+
+  | Surface | Guide and API | Example | Focused tests |
+  | --- | --- | --- | --- |
+  | Items | [`items.md`](docs/guides/items.md), [`typed item API`](docs/reference/api.md#typed-item-components) | [`CustomItems`](examples/plugins/CustomItems/README.md), [`LegacyItem`](examples/plugins/LegacyItem/README.md) | `ItemComponentsTest`, `LegacyItemComponentsTest` |
+  | Blocks | [`blocks.md`](docs/guides/blocks.md), `BlockPalette`, `BlockStateSchema` | [`BlockPermutations`](examples/plugins/BlockPermutations/README.md), [`PillarBlock`](examples/plugins/PillarBlock/README.md) | `BlockStateSchemaTest`, `*BlockDefinitionFactoryTest` |
+  | Entities | [`entities.md`](docs/guides/entities.md), `EntityDefinition`, `EntityRegistry` | [`CustomEntities`](examples/plugins/CustomEntities/README.md) | `EntitySpawnEggFactoryTest`, `tests/integration/run.php` |
+  | Recipes | [`creative-and-crafting.md`](docs/guides/creative-and-crafting.md), `src/crafting/` | [`CraftingRecipes`](examples/plugins/CraftingRecipes/README.md) | `*RecipeFactoryTest`, `tests/protocol/run.php` |
+
+- Browse [`examples/README.md`](examples/README.md) for the full plugin and pack catalog.
 - Use [`docs/maintenance/testing.md`](docs/maintenance/testing.md) to choose the test boundary and exact command. Do not infer client behavior from packet or server tests.
 
 ## Quality and workflow
