@@ -24,8 +24,8 @@ use function array_is_list;
  */
 final class LegacyItemComponents
 {
-    public const MIN_STACK_SIZE = 1;
-    public const MAX_STACK_SIZE = 99;
+    public const MIN_STACK_SIZE = ItemComponents::MIN_STACK_SIZE;
+    public const MAX_STACK_SIZE = ItemComponents::MAX_STACK_SIZE;
 
     private function __construct(private CompoundTag $components) {}
 
