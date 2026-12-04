@@ -200,8 +200,8 @@ final class ItemComponents
 
     public function enchantable(string $slot, int $value): self
     {
-        if (preg_match('/^[a-z0-9_.-]+$/D', $slot) !== 1) {
-            throw new InvalidArgumentException("Item enchantable slot must be a lowercase token");
+        if (!EnchantableSlot::isSupported($slot)) {
+            throw new InvalidArgumentException("Unsupported item enchantable slot '$slot'; use a value from EnchantableSlot for Bedrock 1.26.60");
         }
         if ($value < self::MIN_ENCHANTABLE_VALUE || $value > self::MAX_ENCHANTABLE_VALUE) {
             throw new InvalidArgumentException("Item enchantable value must be between " . self::MIN_ENCHANTABLE_VALUE . " and " . self::MAX_ENCHANTABLE_VALUE);

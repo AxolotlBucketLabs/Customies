@@ -402,6 +402,13 @@ final class ItemComponentsTest extends TestCase
         ItemComponents::create()->enchantable("invalid slot", 1);
     }
 
+    public function testEnchantableRejectsUnsupportedSlot(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Unsupported item enchantable slot 'hammer'");
+        ItemComponents::create()->enchantable("hammer", 1);
+    }
+
     public function testEnchantableRejectsValuesOutsideTheByteRange(): void
     {
         $this->expectException(InvalidArgumentException::class);
