@@ -426,6 +426,8 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 
 `SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations.
 
+The independent [SaplingBlock example](../../examples/plugins/SaplingBlock/README.md) changes its alpha-tested texture when ready. Its crossed-plane model is illustrative because native saplings have no collision geometry. Retail-client rendering remains unverified.
+
 ## Pillar archetype
 
 Use `PillarBlockDefinitionFactory` with an Axolotl-MP block implementing `PillarRotation`, such as a `SimplePillar` subclass, to map its native axis to a client string state.
