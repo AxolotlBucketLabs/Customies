@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use InvalidArgumentException;
 use pocketmine\block\Lever;
 use pocketmine\block\utils\LeverFacing;
@@ -117,17 +118,6 @@ final class LeverBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Lever client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof LeverBlockState) {
-                throw new InvalidArgumentException("Lever client state order must contain LeverBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, LeverBlockState::class, "Lever client state order");
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use InvalidArgumentException;
 use pocketmine\block\Slab;
 use pocketmine\block\utils\SlabType;
@@ -71,18 +72,7 @@ final class SlabBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Slab client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $slabType) {
-            if (!$slabType instanceof SlabType) {
-                throw new InvalidArgumentException("Slab client state order must contain SlabType values");
-            }
-            $validated[] = $slabType;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, SlabType::class, "Slab client state order");
     }
 
     private static function slabType(string $value): SlabType

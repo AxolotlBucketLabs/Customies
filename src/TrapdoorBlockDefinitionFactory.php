@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use InvalidArgumentException;
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use pocketmine\block\Trapdoor;
 
 /**
@@ -74,17 +74,6 @@ final class TrapdoorBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Trapdoor client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof TrapdoorBlockState) {
-                throw new InvalidArgumentException("Trapdoor client state order must contain TrapdoorBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, TrapdoorBlockState::class, "Trapdoor client state order");
     }
 }
