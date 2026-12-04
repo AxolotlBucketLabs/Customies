@@ -94,6 +94,29 @@ final class BlockPalette
     }
 
     /**
+     * Adds captured root-level block permutations in the supplied order.
+     *
+     * @throws InvalidArgumentException If no permutations are supplied or this palette already has permutations.
+     */
+    public function withPermutations(BlockPermutation ...$permutations): self
+    {
+        if ($permutations === []) {
+            throw new InvalidArgumentException("At least one block permutation is required");
+        }
+        if ($this->data->getTag(BlockPaletteKey::PERMUTATIONS) !== null) {
+            throw new InvalidArgumentException("Block palette permutations are already defined");
+        }
+
+        $data = clone $this->data;
+        $data->setTag(BlockPaletteKey::PERMUTATIONS, new ListTag(array_map(
+            static fn(BlockPermutation $permutation): CompoundTag => $permutation->toNbt(),
+            $permutations,
+        ), NBT::TAG_Compound));
+
+        return new self($data);
+    }
+
+    /**
      * @param array<string, list<Tag>> $properties
      */
     public function withStateProperties(array $properties): self

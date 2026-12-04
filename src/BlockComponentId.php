@@ -24,6 +24,7 @@ final class BlockComponentId
     public const REPLACEABLE = "minecraft:replaceable";
     public const SELECTION_BOX = "minecraft:selection_box";
     public const SUPPORT = "minecraft:support";
+    public const TRANSFORMATION = "minecraft:transformation";
 
     private function __construct() {}
 }

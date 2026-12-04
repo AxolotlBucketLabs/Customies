@@ -46,6 +46,23 @@ $palette = BlockPalette::fullCube("example:mushroom")
 
 `BlockMaterialInstance` can also write the captured ambient occlusion float, opaque `packed_bools` byte, and tint method string. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here. Packet serialization is covered, but client rendering is unverified.
 
+Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
+
+```php
+$palette = BlockPalette::fullCube("example:shelf")
+    ->withPermutations(
+        BlockPermutation::when(BlockStateCondition::allOf(
+            BlockStateCondition::equals("growth", 0),
+            BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
+        ))->withComponent(
+            BlockComponentId::TRANSFORMATION,
+            CompoundTag::create()->setInt("RY", 2),
+        ),
+    );
+```
+
+The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. The example component uses an integer rotation field from the shelf mushroom capture. Packet serialization is tested, but client permutation behavior remains unverified.
+
 ## State model
 
 Implement `generateStatePermutations()` so every valid server state is generated from the initial block. Your `serializeState` callback must return unique `BlockStateData` for each permutation. `deserializeState` must reconstruct the state using the assigned block type ID. The initial block factory must return one of the generated states.

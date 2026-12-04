@@ -251,11 +251,12 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add typed liquid detection rules with captured byte and string fields. Unit and StartGame packet tests cover the observed rule forms. Multiple-rule client behavior remains unverified.
 - [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
 - [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque and client rendering is unverified.
+- [x] Add `BlockStateCondition` and `BlockPermutation` for captured integer and string equality conditions and root-level component lists. Unit and StartGame packet tests verify condition order, compound placement, and the captured integer transformation field. Client behavior remains unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
 - Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.
-- Add reusable state and permutation helpers for common conditions, facing, half, connection, and growth values.
+- Add reusable state and permutation helpers for facing, half, connection, and growth values beyond the captured equality-condition builder.
 - [x] Add a shared facing value mapper and `BlockStateSchema::horizontalFacing()` for typed direction callbacks.
 - For slabs and stairs, treat client permutations and server placement as one archetype workflow. Cover merging, obstruction checks, collision, selection, support faces, drops, and persistence where Axolotl-MP provides the needed behavior.
 - Preserve `BlockPalette::fromNbt()` for new or custom schemas and preserve explicit serializer/deserializer support.

@@ -12,6 +12,7 @@ use AxolotlBucketLabs\Customies\BlockLiquidType;
 use AxolotlBucketLabs\Customies\BlockMaterialInstance;
 use AxolotlBucketLabs\Customies\BlockMaterialRenderMethod;
 use AxolotlBucketLabs\Customies\BlockMaterialTintMethod;
+use AxolotlBucketLabs\Customies\BlockPermutation;
 use AxolotlBucketLabs\Customies\BlockConnectionDirection;
 use AxolotlBucketLabs\Customies\BlockConnectionTarget;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
@@ -20,6 +21,7 @@ use AxolotlBucketLabs\Customies\BlockPaletteCollisionBox;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
 use AxolotlBucketLabs\Customies\BlockSupportShape;
+use AxolotlBucketLabs\Customies\BlockStateCondition;
 use AxolotlBucketLabs\Customies\BlockTagId;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
@@ -364,6 +366,82 @@ final class DefinitionsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, ambientOcclusion: INF);
+    }
+
+    public function testBlockPaletteBuildsCapturedPermutations(): void
+    {
+        $permutation = BlockPermutation::when(BlockStateCondition::allOf(
+            BlockStateCondition::equals("growth", 0),
+            BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
+        ))->withComponent(
+            BlockComponentId::TRANSFORMATION,
+            CompoundTag::create()->setInt("RY", 2),
+        );
+        $palette = BlockPalette::fullCube("test:block")->withPermutations($permutation);
+        $permutations = $palette->toNbt()->getListTag(BlockPaletteKey::PERMUTATIONS, CompoundTag::class);
+        $decodedPermutation = $permutations?->get(0);
+        $components = $decodedPermutation?->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        $transformation = $components?->getCompoundTag(BlockComponentId::TRANSFORMATION);
+
+        self::assertNotNull($permutations);
+        self::assertCount(1, $permutations);
+        self::assertSame(
+            "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'",
+            $decodedPermutation?->getString(BlockPaletteKey::CONDITION),
+        );
+        self::assertInstanceOf(IntTag::class, $transformation?->getTag("RY"));
+        self::assertSame(2, $transformation->getInt("RY"));
+    }
+
+    public function testBlockPermutationSnapshotsComponentNbt(): void
+    {
+        $component = CompoundTag::create()->setInt("RY", 2);
+        $permutation = BlockPermutation::when(BlockStateCondition::equals("growth", 0))
+            ->withComponent(BlockComponentId::TRANSFORMATION, $component);
+        $component->setInt("RY", 3);
+
+        self::assertSame(
+            2,
+            $permutation->toNbt()->getCompoundTag(BlockPaletteKey::COMPONENTS)
+                ?->getCompoundTag(BlockComponentId::TRANSFORMATION)
+                ?->getInt("RY"),
+        );
+    }
+
+    public function testBlockStateConditionRejectsUnsupportedLiteralCharacters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockStateCondition::equals("state", "quoted'value");
+    }
+
+    public function testBlockStateConditionRequiresTermsForAllOf(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockStateCondition::allOf();
+    }
+
+    public function testBlockPaletteRejectsEmptyPermutationList(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withPermutations();
+    }
+
+    public function testBlockPaletteRejectsRepeatedPermutationList(): void
+    {
+        $palette = BlockPalette::fullCube("test:block")
+            ->withPermutations(BlockPermutation::when(BlockStateCondition::equals("growth", 0)));
+
+        $this->expectException(InvalidArgumentException::class);
+        $palette->withPermutations(BlockPermutation::when(BlockStateCondition::equals("growth", 1)));
+    }
+
+    public function testBlockPermutationRejectsRepeatedComponent(): void
+    {
+        $permutation = BlockPermutation::when(BlockStateCondition::equals("growth", 0))
+            ->withComponent(BlockComponentId::TRANSFORMATION, CompoundTag::create());
+
+        $this->expectException(InvalidArgumentException::class);
+        $permutation->withComponent(BlockComponentId::TRANSFORMATION, CompoundTag::create());
     }
 
     public function testBlockPaletteRejectsEmptyTagList(): void

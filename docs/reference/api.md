@@ -168,6 +168,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `BlockPalette::withMaterialInstances(array $materials)` replaces the current material component with the captured `mappings` and `materials` compounds. Pass a nonempty map of material names to `BlockMaterialInstance` values. `BlockMaterialInstance` writes `ambient_occlusion` as a float, `packed_bools` as an opaque byte, and `render_method`, `texture`, and `tint_method` as strings when provided. The captured mappings compound is empty. Packet serialization is tested. Client rendering is unverified.
 
+`BlockPalette::withPermutations(BlockPermutation ...$permutations)` adds the captured root-level compound list. Each `BlockPermutation` contains a condition string and nested component compound. `BlockStateCondition::equals()` builds captured integer or string equality terms. `allOf()` joins terms with `&&`. Unsupported condition syntax can still be supplied through raw palette NBT. Unit and StartGame packet tests cover condition order and component tag types. Client behavior is unverified.
+
 `BlockPalette::withCustomGeometry(string $geometryIdentifier)` replaces `minecraft:geometry` with the captured protocol 2225 compound shape and preserves other palette components. The helper accepts a resource-pack geometry identifier as caller-defined data. The component fields survive a StartGame packet round trip, but client rendering is unverified.
 
 `BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured support shape string. The enum exposes only values observed in the versioned BedrockData capture.

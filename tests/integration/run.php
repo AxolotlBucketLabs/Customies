@@ -680,6 +680,15 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ->withCustomGeometry("geometry.integration_tagged_block")
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
+        ->withPermutations(
+            AxolotlBucketLabs\Customies\BlockPermutation::when(AxolotlBucketLabs\Customies\BlockStateCondition::allOf(
+                AxolotlBucketLabs\Customies\BlockStateCondition::equals("growth", 0),
+                AxolotlBucketLabs\Customies\BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
+            ))->withComponent(
+                AxolotlBucketLabs\Customies\BlockComponentId::TRANSFORMATION,
+                pocketmine\nbt\tag\CompoundTag::create()->setInt("RY", 2),
+            ),
+        )
         ->redstoneConductivity(true, false)
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
         ->destructionParticles(48, "", AxolotlBucketLabs\Customies\BlockParticleTintMethod::NONE)
@@ -2168,6 +2177,19 @@ integrationAssert(
         && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === "integration:small"
         && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialTintMethod::NONE,
     "StartGamePacket must preserve captured material instance structure and tag types",
+);
+$decodedPermutations = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS, pocketmine\nbt\tag\CompoundTag::class);
+$decodedPermutation = $decodedPermutations?->get(0);
+$decodedPermutationComponents = $decodedPermutation?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+$decodedTransformation = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::TRANSFORMATION);
+integrationAssert(
+    $decodedPermutations !== null
+        && count($decodedPermutations) === 1
+        && $decodedPermutation?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::CONDITION) === "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'"
+        && $decodedTransformation?->getTag("RY") instanceof pocketmine\nbt\tag\IntTag
+        && $decodedTransformation->getInt("RY") === 2,
+    "StartGamePacket must preserve captured block permutation conditions and component tag types",
 );
 $decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
