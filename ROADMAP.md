@@ -357,7 +357,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 ### Refactor sequence
 
-The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces PHP-FIG PER Coding Style 3.0 locally and in CI. `tools/lint.php` checks PHP syntax. The `src` tree has 36 PHP files across public definitions, `registry`, `crafting`, and `integration`. `ItemComponents`, `BlockRegistry`, and `BlockStatePaletteAdapter` are the largest files and should receive a cohesion review, not an automatic split.
+The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces PHP-FIG PER Coding Style 3.0 locally and in CI. `tools/lint.php` checks PHP syntax. The `src` tree keeps most public definitions and value types at its root, with `crafting`, `entity`, `integration`, and `registry` subdomains. Review `ItemComponents`, `BlockPalette`, `BlockRegistry`, and `BlockStatePaletteAdapter` for cohesion before splitting them. Do not split modules based on file size alone.
 
 1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
 2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
