@@ -20,6 +20,9 @@ use function is_finite;
  */
 final readonly class BlockMaterialInstance
 {
+    private const MIN_PACKED_BOOLS = -128;
+    private const MAX_PACKED_BOOLS = 127;
+
     public function __construct(
         public string $texture,
         public string $renderMethod,
@@ -35,6 +38,9 @@ final readonly class BlockMaterialInstance
         }
         if ($ambientOcclusion !== null && !is_finite($ambientOcclusion)) {
             throw new InvalidArgumentException("Block material ambient occlusion must be finite");
+        }
+        if ($packedBools !== null && ($packedBools < self::MIN_PACKED_BOOLS || $packedBools > self::MAX_PACKED_BOOLS)) {
+            throw new InvalidArgumentException("Block material packed_bools must fit a signed NBT byte");
         }
         if ($tintMethod !== null && trim($tintMethod) === "") {
             throw new InvalidArgumentException("Block material tint method cannot be empty");

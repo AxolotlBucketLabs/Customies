@@ -427,6 +427,18 @@ final class DefinitionsTest extends TestCase
         new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, ambientOcclusion: INF);
     }
 
+    public function testBlockMaterialInstanceRejectsPackedBoolsAboveNbtByteRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, packedBools: 128);
+    }
+
+    public function testBlockMaterialInstanceRejectsPackedBoolsBelowNbtByteRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, packedBools: -129);
+    }
+
     public function testBlockMaterialInstanceProvidesCapturedRenderMethodFactories(): void
     {
         self::assertSame(
