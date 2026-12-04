@@ -304,7 +304,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,365 whitespace-delimited words, including code, tables, and link text. The review log has 5,321 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,422 whitespace-delimited words, including code, tables, and link text. The review log has 5,370 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 The desk audit classifies 1 tutorial, 12 how-to guides, 9 references, and 2 explanations; `docs/index.md` is the landing page. Item, block, entity, and recipe adoption needs are directly confirmed by the user. No search analytics, support-ticket corpus, or user-test results were provided, so numeric rubric scores and additional page gaps are not inferred. Keep the long API reference and review log for their separate contract and evidence roles; remove duplicated narration when it can be verified safely.
 

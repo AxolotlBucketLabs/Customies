@@ -12,7 +12,7 @@ Last updated: 2026-12-04.
 | --- | --- | --- |
 | Customies local `main` | Code through `f91f1b8` passed `composer run check` on PHP 8.4.27: PHPStan zero errors, PHPUnit 354 tests/1,224 assertions, packet round trips, and Axolotl-MP integration. `composer run test:phar` also passed, and Axolotl-MP `PharPluginLoader` loaded and initialized the PHAR using server commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Current documentation passed Markdown lint with 134 files and 58 PHP snippets. The earlier pinned DevTools `4.1.3` artifact hash `7700c4b3d6593a9b2e1529b3b7f9553eec74d01bd87b8111360d765ec36ab04b` applies to the historical build from production source `a6bf65d`, not the current code checkpoint. | These checks are local. Resource-pack scenarios, all example PHAR builds and loads, and hosted CI were not rerun at this checkpoint. The authenticated registry captures are recorded below. |
 | Axolotl-MP test checkout | Official source commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, used for local integration and PHPStan. | This is the tested source pin. The table does not claim it is the latest remote `stable` head. |
-| BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
+| BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | The exact diff to `64.0.1+bedrock-1.26.60` was reviewed. It adds read-side limits to variable-length packet lists but does not change `ItemRegistryPacket` or `StartGamePacket`; see the [diff review](#bedrockprotocol-packet-list-limits-2026-12-04). The pinned dependency remains unchanged and was not retested at `64.0.1`. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
 | Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. Official BDS `1.26.60.6` capture with Gophertunnel `v1.63.0` advertised that exact protocol. | This verifies the captured server registry and schema only; client presentation and gameplay effects are outside scope. |
 | Mojang protocol documentation | Versioned 1.26.60 packet docs were used in prior analysis. Stable docs release `1.26.66` was observed on 2026-11-29. | Compare versioned schemas and packets before claiming compatibility. A matching protocol integer does not prove unchanged client behavior. |
@@ -27,6 +27,10 @@ The active target is PHP 8.4. Customies core requires Composer validation, synta
 ### Typed block-placer filters (2026-12-04)
 
 After adding `ItemComponents::blockPlacer(useOn: [...])`, `composer run check` passed on PHP 8.4.27 against pinned Axolotl-MP source `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`: PHPStan reported zero errors, PHPUnit passed 354 tests and 1,224 assertions, and protocol plus Axolotl-MP integration checks passed. `composer run test:phar` also passed with `AXOLOTL_POCKETMINE_ROOT` set to that source checkout; `PharPluginLoader` loaded and initialized Customies. The documentation lint covered 134 Markdown files and 58 PHP snippets. These are local checks; hosted CI and retail-client behavior were not tested.
+
+### BedrockProtocol packet-list limits (2026-12-04)
+
+The diff from Axolotl-MP's pinned BedrockProtocol commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364` to [`64.0.1+bedrock-1.26.60` commit `cfbe298338c41fe3b15a46b41be1e2a62aebf825`](https://github.com/axolotl-pm/BedrockProtocol/commit/cfbe298338c41fe3b15a46b41be1e2a62aebf825) adds maximum counts to 45 decoded packet lists. The diff does not modify `ItemRegistryPacket`, `StartGamePacket`, or their registry and block-palette serialization paths. The shapeless recipe decoder caps inputs at 128, while Customies' factory already rejects more than nine. `CommonTypes::writeList()` remains unchanged and has no corresponding new outbound cap. No Customies registry bound or payload workaround is indicated. This is a source diff review; Customies remains pinned to `64.0.0` and has not been tested against `64.0.1`.
 
 ### Convenience builders and legacy item payload (2026-12-03)
 
@@ -69,7 +73,6 @@ The earlier issue and pull request review recorded the upstream `master` tip as 
 
 ### Open investigations
 
-- Review the full `BedrockProtocol` `64.0.1` diff for packet list payload limits. Determine whether Customies registry packet sizes can approach the new limits and add a bounded-payload regression test if the change applies.
 - Compare Mojang's Bedrock `1.26.66` protocol docs with the currently integrated `1.26.60` packet path. Same protocol `2225` is not sufficient compatibility evidence.
 
 ## Review record format
