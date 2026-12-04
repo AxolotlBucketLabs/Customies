@@ -16,6 +16,8 @@ use function is_string;
 
 final class ContentPacketListener implements Listener
 {
+    private const DATA_DRIVEN_ITEMS_EXPERIMENT = "data_driven_items";
+
     public function __construct(private ContentRegistry $registry) {}
 
     public function onDataPacketSend(DataPacketSendEvent $event): void
@@ -55,7 +57,7 @@ final class ContentPacketListener implements Listener
             }
             $enabled[$name] = $isEnabled;
         }
-        $enabled["data_driven_items"] = true;
+        $enabled[self::DATA_DRIVEN_ITEMS_EXPERIMENT] = true;
         return new Experiments($enabled, true);
     }
 }
