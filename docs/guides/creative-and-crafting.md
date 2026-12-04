@@ -39,6 +39,8 @@ flowchart TB
 
 Register recipes during startup with Axolotl-MP's `CraftingManager`, not through the Customies registry. For recipes that use Customies items, declare the consumer plugin with `load: STARTUP` and `depend: Customies`, then register items and recipes from `onEnable()` before startup content packets are sent. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. See [registration lifecycle](../reference/api.md#registration-lifecycle) for the registration window. For a compact definition, use `ShapedRecipeFactory::fromPattern()` with one to three equal-width rows and a symbol-to-ingredient map:
 
+Packet tests and integration checks establish descriptor encoding and the tested server matchers; they do not establish retail-client matching, display, or brewing behavior.
+
 ```php
 $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromPattern(
 	[" A ", " S ", " S "],
@@ -75,9 +77,9 @@ $recipe = ShapelessRecipeFactory::fromIngredients(
 $craftingManager->registerShapelessRecipe($recipe);
 ```
 
-Tag membership comes from Axolotl-MP's item tag map. Customies does not add custom items to that server map, so passing a custom tag name does not register its members for server matching. Packet tests verify that known tags use Bedrock's tag descriptor and survive encoding and decoding. Retail-client recipe display remains unverified.
+Tag membership comes from Axolotl-MP's item tag map. Customies does not add custom items to that server map, so passing a custom tag name does not register its members for server matching. Packet tests verify that known tags use Bedrock's tag descriptor and survive encoding and decoding.
 
-`RecipeIngredientFactory::metadataWildcard()` matches by item ID and ignores metadata. Use it only when that broad match is intentional. Axolotl-MP labels the underlying wildcard matcher an internal compatibility hack, so this helper may need to change with the server. Integration coverage checks matching and the wildcard descriptor in the encoded and decoded packet. Retail-client matching remains unverified.
+`RecipeIngredientFactory::metadataWildcard()` matches by item ID and ignores metadata. Use it only when that broad match is intentional. Axolotl-MP labels the underlying wildcard matcher an internal compatibility hack, so this helper may need to change with the server. Integration coverage checks matching and the wildcard descriptor in the encoded and decoded packet.
 
 For furnace recipes, use the same `CraftingManager` and choose its native furnace manager. `FurnaceRecipeFactory` converts item or block inputs to exact ingredients and preserves a supplied native `RecipeIngredient`:
 
@@ -86,7 +88,7 @@ $recipe = FurnaceRecipeFactory::fromIngredient(VanillaItems::RAW_COPPER(), $cust
 $craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recipe);
 ```
 
-Integration coverage verifies server matching and the furnace recipe data in an encoded and decoded `CraftingDataPacket`. Retail-client recipe display remains unverified.
+Integration coverage verifies server matching and the furnace recipe data in an encoded and decoded `CraftingDataPacket`.
 
 For potion type recipes, provide exact non-air item values for the input, ingredient, and output. The exact ingredient form matches the item descriptor shape supported by Axolotl-MP's potion recipe packet:
 
@@ -95,7 +97,7 @@ $recipe = PotionTypeRecipeFactory::fromItems($potion, $ingredient, $customOutput
 $craftingManager->registerPotionTypeRecipe($recipe);
 ```
 
-Integration coverage verifies the server brewing matcher and the encoded and decoded packet data. Retail-client brewing behavior remains unverified.
+Integration coverage verifies the server brewing matcher and the encoded and decoded packet data.
 
 For container changes, `PotionContainerChangeRecipeFactory` derives the item IDs from Axolotl-MP's item serializer and uses an exact ingredient:
 
@@ -108,7 +110,7 @@ $recipe = PotionContainerChangeRecipeFactory::fromItems(
 $craftingManager->registerPotionContainerChangeRecipe($recipe);
 ```
 
-Axolotl-MP creates the result by preserving the serialized input metadata and NBT while replacing its item ID. Choose input and output types that can safely share that data. Integration coverage verifies the native matcher and the encoded and decoded packet IDs. Retail-client brewing behavior remains unverified.
+Axolotl-MP creates the result by preserving the serialized input metadata and NBT while replacing its item ID. Choose input and output types that can safely share that data. Integration coverage verifies the native matcher and the encoded and decoded packet IDs.
 
 The server recipe registration and client recipe packet are separate integration points. `RecipeIngredientFactory::exact()` rejects items with named NBT because the Bedrock recipe input descriptor contains an item ID and metadata, not an NBT predicate. The native exact matcher can compare named NBT on the server, but that constraint is absent from the packet. Integration coverage checks this mismatch. Keep recipe matching rules aligned with the fields the client can send.
 
