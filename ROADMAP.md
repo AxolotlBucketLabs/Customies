@@ -215,9 +215,9 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 
 ### Phase 3: Entity API coverage
 
-- Review `EntityDefinition` and `EntityRegistry` against the entity registration workflows present in Nexly and the additional entity API goal for Customies.
-- Add factories, typed entity definitions, and constants only where they reduce repeated consumer code and Axolotl-MP exposes the required registration or runtime behavior.
-- Inventory the branch's typed properties, save behavior, optional client synchronization, groups, events, filters, and spawn eggs. Add only the portions that map to public Axolotl-MP entity and packet APIs. A native spawn egg item factory is implemented. Typed behavior-pack properties, groups, events, and filters remain unsupported by this server API.
+- [x] Compare `EntityDefinition` and `EntityRegistry` with Nexly's advertised workflows and the additional entity API goal for Customies. Nexly does not advertise custom entity registration; the extra entity scope is the user's request.
+- [x] Inventory entity properties, save behavior, actor identifiers, groups, events, filters, and spawn eggs against pinned Axolotl-MP. Customies supports actor registration, native entity creation and save names, optional behavior identifiers, and a spawn egg factory. Typed behavior-pack properties, groups, events, and filters are not exposed by this server API.
+- [x] Add factories and typed definitions only where they reduce repeated consumer code and Axolotl-MP exposes the needed behavior. `EntityDefinition` and `EntitySpawnEggFactory` cover the supported registration and creation paths; see the [entity API reference](docs/reference/api.md#entityregistry) and [entity guide](docs/guides/entities.md).
 - Keep server entity behavior in consumer entity classes unless Axolotl-MP provides a reusable implementation. Keep AI, navigation, pathfinding, server Molang, and other unsupported behavior-pack systems out of scope.
 - [x] Add examples for a basic custom entity, a custom creation factory, and the client resource-pack definition needed for visuals.
 
