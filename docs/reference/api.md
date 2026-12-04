@@ -268,6 +268,8 @@ See [creative inventory and crafting](../guides/creative-and-crafting.md) for ca
 
 ## ShapedRecipeFactory
 
+Retail-client recipe matching, display, and brewing behavior remain unverified.
+
 `ShapedRecipeFactory::fromPattern(array $pattern, array $ingredientsBySymbol, array $results) : ShapedRecipe` creates Axolotl-MP's native shaped recipe from one to three equal-width strings. Each non-space printable ASCII symbol needs one mapped `Item`, `Block`, or `RecipeIngredient`. Missing or unused mappings and air ingredients are rejected. Spaces are empty cells, and empty outer rows and columns are trimmed.
 
 ```php
@@ -293,7 +295,7 @@ $craftingManager->registerShapedRecipe($recipe);
 
 `ShapelessRecipeFactory::fromIngredients(array $ingredients, array $results, ShapelessRecipeType $type = ShapelessRecipeType::CRAFTING) : ShapelessRecipe` creates Axolotl-MP's native shapeless recipe. Ingredients must be a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values. Items and blocks become exact ingredients. Results must be a nonempty list of non-air items. Use the native recipe type enum for supported recipe categories. Matching and registration remain in Axolotl-MP's `CraftingManager`.
 
-`RecipeIngredientFactory::byItemTag(string $tag) : RecipeIngredient` creates a native item-tag matcher after validating the tag identifier. Server matching is limited to members in Axolotl-MP's item tag map, and Customies does not register custom tag membership. `RecipeIngredientFactory::metadataWildcard(Item $item) : RecipeIngredient` matches the serialized item ID and ignores metadata. Axolotl-MP marks this wildcard matcher as an internal compatibility hack. Retail-client recipe behavior remains unverified.
+`RecipeIngredientFactory::byItemTag(string $tag) : RecipeIngredient` creates a native item-tag matcher after validating the tag identifier. Server matching is limited to members in Axolotl-MP's item tag map, and Customies does not register custom tag membership. `RecipeIngredientFactory::metadataWildcard(Item $item) : RecipeIngredient` matches the serialized item ID and ignores metadata. Axolotl-MP marks this wildcard matcher as an internal compatibility hack.
 
 `RecipeIngredientFactory::exact(Item|Block $source) : ExactRecipeIngredient` rejects items with named NBT because Bedrock recipe input descriptors do not carry an NBT predicate. Axolotl-MP's native exact matcher may compare named NBT on the server, which would not match the client descriptor. A caller-supplied native `RecipeIngredient` is preserved by the recipe factories and remains responsible for client compatibility.
 
@@ -306,17 +308,13 @@ $recipe = FurnaceRecipeFactory::fromIngredient(VanillaItems::RAW_COPPER(), $cust
 $craftingManager->getFurnaceRecipeManager(FurnaceType::FURNACE)->register($recipe);
 ```
 
-Retail-client recipe display remains unverified.
-
 ## PotionTypeRecipeFactory
 
 `PotionTypeRecipeFactory::fromItems(Item $input, Item $ingredient, Item $output) : PotionTypeRecipe` creates an Axolotl-MP brewing recipe with exact item ingredients. Air items and ingredient stacks are rejected by Axolotl-MP's native exact ingredient. Register the result with `CraftingManager::registerPotionTypeRecipe()`. Exact ingredients keep the recipe within the item descriptor shape supported by Axolotl-MP's potion packet converter.
 
-Retail-client brewing behavior remains unverified.
-
 ## PotionContainerChangeRecipeFactory
 
-`PotionContainerChangeRecipeFactory::fromItems(Item $input, Item $ingredient, Item $output) : PotionContainerChangeRecipe` creates Axolotl-MP's native potion container-change recipe. It resolves the input and output IDs through the native item serializer and converts the ingredient to an exact recipe ingredient. Air inputs or outputs are rejected, and native serializers reject unsupported item types. Axolotl-MP builds the result by retaining serialized input metadata and NBT while changing its item ID, so use compatible input and output item types. Retail-client brewing behavior remains unverified.
+`PotionContainerChangeRecipeFactory::fromItems(Item $input, Item $ingredient, Item $output) : PotionContainerChangeRecipe` creates Axolotl-MP's native potion container-change recipe. It resolves the input and output IDs through the native item serializer and converts the ingredient to an exact recipe ingredient. Air inputs or outputs are rejected, and native serializers reject unsupported item types. Axolotl-MP builds the result by retaining serialized input metadata and NBT while changing its item ID, so use compatible input and output item types.
 
 ## Registration lifecycle
 
