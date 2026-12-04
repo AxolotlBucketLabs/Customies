@@ -379,8 +379,8 @@ final class ItemComponents
 
     public function attackDamage(int $damage): self
     {
-        if ($damage < 0 || $damage > 32767) {
-            throw new InvalidArgumentException("Item attack damage must be between 0 and 32767");
+        if ($damage < 0 || $damage > NbtTagRange::SIGNED_SHORT_MAX) {
+            throw new InvalidArgumentException("Item attack damage must be between 0 and " . NbtTagRange::SIGNED_SHORT_MAX);
         }
         return $this
             ->itemProperty(ItemPropertyId::DAMAGE, new IntTag($damage))

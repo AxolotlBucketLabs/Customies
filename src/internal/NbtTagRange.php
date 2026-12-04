@@ -11,6 +11,8 @@ use function is_finite;
 /** @internal */
 final class NbtTagRange
 {
+    public const SIGNED_SHORT_MAX = 0x7fff;
+
     private const SIGNED_BYTE_MIN = -0x80;
     private const SIGNED_BYTE_MAX = 0x7f;
     private const SIGNED_INT_MIN = -0x80000000;

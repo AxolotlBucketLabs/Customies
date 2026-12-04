@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use InvalidArgumentException;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
@@ -16,8 +17,6 @@ use pocketmine\nbt\tag\ShortTag;
  */
 final readonly class KineticWeaponComponent
 {
-    private const MAX_SHORT_VALUE = 32767;
-
     public function __construct(
         public ItemFloatRange $reach,
         public KineticWeaponConditions $damageConditions,
@@ -35,7 +34,7 @@ final readonly class KineticWeaponComponent
         if (!is_finite($hitboxMargin) || $hitboxMargin < 0) {
             throw new InvalidArgumentException("Kinetic weapon hitbox margin must be finite and non-negative");
         }
-        if ($delay < 0 || $delay > self::MAX_SHORT_VALUE) {
+        if ($delay < 0 || $delay > NbtTagRange::SIGNED_SHORT_MAX) {
             throw new InvalidArgumentException("Kinetic weapon delay must fit a non-negative ShortTag");
         }
     }
