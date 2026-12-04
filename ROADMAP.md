@@ -14,6 +14,7 @@
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory with server matcher and CraftingDataPacket round-trip coverage. Retail-client behavior remains unverified.
 - [x] Add a potion container-change recipe factory with native item IDs, exact ingredients, metadata-preserving matcher coverage, and CraftingDataPacket round-trip tests. Retail-client behavior remains unverified.
+- [x] Validate shaped and shapeless recipe lists plus block palette state enums and material maps before building native recipes or NBT.
 - [x] Add a typed block state schema for boolean, integer, and string properties with generated NBT and callbacks plus validated explicit client order.
 - [x] Add a native slab definition factory that maps `SlabType` to a validated client string state and caller-supplied order.
 - [x] Add a native stair definition factory that maps facing, half, and corner states with a stable 40-state order helper.
