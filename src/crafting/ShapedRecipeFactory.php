@@ -35,6 +35,7 @@ final class ShapedRecipeFactory
         if ($pattern === [] || count($pattern) > self::MAX_GRID_ROWS) {
             throw new InvalidArgumentException("A shaped recipe pattern must have between 1 and " . self::MAX_GRID_ROWS . " rows");
         }
+        self::assertListInput($pattern, "Shaped recipe pattern rows must be a list");
 
         $normalizedIngredients = [];
         foreach ($ingredientsBySymbol as $symbol => $ingredient) {
@@ -124,6 +125,7 @@ final class ShapedRecipeFactory
         if ($results === []) {
             throw new InvalidArgumentException("A shaped recipe must have at least one result item");
         }
+        self::assertResultItems($results);
         foreach ($results as $result) {
             if ($result->isNull()) {
                 throw new InvalidArgumentException("Shaped recipe results must be nonempty items");
@@ -133,7 +135,9 @@ final class ShapedRecipeFactory
         if ($grid === [] || count($grid) > self::MAX_GRID_ROWS) {
             throw new InvalidArgumentException("A shaped recipe grid must have between 1 and " . self::MAX_GRID_ROWS . " rows");
         }
+        self::assertListInput($grid, "Shaped recipe grid rows must be a list");
         $firstRow = $grid[0];
+        self::assertListInput($firstRow, "Shaped recipe grid rows must be lists");
         $width = count($firstRow);
         if ($width < 1 || $width > self::MAX_GRID_COLUMNS) {
             throw new InvalidArgumentException("A shaped recipe grid must have between 1 and " . self::MAX_GRID_COLUMNS . " columns");
@@ -146,6 +150,7 @@ final class ShapedRecipeFactory
         $minColumn = $width;
         $maxColumn = -1;
         foreach ($grid as $rowIndex => $row) {
+            self::assertListInput($row, "Shaped recipe grid rows must be lists");
             if (count($row) !== $width) {
                 throw new InvalidArgumentException("Shaped recipe rows must have equal width");
             }
@@ -195,5 +200,24 @@ final class ShapedRecipeFactory
         }
 
         return new ShapedRecipe($shape, $ingredientsBySymbol, $results);
+    }
+
+    private static function assertListInput(mixed $value, string $message): void
+    {
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new InvalidArgumentException($message);
+        }
+    }
+
+    private static function assertResultItems(mixed $results): void
+    {
+        if (!is_array($results) || !array_is_list($results)) {
+            throw new InvalidArgumentException("Shaped recipe results must be a list");
+        }
+        foreach ($results as $result) {
+            if (!$result instanceof Item) {
+                throw new InvalidArgumentException("Shaped recipe results must contain only items");
+            }
+        }
     }
 }

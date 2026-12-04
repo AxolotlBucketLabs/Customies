@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use pocketmine\crafting\CraftingGrid;
 use pocketmine\crafting\ExactRecipeIngredient;
 use pocketmine\crafting\ShapedRecipe;
@@ -170,6 +171,30 @@ final class ShapedRecipeFactoryTest extends TestCase
         ShapedRecipeFactory::fromGrid([[VanillaItems::STICK()]], [VanillaItems::AIR()]);
     }
 
+    public function testRejectsSparsePatternRows(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromPattern", [[1 => "A"], ["A" => VanillaItems::STICK()], [VanillaItems::DIAMOND()]]);
+    }
+
+    public function testRejectsSparseGridRows(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromGrid", [[[1 => VanillaItems::STICK()]], [VanillaItems::DIAMOND()]]);
+    }
+
+    public function testRejectsSparseGrid(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromGrid", [[1 => [VanillaItems::STICK()]], [VanillaItems::DIAMOND()]]);
+    }
+
+    public function testRejectsNonItemResults(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromGrid", [[[VanillaItems::STICK()]], ["not-an-item"]]);
+    }
+
     /** @param array<int, Item> $itemsBySlot */
     private function craftingGrid(array $itemsBySlot): CraftingGrid
     {
@@ -178,5 +203,11 @@ final class ShapedRecipeFactoryTest extends TestCase
             $grid->setItem($slot, $item);
         }
         return $grid;
+    }
+
+    /** @param list<mixed> $arguments */
+    private function invokeFactory(string $method, array $arguments): mixed
+    {
+        return (new ReflectionMethod(ShapedRecipeFactory::class, $method))->invokeArgs(null, $arguments);
     }
 }
