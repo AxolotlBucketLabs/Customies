@@ -33,6 +33,7 @@ final class BlockStatePaletteAdapter
     private const TRANSLATOR_FALLBACK_STATE_ID = "fallbackStateId";
     private const MINIMUM_CUSTOM_BLOCK_ID = 10000;
     private const RECIPE_WILDCARD_METADATA = 0x7fff;
+    private const BLOCK_PALETTE_SORT_HASH_ALGORITHM = "fnv164";
 
     /** @var array<string, true> */
     private array $vanillaBlockNames = [];
@@ -179,7 +180,10 @@ final class BlockStatePaletteAdapter
         }
         $entries = array_values($this->customPaletteEntries);
         usort($entries, static function (BlockPaletteEntry $left, BlockPaletteEntry $right): int {
-            return strcmp(hash("fnv164", $left->getName()), hash("fnv164", $right->getName())) ?: strcmp($left->getName(), $right->getName());
+            return strcmp(
+                hash(self::BLOCK_PALETTE_SORT_HASH_ALGORITHM, $left->getName()),
+                hash(self::BLOCK_PALETTE_SORT_HASH_ALGORITHM, $right->getName()),
+            ) ?: strcmp($left->getName(), $right->getName());
         });
 
         $result = [];
@@ -208,7 +212,10 @@ final class BlockStatePaletteAdapter
 
         $names = array_keys($groups);
         usort($names, static function (string $left, string $right): int {
-            return strcmp(hash("fnv164", $left), hash("fnv164", $right)) ?: strcmp($left, $right);
+            return strcmp(
+                hash(self::BLOCK_PALETTE_SORT_HASH_ALGORITHM, $left),
+                hash(self::BLOCK_PALETTE_SORT_HASH_ALGORITHM, $right),
+            ) ?: strcmp($left, $right);
         });
 
         $states = [];
