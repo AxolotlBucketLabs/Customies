@@ -226,7 +226,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add an opt-in `Armor` preset that derives durability, wearable slot, protection, stack size, and fire resistance from Axolotl-MP's `Armor` API.
 - [x] Add a `Durable` preset for maximum durability and native fire resistance, and use it in tool and weapon examples.
 - [x] Add a `Tool` preset for native attack damage, durability, and fire resistance, and use it in tool and weapon examples. Digger tags and mining speed remain explicit.
-- Evaluate presets for other native item classes individually. Derive only documented client registry defaults and do not imply that they supply server-side behavior.
+- [x] Evaluate presets for other native item classes individually. Axolotl-MP's `Bow` and `Trident` extend `Tool`, while `FishingRod` extends `Durable`, so the existing presets already cover their native attack or durability values. `ProjectileItem` exposes throw force but not the Bedrock projectile identifier or captured throwable fields, so it does not justify another preset.
 - [x] Add examples for a simple item, a tool or weapon, a wearable, food, and a legacy item.
 
 **Exit:** Each mapped field has a tested network tag type and documented source provenance. Client presentation and server gameplay are listed separately, and unverified tooltip behavior is not advertised as supported.
