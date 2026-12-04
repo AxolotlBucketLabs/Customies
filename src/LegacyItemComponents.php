@@ -14,6 +14,8 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 
+use function array_is_list;
+
 /**
  * Builds the legacy component payload used with ItemVersion::LEGACY.
  *
@@ -83,26 +85,38 @@ final class LegacyItemComponents
                 Identifier::assertValid($usingConvertsTo, allowVanillaNamespace: true);
             }
         }
-        if (count($onUseRange) !== 3) {
-            throw new InvalidArgumentException("Legacy food use range must contain exactly three values");
-        }
-        $range = [];
-        foreach ($onUseRange as $value) {
-            if (!is_finite((float) $value) || $value < 0) {
-                throw new InvalidArgumentException("Legacy food use range values must be finite and non-negative");
-            }
-            $range[] = new FloatTag((float) $value);
-        }
-
         return $this->component(ItemComponentId::FOOD, CompoundTag::create()
             ->setTag(ItemDataKey::CAN_ALWAYS_EAT, new ByteTag($canAlwaysEat ? 1 : 0))
             ->setTag(ItemDataKey::COOLDOWN_TIME, new IntTag($cooldownTime))
             ->setTag(ItemDataKey::COOLDOWN_TYPE, new StringTag($cooldownType))
             ->setTag(ItemDataKey::NUTRITION, new IntTag($nutrition))
             ->setTag(ItemDataKey::ON_USE_ACTION, new IntTag($onUseAction))
-            ->setTag(ItemDataKey::ON_USE_RANGE, new ListTag($range, NBT::TAG_Float))
+            ->setTag(ItemDataKey::ON_USE_RANGE, self::foodUseRange($onUseRange))
             ->setTag(ItemDataKey::SATURATION_MODIFIER, new FloatTag($saturationModifier))
             ->setTag(ItemDataKey::USING_CONVERTS_TO, new StringTag($usingConvertsTo)));
+    }
+
+    private static function foodUseRange(mixed $values): ListTag
+    {
+        if (!is_array($values) || !array_is_list($values)) {
+            throw new InvalidArgumentException("Legacy food use range must be a list of exactly three values");
+        }
+        if (count($values) !== 3) {
+            throw new InvalidArgumentException("Legacy food use range must be a list of exactly three values");
+        }
+
+        $range = [];
+        foreach ($values as $value) {
+            if (!is_int($value) && !is_float($value)) {
+                throw new InvalidArgumentException("Legacy food use range values must be integers or floats");
+            }
+            if (!is_finite((float) $value) || $value < 0) {
+                throw new InvalidArgumentException("Legacy food use range values must be finite and non-negative");
+            }
+            $range[] = new FloatTag((float) $value);
+        }
+
+        return new ListTag($range, NBT::TAG_Float);
     }
 
     public function component(string $identifier, Tag $value): self

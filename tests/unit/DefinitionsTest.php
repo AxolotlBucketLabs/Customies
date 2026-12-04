@@ -138,6 +138,20 @@ final class DefinitionsTest extends TestCase
         self::assertNull($data->getTag(ItemDataKey::ID));
     }
 
+    public function testLegacyFoodRejectsSparseUseRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Legacy food use range must be a list of exactly three values");
+        $this->withLegacyFoodRangeUnchecked([1 => 8.0, 2 => 8.0, 3 => 8.0]);
+    }
+
+    public function testLegacyFoodRejectsNonNumericUseRangeValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Legacy food use range values must be integers or floats");
+        $this->withLegacyFoodRangeUnchecked([8.0, 8.0, "invalid"]);
+    }
+
     public function testLegacyItemComponentsRejectStackSizesAboveNativeMaximum(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -1011,6 +1025,22 @@ final class DefinitionsTest extends TestCase
         (new ReflectionMethod(BlockPalette::class, "withMaterialInstances"))->invoke(
             BlockPalette::fullCube("test:block"),
             $materials,
+        );
+    }
+
+    /** @param mixed $values */
+    private function withLegacyFoodRangeUnchecked(mixed $values): void
+    {
+        (new ReflectionMethod(LegacyItemComponents::class, "food"))->invoke(
+            LegacyItemComponents::create(),
+            5,
+            0.5,
+            false,
+            "",
+            0,
+            "",
+            -1,
+            $values,
         );
     }
 }
