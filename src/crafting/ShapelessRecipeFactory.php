@@ -13,6 +13,8 @@ use pocketmine\item\Item;
 
 final class ShapelessRecipeFactory
 {
+    private const MAX_INGREDIENTS = 9;
+
     /**
      * @param list<Item|Block|RecipeIngredient> $ingredients
      * @param list<Item> $results
@@ -22,8 +24,8 @@ final class ShapelessRecipeFactory
         array $results,
         ShapelessRecipeType $type = ShapelessRecipeType::CRAFTING,
     ): ShapelessRecipe {
-        if ($ingredients === [] || count($ingredients) > 9) {
-            throw new InvalidArgumentException("A shapeless recipe must have between one and nine ingredients");
+        if ($ingredients === [] || count($ingredients) > self::MAX_INGREDIENTS) {
+            throw new InvalidArgumentException("A shapeless recipe must have between 1 and " . self::MAX_INGREDIENTS . " ingredients");
         }
         if ($results === []) {
             throw new InvalidArgumentException("A shapeless recipe must have at least one result item");

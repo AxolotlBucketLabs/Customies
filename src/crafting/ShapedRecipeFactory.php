@@ -33,7 +33,7 @@ final class ShapedRecipeFactory
     public static function fromPattern(array $pattern, array $ingredientsBySymbol, array $results): ShapedRecipe
     {
         if ($pattern === [] || count($pattern) > self::MAX_GRID_ROWS) {
-            throw new InvalidArgumentException("A shaped recipe pattern must have between one and three rows");
+            throw new InvalidArgumentException("A shaped recipe pattern must have between 1 and " . self::MAX_GRID_ROWS . " rows");
         }
 
         $normalizedIngredients = [];
@@ -52,7 +52,7 @@ final class ShapedRecipeFactory
             $row = self::assertPatternRow($row);
             $width = strlen($row);
             if ($width < 1 || $width > self::MAX_GRID_COLUMNS) {
-                throw new InvalidArgumentException("Shaped recipe pattern rows must have between one and three characters");
+                throw new InvalidArgumentException("Shaped recipe pattern rows must have between 1 and " . self::MAX_GRID_COLUMNS . " characters");
             }
             if ($expectedWidth !== null && $width !== $expectedWidth) {
                 throw new InvalidArgumentException("Shaped recipe pattern rows must have equal width");
@@ -131,12 +131,12 @@ final class ShapedRecipeFactory
         }
 
         if ($grid === [] || count($grid) > self::MAX_GRID_ROWS) {
-            throw new InvalidArgumentException("A shaped recipe grid must have between one and three rows");
+            throw new InvalidArgumentException("A shaped recipe grid must have between 1 and " . self::MAX_GRID_ROWS . " rows");
         }
         $firstRow = $grid[0];
         $width = count($firstRow);
         if ($width < 1 || $width > self::MAX_GRID_COLUMNS) {
-            throw new InvalidArgumentException("A shaped recipe grid must have between one and three columns");
+            throw new InvalidArgumentException("A shaped recipe grid must have between 1 and " . self::MAX_GRID_COLUMNS . " columns");
         }
 
         /** @var list<list<RecipeIngredient|null>> $ingredientsByPosition */
