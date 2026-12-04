@@ -12,6 +12,7 @@ use AxolotlBucketLabs\Customies\ItemComponentId;
 use AxolotlBucketLabs\Customies\ItemCooldownType;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
+use AxolotlBucketLabs\Customies\ItemFloatRange;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\RepairAmountQuery;
@@ -512,6 +513,51 @@ final class ItemComponentsTest extends TestCase
         self::assertNotNull($component);
         self::assertInstanceOf(ByteTag::class, $component->getTag(ItemDataKey::AUTO_SUCCEED_ON_CLIENT));
         self::assertSame(0, $component->getByte(ItemDataKey::AUTO_SUCCEED_ON_CLIENT));
+    }
+
+    public function testPiercingWeaponWritesCapturedFloatRanges(): void
+    {
+        $component = ItemComponents::create()
+            ->piercingWeapon(
+                reach: new ItemFloatRange(min: 2.0, max: 4.5),
+                creativeReach: new ItemFloatRange(min: 2.0, max: 7.5),
+                hitboxMargin: 0.25,
+            )
+            ->toItemData("test:piercing_weapon", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::PIERCING_WEAPON);
+
+        self::assertNotNull($component);
+        $reach = $component->getCompoundTag(ItemDataKey::REACH);
+        $creativeReach = $component->getCompoundTag(ItemDataKey::CREATIVE_REACH);
+        self::assertNotNull($reach);
+        self::assertNotNull($creativeReach);
+        self::assertInstanceOf(FloatTag::class, $reach->getTag(ItemDataKey::MIN));
+        self::assertInstanceOf(FloatTag::class, $reach->getTag(ItemDataKey::MAX));
+        self::assertInstanceOf(FloatTag::class, $creativeReach->getTag(ItemDataKey::MIN));
+        self::assertInstanceOf(FloatTag::class, $creativeReach->getTag(ItemDataKey::MAX));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::HITBOX_MARGIN));
+        self::assertSame(2.0, $reach->getFloat(ItemDataKey::MIN));
+        self::assertSame(4.5, $reach->getFloat(ItemDataKey::MAX));
+        self::assertSame(2.0, $creativeReach->getFloat(ItemDataKey::MIN));
+        self::assertSame(7.5, $creativeReach->getFloat(ItemDataKey::MAX));
+        self::assertSame(0.25, $component->getFloat(ItemDataKey::HITBOX_MARGIN));
+    }
+
+    public function testPiercingWeaponRejectsNegativeHitboxMargin(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->piercingWeapon(
+            reach: new ItemFloatRange(min: 2.0, max: 4.5),
+            creativeReach: new ItemFloatRange(min: 2.0, max: 7.5),
+            hitboxMargin: -0.25,
+        );
+    }
+
+    public function testItemFloatRangeRejectsAnInvertedRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new ItemFloatRange(min: 4.5, max: 2.0);
     }
 
     public function testProjectileBuildsCapturedStringAndFloatFields(): void

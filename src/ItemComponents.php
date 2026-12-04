@@ -404,6 +404,17 @@ final class ItemComponents
             ->setTag(ItemDataKey::AUTO_SUCCEED_ON_CLIENT, new ByteTag($autoSucceedOnClient ? 1 : 0)));
     }
 
+    public function piercingWeapon(ItemFloatRange $reach, ItemFloatRange $creativeReach, float $hitboxMargin): self
+    {
+        if (!is_finite($hitboxMargin) || $hitboxMargin < 0) {
+            throw new InvalidArgumentException("Piercing weapon hitbox margin must be finite and non-negative");
+        }
+        return $this->component(ItemComponentId::PIERCING_WEAPON, CompoundTag::create()
+            ->setTag(ItemDataKey::CREATIVE_REACH, $creativeReach->toTag())
+            ->setTag(ItemDataKey::HITBOX_MARGIN, new FloatTag($hitboxMargin))
+            ->setTag(ItemDataKey::REACH, $reach->toTag()));
+    }
+
     public function record(int $comparatorSignal, float $duration, string $soundEvent): self
     {
         if (!is_finite($duration) || $duration < 0) {

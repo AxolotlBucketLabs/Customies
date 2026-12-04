@@ -20,6 +20,7 @@ final class ItemDataKey
     public const COMPARATOR_SIGNAL = "comparator_signal";
     public const COMPOSTING_CHANCE = "composting_chance";
     public const CROP_RESULT = "crop_result";
+    public const CREATIVE_REACH = "creative_reach";
     public const COOLDOWN_TIME = "cooldown_time";
     public const COOLDOWN_TYPE = "cooldown_type";
     public const DAMAGE_CHANCE = "damage_chance";
@@ -32,6 +33,7 @@ final class ItemDataKey
     public const ITEM_PROPERTIES = "item_properties";
     public const ITEM_TAGS = "item_tags";
     public const BLOCK = "block";
+    public const HITBOX_MARGIN = "hitbox_margin";
     public const LAUNCH_POWER_SCALE = "launch_power_scale";
     public const MAX_DRAW_DURATION = "max_draw_duration";
     public const MAX_DURABILITY = "max_durability";
@@ -52,6 +54,7 @@ final class ItemDataKey
     public const PROJECTILE_ENTITY = "projectile_entity";
     public const REPAIR_AMOUNT = "repair_amount";
     public const REPAIR_ITEMS = "repair_items";
+    public const REACH = "reach";
     public const REPLACE_BLOCK_ITEM = "replaceBlockItem";
     public const ITEMS = "items";
     public const PLANT_AT = "plant_at";
