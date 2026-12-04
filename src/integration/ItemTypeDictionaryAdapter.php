@@ -9,6 +9,7 @@ use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 
 final class ItemTypeDictionaryAdapter
 {
+    private const MAXIMUM_SIGNED_INT16 = 0x7fff;
     private const INTEGER_TO_STRING_ID_MAP = "intToStringIdMap";
     private const STRING_TO_INTEGER_ID_MAP = "stringToIntMap";
     private const ITEM_TYPES = "itemTypes";
@@ -18,7 +19,7 @@ final class ItemTypeDictionaryAdapter
         $dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
         $numericId = $entry->getNumericId();
         $identifier = $entry->getStringId();
-        if ($numericId <= 0 || $numericId > 0x7fff) {
+        if ($numericId <= 0 || $numericId > self::MAXIMUM_SIGNED_INT16) {
             throw new \InvalidArgumentException("Custom item runtime ID must fit the positive signed 16-bit ItemRegistryPacket field");
         }
 

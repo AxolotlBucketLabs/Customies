@@ -31,6 +31,8 @@ final class BlockStatePaletteAdapter
     private const ID_META_TO_STATE_ID_CACHE = "idMetaToStateIdLookupCache";
     private const TRANSLATOR_NETWORK_ID_CACHE = "networkIdCache";
     private const TRANSLATOR_FALLBACK_STATE_ID = "fallbackStateId";
+    private const MINIMUM_CUSTOM_BLOCK_ID = 10000;
+    private const RECIPE_WILDCARD_METADATA = 0x7fff;
 
     /** @var array<string, true> */
     private array $vanillaBlockNames = [];
@@ -56,7 +58,7 @@ final class BlockStatePaletteAdapter
                 $maxVanillaBlockId = max($maxVanillaBlockId, $blockData->getInt(BlockPaletteKey::BLOCK_ID, -1));
             }
         }
-        $this->firstCustomBlockId = max(10000, $maxVanillaBlockId + 1);
+        $this->firstCustomBlockId = max(self::MINIMUM_CUSTOM_BLOCK_ID, $maxVanillaBlockId + 1);
 
         $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
         foreach ([self::STATE_DICTIONARY_STATES, self::STATE_DATA_TO_ID_LOOKUP] as $property) {
@@ -89,7 +91,7 @@ final class BlockStatePaletteAdapter
         $dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
         $incoming = [];
         foreach ($networkStates as $index => [$state, $meta]) {
-            if ($meta !== $index || $meta >= 0x7fff) {
+            if ($meta !== $index || $meta >= self::RECIPE_WILDCARD_METADATA) {
                 throw new \InvalidArgumentException("Custom block state metadata must match client order and remain below the recipe wildcard value");
             }
             if ($state->getName() !== $identifier) {

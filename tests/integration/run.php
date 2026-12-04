@@ -1742,7 +1742,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedBlockData = $decodedStartGameBlock?->getStates()->getRoot()->getCompoundTag(BlockPaletteKey::VANILLA_BLOCK_DATA);
-integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt(BlockPaletteKey::BLOCK_ID, -1) >= 10000, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
+integrationAssert($decodedBlockData !== null && $decodedBlockData->getInt(BlockPaletteKey::BLOCK_ID, -1) >= $firstCustomBlockId, "StartGamePacket must preserve the custom block's assigned block ID through BedrockProtocol serialization");
 $decodedSlabPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
     if ($entry->getName() === $slabIdentifier) {
