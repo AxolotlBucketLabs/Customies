@@ -15,7 +15,7 @@ Last updated: 2026-12-04.
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | The exact diff to `64.0.1+bedrock-1.26.60` was reviewed. It adds read-side limits to variable-length packet lists but does not change `ItemRegistryPacket` or `StartGamePacket`; see the [diff review](#bedrockprotocol-packet-list-limits-2026-12-04). The pinned dependency remains unchanged and was not retested at `64.0.1`. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
 | Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. Official BDS `1.26.60.6` capture with Gophertunnel `v1.63.0` advertised that exact protocol. | This verifies the captured server registry and schema only; client presentation and gameplay effects are outside scope. |
-| Mojang protocol documentation | Versioned 1.26.60 packet docs were used in prior analysis. Stable docs release `1.26.66` was observed on 2026-11-29. | Compare versioned schemas and packets before claiming compatibility. A matching protocol integer does not prove unchanged client behavior. |
+| Mojang protocol documentation | Stable metadata tags `v1.26.60` (`0879ab5c4c70be1bd520e32a8c49ea4a155616d6`) and `v1.26.66` (`d011926b11583430de5d5c49f9c4e53eb7d1fe58`) each contain 1,014 JSON files with identical contents. Both releases use protocol `2225`; the official changelog reports no intervening stable packet changes. | This is a packet-schema cross-check only. Exact component NBT shapes still require captured data; a matching protocol does not prove unchanged client behavior. The generated `1.26.60` packet page displays `1.26.60-beta.0`; the release metadata assets were compared directly. |
 | Microsoft Minecraft Samples | Example asset source commit `5e04b6f719c316b0611f569af0cab7d6e9a2fb26`, recorded in pack attribution. | Existing examples cite their asset inputs and notices. Do not auto-sync. Recheck individual file licenses and source paths for each asset change. |
 
 ## Verification record
@@ -31,6 +31,10 @@ After adding `ItemComponents::blockPlacer(useOn: [...])`, `composer run check` p
 ### BedrockProtocol packet-list limits (2026-12-04)
 
 The diff from Axolotl-MP's pinned BedrockProtocol commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364` to [`64.0.1+bedrock-1.26.60` commit `cfbe298338c41fe3b15a46b41be1e2a62aebf825`](https://github.com/axolotl-pm/BedrockProtocol/commit/cfbe298338c41fe3b15a46b41be1e2a62aebf825) adds maximum counts to 45 decoded packet lists. The diff does not modify `ItemRegistryPacket`, `StartGamePacket`, or their registry and block-palette serialization paths. The shapeless recipe decoder caps inputs at 128, while Customies' factory already rejects more than nine. `CommonTypes::writeList()` remains unchanged and has no corresponding new outbound cap. No Customies registry bound or payload workaround is indicated. This is a source diff review; Customies remains pinned to `64.0.0` and has not been tested against `64.0.1`.
+
+### Mojang stable protocol comparison (2026-12-04)
+
+The official [`v1.26.60` metadata archive](https://github.com/Mojang/bedrock-protocol-docs/releases/download/v1.26.60/metadata.zip) (SHA-256 `a030a45d825b9ec8ea6bb744283648d5db1c0111592a8fd5eb0096ff05a0464b`) and [`v1.26.66` metadata archive](https://github.com/Mojang/bedrock-protocol-docs/releases/download/v1.26.66/metadata.zip) (SHA-256 `039b33d9b5d4610517a054637be35d17edc13c3071eb4ddc8412925b81830c8d`) each contain 1,014 JSON files. SHA-256 comparison of every extracted file found identical contents across both releases, including ItemRegistry, StartGame block properties, and CraftingData schemas. The official [stable changelog](https://mojang.github.io/bedrock-protocol-docs/changelog/) also reports protocol `2225` and no packet changes in `1.26.61`, `.62`, `.65`, and `.66`. The generated [1.26.60 packet pages](https://mojang.github.io/bedrock-protocol-docs/1.26.60/packets/item-registry-packet/) display `1.26.60-beta.0`; this comparison uses the release-tagged metadata archives directly. These schemas establish packet structure only, not inner custom-component NBT values, server gameplay, or client behavior.
 
 ### Convenience builders and legacy item payload (2026-12-03)
 
@@ -70,10 +74,6 @@ The [full issue review](audits/upstream-customies.md) contains issue findings, t
 The [metadata snapshot](state/customiesdevs-review-state.json) records each current issue and pull request's state, `updatedAt`, comment counts, submitted review counts, PR head SHA, and commit count. Its final metadata capture was `2026-11-29T09:22:27Z`. The snapshot is for future change detection and is not a review checkpoint. It does not preserve full comment bodies or review text. Reopen any record whose metadata changes and read the changed discussion, commits, diff, and reviews before updating its disposition.
 
 The earlier issue and pull request review recorded the upstream `master` tip as `b1aa5e62364262b871976d05d20c99618bd9572a`. The exact last fully reviewed commit was not recorded. The current snapshot repeats that observed SHA, but `reviewedThroughSha` is intentionally `null`. A future maintainer must inspect commit history and establish a new reviewed cursor rather than treating the observed tip as reviewed.
-
-### Open investigations
-
-- Compare Mojang's Bedrock `1.26.66` protocol docs with the currently integrated `1.26.60` packet path. Same protocol `2225` is not sufficient compatibility evidence.
 
 ## Review record format
 
