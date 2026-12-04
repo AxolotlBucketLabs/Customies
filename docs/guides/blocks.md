@@ -4,7 +4,7 @@
 
 Customies clones the factory result before using it as the internal prototype. If a custom block stores mutable object properties, implement `__clone()` so cloned parser items and registry lookups do not share those values.
 
-The factories below map native Axolotl-MP states into the client palette. They do not create resource-pack geometry or state permutations. Custom block rendering and interaction have not been verified in a retail client. See the [capability reference](../reference/capabilities.md) for the current limits.
+The factories below map native Axolotl-MP states into the Bedrock palette. They do not create resource-pack geometry or state permutations. This guide covers server behavior and palette serialization. Client rendering and interaction are outside its scope. See the [capability reference](../reference/capabilities.md) for current limits.
 
 ## Single-state blocks
 
@@ -34,7 +34,7 @@ $palette = BlockPalette::fullCube("example:stone_slab")
     ->withCustomGeometry("geometry.example.stone_slab");
 ```
 
-The helper writes the captured geometry compound and accepts the resource-pack geometry identifier as caller-defined data. It does not create the model asset or establish that a client renders it. Use `withMaterialInstances()` for the captured named material form:
+The helper writes the captured geometry compound and accepts the resource-pack geometry identifier as caller-defined data. The resource pack must supply the referenced model. Use `withMaterialInstances()` for the captured named material form:
 
 ```php
 $palette = BlockPalette::fullCube("example:mushroom")
@@ -67,7 +67,7 @@ $litPermutation = BlockPermutation::when(BlockStateCondition::equals("example:li
 	]);
 ```
 
-This writes the captured material component shape under the permutation's `components`. Packet serialization is covered. Whether a client applies the conditional material map is unverified.
+This writes the captured material component shape under the permutation's `components`. Packet serialization is covered.
 
 Use `BlockPermutation::withCustomGeometry()` to select a geometry for one state:
 
@@ -76,7 +76,7 @@ $bottomSlab = BlockPermutation::when(BlockStateCondition::equals("slab_type", "b
     ->withCustomGeometry("geometry.example.stone_slab_bottom", "example:culling.stone_slab_bottom");
 ```
 
-This writes the captured `minecraft:geometry` compound inside the permutation. The geometry identifier is caller-defined. The optional culling value is empty or a namespaced identifier. BedrockData's [shelf mushroom capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/registry/Data_Blocks/custom_blocks_nbt/shelf_mushroom.snbt) contains this component in both the root palette and state permutations. Packet serialization is covered, but client rendering is unverified.
+This writes the captured `minecraft:geometry` compound inside the permutation. The geometry identifier is caller-defined. The optional culling value is empty or a namespaced identifier. BedrockData's [shelf mushroom capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/registry/Data_Blocks/custom_blocks_nbt/shelf_mushroom.snbt) contains this component in both the root palette and state permutations. Packet serialization is covered.
 
 Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
 
@@ -130,7 +130,7 @@ $blocks->register(SlabBlockDefinitionFactory::create(
 
 List `clientStateOrder` in the same order as the state values in the client pack. Customies validates that each slab type appears once. The pack still owns its slab geometry and state permutations.
 
-The independent [SlabBlock example](../../examples/plugins/SlabBlock/README.md) connects this factory to `BlockPalette::withPermutations()` and `BlockPermutation::withCustomGeometry()` for bottom, top, and double models. Its plugin and resource pack are covered by Axolotl-MP integration and pack checks. Retail-client rendering remains unverified.
+The independent [SlabBlock example](../../examples/plugins/SlabBlock/README.md) connects this factory to `BlockPalette::withPermutations()` and `BlockPermutation::withCustomGeometry()` for bottom, top, and double models. Its plugin and resource pack are covered by Axolotl-MP integration and pack checks.
 
 ## Stair archetype
 
@@ -151,7 +151,7 @@ $blocks->register(StairBlockDefinitionFactory::create(
 
 `StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings.
 
-See the independent [StairBlock example](../../examples/plugins/StairBlock/README.md) for all 40 geometry permutations derived from native Axolotl-MP collision boxes. Axolotl-MP provides stair placement and corner updates. Retail-client rendering remains unverified.
+See the independent [StairBlock example](../../examples/plugins/StairBlock/README.md) for all 40 geometry permutations derived from native Axolotl-MP collision boxes. Axolotl-MP provides stair placement and corner updates.
 
 ## Fence archetype
 
@@ -173,13 +173,13 @@ $blocks->register(FenceBlockDefinitionFactory::create(
 
 `FenceBlockState::all()` returns all 16 connection combinations in north, east, south, west property order, with `false` before `true` for each property. Keep the client block definition's state values and order identical. The factory builds server state callbacks and palette properties.
 
-See the [FenceBlock example](../../examples/plugins/FenceBlock/README.md) for an independent plugin and matching pack with one geometry for each connection state. Retail-client rendering is not verified.
+See the [FenceBlock example](../../examples/plugins/FenceBlock/README.md) for an independent plugin and matching pack with one geometry for each connection state.
 
 `HorizontalConnectableBlockDefinitionFactory` provides the same mapping for any Axolotl-MP block that implements `HorizontalConnectable`, including `GlassPane` through `Thin`. Use `HorizontalConnectionBlockState::all()` with its four caller-named connection properties. `FenceBlockDefinitionFactory` remains a fence-specific convenience wrapper. Both helpers map saved server connections and client state order.
 
 ## Horizontal-connectable archetype
 
-Use `HorizontalConnectableBlockDefinitionFactory` for a `Thin` subclass such as `GlassPane`. The independent [GlassPaneBlock example](../../examples/plugins/GlassPaneBlock/README.md) maps all 16 connection combinations to custom geometry derived from Axolotl-MP collision boxes. Its original pane texture uses `BlockMaterialInstance::alphaTestSingleSided()`, which supplies a cutout material. It does not demonstrate translucent glass blending. Retail-client rendering remains unverified.
+Use `HorizontalConnectableBlockDefinitionFactory` for a `Thin` subclass such as `GlassPane`. The independent [GlassPaneBlock example](../../examples/plugins/GlassPaneBlock/README.md) maps all 16 connection combinations to custom geometry derived from Axolotl-MP collision boxes. Its original pane texture uses `BlockMaterialInstance::alphaTestSingleSided()`, which supplies a cutout material. It does not demonstrate translucent glass blending.
 
 ## Fence gate archetype
 
@@ -200,7 +200,7 @@ $blocks->register(FenceGateBlockDefinitionFactory::create(
 
 `FenceGateBlockState::all()` returns all 16 combinations in north, east, south, west facing order. For each facing, the closed and out-of-wall states come first. Keep the client block definition's values and order identical.
 
-See the independent [FenceGateBlock example](../../examples/plugins/FenceGateBlock/README.md) for all 16 state permutations. Its open geometry is illustrative because Axolotl-MP returns no collision boxes for open gates. Retail-client rendering remains unverified.
+See the independent [FenceGateBlock example](../../examples/plugins/FenceGateBlock/README.md) for all 16 state permutations. Its open geometry is illustrative because Axolotl-MP returns no collision boxes for open gates.
 
 ## Door archetype
 
@@ -222,7 +222,7 @@ $blocks->register(DoorBlockDefinitionFactory::create(
 
 `DoorBlockState::all()` returns all 32 combinations in facing, half, hinge, open order. Lower halves, left hinges, and closed states come first within each facing. Keep the client block definition's state values and order identical.
 
-See the independent [DoorBlock example](../../examples/plugins/DoorBlock/README.md) for all 32 packet state permutations and 16 geometry variants derived from native door collision boxes. Upper and lower halves share each geometry. Retail-client rendering remains unverified.
+See the independent [DoorBlock example](../../examples/plugins/DoorBlock/README.md) for all 32 packet state permutations and 16 geometry variants derived from native door collision boxes. Upper and lower halves share each geometry.
 
 ## Horizontal-facing blocks
 
@@ -241,7 +241,7 @@ $blocks->register(HorizontalFacingBlockDefinitionFactory::create(
 
 `HorizontalFacingBlockState::all()` returns north, east, south, west. Keep the client block definition's state values and order identical. Axolotl-MP's `Ladder` class supplies server placement, support checks, climbing, and collision behavior.
 
-See the independent [LadderBlock example](../../examples/plugins/LadderBlock/README.md) for a native ladder plugin and four facing geometry variants derived from Axolotl-MP collision boxes. Retail-client rendering remains unverified.
+See the independent [LadderBlock example](../../examples/plugins/LadderBlock/README.md) for a native ladder plugin and four facing geometry variants derived from Axolotl-MP collision boxes.
 
 For a custom class that exposes facing callbacks, use `BlockStateSchema::horizontalFacing()` to add the same validated direction mapping to a larger schema.
 
@@ -264,7 +264,7 @@ $blocks->register(TrapdoorBlockDefinitionFactory::create(
 
 `TrapdoorBlockState::all()` returns all 16 combinations in facing, half, open order. Bottom and closed states come first within each facing. Keep the client block definition's values and order identical.
 
-See the independent [TrapdoorBlock example](../../examples/plugins/TrapdoorBlock/README.md) for the native wooden trapdoor, 16 state permutations, and geometry derived from Axolotl-MP collision boxes. Retail-client rendering remains unverified.
+See the independent [TrapdoorBlock example](../../examples/plugins/TrapdoorBlock/README.md) for the native wooden trapdoor, 16 state permutations, and geometry derived from Axolotl-MP collision boxes.
 
 ## Button archetype
 
@@ -284,7 +284,7 @@ $blocks->register(ButtonBlockDefinitionFactory::create(
 
 `ButtonBlockState::all()` returns the 12 facing and pressed combinations in down, up, north, south, west, east order, with unpressed states first for each facing.
 
-See the independent [ButtonBlock example](../../examples/plugins/ButtonBlock/README.md) for all 12 packet permutations. Its geometry is an illustrative cuboid because Axolotl-MP's native button exposes no collision boxes for deriving client models. Retail-client rendering remains unverified.
+See the independent [ButtonBlock example](../../examples/plugins/ButtonBlock/README.md) for all 12 packet permutations. Its geometry is an illustrative cuboid because Axolotl-MP's native button exposes no collision boxes for deriving client models.
 
 ## Hopper archetype
 
@@ -320,7 +320,7 @@ $blocks->register(FurnaceBlockDefinitionFactory::create(
 ));
 ```
 
-`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. The independent [FurnaceBlock example](../../examples/plugins/FurnaceBlock/README.md) binds Axolotl-MP's registered `NormalFurnace` tile through `BlockIdentifier`, so the server uses its existing inventory, fuel, recipe, and smelting logic. This uses a native tile and does not add a Customies tile registry. Retail-client rendering remains unverified.
+`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. The independent [FurnaceBlock example](../../examples/plugins/FurnaceBlock/README.md) binds Axolotl-MP's registered `NormalFurnace` tile through `BlockIdentifier`, so the server uses its existing inventory, fuel, recipe, and smelting logic. This uses a native tile and does not add a Customies tile registry.
 
 ## Lantern archetype
 
@@ -339,7 +339,7 @@ $blocks->register(LanternBlockDefinitionFactory::create(
 
 `LanternBlockState::all()` returns the floor and ceiling states in that order. Name the custom palette property with a namespaced identifier such as `example:copper_lantern_hanging`. Axolotl-MP's vanilla state mapping calls the property `hanging`, exposed as `LanternBlockDefinitionFactory::VANILLA_STATE_HANGING`. The factory maps server state to client metadata. The resource pack still defines the block model and its state permutations.
 
-The independent [LanternBlock example](../../examples/plugins/LanternBlock/README.md) uses a captured material map and a conditional geometry permutation for the hanging state. Integration checks native placement state serialization and palette registration. Retail-client rendering remains unverified.
+The independent [LanternBlock example](../../examples/plugins/LanternBlock/README.md) uses a captured material map and a conditional geometry permutation for the hanging state. Integration checks native placement state serialization and palette registration.
 
 ## Lever archetype
 
@@ -359,7 +359,7 @@ $blocks->register(LeverBlockDefinitionFactory::create(
 
 `LeverBlockState::all()` returns all 16 facing and activation combinations in Axolotl-MP's enum order, with inactive states first for each facing.
 
-See the independent [LeverBlock example](../../examples/plugins/LeverBlock/README.md) for all 16 direction and activation permutations. The pack geometry is illustrative because Axolotl-MP exposes no lever collision boxes for deriving client models. Retail-client rendering remains unverified.
+See the independent [LeverBlock example](../../examples/plugins/LeverBlock/README.md) for all 16 direction and activation permutations. The pack geometry is illustrative because Axolotl-MP exposes no lever collision boxes for deriving client models.
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
@@ -422,11 +422,11 @@ $blocks->register(CropBlockDefinitionFactory::create(
 
 The independent [NetherWartBlock example](../../examples/plugins/NetherWartBlock/README.md) uses `AgeableBlockDefinitionFactory` with Axolotl-MP's `NetherWartPlant::MAX_AGE`. The native block retains soul-sand support, random growth, and drops.
 
-The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the native crop class, age factory, and captured state material permutations. Customies unit and StartGame checks cover the age and permutation helpers. The example PHAR builds and its pack loads, but retail-client growth textures remain unverified.
+The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the native crop class, age factory, and captured state material permutations. Customies unit and StartGame checks cover the age and permutation helpers. The example PHAR builds and its pack loads.
 
-The independent [FlowerBlock example](../../examples/plugins/FlowerBlock/README.md) registers a custom Axolotl-MP `Flower` with a cutout material and crossed-plane geometry. The native class retains its flowable, non-solid, support, and flammability behavior. Retail-client rendering remains unverified.
+The independent [FlowerBlock example](../../examples/plugins/FlowerBlock/README.md) registers a custom Axolotl-MP `Flower` with a cutout material and crossed-plane geometry. The native class retains its flowable, non-solid, support, and flammability behavior.
 
-The [GrassPathBlock example](../../examples/plugins/GrassPathBlock/README.md) uses a custom geometry palette with separate top, side, and bottom materials. Its Axolotl-MP `GrassPath` class retains the lowered collision box, support faces, dirt drops, and conversion to vanilla dirt when a solid block is placed above. Retail-client rendering remains unverified.
+The [GrassPathBlock example](../../examples/plugins/GrassPathBlock/README.md) uses a custom geometry palette with separate top, side, and bottom materials. Its Axolotl-MP `GrassPath` class retains the lowered collision box, support faces, dirt drops, and conversion to vanilla dirt when a solid block is placed above.
 
 ## Sapling blocks
 
@@ -445,7 +445,7 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 
 `SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations.
 
-The independent [SaplingBlock example](../../examples/plugins/SaplingBlock/README.md) changes its alpha-tested texture when ready. Its crossed-plane model is illustrative because native saplings have no collision geometry. Retail-client rendering remains unverified.
+The independent [SaplingBlock example](../../examples/plugins/SaplingBlock/README.md) changes its alpha-tested texture when ready. Its crossed-plane model is illustrative because native saplings have no collision geometry.
 
 ## Leaves archetype
 
@@ -467,7 +467,7 @@ $blocks->register(LeavesBlockDefinitionFactory::create(
 
 `LeavesBlockState::all()` supplies the four persistent and update combinations. Axolotl-MP marks player-placed leaves persistent. The native oak drop table produces vanilla oak saplings, apples, or sticks according to its chance rules. Override drops when a custom leaves block must produce a custom sapling item.
 
-See the independent [LeavesBlock example](../../examples/plugins/LeavesBlock/README.md) for registration and an alpha-tested pack texture. Retail-client rendering remains unverified.
+See the independent [LeavesBlock example](../../examples/plugins/LeavesBlock/README.md) for registration and an alpha-tested pack texture.
 
 ## Pillar archetype
 
@@ -507,7 +507,7 @@ $blocks->register(WallBlockDefinitionFactory::create(
 
 `WallBlockState::all()` returns 162 combinations. It lists the post flag as false then true, and each direction as none, short, then tall, with east changing fastest. Each client palette property must use a namespaced identifier. The native mapping uses `wall_post_bit` and `wall_connection_type_north`, `wall_connection_type_south`, `wall_connection_type_west`, and `wall_connection_type_east`. The connection values are strings, exposed as `WallBlockDefinitionFactory::CONNECTION_NONE`, `CONNECTION_SHORT`, and `CONNECTION_TALL`.
 
-The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations. The independent [WallBlock example](../../examples/plugins/WallBlock/README.md) uses illustrative center-post geometry; retail-client rendering remains unverified.
+The factory maps state data. Axolotl-MP recalculates wall connections as short and its source leaves tall-versus-short connection calculation unimplemented. Do not infer complete vanilla wall height behavior from the string mapping. The resource pack owns the wall model and state permutations. The independent [WallBlock example](../../examples/plugins/WallBlock/README.md) uses illustrative center-post geometry.
 
 ## Server-side block type tags
 
