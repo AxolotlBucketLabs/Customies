@@ -1481,6 +1481,50 @@ integrationAssert(
 $craftingPacketOutput = $craftingDataPacket->shapedRecipes[0]->getOutput()[0] ?? null;
 integrationAssert($craftingPacketOutput instanceof pocketmine\network\mcpe\protocol\types\inventory\ItemStack && $craftingPacketOutput->getId() === $expectedCraftingOutputId, "Crafting packet output must use the registered custom item runtime ID");
 $typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
+$wildcardRecipe = AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory::fromIngredients(
+    [
+        AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory::byItemTag(AxolotlBucketLabs\Customies\ItemTagId::PLANKS),
+        AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory::metadataWildcard(pocketmine\item\VanillaItems::IRON_PICKAXE()),
+    ],
+    [$items->get($rodIdentifier)],
+);
+$wildcardRecipeIngredients = $wildcardRecipe->getIngredientList();
+$damagedIronPickaxe = pocketmine\item\VanillaItems::IRON_PICKAXE();
+$damagedIronPickaxe->setDamage(3);
+integrationAssert(
+    $wildcardRecipeIngredients[0]->accepts(pocketmine\block\VanillaBlocks::OAK_PLANKS()->asItem())
+        && $wildcardRecipeIngredients[1]->accepts($damagedIronPickaxe),
+    "The native recipe matchers must accept a vanilla item tag and metadata wildcard",
+);
+$wildcardRecipeManager = new pocketmine\crafting\CraftingManager();
+$wildcardRecipeManager->registerShapelessRecipe($wildcardRecipe);
+$wildcardCraftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($wildcardRecipeManager);
+$wildcardPacketInputs = $wildcardCraftingDataPacket->shapelessRecipes[0]->getInputs();
+$tagIngredientDescriptor = $wildcardPacketInputs[0]->getDescriptor() ?? null;
+$metadataWildcardDescriptor = $wildcardPacketInputs[1]->getDescriptor() ?? null;
+integrationAssert(
+    $tagIngredientDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor
+        && $tagIngredientDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
+        && $metadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
+        && $metadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
+        && $metadataWildcardDescriptor->getMeta() === 0x7fff,
+    "CraftingDataPacket conversion must preserve item-tag and wildcard-metadata descriptors",
+);
+$wildcardCraftingPacketWriter = new pmmp\encoding\ByteBufferWriter();
+$wildcardCraftingDataPacket->encode($wildcardCraftingPacketWriter);
+$decodedWildcardCraftingDataPacket = new pocketmine\network\mcpe\protocol\CraftingDataPacket();
+$decodedWildcardCraftingDataPacket->decode(new pmmp\encoding\ByteBufferReader($wildcardCraftingPacketWriter->getData()));
+$decodedWildcardPacketInputs = $decodedWildcardCraftingDataPacket->shapelessRecipes[0]->getInputs();
+$decodedTagDescriptor = $decodedWildcardPacketInputs[0]->getDescriptor() ?? null;
+$decodedMetadataWildcardDescriptor = $decodedWildcardPacketInputs[1]->getDescriptor() ?? null;
+integrationAssert(
+    $decodedTagDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor
+        && $decodedTagDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
+        && $decodedMetadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
+        && $decodedMetadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
+        && $decodedMetadataWildcardDescriptor->getMeta() === 0x7fff,
+    "CraftingDataPacket must round trip item-tag and wildcard-metadata ingredient descriptors",
+);
 foreach ([1, 2] as $count) {
     $customItemStack = clone $items->get($rodIdentifier);
     $customItemStack->setCount($count);
