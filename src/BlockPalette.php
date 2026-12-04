@@ -62,6 +62,38 @@ final class BlockPalette
     }
 
     /**
+     * Replaces material instances with the captured mappings and materials structure.
+     * The captured mappings compound is empty. Use fromNbt() and withComponent() for custom mappings.
+     *
+     * @param array<string, BlockMaterialInstance> $materials
+     */
+    public function withMaterialInstances(array $materials): self
+    {
+        if ($materials === []) {
+            throw new InvalidArgumentException("Block material instances must be a nonempty name-to-instance map");
+        }
+
+        $materialTags = CompoundTag::create();
+        foreach ($materials as $name => $material) {
+            if (trim($name) === "") {
+                throw new InvalidArgumentException("Block material names must be nonempty strings");
+            }
+            $materialTags->setTag($name, $material->toNbt());
+        }
+
+        $data = clone $this->data;
+        $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        if ($components === null) {
+            throw new InvalidArgumentException("Block palette data must include a components compound");
+        }
+        $components->setTag(BlockComponentId::MATERIAL_INSTANCES, CompoundTag::create()
+            ->setTag(BlockPaletteKey::MAPPINGS, CompoundTag::create())
+            ->setTag(BlockPaletteKey::MATERIALS, $materialTags));
+
+        return new self($data);
+    }
+
+    /**
      * @param array<string, list<Tag>> $properties
      */
     public function withStateProperties(array $properties): self

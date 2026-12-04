@@ -250,6 +250,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::collisionBox()` and an immutable bounds value object for the captured enabled flag and box-list shapes. Unit and StartGame packet tests verify empty and populated lists and float field types. Client behavior and coordinate units remain unverified.
 - [x] Add typed liquid detection rules with captured byte and string fields. Unit and StartGame packet tests cover the observed rule forms. Multiple-rule client behavior remains unverified.
 - [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
+- [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque and client rendering is unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.

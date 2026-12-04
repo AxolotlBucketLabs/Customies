@@ -9,6 +9,9 @@ use AxolotlBucketLabs\Customies\BlockComponentId;
 use AxolotlBucketLabs\Customies\BlockLiquidDetectionRule;
 use AxolotlBucketLabs\Customies\BlockLiquidTouchBehavior;
 use AxolotlBucketLabs\Customies\BlockLiquidType;
+use AxolotlBucketLabs\Customies\BlockMaterialInstance;
+use AxolotlBucketLabs\Customies\BlockMaterialRenderMethod;
+use AxolotlBucketLabs\Customies\BlockMaterialTintMethod;
 use AxolotlBucketLabs\Customies\BlockConnectionDirection;
 use AxolotlBucketLabs\Customies\BlockConnectionTarget;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
@@ -305,6 +308,62 @@ final class DefinitionsTest extends TestCase
             "minecraft:is_shears_item_destructible",
             "example:custom_tag",
         ], $blockTags->getAllValues());
+    }
+
+    public function testBlockPaletteBuildsCapturedMaterialInstances(): void
+    {
+        $component = BlockPalette::fullCube("test:block")
+            ->withMaterialInstances([
+                "small" => new BlockMaterialInstance(
+                    texture: "test:block_small",
+                    renderMethod: BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+                    ambientOcclusion: 0.0,
+                    packedBools: 5,
+                    tintMethod: BlockMaterialTintMethod::NONE,
+                ),
+            ])
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::MATERIAL_INSTANCES);
+        $mappings = $component?->getCompoundTag(BlockPaletteKey::MAPPINGS);
+        $materials = $component?->getCompoundTag(BlockPaletteKey::MATERIALS);
+        $small = $materials?->getCompoundTag("small");
+
+        self::assertNotNull($component);
+        self::assertNotNull($mappings);
+        self::assertCount(0, $mappings);
+        self::assertNotNull($materials);
+        self::assertNotNull($small);
+        self::assertInstanceOf(FloatTag::class, $small->getTag(BlockPaletteKey::AMBIENT_OCCLUSION));
+        self::assertInstanceOf(ByteTag::class, $small->getTag(BlockPaletteKey::PACKED_BOOLS));
+        self::assertInstanceOf(StringTag::class, $small->getTag(BlockPaletteKey::RENDER_METHOD));
+        self::assertInstanceOf(StringTag::class, $small->getTag(BlockPaletteKey::TEXTURE));
+        self::assertInstanceOf(StringTag::class, $small->getTag(BlockPaletteKey::TINT_METHOD));
+        self::assertSame(0.0, $small->getFloat(BlockPaletteKey::AMBIENT_OCCLUSION));
+        self::assertSame(5, $small->getByte(BlockPaletteKey::PACKED_BOOLS));
+        self::assertSame(BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED, $small->getString(BlockPaletteKey::RENDER_METHOD));
+        self::assertSame("test:block_small", $small->getString(BlockPaletteKey::TEXTURE));
+        self::assertSame(BlockMaterialTintMethod::NONE, $small->getString(BlockPaletteKey::TINT_METHOD));
+    }
+
+    public function testBlockPaletteRejectsEmptyMaterialMap(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withMaterialInstances([]);
+    }
+
+    public function testBlockPaletteRejectsEmptyMaterialName(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPalette::fullCube("test:block")->withMaterialInstances([
+            " " => new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE),
+        ]);
+    }
+
+    public function testBlockMaterialInstanceRejectsNonFiniteAmbientOcclusion(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE, ambientOcclusion: INF);
     }
 
     public function testBlockPaletteRejectsEmptyTagList(): void

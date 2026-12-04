@@ -32,7 +32,19 @@ $palette = BlockPalette::fullCube("example:stone_slab")
     ->withCustomGeometry("geometry.example.stone_slab");
 ```
 
-The helper writes the captured geometry compound and accepts the resource-pack geometry identifier as caller-defined data. It does not create the model asset or establish that a client renders it. Use `BlockPalette::fromNbt()` for custom materials, collision data, or palette properties.
+The helper writes the captured geometry compound and accepts the resource-pack geometry identifier as caller-defined data. It does not create the model asset or establish that a client renders it. Use `withMaterialInstances()` for the captured named material form:
+
+```php
+$palette = BlockPalette::fullCube("example:mushroom")
+    ->withMaterialInstances([
+        "small" => new BlockMaterialInstance(
+            texture: "example:mushroom_small",
+            renderMethod: BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+        ),
+    ]);
+```
+
+`BlockMaterialInstance` can also write the captured ambient occlusion float, opaque `packed_bools` byte, and tint method string. `withMaterialInstances()` writes an empty mappings compound and replaces the full-cube material entry. Use `BlockPalette::fromNbt()` for custom mappings or palette structures not modeled here. Packet serialization is covered, but client rendering is unverified.
 
 ## State model
 

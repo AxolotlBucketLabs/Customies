@@ -7,6 +7,10 @@ namespace AxolotlBucketLabs\Customies;
 final class BlockPaletteKey
 {
     public const COMPONENTS = "components";
+    public const MAPPINGS = "mappings";
+    public const MATERIALS = "materials";
+    public const AMBIENT_OCCLUSION = "ambient_occlusion";
+    public const PACKED_BOOLS = "packed_bools";
     public const PROPERTIES = "properties";
     public const BLOCK_TAGS = "blockTags";
     public const NAME = "name";
@@ -51,7 +55,7 @@ final class BlockPaletteKey
     public const DEFAULT_CULLING_LAYER = "minecraft:culling_layer.undefined";
     public const WILDCARD_FACE = "*";
     public const FULL_BLOCK_GEOMETRY = "minecraft:geometry.full_block";
-    public const OPAQUE_RENDER_METHOD = "opaque";
+    public const OPAQUE_RENDER_METHOD = BlockMaterialRenderMethod::OPAQUE;
     public const FACE_UP = "up";
     public const FACE_DOWN = "down";
     public const FACE_NORTH = "north";

@@ -668,6 +668,15 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
+        ->withMaterialInstances([
+            "small" => new AxolotlBucketLabs\Customies\BlockMaterialInstance(
+                texture: "integration:small",
+                renderMethod: AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+                ambientOcclusion: 0.0,
+                packedBools: 5,
+                tintMethod: AxolotlBucketLabs\Customies\BlockMaterialTintMethod::NONE,
+            ),
+        ])
         ->withCustomGeometry("geometry.integration_tagged_block")
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
@@ -2143,6 +2152,22 @@ $decodedBlockTags = $decodedTaggedBlock?->getStates()->getRoot()->getListTag("bl
 integrationAssert(
     $decodedBlockTags?->getAllValues() === ["minecraft:is_pickaxe_item_destructible", "example:custom_block_tag"],
     "StartGamePacket must preserve captured block palette tags through BedrockProtocol serialization",
+);
+$decodedMaterialInstances = $decodedTaggedBlock?->getStates()->getRoot()
+    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES);
+$decodedMaterialMappings = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MAPPINGS);
+$decodedSmallMaterial = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag("small");
+integrationAssert(
+    $decodedMaterialMappings instanceof pocketmine\nbt\tag\CompoundTag
+        && count($decodedMaterialMappings) === 0
+        && $decodedSmallMaterial?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::AMBIENT_OCCLUSION) instanceof pocketmine\nbt\tag\FloatTag
+        && $decodedSmallMaterial->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PACKED_BOOLS) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === "integration:small"
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialTintMethod::NONE,
+    "StartGamePacket must preserve captured material instance structure and tag types",
 );
 $decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()
     ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
