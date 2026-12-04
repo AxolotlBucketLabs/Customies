@@ -47,6 +47,19 @@ This later checkpoint tested the typed API across Customies and all nine maintai
 | [Lifesteal](https://github.com/NhanAZ-Plugins/Lifesteal) | [`07bbe3f9`](https://github.com/NhanAZ-Plugins/Lifesteal/commit/07bbe3f98fe42abf81a3e4f41b5da994009c9ae8) | [Passed](https://github.com/NhanAZ-Plugins/Lifesteal/actions/runs/46579939583) |
 | [NoBedrockBridging](https://github.com/NhanAZ-Plugins/NoBedrockBridging) | [`b8254ede`](https://github.com/NhanAZ-Plugins/NoBedrockBridging/commit/b8254ede2bd194856bf8067c33015223a6c4f91f) | [Passed](https://github.com/NhanAZ-Plugins/NoBedrockBridging/actions/runs/46579924052) |
 
+## Migration findings
+
+These migrations exposed concrete API and integration details. They do not establish retail-client rendering.
+
+| Consumer | Finding |
+| --- | --- |
+| PrismGhostBlock | Exercised custom server collision alongside block palette data. |
+| Oceanite | Exercised typed digger data and shovel tag queries. |
+| NoBedrockBridging | Registered a custom entity. An offline capture lists `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`, which confirms serialization only. Dialogue handling and an Axolotl-MP PHP 8.5 deprecation were fixed in the consumer and server. |
+| AddFoods | Moved food items to `ItemRegistry` and corrected a Bedrock saturation modifier. Although its README advertises recipes, the reviewed source registered none. Rendering and eating animation remain unverified. |
+| CopperVanillaMods | Used padded recipe patterns and duplicate mirrored orientations. Axolotl-MP already matches horizontal mirrors, and an integration fixture verifies recipe normalization without a server matcher change. |
+| NetherReactor | Uses `BlockRegistry` for three persisted states. Its migration fixed a consumer-owned progress value that required short serialization. Captured `StartGame` data confirms server registration, not retail-client rendering. |
+
 ## Merged project changes
 
 | Change | Merge commit | Main workflow |

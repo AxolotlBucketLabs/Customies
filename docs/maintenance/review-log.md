@@ -85,13 +85,7 @@ Use status labels defined in [the maintenance procedure](README.md#tracking-rule
 
 ## Consumer migration evidence
 
-The [consumer inventory](consumer-ecosystem.md) and its [machine-readable records](consumer-ecosystem.json) are the sources for current merge, dependency, asset-license, workflow, revision, and verification status. Consumer issue histories were not audited. Treat pack licensing separately from the plugin's root license.
-
-- PrismGhostBlock exercised custom server collision alongside palette data. Oceanite exercised typed digger data and shovel tag queries. Lifesteal confirms use of the public item and resource-pack APIs. These migrations do not establish retail-client rendering.
-- NoBedrockBridging registered a custom entity. Its offline capture includes `no_bedrock_bridging:dialogue_entity` in `AvailableActorIdentifiers`, confirming serialization only. Dialogue handling and an Axolotl-MP PHP 8.5 deprecation were consumer and server fixes.
-- AddFoods moved food items to `ItemRegistry` and corrected a Bedrock saturation modifier. Although its README advertises recipes, the reviewed source registered none. Client rendering and eating animation remain unverified.
-- CopperVanillaMods had padded recipe patterns and duplicate mirrored orientations. Axolotl-MP already matches horizontal mirrors, and an integration fixture verifies recipe normalization without a server matcher change.
-- NetherReactor uses `BlockRegistry` for three persisted states. Its migration fixed a consumer-owned progress value that required short serialization. Captured `StartGame` data confirms server registration, not retail-client rendering.
+The [consumer inventory](consumer-ecosystem.md#migration-findings) and its [machine-readable records](consumer-ecosystem.json) own migration status, API use, source revisions, licenses, workflow results, and consumer-specific limitations. Consumer issue histories were not audited. Pack licensing remains separate from the plugin's root license.
 
 ## PowerNukkitX custom content review (2026-11-30)
 
