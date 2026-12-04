@@ -38,67 +38,22 @@ These are local source, static, packet, PHAR, and resource pack checks. Hosted G
 
 `composer run check` passed locally on PHP 8.4.27 against official Axolotl-MP stable `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. PHPStan reported zero errors, PHPUnit passed three tests with twelve assertions, protocol round trips passed, and the integration runner exercised registry, persistence, worker, and consumer fixture paths. The integration runner also passed after a `--no-dev` install, matching consumer CI's production dependency mode. The local DevTools CLI is unavailable in this checkout. Hosted Customies runs [46435010797](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46435010797) and [46434999526](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46434999526) passed the PHP 8.4 quality, DevTools PHAR build, and PHAR load job. Retail-client rendering is unverified.
 
-## Official Axolotl-MP compatibility correction (2026-11-30)
+## Official Axolotl-MP integration history
 
-The previous design required a native `DynamicContentRegistry` from a local server fork. That requirement was removed. Customies now integrates with unmodified official Axolotl-MP stable at `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, the current public `stable` head verified with `git ls-remote`.
+Customies no longer depends on the local server fork's `DynamicContentRegistry`. The current integration was tested against official Axolotl-MP commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`. Runtime IDs, serializers, item parsing, creative content, and `EntityFactory` use public APIs. Guarded adapters handle the server's private item dictionary, block mappings, block-state dictionary, and startup actor identifiers. The packet listener adds the custom block palette and enables data-driven items. Block serializers and network state mappings are synchronized to Axolotl-MP async workers before later tasks use them.
 
-The implementation preserves item, block, entity, component, permutation, creative inventory, and example APIs. It uses official public APIs for runtime item and block IDs, item and block serializers, item parsing, creative inventory entries, and `EntityFactory`. Guarded adapters update the official item type dictionary, block item mappings, block state dictionary, and startup actor identifier packet. Outgoing packet interception appends block palettes and enables `data_driven_items`. Custom block serializers, deserializers, and network state mappings are synchronized to real Axolotl-MP async workers before subsequent tasks run.
+### Verification checkpoints
 
-Verified locally on PHP 8.4.27 with the official Axolotl-MP checkout: PHP syntax checks, PHPStan `level: max` with zero errors, the source integration suite, and a real `AsyncPool` worker registration probe passed. The worker test checks runtime block registration, saved state serialization and deserialization, and Bedrock network state translation. Other mandatory quality checks and hosted CI are pending. No retail Bedrock client rendering test was performed in this change.
-
-### Official-server integration verification follow-up (2026-11-30)
-
-The pinned Axolotl-MP revision still matches the public `stable` branch head. The full `composer run check` passed on PHP 8.4.27 and PHP 8.5.13 with that source checkout. This includes syntax and Markdown checks, example metadata and pack validation, PHPStan `level: max` with zero errors, PHPUnit, packet serialization checks, and the integration runner. The integration runner exercised the official `AsyncPool`, including a block registered after a worker had started and a multistate block with state persistence and network mappings.
-
-DevTools `4.1.3` built the main PHAR and all 13 example plugin PHARs on PHP 8.4.27 and PHP 8.5.13. The main artifact hash matched across versions: `3135152bbc8a04e4e03fe81c7e53ff5e78740322419d007be2be880b5f56a794`. The official `PharPluginLoader` loaded the main plugin and all 13 examples on each version. All 13 resource packs were packaged and loaded through Axolotl-MP's resource-pack path. Protocol round trips covered `ResourcePackStackPacket`, `StartGamePacket` with custom block palette data and experiments, populated `ItemRegistryPacket`, actor identifiers, and a custom crafting result.
-
-These are local source, worker, packet, loader, and packaging results. The full server startup wizard was not completed, no Golem or BedrockDebugProxy session was run, and no retail client session was captured. Hosted GitHub Actions remain pending until the changes are pushed and their run is inspected. Retail-client rendering, interaction, and consumer gameplay are therefore still unverified.
-
-These results come from earlier implementation reviews. They describe the checks and client behavior observed at that time, not a release certification.
-
-| Boundary | Recorded evidence | Scope and remaining limits |
+| Checkpoint | Recorded evidence | Limits |
 | --- | --- | --- |
-| Static and automated integration checks | After the registry changes, checks were recorded as passing on PHP 8.4.27 and PHP 8.5.13. They included Composer validation, PHP and Markdown example linting, PHPStan at maximum level, PHPUnit, and the Axolotl-MP integration suite. | Integration coverage included `ItemRegistryPacket` round trips and component NBT snapshot behavior, `CraftingDataPacket` with a custom recipe output, startup registry contents, and rejection at the 2,048-state limit. These checks do not establish client presentation. |
-| PHAR and server loading | A DevTools-built PHAR passed archive inspection and Axolotl-MP's `PharPluginLoader` smoke check. The probe plugin registered `probe:protocol_token` during startup. | This covers archive structure, plugin loading, and registration startup. It does not validate all plugin APIs or client visuals. |
-| Bedrock client protocol smoke | A Bedrock 1.26.65 client using protocol 2225 connected to an Axolotl-MP 1.26.60 server. The probe item appeared in creative search by identifier. Its icon was blank without a resource pack. | This observation covers connection, registry delivery, and search visibility for one item. It does not confirm component semantics, item use, or pack integration. |
-| Client behavior still unverified | No client result was recorded for custom block placement or rendering, entity spawning or rendering, arbitrary item components, armor rendering, creative group layout or localization, recipe book display, or the example pack visuals. | Keep these behaviors out of support claims until a reproducible supported-client test is recorded. |
-| Hosted CI | No hosted GitHub Actions result was recorded for these reviews. | Local checks are not remote workflow results. The native Axolotl-MP dependency is not publicly fetchable at the recorded source revision. |
+| Official-server migration, 2026-11-30 | PHP 8.4 syntax checks, PHPStan at maximum level, source integration, and an `AsyncPool` probe passed against `6726c0e7`. The probe checked worker registration, saved block states, and Bedrock state translation. | The full check was pending at this checkpoint. Client rendering was not tested. |
+| Full follow-up, 2026-11-30 | `composer run check` passed on PHP 8.4.27 and 8.5.13 against the same server source. Integration covered item-registry NBT, a custom crafting result, startup registries, and rejection beyond 2,048 block states. DevTools built the main PHAR and 13 example PHARs, all loaded by `PharPluginLoader`; 13 resource packs loaded. Packet round trips covered resource-pack stack, `StartGame`, item registry, actor identifiers, and crafting. Main PHAR SHA-256: `3135152bbc8a04e4e03fe81c7e53ff5e78740322419d007be2be880b5f56a794`. | These were local checks. No full startup wizard, hosted workflow, or retail-client rendering was recorded. |
+| Earlier fork-based checks, 2026-11-29 | Checks against local Axolotl-MP commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` covered Composer, PHP, Markdown, PHPStan, PHPUnit, protocol, integration, PHAR loading, and 13 resource packs. | This server dependency and the earlier GitHub 404 are historical blockers, superseded by the official source checkpoint above. Do not treat those results as current compatibility evidence. |
+| Bedrock connection probe, 2026-11-29 | Bedrock 1.26.65 using protocol 2225 connected to Axolotl-MP 1.26.60. One probe item appeared in creative search by identifier. | Its icon was blank without a pack. This did not verify component semantics, item use, or block and entity visuals. |
 
-The last recorded local check before this documentation cleanup was commit `4a6fcc8c76e2212801e76b300d1a9b179fd3ce0b`: `composer check`, example PHAR builds, resource-pack checks, and PHAR validation passed on PHP 8.4.27. The cleanup results below were recorded after rerunning the relevant checks.
+### Earlier publication review
 
-### Documentation cleanup
-
-On 2026-11-29, `composer check` passed locally on PHP 8.4.27. It validated Composer metadata, PHP syntax, 61 Markdown files and 2 PHP snippets, 13 plugin entries and 13 resource packs, PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, and the Axolotl-MP integration suite.
-
-`composer run build:examples` packaged all 13 resource packs. With `AXOLOTL_POCKETMINE_ROOT` set to the Axolotl-MP source checkout, `composer run test:resource-pack` loaded all 13 pack manifests and checked transfer chunks and SHA-256 hashes. `composer run test:phar` loaded and initialized the Customies PHAR through `PharPluginLoader`.
-
-The Markdown check validated local links to repository files. It did not fetch external links. These are local results against Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. Hosted GitHub Actions and real-client behavior were not part of this documentation cleanup.
-
-### Test suite layout
-
-At the `8b284563d0f15d36158bf6c90bed344edff1955e` baseline, the unit test, Axolotl-MP integration runner, and resource-pack loader check were moved into `tests/unit/`, `tests/integration/`, and `tests/scenarios/resource-packs/`. A dedicated `ItemRegistryPacket` round-trip check was added under `tests/protocol/`. Composer, PHPUnit, PHPStan, and the GitHub Actions workflow now use these locations.
-
-On PHP 8.4.27, `composer validate --strict`, autoload generation, and `composer check` passed. The check included PHP lint, Markdown validation for 63 files and 2 PHP snippets, PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, the protocol round trip, and Axolotl-MP integration checks. `composer run build:examples`, `composer run test:resource-pack`, and `composer run test:phar` also passed. The resource-pack loader read 13 packs. The PHAR loaded through Axolotl-MP's `PharPluginLoader`. PHP parsed the updated GitHub Actions workflow successfully.
-
-These checks used Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6`. PHP 8.5 was not available for this run. Hosted GitHub Actions were not run. No real Bedrock client behavior was tested for this test-layout change.
-
-### Final release readiness review
-
-The local audit reviewed `main` at `912bb3a517bdf5679d0eff1cd54f497c2323aefc` on 2026-11-29. The target GitHub repository returned 404 through Git and the GitHub API. Only the local `main` branch is available, with no publicly accessible default branch or version tags to inspect.
-
-The required Axolotl-MP source commit `f57fce93764fc0d22ec255771e9ccc623eb175a6` is not fetchable from `axolotl-pm/PocketMine-MP`. It is available in a local fork checkout. GitHub code search found no public `DynamicContentRegistry` result. The CI workflow requires a public 40-character `AXOLOTL_PM_ANALYSIS_REF` and fails clearly when none is configured. Do not replace it with an incompatible public server revision.
-
-The 32 reachable Customies commits have 19 unsigned commits and 13 signatures that verify as good with unknown owner trust. No invalid signatures were reported. Every commit records the same author identity and exposes a personal email address. No history rewrite was authorized. The maintainer must decide whether this identity may be published or whether to authorize a history rewrite before publication.
-
-Targeted scans of reachable Git history found no GitHub, AWS, or Slack token patterns, private-key blocks, credential-file paths, or generated artifact paths. Tracked files contain no files larger than 200 KB. `composer audit --locked` reported no advisories. The example packs retain Microsoft sample attribution and MIT license text.
-
-On PHP 8.4.27 and PHP 8.5.13, `composer check` passed with PHPStan at maximum level, PHPUnit with 3 tests and 12 assertions, protocol round trips, and integration checks against the local Axolotl-MP source. Composer validation, PHP and Markdown checks, and example metadata checks passed on both versions. PHP 8.5.13 came from the Axolotl-PM `PHP-Binaries` release [`pm5-php-8.5-latest`](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.5-latest). The downloaded Windows asset matched SHA-256 `200cf40016b2ddbf657f1e7a0ac205670471190255bd1af6fd7174c729603cc3`. The workflow YAML parsed with PHP's YAML extension.
-
-Pinned DevTools `4.1.1` at commit `c2eb715205a9dcb485a4ecabd17512f32f24d5d7` built Customies and all 13 example plugin PHARs on PHP 8.4 and 8.5. Axolotl-MP's `PharPluginLoader` loaded the Customies and example PHARs. All 13 resource packs built and loaded through the server pack loader with transfer chunk and SHA-256 checks. These checks do not verify retail-client rendering.
-
-Golem and BedrockDebugProxy were not part of the available headless suite. Golem's documented [simulated player](https://achedon12.github.io/golem/how-it-works) has no network socket and does not verify Bedrock wire traffic. Its [setup instructions](https://achedon12.github.io/golem/getting-started) require WSL on Windows, which was unavailable in this environment. [BedrockDebugProxy](https://github.com/NhanAZ/BedrockDebugProxy) observes a live client-to-server session, so it cannot add headless coverage without a protocol client. The existing packet round trips and server integration checks ran without launching Minecraft or requiring a maintainer to join a server.
-
-Hosted GitHub Actions could not run because the Customies repository was not publicly accessible and the Axolotl-MP revision was not publicly fetchable. No retail Bedrock client was launched during this review. These are publication and verification blockers, not passing remote results.
+At local commit `912bb3a517bdf5679d0eff1cd54f497c2323aefc`, the Customies repository returned 404 and the required Axolotl-MP source was not publicly fetchable. A scan of 32 reachable commits found 19 unsigned commits and 13 signatures that verified with unknown owner trust, with no invalid signatures reported. It found no credential patterns, tracked files over 200 KB, or Composer advisories. The author identity repeated a personal email. No history rewrite was authorized or performed. These are 2026-11-29 observations. Recheck repository history and author identity before any release or history rewrite.
 
 ## CustomiesDevs issue and pull request review
 
