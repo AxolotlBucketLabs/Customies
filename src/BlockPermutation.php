@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\BlockGeometryComponent;
 use AxolotlBucketLabs\Customies\internal\BlockMaterialInstances;
 use InvalidArgumentException;
 use pocketmine\nbt\tag\CompoundTag;
@@ -42,6 +43,18 @@ final readonly class BlockPermutation
     public function withTransformation(BlockTransformation $transformation): self
     {
         return $this->withComponent(BlockComponentId::TRANSFORMATION, $transformation->toNbt());
+    }
+
+    /**
+     * Adds a captured custom geometry component to this permutation.
+     * Client rendering is unverified.
+     */
+    public function withCustomGeometry(string $geometryIdentifier, string $culling = ""): self
+    {
+        return $this->withComponent(
+            BlockComponentId::GEOMETRY,
+            BlockGeometryComponent::toNbt($geometryIdentifier, $culling),
+        );
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\BlockGeometryComponent;
 use AxolotlBucketLabs\Customies\internal\BlockMaterialInstances;
 use InvalidArgumentException;
 use pocketmine\math\Vector3;
@@ -196,33 +197,19 @@ final class BlockPalette
 
     /**
      * Replaces the geometry component with the protocol 2225 compound captured for minecraft:red_shrub.
-     * The resource-pack geometry identifier is caller-defined. Client rendering is unverified.
+     * Geometry and culling identifiers are caller-defined. Client rendering is unverified.
      *
      * @see https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt
      */
-    public function withCustomGeometry(string $geometryIdentifier): self
+    public function withCustomGeometry(string $geometryIdentifier, string $culling = ""): self
     {
-        if (trim($geometryIdentifier) === "") {
-            throw new InvalidArgumentException("Block geometry identifier cannot be empty");
-        }
-
         $data = clone $this->data;
         $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
         if ($components === null) {
             throw new InvalidArgumentException("Block palette data must include a components compound");
         }
 
-        $components->setTag(BlockComponentId::GEOMETRY, CompoundTag::create()
-            ->setTag(BlockPaletteKey::BONE_VISIBILITY, CompoundTag::create())
-            ->setString(BlockPaletteKey::CULLING, "")
-            ->setString(BlockPaletteKey::CULLING_LAYER, BlockPaletteKey::DEFAULT_CULLING_LAYER)
-            ->setString(BlockPaletteKey::CULLING_SHAPE, "")
-            ->setString(BlockPaletteKey::GEOMETRY_IDENTIFIER, $geometryIdentifier)
-            ->setByte(BlockPaletteKey::IGNORE_GEOMETRY_FOR_IS_SOLID, 0)
-            ->setByte(BlockPaletteKey::IS_V1_FULLBLOCK, 0)
-            ->setByte(BlockPaletteKey::NEEDS_LEGACY_TOP_ROTATION, 0)
-            ->setByte(BlockPaletteKey::USE_BLOCK_TYPE_LIGHT_ABSORPTION, 0)
-            ->setByte(BlockPaletteKey::UV_LOCK, 0));
+        $components->setTag(BlockComponentId::GEOMETRY, BlockGeometryComponent::toNbt($geometryIdentifier, $culling));
 
         return new self($data);
     }

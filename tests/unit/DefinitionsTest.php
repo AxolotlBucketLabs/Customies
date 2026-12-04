@@ -532,6 +532,47 @@ final class DefinitionsTest extends TestCase
         self::assertSame(BlockMaterialTintMethod::NONE, $large->getString(BlockPaletteKey::TINT_METHOD));
     }
 
+    public function testBlockPermutationBuildsCapturedCustomGeometryComponent(): void
+    {
+        $geometry = BlockPermutation::when(BlockStateCondition::equals("slab_type", "top"))
+            ->withCustomGeometry("geometry.example.slab_top", "example:culling.slab_top")
+            ->toNbt()
+            ->getCompoundTag(BlockPaletteKey::COMPONENTS)
+            ?->getCompoundTag(BlockComponentId::GEOMETRY);
+
+        self::assertNotNull($geometry);
+        self::assertCount(10, $geometry);
+        $boneVisibility = $geometry->getCompoundTag(BlockPaletteKey::BONE_VISIBILITY);
+        self::assertNotNull($boneVisibility);
+        self::assertCount(0, $boneVisibility);
+        foreach ([
+            BlockPaletteKey::CULLING => "example:culling.slab_top",
+            BlockPaletteKey::CULLING_LAYER => BlockPaletteKey::DEFAULT_CULLING_LAYER,
+            BlockPaletteKey::CULLING_SHAPE => "",
+            BlockPaletteKey::GEOMETRY_IDENTIFIER => "geometry.example.slab_top",
+        ] as $key => $value) {
+            self::assertInstanceOf(StringTag::class, $geometry->getTag($key));
+            self::assertSame($value, $geometry->getString($key));
+        }
+        foreach ([
+            BlockPaletteKey::IGNORE_GEOMETRY_FOR_IS_SOLID,
+            BlockPaletteKey::IS_V1_FULLBLOCK,
+            BlockPaletteKey::NEEDS_LEGACY_TOP_ROTATION,
+            BlockPaletteKey::USE_BLOCK_TYPE_LIGHT_ABSORPTION,
+            BlockPaletteKey::UV_LOCK,
+        ] as $key) {
+            self::assertInstanceOf(ByteTag::class, $geometry->getTag($key));
+            self::assertSame(0, $geometry->getByte($key));
+        }
+    }
+
+    public function testBlockPermutationRejectsInvalidCustomGeometryCullingIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlockPermutation::when(BlockStateCondition::equals("slab_type", "top"))
+            ->withCustomGeometry("geometry.example.slab_top", "bad culling id");
+    }
+
     public function testBlockTransformationBuildsCapturedMixedWidthFields(): void
     {
         $transformation = (new BlockTransformation(
