@@ -94,9 +94,7 @@ The condition builder accepts captured integer and string equality terms plus bo
 
 ## State model
 
-Implement `generateStatePermutations()` so every valid server state is generated from the initial block. Your `serializeState` callback must return unique `BlockStateData` for each permutation. `deserializeState` must reconstruct the state using the assigned block type ID. The initial block factory must return one of the generated states.
-
-The palette `properties` list must declare exactly the same properties and values as the generated server states. Each Cartesian combination must exist once. For a multi-state block, pass `serializeState`, `deserializeState`, and `clientStateOrder` to `BlockDefinition`. The order must include every serialized state exactly once. Customies validates uniqueness and order before changing native registries.
+Generate every valid server state from the initial block with `generateStatePermutations()`. For boolean, integer, string, and backed-enum properties, use [`BlockStateSchema`](../reference/api.md#blockregistry) to build palette properties and state callbacks. Its `clientStateOrder()` remains explicit because it is protocol metadata and must list every state combination exactly once. See the [BlockPermutations registration](../../examples/plugins/BlockPermutations/src/ExampleContent.php) for a Boolean-state example. For a layout the schema cannot express, supply `serializeState`, `deserializeState`, and `clientStateOrder` directly to `BlockDefinition`, and define matching state names and values in the palette `properties` list. The block factory must return one of the generated states.
 
 ```mermaid
 flowchart TD
