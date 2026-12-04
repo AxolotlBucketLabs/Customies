@@ -1368,6 +1368,32 @@ final class ItemComponentsTest extends TestCase
         self::assertNull($durability->getTag("damage_chance"));
     }
 
+    public function testTypedIntegerFieldsRejectValuesOutsideSignedNbtIntRange(): void
+    {
+        $builders = [
+            "frame count" => static fn() => ItemComponents::create()->frameCount(PHP_INT_MAX),
+            "bundle viewable slots" => static fn() => ItemComponents::create()->bundleInteraction(PHP_INT_MAX),
+            "storage weight limit" => static fn() => ItemComponents::create()->storageWeightLimit(PHP_INT_MAX),
+            "storage weight modifier" => static fn() => ItemComponents::create()->storageWeightModifier(PHP_INT_MAX),
+            "storage slot count" => static fn() => ItemComponents::create()->storageItem(PHP_INT_MAX, false),
+            "maximum durability" => static fn() => ItemComponents::create()->maxDurability(PHP_INT_MAX),
+            "record comparator signal" => static fn() => ItemComponents::create()->record(PHP_INT_MIN, 0, "test:record"),
+            "wearable protection" => static fn() => ItemComponents::create()->wearable(WearableSlot::ARMOR_HEAD, PHP_INT_MAX),
+            "food nutrition" => static fn() => ItemComponents::create()->food(PHP_INT_MAX, 0.5),
+        ];
+
+        foreach ($builders as $field => $build) {
+            try {
+                $build();
+            } catch (InvalidArgumentException $exception) {
+                self::assertStringContainsString("must fit a signed NBT IntTag", $exception->getMessage(), $field);
+                continue;
+            }
+
+            self::fail("Item $field accepted a value outside the signed NBT IntTag range");
+        }
+    }
+
     public function testDamageChanceRangeRequiresBothOrderedPercentageBounds(): void
     {
         $this->expectException(InvalidArgumentException::class);

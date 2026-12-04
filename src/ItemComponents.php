@@ -138,6 +138,7 @@ final class ItemComponents
 
     public function frameCount(int $frames): self
     {
+        NbtTagRange::assertInt($frames, "Item frame count");
         return $this->itemProperty(ItemPropertyId::FRAME_COUNT, new IntTag($frames));
     }
 
@@ -272,6 +273,7 @@ final class ItemComponents
         if ($numViewableSlots < 0) {
             throw new InvalidArgumentException("Bundle viewable slot count must be non-negative");
         }
+        NbtTagRange::assertInt($numViewableSlots, "Bundle viewable slot count");
         return $this->component(ItemComponentId::BUNDLE_INTERACTION, CompoundTag::create()
             ->setInt(ItemDataKey::NUM_VIEWABLE_SLOTS, $numViewableSlots));
     }
@@ -281,6 +283,7 @@ final class ItemComponents
         if ($maxWeightLimit < 0) {
             throw new InvalidArgumentException("Item storage weight limit must be non-negative");
         }
+        NbtTagRange::assertInt($maxWeightLimit, "Item storage weight limit");
         return $this->component(ItemComponentId::STORAGE_WEIGHT_LIMIT, CompoundTag::create()
             ->setInt(ItemDataKey::MAX_WEIGHT_LIMIT, $maxWeightLimit));
     }
@@ -290,6 +293,7 @@ final class ItemComponents
         if ($weightInStorageItem < 0) {
             throw new InvalidArgumentException("Item storage weight modifier must be non-negative");
         }
+        NbtTagRange::assertInt($weightInStorageItem, "Item storage weight modifier");
         return $this->component(ItemComponentId::STORAGE_WEIGHT_MODIFIER, CompoundTag::create()
             ->setInt(ItemDataKey::WEIGHT_IN_STORAGE_ITEM, $weightInStorageItem));
     }
@@ -307,6 +311,7 @@ final class ItemComponents
         if ($maxSlots < 0) {
             throw new InvalidArgumentException("Item storage slot count must be non-negative");
         }
+        NbtTagRange::assertInt($maxSlots, "Item storage slot count");
 
         return $this->component(ItemComponentId::STORAGE_ITEM, CompoundTag::create()
             ->setTag(ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS, new ByteTag($allowNestedStorageItems ? 1 : 0))
@@ -380,6 +385,7 @@ final class ItemComponents
         if ($durability < 1) {
             throw new \InvalidArgumentException("Item max durability must be positive");
         }
+        NbtTagRange::assertInt($durability, "Item max durability");
         if (($damageChanceMin === null) !== ($damageChanceMax === null)) {
             throw new InvalidArgumentException("Item damage chance minimum and maximum must be supplied together");
         }
@@ -461,6 +467,7 @@ final class ItemComponents
 
     public function record(int $comparatorSignal, float $duration, string $soundEvent): self
     {
+        NbtTagRange::assertInt($comparatorSignal, "Record comparator signal");
         if (!is_finite($duration) || $duration < 0) {
             throw new InvalidArgumentException("Record duration must be finite and non-negative");
         }
@@ -538,6 +545,7 @@ final class ItemComponents
         if ($protection < 0) {
             throw new InvalidArgumentException("Item wearable protection value must be non-negative");
         }
+        NbtTagRange::assertInt($protection, "Item wearable protection");
         $components = $this;
         if ($components->itemProperties->getTag(ItemPropertyId::MAX_STACK_SIZE) === null) {
             $components = $components->maxStackSize(self::MIN_STACK_SIZE);
@@ -552,6 +560,7 @@ final class ItemComponents
         if ($nutrition < 0 || !is_finite($saturationModifier) || $saturationModifier < 0) {
             throw new \InvalidArgumentException("Food nutrition and saturation modifier must be non-negative");
         }
+        NbtTagRange::assertInt($nutrition, "Food nutrition");
         return $this->component(ItemComponentId::FOOD, CompoundTag::create()
             ->setInt(ItemDataKey::NUTRITION, $nutrition)
             ->setFloat(ItemDataKey::SATURATION_MODIFIER, $saturationModifier)
