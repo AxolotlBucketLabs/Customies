@@ -81,7 +81,7 @@ ItemDefinition::legacy(
 
 ### Typed item components
 
-`ItemComponents` writes Bedrock registry data. A registry field does not add server gameplay unless Axolotl-MP has matching item behavior.
+`ItemComponents` writes Bedrock registry data. A field adds no server gameplay without matching Axolotl-MP behavior, and its client effect is unverified without client testing.
 
 `ItemComponents::forFood(Food $food)` creates a builder from Axolotl-MP's native nutrition, saturation restore, and hunger requirement. It maps the native hunger rule to `can_always_eat` and rejects positive saturation when nutrition is zero because that value cannot be represented by the component schema. Add the icon, use modifiers, and animation your client item needs. The helper writes registry data and does not add server behavior.
 
@@ -97,18 +97,18 @@ ItemDefinition::legacy(
 | `blockReference()` | Writes the captured `minecraft:block` identifier as a string. It does not register the block or its server-side item mapping. |
 | `blockPlacer()` | Writes the captured block name string and byte flags. `useOn` accepts block identifier strings or `BlockPlacerTarget` values. `block()` writes a name-only descriptor; `withStates()` maps boolean, integer, string, and backed-enum values to `ByteTag`, `IntTag`, and `StringTag`; `matchingTags()` writes a tag-only descriptor with empty name and state fields. Empty `useOn` remains `TAG_End`. If `replaceBlockItem` is true, the item and block identifiers must match. Captures and protocol tests verify encoding, not filter matching or placement behavior. |
 | `miningSpeed()`, `itemTags()` | Mining speed is a `FloatTag` property. Item tags write string lists in both captured locations. `ItemTagId` names captured vanilla values and `PLANKS`, which has native matcher coverage. These constants do not imply server recipe membership. Mining speed has no verified Axolotl-MP tool behavior. |
-| `frameCount()` | Writes the captured `frame_count` property as an `IntTag`. Client animation behavior is unverified. |
+| `frameCount()` | Writes the captured `frame_count` property as an `IntTag`. |
 | `allowOffHand()`, `liquidClipped()`, `shouldDespawn()`, `stackedByData()` | Write captured boolean item properties as `ByteTag` values. These registry properties do not add server-side item behavior. |
 | `enchantable()` | Writes the slot as a string, the property value as an integer, and the component value as a byte from 0 through 127. The exact-target Bedrock 1.26.60 schema values are available as `EnchantableSlot` constants and through `EnchantableSlot::values()`; unsupported values such as `hammer` throw before serialization. |
 | `cooldown()` | Writes string category/type fields and a float duration. Categories are caller-defined. `ItemCooldownType::ATTACK` and `USE` are observed examples. |
-| `displayName()` | Writes `minecraft:display_name.value` as a `StringTag`. The captured vanilla value establishes the wire type, not custom item rendering. |
+| `displayName()` | Writes `minecraft:display_name.value` as a `StringTag`. |
 | `attackDamage()`, `maxDurability()` | Attack damage is an `IntTag` property and a `ShortTag` component value from 0 through 32767. Durability and optional damage-chance bounds are integers. |
 | `fuel()`, `compostable()` | Fuel duration is a float and does not make an item burn. Implement `Item::getFuelTime()` for Axolotl-MP furnace behavior. Composting accepts a whole percentage from 1 through 100 as a byte and does not add composter behavior. |
 | `dyeable()` | Writes the captured default RGB color as three `IntTag` values. This differs from the hex string in Add-On JSON and does not implement server-side dye handling. |
-| `projectile()`, `record()`, `publisherOnUseOn()` | Projectile data is a string plus float and does not launch a projectile. Record data is integer, float, and string. Captured comparator values 14 and 15 are preserved. `publisherOnUseOn()` writes the captured `autoSucceedOnClient` field as a byte. Client behavior remains unverified. Axolotl-MP's jukebox maps its closed `RecordType` enum to built-in sounds. |
-| `piercingWeapon()` | Uses `ItemFloatRange` for the captured `reach` and `creative_reach` float pairs, plus a float `hitbox_margin`. Client combat behavior remains unverified. |
-| `kineticWeapon()` | Uses `KineticWeaponComponent`, `KineticWeaponConditions`, and `ItemFloatRange` for the captured nested spear data. Durations and delay are `ShortTag`; measurements are `FloatTag`. Client behavior remains unverified. |
-| `camera()` | Uses `CameraComponent` to write the six captured camera fields as `FloatTag`s. Client behavior remains unverified. |
+| `projectile()`, `record()`, `publisherOnUseOn()` | Projectile data is a string plus float and does not launch a projectile. Record data is integer, float, and string. Captured comparator values 14 and 15 are preserved. `publisherOnUseOn()` writes the captured `autoSucceedOnClient` field as a byte. Axolotl-MP's jukebox maps its closed `RecordType` enum to built-in sounds. |
+| `piercingWeapon()` | Uses `ItemFloatRange` for the captured `reach` and `creative_reach` float pairs, plus a float `hitbox_margin`. |
+| `kineticWeapon()` | Uses `KineticWeaponComponent`, `KineticWeaponConditions`, and `ItemFloatRange` for the captured nested spear data. Durations and delay are `ShortTag`; measurements are `FloatTag`. |
+| `camera()` | Uses `CameraComponent` to write the six captured camera fields as `FloatTag`s. |
 | `useModifiers()` | Keeps its existing duration and movement defaults. Optional capture fields write `emit_vibrations` as a byte and `start_sound` and `start_using` as strings. Passing `false` is preserved as a byte zero. |
 | `swingDuration()`, `swingSounds()` | Writes a float duration and caller-defined hit/miss sound strings. These fields do not implement server-side attack behavior. |
 | `bundleInteraction()`, `storageItem()`, `storageWeightLimit()`, `storageWeightModifier()` | Writes captured slot counts, flags, and integer weights. Exact-target BDS capture confirms non-empty `allowed_items` and `banned_items` as `List<Compound>` entries with `name: String`; empty lists use `TAG_End`. Axolotl-MP does not implement bundle storage behavior. |
