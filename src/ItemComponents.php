@@ -415,6 +415,11 @@ final class ItemComponents
             ->setTag(ItemDataKey::REACH, $reach->toTag()));
     }
 
+    public function kineticWeapon(KineticWeaponComponent $kineticWeapon): self
+    {
+        return $this->component(ItemComponentId::KINETIC_WEAPON, $kineticWeapon->toTag());
+    }
+
     public function record(int $comparatorSignal, float $duration, string $soundEvent): self
     {
         if (!is_finite($duration) || $duration < 0) {

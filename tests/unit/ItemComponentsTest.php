@@ -14,6 +14,8 @@ use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemFloatRange;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
+use AxolotlBucketLabs\Customies\KineticWeaponComponent;
+use AxolotlBucketLabs\Customies\KineticWeaponConditions;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\RepairAmountQuery;
 use AxolotlBucketLabs\Customies\RepairItem;
@@ -558,6 +560,45 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new ItemFloatRange(min: 4.5, max: 2.0);
+    }
+
+    public function testKineticWeaponWritesCapturedNestedSpearData(): void
+    {
+        $component = ItemComponents::create()
+            ->kineticWeapon(new KineticWeaponComponent(
+                reach: new ItemFloatRange(min: 2.0, max: 4.5),
+                damageConditions: new KineticWeaponConditions(maxDuration: 175, minRelativeSpeed: 4.6, minSpeed: 0.0),
+                damageModifier: 0.0,
+                dismountConditions: new KineticWeaponConditions(maxDuration: 50, minRelativeSpeed: 0.0, minSpeed: 9.0),
+                hitboxMargin: 0.25,
+                knockbackConditions: new KineticWeaponConditions(maxDuration: 110, minRelativeSpeed: 0.0, minSpeed: 5.1),
+                creativeReach: new ItemFloatRange(min: 2.0, max: 7.5),
+                damageMultiplier: 1.2,
+                delay: 8,
+            ))
+            ->toItemData("test:kinetic_weapon", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::KINETIC_WEAPON)
+            ?->getCompoundTag(ItemComponentId::KINETIC_WEAPON);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(FloatTag::class, $component->getCompoundTag(ItemDataKey::REACH)?->getTag(ItemDataKey::MIN));
+        self::assertInstanceOf(ShortTag::class, $component->getCompoundTag(ItemDataKey::DAMAGE_CONDITIONS)?->getTag(ItemDataKey::MAX_DURATION));
+        self::assertInstanceOf(FloatTag::class, $component->getCompoundTag(ItemDataKey::DAMAGE_CONDITIONS)->getTag(ItemDataKey::MIN_RELATIVE_SPEED));
+        self::assertInstanceOf(FloatTag::class, $component->getCompoundTag(ItemDataKey::DAMAGE_CONDITIONS)->getTag(ItemDataKey::MIN_SPEED));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::DAMAGE_MODIFIER));
+        self::assertInstanceOf(ShortTag::class, $component->getCompoundTag(ItemDataKey::DISMOUNT_CONDITIONS)?->getTag(ItemDataKey::MAX_DURATION));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::HITBOX_MARGIN));
+        self::assertInstanceOf(ShortTag::class, $component->getCompoundTag(ItemDataKey::KNOCKBACK_CONDITIONS)?->getTag(ItemDataKey::MAX_DURATION));
+        self::assertInstanceOf(FloatTag::class, $component->getCompoundTag(ItemDataKey::CREATIVE_REACH)?->getTag(ItemDataKey::MAX));
+        self::assertInstanceOf(FloatTag::class, $component->getTag(ItemDataKey::DAMAGE_MULTIPLIER));
+        self::assertInstanceOf(ShortTag::class, $component->getTag(ItemDataKey::DELAY));
+    }
+
+    public function testKineticWeaponConditionsRejectDurationOutsideShortTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new KineticWeaponConditions(maxDuration: 32768, minRelativeSpeed: 0.0, minSpeed: 0.0);
     }
 
     public function testProjectileBuildsCapturedStringAndFloatFields(): void
