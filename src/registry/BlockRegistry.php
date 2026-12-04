@@ -11,6 +11,7 @@ use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\internal\BlockPaletteStateValidator;
 use AxolotlBucketLabs\Customies\internal\BlockStateKey;
+use AxolotlBucketLabs\Customies\integration\BlockStateHandlersAdapter;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\WorkerBlockDefinition;
 use pocketmine\block\Block;
@@ -19,12 +20,10 @@ use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
-use pocketmine\item\StringToItemParser;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\world\format\io\GlobalBlockStateHandlers;
 
 final class BlockRegistry
 {
@@ -49,6 +48,7 @@ final class BlockRegistry
         $deserializeState = $definition->deserializeState ?? static fn(int $typeId, BlockStateReader $reader): Block => $factory($typeId);
         $clientStateOrder = $definition->clientStateOrder;
         $creativeInfo = $definition->creativeInfo;
+        $blockStateHandlers = new BlockStateHandlersAdapter();
         $paletteData = $definition->palette->toNbt();
         $blockTypeId = BlockTypeIds::newId();
         $prototype = clone self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
@@ -119,26 +119,13 @@ final class BlockRegistry
         $itemEntry = new ItemTypeEntry($identifier, ItemTypeIds::newId(), false, ItemVersion::NONE->value, new CacheableNbt(new CompoundTag()));
         $this->contentRegistry->assertBlockAvailable($identifier, $networkStates, $paletteEntry, $itemEntry);
         $workerDefinition = new WorkerBlockDefinition($identifier, $blockTypeId, $factory, $serializeState, $deserializeState, $networkStates);
-        $runtimeSerializer = GlobalBlockStateHandlers::getSerializer();
-        $runtimeDeserializer = GlobalBlockStateHandlers::getDeserializer();
-        $parser = StringToItemParser::getInstance();
-        if ($runtimeSerializer->isRegistered($prototype)) {
-            throw new \InvalidArgumentException("A block state serializer is already registered for type ID $blockTypeId");
-        }
-        if ($runtimeDeserializer->getDeserializerForId($identifier) !== null) {
-            throw new \InvalidArgumentException("A block state deserializer is already registered for $identifier");
-        }
-        if ($parser->parse($identifier) !== null) {
-            throw new \InvalidArgumentException("A block item parser entry is already registered for $identifier");
-        }
+        $blockStateHandlers->assertRegistrationAvailable($prototype, $identifier, $blockTypeId);
         if ($creativeInfo !== null) {
             $creativeGroup = $this->creativeGroups->resolve($creativeInfo, $prototype->asItem());
         }
 
         $runtimeRegistry->register($prototype);
-        $runtimeSerializer->map($prototype, $serializeState);
-        $runtimeDeserializer->map($identifier, static fn(BlockStateReader $reader): Block => $deserializeState($blockTypeId, $reader));
-        $parser->registerBlock($identifier, static fn(string $input): Block => clone $prototype);
+        $blockStateHandlers->register($prototype, $blockTypeId, $identifier, $serializeState, $deserializeState);
         $this->contentRegistry->registerBlock($identifier, $networkStates, $paletteEntry, $itemEntry, $workerDefinition);
         if ($creativeInfo !== null) {
             $this->creativeGroups->add($creativeInfo, $prototype->asItem(), $creativeGroup);
