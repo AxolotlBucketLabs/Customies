@@ -19,8 +19,8 @@ flowchart TB
 ## Install on Axolotl-MP
 
 1. Run `composer run build:examples` to create one `.mcpack` for each standalone example.
-2. Copy the `.mcpack` into Axolotl-MP's configured resource pack directory.
-3. Add its filename to the `resource_stack` list in `resource_packs.yml`. Axolotl-MP reads its UUID and content hash from the archive.
+2. Copy the `.mcpack` into the `resource_packs/` directory inside the server's data directory.
+3. Add its filename to the `resource_stack` list in `resource_packs/resource_packs.yml`. Axolotl-MP reads its UUID and content hash from the archive.
 4. Set `force_resources` according to the server policy for required client resources.
 5. Restart the server and join with a supported client to verify pack acceptance and visuals.
 

@@ -1,25 +1,28 @@
 # Quick start
 
-This tutorial uses the [CustomItems plugin](../../examples/plugins/CustomItems/README.md) and its [resource pack](../../examples/packs/CustomItems_RP/README.md). The complete, runnable source is in the example.
+Install the bundled Iron Key example on Axolotl-MP, then see how its plugin registers the item.
 
-## Requirements
+## Install and verify Iron Key
 
-- Official Axolotl-MP stable at a revision supported by Customies.
-- PHP 8.4.
-- Customies installed as a plugin.
-- A resource pack that defines the item's texture key.
+Use an Axolotl-MP revision supported by Customies and PHP 8.4. Follow the [installation instructions](../../README.md#install) to download and extract the build artifact. Use these files from the same archive:
 
-Customies and its consumers load during `STARTUP`. The server closes the shared registry before worlds load.
+1. Copy `Customies.phar` and `examples/CustomItems/CustomiesCustomItems.phar` to the server's `plugins/` directory.
+2. Copy `examples/CustomItems.mcpack` to the server's `resource_packs/` directory. In `resource_packs/resource_packs.yml`, add the filename to the existing `resource_stack` list:
 
-## Register an item
+   ```yaml
+   resource_stack:
+     - CustomItems.mcpack
+   ```
+
+3. Restart the server and join with a supported Bedrock client. Accept the server resource packs if prompted, then look for **Iron Key** in the **Items** category of the Creative inventory.
+
+If the artifact is unavailable, [build the PHARs and pack locally](../guides/examples.md). If the item or icon is missing, see [troubleshooting](../guides/troubleshooting.md).
+
+## Register your own item
 
 1. Set `load: STARTUP` in the consumer's `plugin.yml` and add `Customies` to `depend`.
 2. In `onEnable()`, get the shared plugin and pass its item registry to your registration method. The example entry point does this in [`CustomItemsPlugin.php`](../../examples/plugins/CustomItems/src/CustomItemsPlugin.php).
-3. Call `ItemRegistry::register()` with an `ItemDefinition`. Use `ItemComponents` for the icon and common component fields. See [`ExampleContent.php`](../../examples/plugins/CustomItems/src/ExampleContent.php).
-4. Add the matching texture key to the resource pack atlas. The [CustomItems_RP pack](../../examples/packs/CustomItems_RP/README.md) shows the client-side definition.
+3. Call `ItemRegistry::register()` with `ItemDefinition::simple()`. It uses the item identifier as the icon texture key by default. See [`ExampleContent.php`](../../examples/plugins/CustomItems/src/ExampleContent.php).
+4. Add that texture key to `textures/item_texture.json` in the resource pack. The [Iron Key atlas](../../examples/packs/CustomItems_RP/textures/item_texture.json) shows the mapping.
 
-Axolotl-MP assigns the numeric type ID. Use the same namespaced identifier in the registration, item registry data, and resource definitions. Client components do not implement server gameplay behavior.
-
-## Install
-
-Build the consumer plugin and pack using their READMEs. Install both with Customies and restart the server. Find Iron Key in Nature creative inventory.
+Axolotl-MP assigns the numeric type ID. Use the same namespaced identifier in the registration and any resource definitions that reference the item. Implement server gameplay in the PHP item class.

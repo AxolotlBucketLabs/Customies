@@ -2,9 +2,21 @@
 
 Example plugins and resource packs are separate artifacts. Plugins run on Axolotl-MP. Packs provide client assets.
 
-## Build a plugin
+## Build Customies
 
-Check out DevTools at the commit pinned in the [build workflow](../../.github/workflows/build.yml). Install its locked dependencies with the command in that workflow, then build a plugin from the repository root:
+Check out DevTools at the commit pinned in the [build workflow](../../.github/workflows/build.yml). Install its locked dependencies with the command in that workflow. Run the following from the Customies repository root using Axolotl-MP's PHP 8.4 binary:
+
+```powershell
+$projectRoot = (Get-Location).Path
+$devTools = "C:/path/to/DevTools"
+php -d phar.readonly=0 "$devTools/bin/devtools.php" build --project="$projectRoot" --out="$projectRoot/build" --overwrite --json
+```
+
+The result is `build/Customies.phar`.
+
+## Build an example plugin
+
+With the same DevTools checkout and PHP binary, build an example from the repository root:
 
 ```powershell
 $projectRoot = (Get-Location).Path
@@ -22,7 +34,7 @@ Build every pack listed in [`examples/catalog.json`](../../examples/catalog.json
 composer run build:examples
 ```
 
-The command writes one `.mcpack` per example under `build/examples/`. Add the pack file to the server's configured resource pack directory and to `resource_stack` in `resource_packs.yml`. To test locally, also import the pack in the client.
+The command writes one `.mcpack` per pack under `build/examples/`. Follow the [resource-pack installation guide](resource-packs.md#install-on-axolotl-mp) to enable a pack on the server.
 
 ## Validate
 

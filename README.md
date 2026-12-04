@@ -28,7 +28,9 @@ Customies uses public server APIs and guarded adapters for registration structur
 
 ## Install
 
-Install Customies as a plugin or PHAR. Add `Customies` to each consumer's `depend` list and register content during `STARTUP`.
+Download the `Customies-PHP8.4-<commit>` artifact from a successful [build run on `main`](https://github.com/AxolotlBucketLabs/Customies/actions/workflows/build.yml?query=branch%3Amain) while signed in to GitHub. Extract the archive and copy `Customies.phar` into the server's `plugins/` directory.
+
+Install a compatible consumer plugin and its resource pack if it has one. Follow the [quick start](docs/tutorials/quick-start.md) to try the bundled Iron Key example. If the artifact has expired, [build the PHAR locally](docs/guides/examples.md#build-customies).
 
 Customies is licensed under the [MIT License](LICENSE). Example assets have separate license and attribution notices.
 

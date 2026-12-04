@@ -24,6 +24,12 @@ Last updated: 2026-12-05.
 
 See [Testing Customies](testing.md) for current commands and evidence limits. The dated entries below record historical results, not current requirements.
 
+### Iron Key quick-start installation (2026-12-05)
+
+The tutorial previously pointed to Nature, while the example registers Iron Key in `CreativeCategory::ITEMS`. It also described registration as closing before world load. The public contract ties closure to content initialization packets. The revised tutorial starts with the prebuilt example and uses [Axolotl-MP's resource-pack configuration at the pinned revision](https://github.com/axolotl-pm/PocketMine-MP/blob/6726c0e7ce7d7162fd19a7a5c18b461690fb56dd/src/resourcepacks/ResourcePackManager.php).
+
+Downloaded the artifact from [successful run 47431993853](https://github.com/AxolotlBucketLabs/Customies/actions/runs/47431993853) for `1625bbd`. The pinned Axolotl-MP source started in an isolated server directory on PHP 8.4.27, enabled both PHARs, and shut down cleanly. A separate `ResourcePackManager` check read the documented stack entry and matched the pack UUID. DevTools 4.1.3 built both PHARs locally. The Customies PHAR loaded and initialized, and the resource-pack checks verified 34 archives. Retail-client Creative display and icon rendering remain unverified.
+
 ### Typed block state list validation (2026-12-05)
 
 `NonEmptyTypedList` now shares nonempty-list and exact value-type checks across nine block archetype factories. Factories with required counts, complete state combinations, or uniqueness checks keep those specialized rules locally. At Customies commit `351fd28`, `composer run check` passed on PHP 8.4.27 against Axolotl-MP `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`: PHPStan had zero errors, PHPUnit passed 361 tests and 1,251 assertions, and protocol and integration checks passed. DevTools `4.1.3` built `Customies.phar` with SHA-256 `5197317fef5ca56d3c13b0d48ab404f1c287e8662b0ab5478536561d13cfafc3`. The Axolotl-MP loader accepted Customies and 36 example PHARs. Separately, the resource-pack loader verified 34 packs, transfer chunks, and hashes. These are local checks. Hosted CI and client behavior remain unverified.
