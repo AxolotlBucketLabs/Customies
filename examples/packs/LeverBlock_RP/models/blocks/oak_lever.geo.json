@@ -1,0 +1,325 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.up_east_west.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 0, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 2, 7], "size": [2, 6, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.up_east_west.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 0, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [10, 2, 7], "size": [4, 2, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.up_north_south.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 0, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 2, 7], "size": [2, 6, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.up_north_south.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 0, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 2, 10], "size": [2, 2, 4], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.down_east_west.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 14, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 8, 7], "size": [2, 6, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.down_east_west.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 14, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [2, 12, 7], "size": [4, 2, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.down_north_south.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 14, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 8, 7], "size": [2, 6, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.down_north_south.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 14, 4], "size": [8, 2, 8], "uv": [0, 0]},
+                        {"origin": [7, 12, 2], "size": [2, 2, 4], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.north.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 4, 0], "size": [8, 8, 2], "uv": [0, 0]},
+                        {"origin": [7, 7, 2], "size": [2, 2, 6], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.north.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 4, 0], "size": [8, 8, 2], "uv": [0, 0]},
+                        {"origin": [10, 7, 2], "size": [4, 2, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.east.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [14, 4, 4], "size": [2, 8, 8], "uv": [0, 0]},
+                        {"origin": [8, 7, 7], "size": [6, 2, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.east.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [14, 4, 4], "size": [2, 8, 8], "uv": [0, 0]},
+                        {"origin": [12, 2, 7], "size": [2, 4, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.south.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 4, 14], "size": [8, 8, 2], "uv": [0, 0]},
+                        {"origin": [7, 7, 8], "size": [2, 2, 6], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.south.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [4, 4, 14], "size": [8, 8, 2], "uv": [0, 0]},
+                        {"origin": [2, 7, 12], "size": [4, 2, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.west.inactive",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 4, 4], "size": [2, 8, 8], "uv": [0, 0]},
+                        {"origin": [2, 7, 7], "size": [2, 2, 6], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.leverblock.oak_lever.west.activated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "lever",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 4, 4], "size": [2, 8, 8], "uv": [0, 0]},
+                        {"origin": [2, 10, 7], "size": [2, 4, 2], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        }
+    ]
+}

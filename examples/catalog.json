@@ -52,6 +52,10 @@
       "pack": "ButtonBlock_RP"
     },
     {
+      "directory": "LeverBlock",
+      "pack": "LeverBlock_RP"
+    },
+    {
       "directory": "LanternBlock",
       "pack": "LanternBlock_RP"
     },
@@ -112,6 +116,7 @@
     "TrapdoorBlock_RP",
     "LadderBlock_RP",
     "ButtonBlock_RP",
+    "LeverBlock_RP",
     "LanternBlock_RP",
     "CropBlock_RP",
     "CustomEntities_RP",

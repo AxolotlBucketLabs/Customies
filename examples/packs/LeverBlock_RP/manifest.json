@@ -1,0 +1,29 @@
+{
+  "modules": [
+    {
+      "uuid": "65f343a9-8652-436d-9304-d4099baf6f8d",
+      "type": "resources",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "format_version": 2,
+  "header": {
+    "description": "Client texture and geometry for the Customies lever example.",
+    "uuid": "6d9fc719-c2e6-4583-b41e-2916086f41c0",
+    "name": "Lever Block",
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "version": [
+      1,
+      0,
+      0
+    ]
+  }
+}

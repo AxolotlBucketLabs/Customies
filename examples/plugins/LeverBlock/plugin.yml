@@ -1,0 +1,9 @@
+name: CustomiesLeverBlock
+main: AxolotlBucketLabs\Customies\Examples\LeverBlock\LeverBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LeverBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak lever with native support, activation, and typed direction states.
