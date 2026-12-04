@@ -80,7 +80,7 @@ Pass `forceRequired: true` when clients must accept the pack. Use the server's c
 
 ## Keep open values open
 
-Use enums for known Bedrock values such as `WearableSlot` and `ItemUseAnimation`. Keep extension values such as custom identifiers, texture keys, and creative group keys as strings. Vanilla creative group names such as `itemGroup.name.sword` are Bedrock localization keys. Pass the exact key as a string. Define a consumer constant only when that consumer reuses the key. `ItemUseAnimation` covers known identifiers. Use `component()` with a `StringTag` if a newer Bedrock client introduces another animation value.
+Use enums for captured Bedrock values and strings for caller-controlled identifiers, texture keys, and creative group keys. Pass the exact Bedrock localization key for a group; define a consumer constant only when reusing it. Use `component()` with a `StringTag` for a newer animation value. See [creative groups and crafting](creative-and-crafting.md) and [items](items.md) for details.
 
 Use typed helpers for common item components. `attackDamage()`, `canDestroyInCreative()`, `throwable()`, `maxDurability()`, and `digger()` encode the known component names and field structure. Pass a list of block tags to `DiggerDestroySpeed::matchingTags()` instead of writing a Molang string. Use `matchingQuery()` only for custom query logic and `component()` for schemas without a typed helper. Preserve the protocol's NBT tag types.
 
