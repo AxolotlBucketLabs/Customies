@@ -1378,6 +1378,7 @@ AxolotlBucketLabs\Customies\Examples\CustomItems\ExampleContent::register($items
 AxolotlBucketLabs\Customies\Examples\CustomComponents\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\BlockPermutations\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\PillarBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::register($items);
@@ -2485,6 +2486,7 @@ $paletteEntries = $sentStartGame->blockPalette;
 $foundBlockPalette = false;
 $foundExampleBlockPalette = false;
 $foundRedDiePalette = false;
+$foundPillarExamplePalette = false;
 foreach ($paletteEntries as $entry) {
     if ($entry->getName() === "consumer_a:storage_block") {
         $foundBlockPalette = true;
@@ -2495,9 +2497,13 @@ foreach ($paletteEntries as $entry) {
     if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\CustomBlocks\ExampleContent::BLOCK_ID) {
         $foundRedDiePalette = true;
     }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\PillarBlock\ExampleContent::BLOCK_ID) {
+        $foundPillarExamplePalette = true;
+    }
 }
 integrationAssert($foundBlockPalette, "Custom block palette entry must be included in StartGame data");
 integrationAssert($foundExampleBlockPalette && $foundRedDiePalette, "Both independent example block palette entries must be included in StartGame data");
+integrationAssert($foundPillarExamplePalette, "The native pillar example palette entry must be included in StartGame data");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
 $exampleDieMetadata = [];
