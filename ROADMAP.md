@@ -244,22 +244,17 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 ### Phase 5: Recipe parity and developer workflow
 
-- [x] Add a shapeless recipe helper that creates native Axolotl-MP recipes, reusing exact Item and Block ingredient conversion with the shaped factory.
-- Add further recipe helpers only for matching behavior verified on both the server and client.
-- [x] Add exact, item-tag, and metadata-wildcard recipe ingredient builders and verify their Axolotl-MP matchers plus CraftingDataPacket descriptors. Metadata wildcard depends on an upstream internal compatibility class, and retail-client behavior remains unverified. Custom item tag membership is not registered by Customies.
-- [x] Add a furnace recipe factory around Axolotl-MP's native manager and packet path. Retail-client display remains unverified.
-- [x] Add an exact-item potion type recipe factory for Axolotl-MP's native brewing matcher and packet converter. Retail-client behavior remains unverified.
-- [x] Add a potion container-change factory and verify server matching plus packet serialization. Axolotl-MP preserves serialized input metadata and NBT when replacing the item ID, a native behavior that requires compatible input and output types. Retail-client behavior remains unverified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
-- [x] Add a source-linked Nexly-to-Customies feature mapping with a direct stair registration migration example.
-- [x] Add a crop plugin and matching resource pack with native growth, typed age states, and captured conditional material definitions. Retail-client rendering remains unverified.
-- [x] Add independent examples for custom items, tools, armor, food, recipes, crop growth, Nether Wart, flowers, native slabs, fences, walls, hoppers, glass panes, fence gates, stairs, doors, trapdoors, ladders, buttons, levers, pillars, lanterns, furnaces, saplings, leaves, and a lightable block. Retail-client rendering remains unverified.
-- [x] Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. `ShapedRecipeFactory::fromPattern()` adopts a compact pattern and symbol map while keeping registration explicit through Axolotl-MP's native `CraftingManager`.
-- Keep one typed PHP authoring path. Do not add JSON definitions or attribute discovery in this roadmap. Reopen the decision only if real plugin migrations show repeated setup that factories and typed helpers do not address.
-- Document which compatibility values refer to Bedrock network protocol, behavior-pack format, official server capability, or tested client behavior.
-- Document server behavior that consumers still implement in PHP and client assets they still provide in resource packs.
-- After API parity, evaluate optional typed-PHP code generation, migration output, and pack geometry checks as development tools. Generated PHP must use the same typed definitions and validation path as handwritten code.
+- [x] Add shaped and shapeless factories with Axolotl-MP-native matching, compact pattern maps, and exact Item or Block ingredient conversion. Register recipes explicitly through the native `CraftingManager`.
+- [x] Add exact, item-tag, and metadata-wildcard ingredient factories. Server matcher and `CraftingDataPacket` descriptors are covered. Wildcard metadata uses an Axolotl-MP internal compatibility adapter. Custom item tag membership is not registered by Customies, and recipe inputs cannot express arbitrary custom item NBT constraints.
+- [x] Add furnace, exact-item potion type, and potion container-change factories around native matching and packet paths. Container-change recipes preserve serialized input metadata and NBT when replacing compatible item types.
+- [x] Map Nexly registration workflows to Customies with a stair migration example. Keep typed PHP definitions as the only authoring path; do not add global event discovery, attribute registration, or a parallel JSON registry.
+- [x] Add an installable recipe example. See the [examples index](examples/README.md) for the catalog and each README for server behavior and pack requirements.
+- [ ] Verify recipe display and interaction in a retail client. Local matcher and packet tests do not establish client UI behavior.
+- Keep station enforcement out of scope until Axolotl-MP exposes public recipe station validation. Keep server behavior in PHP classes and client geometry in consumer resource packs.
+- After parity, evaluate optional typed-PHP generation, migration output, and pack geometry checks. Generated PHP must use the same definitions and validation as handwritten code.
+- Document game version, network protocol, behavior-pack format, Axolotl-MP support, and client evidence as separate compatibility facts.
 
-**Exit:** A developer can port the README examples using only documented Customies APIs, with no undocumented registration order or raw NBT in the common paths.
+**Exit:** A developer can port the advertised recipe workflows using documented Customies APIs. Any unsupported station behavior or unverified client display is stated with its owning layer.
 
 ### Phase 6: Parity review and release readiness
 
