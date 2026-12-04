@@ -34,6 +34,7 @@ flowchart LR
 | Lantern blocks | [LanternBlock](plugins/LanternBlock/README.md) | [LanternBlock_RP](packs/LanternBlock_RP/README.md) | Native floor and hanging states with conditional client geometry. |
 | Furnace blocks | [FurnaceBlock](plugins/FurnaceBlock/README.md) | [FurnaceBlock_RP](packs/FurnaceBlock_RP/README.md) | Native furnace tile binding with typed facing and lit states. |
 | Crop blocks | [CropBlock](plugins/CropBlock/README.md) | [CropBlock_RP](packs/CropBlock_RP/README.md) | Native crop growth, age state mapping, and captured material permutations. |
+| Nether wart | [NetherWartBlock](plugins/NetherWartBlock/README.md) | [NetherWartBlock_RP](packs/NetherWartBlock_RP/README.md) | Generic ageable factory with native support, growth, and mature drops. |
 | Sapling blocks | [SaplingBlock](plugins/SaplingBlock/README.md) | [SaplingBlock_RP](packs/SaplingBlock_RP/README.md) | Native readiness, fertilizer growth, and a conditional cutout material. |
 | Leaves blocks | [LeavesBlock](plugins/LeavesBlock/README.md) | [LeavesBlock_RP](packs/LeavesBlock_RP/README.md) | Native persistent and decay flags with alpha-tested foliage. |
 | Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |

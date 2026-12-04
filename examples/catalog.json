@@ -84,6 +84,10 @@
       "pack": "CropBlock_RP"
     },
     {
+      "directory": "NetherWartBlock",
+      "pack": "NetherWartBlock_RP"
+    },
+    {
       "directory": "SaplingBlock",
       "pack": "SaplingBlock_RP"
     },
@@ -152,6 +156,7 @@
     "LanternBlock_RP",
     "FurnaceBlock_RP",
     "CropBlock_RP",
+    "NetherWartBlock_RP",
     "SaplingBlock_RP",
     "LeavesBlock_RP",
     "CustomEntities_RP",

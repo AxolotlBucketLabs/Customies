@@ -1,0 +1,8 @@
+name: CustomiesNetherWartBlock
+version: 1.0.0
+main: AxolotlBucketLabs\Customies\Examples\NetherWartBlock\NetherWartBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\NetherWartBlock
+api: 5.0.0
+load: STARTUP
+depend:
+  - Customies

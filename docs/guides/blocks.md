@@ -411,6 +411,8 @@ $blocks->register(CropBlockDefinitionFactory::create(
 
 `AgeableBlockDefinitionFactory` remains available for non-crop `Ageable` blocks and custom maximum ages. Both factories require the maximum to match `Ageable::getMaxAge()` and serialize age as an integer NBT tag (`IntTag`). They map state only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
 
+The independent [NetherWartBlock example](../../examples/plugins/NetherWartBlock/README.md) uses `AgeableBlockDefinitionFactory` with Axolotl-MP's `NetherWartPlant::MAX_AGE`. The native block retains soul-sand support, random growth, and drops.
+
 The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the native crop class, age factory, and captured state material permutations. Customies unit and StartGame checks cover the age and permutation helpers. The example PHAR builds and its pack loads, but retail-client growth textures remain unverified.
 
 ## Sapling blocks

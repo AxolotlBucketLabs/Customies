@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Nether Wart Block",
+    "description": "Client texture and age geometry for the Customies Nether Wart example.",
+    "uuid": "00ba6552-38a3-4581-8f7f-eff648323252",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources",
+      "uuid": "4faa57bc-38b0-45d5-9493-501036bb2767"
+    }
+  ]
+}

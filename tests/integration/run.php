@@ -1415,6 +1415,13 @@ AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::register($blocks
 AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\NetherWartBlock\ExampleContent::register($blocks);
+$netherWartBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\NetherWartBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $netherWartBlock instanceof AxolotlBucketLabs\Customies\Examples\NetherWartBlock\CustomNetherWart
+        && $netherWartBlock->getMaxAge() === pocketmine\block\NetherWartPlant::MAX_AGE,
+    "Nether Wart example must use the native ageable block and maximum age",
+);
 AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::register($blocks);
 $hopperBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\HopperBlock\ExampleContent::BLOCK_ID);
 integrationAssert(
