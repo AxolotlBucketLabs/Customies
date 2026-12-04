@@ -1,0 +1,29 @@
+{
+  "modules": [
+    {
+      "uuid": "2244a961-af03-4cf3-9edb-856d43620678",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources"
+    }
+  ],
+  "format_version": 2,
+  "header": {
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "description": "Client texture and geometry for the Customies trapdoor example.",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "name": "Trapdoor Block",
+    "uuid": "45400d19-e825-40a3-a714-981cf464e2ea"
+  }
+}

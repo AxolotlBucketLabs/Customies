@@ -1,0 +1,9 @@
+name: CustomiesTrapdoorBlock
+main: AxolotlBucketLabs\Customies\Examples\TrapdoorBlock\TrapdoorBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\TrapdoorBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak trapdoor with native placement, interaction, and typed client states.

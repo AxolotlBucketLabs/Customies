@@ -1,0 +1,309 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.north.bottom.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.north.bottom.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.north.top.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 13.08, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.north.top.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 13.08], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.east.bottom.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.east.bottom.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.east.top.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 13.08, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.east.top.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.south.bottom.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.south.bottom.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.south.top.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 13.08, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.south.top.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 16, 2.92], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.west.bottom.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 0, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.west.bottom.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.west.top.closed",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [0, 13.08, 0], "size": [16, 2.92, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.trapdoorblock.oak_trapdoor.west.top.open",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [0, 0.5, 0]
+            },
+            "bones": [
+                {
+                    "name": "trapdoor",
+                    "pivot": [8, 8, 8],
+                    "cubes": [
+                        {"origin": [13.08, 0, 0], "size": [2.92, 16, 16], "uv": [0, 0]}
+                    ]
+                }
+            ]
+        }
+    ]
+}
