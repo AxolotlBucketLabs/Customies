@@ -4,17 +4,20 @@ Customies keeps server gameplay in Axolotl-MP block and item classes. Typed defi
 
 ## Workflow mapping
 
-| Nexly workflow | Customies API | Migration notes |
-| --- | --- | --- |
-| Register items and blocks from registry events. | `$customies->getItems()` and `$customies->getBlocks()` with `ItemDefinition` and `BlockDefinition`. | Register explicitly from the consumer plugin lifecycle. Axolotl-MP allocates numeric IDs. Customies does not add Nexly's global event manager or attribute discovery. |
-| Create data-driven items and provide components. | `ItemDefinition` and `ItemComponents`. | Use typed methods for common verified fields and `component()` or `itemProperty()` for extension data. The generic methods preserve NBT types but do not validate every Bedrock schema. |
-| Create legacy items for older client presentation. | `LegacyItemComponents` with `ItemDefinition`. | The local legacy packet path is implemented. Real-client animation and presentation remain unverified. |
-| Register blocks with traits, tags, and state. | `BlockDefinition`, `BlockStateSchema`, `BlockTypeTagSet`, and `BlockPalette`. | Runtime block tags and client palette `blockTags` are different fields. Selected palette components have typed helpers. Other fields use `BlockPalette::fromNbt()`. |
-| Register slabs and stairs without writing state callbacks. | `SlabBlockDefinitionFactory` and `StairBlockDefinitionFactory`. | Axolotl-MP supplies native slab and stair behavior. The factories map those server states into client palette states. The caller supplies matching client assets and state order. |
-| Register shaped and shapeless recipes. | `ShapedRecipeFactory`, `ShapelessRecipeFactory`, `RecipeIngredientFactory`. | Ingredients use Axolotl-MP matching semantics. Arbitrary custom item NBT is not an ingredient key. |
-| Register furnace and brewing recipes. | `FurnaceRecipeFactory`, `PotionTypeRecipeFactory`, and `PotionContainerChangeRecipeFactory`. | Server matching and packet serialization are tested. Retail-client display remains unverified. Custom station enforcement is unsupported by the pinned server API. |
-| Add creative categories and find registered content. | `CreativeInventoryInfo` and registry `get()` or `tryGet()` methods. | Customies reuses Axolotl-MP's IDs and creative registry. It does not maintain a second ID allocator. |
-| Register a custom entity. | `EntityDefinition`, `EntityRegistry`, and `EntitySpawnEggFactory`. | Customies adds these entity helpers beyond Nexly's README workflow. Behavior-pack properties, groups, events, filters, and AI are not implemented by the pinned Axolotl-MP API. |
+The API status covers the server and packet path. Retail-client rendering, animation, interaction, and UI behavior are tracked separately and remain unverified unless stated.
+
+| Nexly workflow | API status | Customies API | Remaining boundary |
+| --- | --- | --- | --- |
+| Register items and blocks from registry events. | Partial. | `$customies->getItems()` and `$customies->getBlocks()` with `ItemDefinition` and `BlockDefinition`. | Register explicitly during the consumer plugin lifecycle. Numeric IDs belong to Axolotl-MP. Nexly's global event manager and attribute discovery are intentionally not included. |
+| Create data-driven items and provide components. | Partial. | `ItemDefinition` and `ItemComponents`. | Typed methods cover selected verified fields. Use `component()` or `itemProperty()` for extensions. Those methods preserve NBT types but do not validate every Bedrock schema. |
+| Create legacy items. | Supported for packet registration. | `LegacyItemComponents` with `ItemDefinition`. | The legacy payload is built and sent through the native item packet path. Client presentation and animation remain unverified. |
+| Register blocks with traits, tags, and state. | Partial. | `BlockDefinition`, `BlockStateSchema`, `BlockTypeTagSet`, and `BlockPalette`. | Only selected palette components are typed. Runtime block tags and client palette `blockTags` are different fields. Other palette data uses `BlockPalette::fromNbt()`. |
+| Register slabs and stairs without writing state callbacks. | Partial. | `SlabBlockDefinitionFactory` and `StairBlockDefinitionFactory`. | The factories map native Axolotl-MP state into client palette state. Consumers still provide matching assets and state order. Standalone examples and retail-client checks remain open. |
+| Register shaped and shapeless recipes. | Supported for server matching and packet descriptors. | `ShapedRecipeFactory`, `ShapelessRecipeFactory`, and `RecipeIngredientFactory`. | Ingredients use Axolotl-MP matching semantics. Arbitrary custom item NBT is not an ingredient key. Retail-client recipe display remains unverified. |
+| Register furnace and brewing recipes. | Supported for server matching and packet serialization. | `FurnaceRecipeFactory`, `PotionTypeRecipeFactory`, and `PotionContainerChangeRecipeFactory`. | Retail-client display remains unverified. Custom station enforcement is blocked by the pinned Axolotl-MP API. |
+| Add creative categories and find registered content. | Supported through the native registry. | `CreativeInventoryInfo` and registry `get()` or `tryGet()` methods. | Customies reuses Axolotl-MP IDs and creative groups instead of creating a second allocator. Custom group localization remains consumer resource-pack data. |
+
+Custom entity registration and spawn egg creation are additional Customies workflows, not features advertised in the reviewed Nexly README. Behavior-pack properties, groups, events, filters, and AI remain blocked by the pinned Axolotl-MP API.
 
 MymaQc's README additionally advertises PHP attributes and automatic registration. The roadmap keeps one typed PHP authoring path with explicit registry calls. Root-Nexly's crop tags, connection rules, and interaction components remain candidates, not assumed protocol support. See the [capability reference](../reference/capabilities.md) for current limits.
 
