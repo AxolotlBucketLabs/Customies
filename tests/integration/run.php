@@ -960,6 +960,7 @@ $blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($saplingIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
 ));
+AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::register($blocks);
 $pillarIdentifier = "consumer_a:integration_pillar";
 $pillarAxisProperty = "consumer_a:pillar_axis";
 $blocks->register(AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::create(
@@ -2218,6 +2219,52 @@ integrationAssert(
         && $decodedSaplingReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:sapling_ready"
         && $decodedSaplingReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the sapling ready byte state",
+);
+$saplingExampleIdentifier = AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::BLOCK_ID;
+$decodedSaplingExamplePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $saplingExampleIdentifier) {
+        $decodedSaplingExamplePaletteEntry = $entry;
+        break;
+    }
+}
+$saplingExampleRoot = $decodedSaplingExamplePaletteEntry?->getStates()->getRoot();
+$saplingExampleProperties = $saplingExampleRoot?->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES,
+    pocketmine\nbt\tag\CompoundTag::class,
+)?->getValue();
+$saplingExampleReady = $saplingExampleProperties[0] ?? null;
+$saplingExampleComponents = $saplingExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+$saplingExampleGeometry = $saplingExampleComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+$saplingExampleMaterial = $saplingExampleComponents
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::MATERIAL);
+$saplingExamplePermutations = $saplingExampleRoot?->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    pocketmine\nbt\tag\CompoundTag::class,
+);
+$saplingExamplePermutationMaterial = $saplingExamplePermutations?->get(0)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::MATERIAL);
+integrationAssert(
+    count($saplingExampleProperties ?? []) === 1
+        && $saplingExampleReady instanceof pocketmine\nbt\tag\CompoundTag
+        && $saplingExampleReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME)
+            === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::READY_PROPERTY
+        && $saplingExampleReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $saplingExampleGeometry?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER)
+            === "geometry.saplingblock.oak_sapling"
+        && $saplingExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
+            === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $saplingExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+            === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::TEXTURE_UNREADY
+        && count($saplingExamplePermutations ?? []) === 1
+        && $saplingExamplePermutationMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+            === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::TEXTURE_READY,
+    "Sapling example must register both ready states, custom geometry, and a conditional ready texture",
 );
 $decodedWallPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {

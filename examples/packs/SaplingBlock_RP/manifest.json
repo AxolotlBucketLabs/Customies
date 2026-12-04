@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Sapling Block",
+    "description": "Client resources for the Customies native sapling example.",
+    "uuid": "7e9a6327-f262-4a9f-86cb-b44f2b850d32",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9a66a2d7-42de-499f-820b-bdf2c62d9387",
+      "version": [1, 0, 0]
+    }
+  ]
+}

@@ -72,6 +72,10 @@
       "pack": "CropBlock_RP"
     },
     {
+      "directory": "SaplingBlock",
+      "pack": "SaplingBlock_RP"
+    },
+    {
       "directory": "LightableBlock"
     },
     {
@@ -129,6 +133,7 @@
     "FenceGateBlock_RP",
     "LanternBlock_RP",
     "CropBlock_RP",
+    "SaplingBlock_RP",
     "CustomEntities_RP",
     "CustomTools_RP",
     "CustomWeapons_RP",

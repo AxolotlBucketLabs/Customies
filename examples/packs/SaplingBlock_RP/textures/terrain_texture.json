@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "SaplingBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "saplingblock:oak_sapling_unready": {
+      "textures": "textures/blocks/oak_sapling_unready"
+    },
+    "saplingblock:oak_sapling_ready": {
+      "textures": "textures/blocks/oak_sapling_ready"
+    }
+  }
+}

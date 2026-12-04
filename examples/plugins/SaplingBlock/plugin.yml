@@ -1,0 +1,9 @@
+name: CustomiesSaplingBlock
+main: AxolotlBucketLabs\Customies\Examples\SaplingBlock\SaplingBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\SaplingBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a native growing sapling with typed ready state and pack visuals.
