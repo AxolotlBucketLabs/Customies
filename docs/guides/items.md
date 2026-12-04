@@ -31,7 +31,7 @@ $items->register(new ItemDefinition(
 ));
 ```
 
-Use `ItemComponents` to build common registry data such as damage, durability, tags, and wearable slots. The [API reference](../reference/api.md#typed-item-components) lists the available helpers, encoded fields, and validation rules. Registry data does not automatically add matching Axolotl-MP gameplay.
+Use `ItemComponents` to build common registry data such as damage, durability, tags, and wearable slots. The [API reference](../reference/api.md#typed-item-components) lists the available helpers, encoded fields, and validation rules. Use native Axolotl-MP item types or consumer code for gameplay.
 
 For custom armor, use an Axolotl-MP `Armor` subclass for server-side defense and durability. `ItemComponents::forArmor($item)` derives its durability, wearable slot, protection, stack size, and fire resistance for the client registry. It supports Axolotl-MP's head, chest, legs, and feet slots. Use `ItemComponents::forTool($item)` for a native tool's attack damage, durability, and fire resistance. The tool preset does not choose client hand rendering or infer digger rules. Axolotl-MP's `Bow` and `Trident` extend `Tool`, so this preset covers their native attack and durability values. `ItemComponents::forDurable($item)` derives durability and native fire resistance for other durable items, including `FishingRod`. Use `wearable()` directly for other client wearable slots. `ProjectileItem::getThrowForce()` is a server launch value and does not establish the Bedrock projectile identifier or `throwable` component fields. Configure `projectile()` and `throwable()` from verified registry data, and implement server launch behavior in the item class. A decoded ItemRegistry packet from Axolotl-PM 5.51.3 with Bedrock 1.26.60 (protocol 2225) contained `protection` and `slot` in the custom item's `minecraft:wearable` compound. That capture describes the encoded packet only. It does not establish whether a client accepts undocumented fields. Add-On component references describe pack JSON and are not proof of network NBT.
 
@@ -149,8 +149,6 @@ sequenceDiagram
     Registry->>Native: Validate and register item mappings
     Native->>Client: ItemRegistryPacket during startup
 ```
-
-Use native Axolotl-MP item types such as `Food`, `Pickaxe`, or `Durable` for server behavior. A client component does not implement a server effect. `throwable()` describes client launch behavior, but does not register a projectile entity or implement server-side projectile behavior. The consumer must provide those separately.
 
 ## Lookup and creative inventory
 
