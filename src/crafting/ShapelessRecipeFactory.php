@@ -30,6 +30,7 @@ final class ShapelessRecipeFactory
         if ($results === []) {
             throw new InvalidArgumentException("A shapeless recipe must have at least one result item");
         }
+        self::assertResultItems($results);
 
         $recipeIngredients = [];
         foreach ($ingredients as $ingredient) {
@@ -48,5 +49,17 @@ final class ShapelessRecipeFactory
         }
 
         return new ShapelessRecipe($recipeIngredients, $results, $type);
+    }
+
+    private static function assertResultItems(mixed $results): void
+    {
+        if (!is_array($results) || !array_is_list($results)) {
+            throw new InvalidArgumentException("Shapeless recipe results must be a list");
+        }
+        foreach ($results as $result) {
+            if (!$result instanceof Item) {
+                throw new InvalidArgumentException("Shapeless recipe results must contain only items");
+            }
+        }
     }
 }

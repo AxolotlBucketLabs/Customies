@@ -7,6 +7,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 use AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\crafting\CraftingGrid;
 use pocketmine\crafting\ExactRecipeIngredient;
@@ -88,6 +89,18 @@ final class ShapelessRecipeFactoryTest extends TestCase
         ShapelessRecipeFactory::fromIngredients([VanillaItems::STICK()], []);
     }
 
+    public function testRejectsSparseResults(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromIngredients", [[VanillaItems::STICK()], [1 => VanillaItems::DIAMOND()]]);
+    }
+
+    public function testRejectsNonItemResults(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->invokeFactory("fromIngredients", [[VanillaItems::STICK()], ["not-an-item"]]);
+    }
+
     /** @param array<int, Item> $itemsBySlot */
     private function craftingGrid(array $itemsBySlot): CraftingGrid
     {
@@ -96,5 +109,11 @@ final class ShapelessRecipeFactoryTest extends TestCase
             $grid->setItem($slot, $item);
         }
         return $grid;
+    }
+
+    /** @param list<mixed> $arguments */
+    private function invokeFactory(string $method, array $arguments): mixed
+    {
+        return (new ReflectionMethod(ShapelessRecipeFactory::class, $method))->invokeArgs(null, $arguments);
     }
 }
