@@ -235,6 +235,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Map Nexly and fork block component, trait, and tag structures to current BedrockData and protocol evidence. Include sound, connection rules, interaction conditions, crop tags, geometry, collision, placement, redstone, ticking, and block-entity-related candidates.
 - [x] Add a validated server runtime tag list for Axolotl-MP's `BlockTypeInfo`. This does not model BedrockData's separately captured client palette `blockTags` field.
 - [x] Add `BlockPalette::withBlockTags()` for the captured client palette string list. Packet serialization is covered. Client effects remain unverified for the pinned server and client.
+- [x] Expose the two captured vanilla block palette tags through `BlockTagId`. Custom namespaced tags remain available to callers.
 - [x] Add `BlockPalette::supportShape()` for the captured `stair` value. The `fence` value remains unmodeled until a BDS capture confirms it.
 - [x] Add `BlockPalette::withComponent()` as a generic, duplicate-safe extension point. It does not claim schema validation.
 - [x] Add `BlockPalette::destructibleByMining()` with the captured protocol 2225 `FloatTag` value. Unit and StartGame packet tests cover its NBT type. Client behavior remains unverified.

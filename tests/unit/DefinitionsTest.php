@@ -16,6 +16,7 @@ use AxolotlBucketLabs\Customies\BlockPaletteCollisionBox;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
 use AxolotlBucketLabs\Customies\BlockSupportShape;
+use AxolotlBucketLabs\Customies\BlockTagId;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\ItemComponentId;
@@ -290,11 +291,19 @@ final class DefinitionsTest extends TestCase
     public function testBlockPaletteBuildsCapturedStringTagList(): void
     {
         $palette = BlockPalette::fullCube("test:block")
-            ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_tag");
+            ->withBlockTags(
+                BlockTagId::PICKAXE_ITEM_DESTRUCTIBLE,
+                BlockTagId::SHEARS_ITEM_DESTRUCTIBLE,
+                "example:custom_tag",
+            );
         $blockTags = $palette->toNbt()->getListTag(BlockPaletteKey::BLOCK_TAGS, StringTag::class);
 
         self::assertNotNull($blockTags);
-        self::assertSame(["minecraft:is_pickaxe_item_destructible", "example:custom_tag"], $blockTags->getAllValues());
+        self::assertSame([
+            "minecraft:is_pickaxe_item_destructible",
+            "minecraft:is_shears_item_destructible",
+            "example:custom_tag",
+        ], $blockTags->getAllValues());
     }
 
     public function testBlockPaletteRejectsEmptyTagList(): void

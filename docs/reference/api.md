@@ -162,7 +162,7 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
-`BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
+`BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. `BlockTagId` provides the captured `PICKAXE_ITEM_DESTRUCTIBLE` and `SHEARS_ITEM_DESTRUCTIBLE` vanilla values. Caller-defined tags remain accepted. A packet round trip confirms serialization, but client effects remain unverified.
 
 `BlockPalette::withCustomGeometry(string $geometryIdentifier)` replaces `minecraft:geometry` with the captured protocol 2225 compound shape and preserves other palette components. The helper accepts a resource-pack geometry identifier as caller-defined data. The component fields survive a StartGame packet round trip, but client rendering is unverified.
 
