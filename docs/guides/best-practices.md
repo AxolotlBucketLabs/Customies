@@ -78,22 +78,6 @@ Pass `forceRequired: true` when clients must accept the pack. Use the server's c
 
 `compileAndRegister()` returns `false` when compilation or registration fails. In `onEnable()`, throw `DisablePluginException` on `false` so Axolotl-MP stops initialization before pack-dependent content or listeners are registered. ResourcePackManager checks UUID, version, and content hash before sharing an existing pack. Use `compile()` when code must inspect a pack before registering it or offer it to selected players, as CustomJoinSound does with Axolotl-MP's per-player resource-pack event.
 
-## Define recipes as ingredient grids
-
-Use `ShapedRecipeFactory::fromGrid()` to pass ingredients directly. Write each standard recipe as a complete 3×3 grid, including rows and columns that contain only empty slots. Use `VanillaItems::AIR()` in every empty cell. The factory also accepts vanilla or custom `Item` and `Block` objects, native `RecipeIngredient` values, and `null`. It trims empty outer rows and columns before creating Axolotl-MP's native `ShapedRecipe`, preserving recipe placement and mirroring behavior.
-
-CopperVanillaMods now describes its copper axe recipe directly with vanilla objects:
-
-```php
-$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
-	[VanillaItems::COPPER_INGOT(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
-	[VanillaItems::STICK(), VanillaItems::COPPER_INGOT(), VanillaItems::AIR()],
-	[VanillaItems::STICK(), VanillaItems::AIR(), VanillaItems::AIR()]
-], [$items->get(IdsCustom::COPPER_AXE)]));
-```
-
-Use a native `RecipeIngredient` when the recipe needs matching behavior beyond an exact item. Keep ingredient grids with the consumer recipe. Customies handles the native shape representation without a symbol enum or a second recipe API.
-
 ## Keep open values open
 
 Use enums for known Bedrock values such as `WearableSlot` and `ItemUseAnimation`. Keep extension values such as custom identifiers, texture keys, and creative group keys as strings. Vanilla creative group names such as `itemGroup.name.sword` are Bedrock localization keys. Pass the exact key as a string. Define a consumer constant only when that consumer reuses the key. `ItemUseAnimation` covers known identifiers. Use `component()` with a `StringTag` if a newer Bedrock client introduces another animation value.
@@ -112,13 +96,4 @@ new ArmorTypeInfo(
 
 See [items and components](items.md), [entities](entities.md), and [creative inventory and crafting](creative-and-crafting.md) for full contracts.
 
-## Use creative groups deliberately
-
-Choose the native category that matches the entry. Reuse a vanilla group when it fits, such as `itemGroup.name.miscFood` for food. Leave unique entries ungrouped. Group related items and blocks with the same category and exact key. Vanilla keys are Bedrock localization keys, so do not add a `minecraft:` prefix. Localize custom group keys in the resource pack, and use one consistent icon when a group is shared.
-
-```php
-new CreativeInventoryInfo(
-	category: CreativeCategory::ITEMS,
-	groupName: "itemGroup.name.miscFood"
-);
-```
+Creative inventory categories, group keys, shared icons, and recipe factories are covered in [creative groups and crafting](creative-and-crafting.md).

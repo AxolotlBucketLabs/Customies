@@ -371,7 +371,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 The 2026-12-03 inventory has 24 Markdown files under `docs` with about 31,300 words. The review log is about 8,900 words. The `examples` tree has 41 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
-2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. Review recipe overlap in `best-practices.md` and `creative-and-crafting.md`, then check the other domain guides for repeated material.
+2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. [x] Move the detailed recipe and creative-group guidance to `creative-and-crafting.md`; `best-practices.md` now links to it. Continue checking the other domain guides for repeated material.
 3. Condense the review log to current conclusions with links to existing audits and pinned evidence. Preserve unresolved findings and provenance without creating a new document for every phase.
 4. Keep example run instructions and license notices. Remove repeated prose only when examples remain usable on their own.
 5. Update the docs index and links with each small merge or removal. Add Markdown and link checks to the existing lint workflow, and avoid a whole-site rewrite.
