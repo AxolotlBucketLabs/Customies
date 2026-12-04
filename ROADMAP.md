@@ -193,9 +193,9 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 
 ### Phase 0: Freeze the parity inventory
 
-- Inventory the Nexly README features and relevant public source interfaces, including item and block builders, traits, tags, events, creative metadata, and recipes.
-- Inventory Nexly's shaped and shapeless recipe helpers and Customies' existing `EntityDefinition` and `EntityRegistry`. Record which entity property or behavior gaps are blocked by official Axolotl-MP.
-- Compare the original Nexly implementation with the MymaQc and Root-Studios fork deltas. Record which changes add reusable features and which only adapt the fork for a specific server.
+- [x] Inventory the Nexly README features and relevant public source interfaces, including item and block builders, traits, tags, events, creative metadata, and recipes. See the [source audit findings](#source-audit-findings) and [Nexly migration guide](docs/guides/nexly-migration.md).
+- [x] Inventory Nexly's shaped and shapeless recipe helpers and Customies' existing `EntityDefinition` and `EntityRegistry`. Record which entity property or behavior gaps are blocked by official Axolotl-MP. See the [migration guide](docs/guides/nexly-migration.md) and [capability reference](docs/reference/capabilities.md).
+- [x] Compare the original Nexly implementation with the MymaQc and Root-Studios fork deltas. Record which changes add reusable features and which only adapt the fork for a specific server. See [Fork review](#fork-review).
 - Map each entry to Customies as supported, partial, missing, unverified, or owned by Axolotl-MP or a resource pack.
 - Record the supported Bedrock and Axolotl-MP revisions for each protocol-dependent feature.
 - For every candidate item or block field, record the source revision and capture type, exact NBT path and tag type, protocol serializer result, official server behavior, and client-observed effect as separate evidence.
@@ -207,7 +207,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Compare Hydro's placement direction, state ownership, connection lookup, slab placement, and selection-box work with Customies and pinned Axolotl-MP. No regression fix is missing in Customies-owned code. Server placement and connection updates belong to native Axolotl-MP blocks. The unconfirmed `minecraft:placement_direction` schema remains deferred, while captured palette serialization already has typed tests. The [review log](docs/maintenance/review-log.md#hydro-block-fix-comparison) records the evidence and limits.
 - [x] Verify item-tag, wildcard-metadata, and exact-NBT recipe semantics against Axolotl-MP matchers and BedrockProtocol descriptors. Customies covers tags and wildcard metadata with typed helpers, and `RecipeIngredientFactory::exact()` rejects named-tag items because the client descriptor cannot represent the server matcher constraint.
 - Track visual client claims such as blue mining or farming tooltip lines separately from item registry schema. Confirm whether the supported client exposes these lines for custom items before adding requirements to a component API.
-- Decide which Nexly source-level convenience APIs have a real migration value beyond the README feature set.
+- [x] Decide which Nexly source-level convenience APIs have a real migration value beyond the README feature set. Keep explicit registry calls and typed PHP definitions. Do not add global event registration or attribute discovery. See the [migration guide](docs/guides/nexly-migration.md).
 
 **Exit:** The matrix in this roadmap is replaced or supplemented with a complete, source-backed parity table. Every protocol-sensitive candidate has an evidence status and source provenance. No component counts or documentation-only claims are treated as proof of compatibility.
 
