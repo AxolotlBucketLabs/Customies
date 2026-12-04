@@ -9,6 +9,7 @@ use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\Identifier;
 use AxolotlBucketLabs\Customies\ItemVersion;
+use AxolotlBucketLabs\Customies\internal\BlockResultValidator;
 use AxolotlBucketLabs\Customies\internal\BlockPaletteStateValidator;
 use AxolotlBucketLabs\Customies\internal\BlockStateKey;
 use AxolotlBucketLabs\Customies\integration\BlockStateHandlersAdapter;
@@ -51,7 +52,7 @@ final class BlockRegistry
         $blockStateHandlers = new BlockStateHandlersAdapter();
         $paletteData = $definition->palette->toNbt();
         $blockTypeId = BlockTypeIds::newId();
-        $prototype = clone self::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
+        $prototype = clone BlockResultValidator::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
 
         $runtimeRegistry = RuntimeBlockStateRegistry::getInstance();
         foreach ($runtimeRegistry->getAllKnownStates() as $registeredBlock) {
@@ -80,7 +81,7 @@ final class BlockRegistry
                 throw new \InvalidArgumentException("Block state serializer produced duplicate state data for $identifier");
             }
             $reader = new BlockStateReader($state);
-            $restored = self::assertBlock($deserializeState($blockTypeId, $reader), $blockTypeId, "Block state deserializer must return the registered block type");
+            $restored = BlockResultValidator::assertBlock($deserializeState($blockTypeId, $reader), $blockTypeId, "Block state deserializer must return the registered block type");
             if ($restored->getStateId() !== $permutation->getStateId()) {
                 throw new \InvalidArgumentException("Block state deserializer must restore the exact runtime state it received");
             }
@@ -133,14 +134,6 @@ final class BlockRegistry
         $this->prototypes[$identifier] = clone $prototype;
 
         return $blockTypeId;
-    }
-
-    private static function assertBlock(mixed $value, int $blockTypeId, string $message): Block
-    {
-        if (!$value instanceof Block || $value->getTypeId() !== $blockTypeId) {
-            throw new \InvalidArgumentException($message);
-        }
-        return $value;
     }
 
     private static function assertBlockStateData(mixed $value, string $identifier, string $message): BlockStateData

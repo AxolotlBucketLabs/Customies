@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\integration;
 
+use AxolotlBucketLabs\Customies\internal\BlockResultValidator;
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
 use pocketmine\block\RuntimeBlockStateRegistry;
@@ -71,18 +72,21 @@ final class RegisterCustomBlocksTask extends AsyncTask
                 throw new \UnexpectedValueException("Worker block registration data is incomplete");
             }
 
-            $prototype = $factory($typeId);
-            if (!$prototype instanceof Block || $prototype->getTypeId() !== $typeId) {
-                throw new \UnexpectedValueException("Worker block factory for $identifier returned an invalid block");
-            }
+            $prototype = BlockResultValidator::assertBlock(
+                $factory($typeId),
+                $typeId,
+                "Worker block factory for $identifier returned an invalid block",
+                unexpectedValue: true,
+            );
             RuntimeBlockStateRegistry::getInstance()->register($prototype);
             GlobalBlockStateHandlers::getSerializer()->map($prototype, $serializer);
             GlobalBlockStateHandlers::getDeserializer()->map($identifier, static function (BlockStateReader $reader) use ($deserializer, $typeId, $identifier): Block {
-                $block = $deserializer($typeId, $reader);
-                if (!$block instanceof Block || $block->getTypeId() !== $typeId) {
-                    throw new \UnexpectedValueException("Worker block deserializer for $identifier returned an invalid block");
-                }
-                return $block;
+                return BlockResultValidator::assertBlock(
+                    $deserializer($typeId, $reader),
+                    $typeId,
+                    "Worker block deserializer for $identifier returned an invalid block",
+                    unexpectedValue: true,
+                );
             });
 
             foreach ($serializedStates as $meta => $serializedState) {
