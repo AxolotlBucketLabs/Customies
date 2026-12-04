@@ -54,4 +54,26 @@ final class BlockDefinition
             creativeInfo: $creativeInfo,
         );
     }
+
+    /**
+     * @template TCustomGeometryBlock of Block
+     * @param \Closure(int) : TCustomGeometryBlock $factory
+     * @param array<string, BlockMaterialInstance> $materials
+     * @return self<TCustomGeometryBlock>
+     */
+    public static function customGeometry(
+        string $identifier,
+        \Closure $factory,
+        string $geometryIdentifier,
+        array $materials,
+        string $culling = "",
+        ?CreativeInventoryInfo $creativeInfo = null,
+    ): self {
+        return new self(
+            identifier: $identifier,
+            factory: $factory,
+            palette: BlockPalette::customGeometry($geometryIdentifier, $materials, $culling),
+            creativeInfo: $creativeInfo,
+        );
+    }
 }

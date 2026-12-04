@@ -300,6 +300,33 @@ final class DefinitionsTest extends TestCase
         self::assertInstanceOf(LegacyItemComponents::class, $legacyItem->components);
     }
 
+    public function testBlockDefinitionBuildsCustomGeometryPalette(): void
+    {
+        $definition = BlockDefinition::customGeometry(
+            identifier: "test:flower",
+            factory: static fn(int $typeId): Block => throw new \LogicException("Not invoked by the definition"),
+            geometryIdentifier: "geometry.test.flower",
+            materials: [
+                "flower" => BlockMaterialInstance::alphaTestSingleSided("test:flower"),
+            ],
+            culling: "test:culling.flower",
+        );
+        $components = $definition->palette->toNbt()->getCompoundTag(BlockPaletteKey::COMPONENTS);
+        $geometry = $components?->getCompoundTag(BlockComponentId::GEOMETRY);
+        $materials = $components?->getCompoundTag(BlockComponentId::MATERIAL_INSTANCES)
+            ?->getCompoundTag(BlockPaletteKey::MATERIALS);
+
+        self::assertSame("test:flower", $definition->identifier);
+        self::assertNull($definition->serializeState);
+        self::assertNull($definition->deserializeState);
+        self::assertSame("geometry.test.flower", $geometry?->getString(BlockPaletteKey::GEOMETRY_IDENTIFIER));
+        self::assertSame("test:culling.flower", $geometry->getString(BlockPaletteKey::CULLING));
+        self::assertSame(
+            "test:flower",
+            $materials?->getCompoundTag("flower")?->getString(BlockPaletteKey::TEXTURE),
+        );
+    }
+
     public function testFullCubeFacesPaletteBuildsStatePropertyEnums(): void
     {
         $palette = BlockPalette::fullCubeFaces(

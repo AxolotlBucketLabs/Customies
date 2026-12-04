@@ -12,4 +12,4 @@ Find Custom Grass Path in the Nature creative category. Place a solid block dire
 
 ## API
 
-The example uses `BlockPalette::customGeometry()` with separate top, side, and bottom materials. See the [block guide](../../../docs/guides/blocks.md).
+The example uses `BlockDefinition::customGeometry()` with separate top, side, and bottom materials. See the [block guide](../../../docs/guides/blocks.md).

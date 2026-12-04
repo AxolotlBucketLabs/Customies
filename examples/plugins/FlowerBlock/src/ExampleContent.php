@@ -6,7 +6,6 @@ namespace AxolotlBucketLabs\Customies\Examples\FlowerBlock;
 
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockMaterialInstance;
-use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
@@ -21,17 +20,13 @@ final class ExampleContent
 
     public static function register(BlockRegistry $blocks): void
     {
-        $palette = BlockPalette::customGeometry(
+        $blocks->register(BlockDefinition::customGeometry(
+            identifier: self::BLOCK_ID,
+            factory: static fn(int $typeId): Dandelion => new Dandelion(new BlockIdentifier($typeId)),
             geometryIdentifier: self::GEOMETRY,
             materials: [
                 self::MATERIAL => BlockMaterialInstance::alphaTestSingleSided(self::TEXTURE),
             ],
-        );
-
-        $blocks->register(new BlockDefinition(
-            identifier: self::BLOCK_ID,
-            factory: static fn(int $typeId): Dandelion => new Dandelion(new BlockIdentifier($typeId)),
-            palette: $palette,
             creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::NATURE),
         ));
     }
