@@ -12,18 +12,12 @@ use AxolotlBucketLabs\Customies\ItemVersion;
 use AxolotlBucketLabs\Customies\LegacyItemComponents;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use AxolotlBucketLabs\Customies\integration\ItemDataHandlersAdapter;
-use pocketmine\data\bedrock\item\SavedItemData;
-use pocketmine\item\Durable;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\item\Item;
 use pocketmine\item\ItemBlock;
 use pocketmine\item\ItemTypeIds;
-use pocketmine\item\StringToItemParser;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\world\format\io\GlobalItemDataHandlers;
-
-use function min;
 
 final class ItemRegistry
 {
@@ -45,6 +39,7 @@ final class ItemRegistry
         $serializeData = $definition->serializeData;
         $deserializeData = $definition->deserializeData;
         $creativeInfo = $definition->creativeInfo;
+        $itemDataHandlers = new ItemDataHandlersAdapter();
 
         $typeId = ItemTypeIds::newId();
         $factory = $definition->factory;
@@ -57,9 +52,9 @@ final class ItemRegistry
         }
         $componentBased = $components instanceof ItemComponents;
         if ($serializeData !== null && $deserializeData !== null) {
-            $defaultData = self::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
+            $defaultData = ItemDataHandlersAdapter::assertSavedItemData($serializeData(clone $prototype), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
             $restoredDefault = self::assertItem($deserializeData($typeId, $defaultData), $typeId, $prototypeClass, "Custom item deserializer must restore the registered item class and type ID");
-            $roundTripData = self::assertSavedItemData($serializeData($restoredDefault), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
+            $roundTripData = ItemDataHandlersAdapter::assertSavedItemData($serializeData($restoredDefault), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data");
             if (!$defaultData->toNbt()->equals($roundTripData->toNbt())) {
                 throw new \InvalidArgumentException("Custom item serializer and deserializer must round trip for $identifier");
             }
@@ -89,39 +84,12 @@ final class ItemRegistry
             new CacheableNbt(clone $componentData),
         );
         $this->contentRegistry->assertItemTypeAvailable($entry);
-        $itemSerializer = GlobalItemDataHandlers::getSerializer();
-        $itemDeserializer = GlobalItemDataHandlers::getDeserializer();
-        $parser = StringToItemParser::getInstance();
-        (new ItemDataHandlersAdapter())->assertItemSerializerAvailable($itemSerializer, $typeId, $identifier);
-        if ($itemDeserializer->getDeserializerForId($identifier) !== null) {
-            throw new \InvalidArgumentException("An item deserializer is already registered for $identifier");
-        }
-        if ($parser->parse($identifier) !== null) {
-            throw new \InvalidArgumentException("An item parser entry is already registered for $identifier");
-        }
+        $itemDataHandlers->assertRegistrationAvailable($typeId, $identifier);
         if ($creativeInfo !== null) {
             $creativeGroup = $this->creativeGroups->resolve($creativeInfo, $prototype);
         }
 
-        $itemSerializer->map($prototype, static function (Item $item) use ($identifier, $serializeData): SavedItemData {
-            return $serializeData !== null
-                ? self::assertSavedItemData($serializeData($item), $identifier, "Custom item serializer must return SavedItemData for $identifier without block state data")
-                : new SavedItemData($identifier, $item instanceof Durable ? $item->getDamage() : 0);
-        });
-        $itemDeserializer->map($identifier, static function (SavedItemData $data) use ($typeId, $prototype, $prototypeClass, $deserializeData): Item {
-            $item = $deserializeData !== null ? $deserializeData($typeId, $data) : clone $prototype;
-            if ($deserializeData === null && $item instanceof Durable && ($damage = $data->getMeta()) > 0) {
-                $item->setDamage(min($damage, $item->getMaxDurability()));
-            }
-            return self::assertItem(
-                $item,
-                $typeId,
-                $prototypeClass,
-                "Custom item deserializer must return the registered item class and type ID",
-                true,
-            );
-        });
-        $parser->register($identifier, static fn(string $input): Item => clone $prototype);
+        $itemDataHandlers->register($prototype, $typeId, $identifier, $serializeData, $deserializeData);
         $this->contentRegistry->registerItemType($entry);
         if ($creativeInfo !== null) {
             $this->creativeGroups->add($creativeInfo, $prototype, $creativeGroup);
@@ -156,14 +124,6 @@ final class ItemRegistry
             if ($unexpectedValue) {
                 throw new \UnexpectedValueException($message);
             }
-            throw new \InvalidArgumentException($message);
-        }
-        return $value;
-    }
-
-    private static function assertSavedItemData(mixed $value, string $identifier, string $message): SavedItemData
-    {
-        if (!$value instanceof SavedItemData || $value->getName() !== $identifier || $value->getBlock() !== null) {
             throw new \InvalidArgumentException($message);
         }
         return $value;

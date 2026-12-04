@@ -292,7 +292,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
 2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
-3. **Refactor by seam.** Review NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
+3. **Refactor by seam.** **In progress:** block palette validation, canonical block-state identity, block palette/dictionary adapters, and item serializer/deserializer/parser integration now have focused owners. Continue reviewing NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
    **Initial seams:** Client palette state-order and property validation lives in an internal validator. Runtime and network registration share one canonical block-state key. `ContentRegistry` separates StartGame palette construction from Axolotl-MP state dictionary mutation.
 4. **Prove agent usability.** Keep `AGENTS.md` concise, connect API docs to examples and tests, and validate common change tasks with fresh-context agents before adding tool-specific instruction files.
 5. **Review human API usability.** Try common workflows as a beginner and an experienced plugin author. Add helpers only when they reduce setup and keep behavior inspectable.
@@ -302,7 +302,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 
 ### Documentation reduction
 
-The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,402 whitespace-delimited words, including code, tables, and link text. The review log has 5,293 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
+The 2026-12-04 inventory counts 25 Markdown files under `docs` and 35,084 whitespace-delimited words, including code, tables, and link text. The review log has 4,975 words. The `examples` tree has 106 Markdown files, many needed to run examples or preserve asset attribution. These counts guide review and are not deletion targets.
 
 1. Classify pages by reader, task, freshness, links, duplication, and evidence value. Repository inspection has no usage analytics, so check links and consumers before removing a page.
 2. Keep a short getting-started path, one API/capability reference, focused how-to guides, a brief architecture explanation, and concise maintenance guidance. [x] Move the detailed recipe and creative-group guidance to `creative-and-crafting.md`; `best-practices.md` now links to it. [x] Reduce the block guide's repeated palette schema inventory to one overview linked to the API reference and review log. Continue checking other domain guides for repeated material.
