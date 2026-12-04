@@ -12,4 +12,4 @@ Find Red Die in the Construction creative category and place it. It remains ungr
 
 ## API
 
-The example uses `BlockRegistry`, `BlockStateData`, and material instances to define a full block. See the [block guide](../../../docs/guides/blocks.md).
+The example registers a single-state block with `BlockDefinition::fullCube()` and adds it through `BlockRegistry`. See the [block guide](../../../docs/guides/blocks.md).
