@@ -38,8 +38,3 @@
 - [Upstream source registry](maintenance/upstream-sources.md).
 - [Consumer ecosystem evidence](maintenance/consumer-ecosystem.md).
 - [Maintenance review log and verification record](maintenance/review-log.md).
-- [Customies roadmap](../ROADMAP.md).
-- [Upstream issue audit](maintenance/audits/upstream-customies.md).
-- [Closed pull request review](maintenance/audits/customies-closed-pulls.md).
-- [NK Cosmetics implementation review](maintenance/audits/nk-cosmetics.md).
-- [PowerNukkitX custom content review](maintenance/audits/powernukkitx.md).

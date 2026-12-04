@@ -32,7 +32,7 @@ The pinned Customies revision is available from public `main`. Its API workflow 
 
 ## Typed API adoption validation
 
-This later checkpoint tested the typed API across Customies and all nine maintained direct consumers. Local PHP 8.4.27 checks passed with PHPStan at `level: max`; hosted workflows passed for these commits.
+This later checkpoint tested the typed API across Customies and all nine maintained direct consumers. Local PHP 8.4.27 checks passed with PHPStan at `level: max`. Hosted workflows passed for these commits.
 
 | Repository | Tested commit | Hosted workflow |
 | --- | --- | --- |

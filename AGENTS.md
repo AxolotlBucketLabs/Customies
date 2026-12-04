@@ -7,7 +7,7 @@ Use the [AxolotlBucketLabs skill](https://github.com/AxolotlBucketLabs/axolotl-b
 - Target unmodified official Axolotl-MP. Prefer public extension points. Use narrow, guarded adapters only where required to preserve supported Customies capabilities.
 - Keep packet structures and serialization in BedrockProtocol. Do not require personal forks, local branches, or unpublished server APIs.
 - Register custom content during `STARTUP`, before Axolotl-MP sends startup content packets.
-- Use the [maintenance procedure](docs/maintenance/README.md) for dependency, Axolotl-MP integration, protocol, example, and build-workflow changes. Read only the matching source-registry entries, review-log sections, and audit records. For routine API changes, start from the affected contract, example, and focused tests.
+- Use the [maintenance procedure](docs/maintenance/README.md) for dependency, Axolotl-MP integration, protocol, example, and build-workflow changes. Read only the matching source-registry entries and review-log sections. For routine API changes, start from the affected contract, example, and focused tests.
 
 ## Source map
 

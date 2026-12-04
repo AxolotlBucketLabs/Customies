@@ -91,9 +91,9 @@ $components = ItemComponents::create()->blockPlacer(
 );
 ```
 
-`BlockPlacerTarget::block()` is the explicit factory equivalent of a string identifier. `withStates()` maps booleans, integers, strings, and backed enums to `ByteTag`, `IntTag`, or `StringTag` state values. The exact-target BDS capture normalized granite's `stone_type` to integer `0`; using a backed enum gives that value a project-owned name. `matchingTags()` accepts a caller-authored Molang expression. BDS requires tag filters to stand alone, so Customies serializes them with an empty name and state compound.
+`BlockPlacerTarget::block()` is the explicit factory equivalent of a string identifier. `withStates()` maps booleans, integers, strings, and backed enums to `ByteTag`, `IntTag`, or `StringTag` state values. The exact-target BDS capture normalized granite's `stone_type` to integer `0`. Using a backed enum gives that value a project-owned name. `matchingTags()` accepts a caller-authored Molang expression. BDS requires tag filters to stand alone, so Customies serializes them with an empty name and state compound.
 
-The probe and protocol tests verify descriptor encoding, not whether a particular query matches blocks or changes item placement. BDS rejected tag expressions combined with a block name or state filter. Block identifiers, state property names, state values, and Molang expressions are caller data; define project-owned constants or enums for repeated values instead of scattering literals.
+The probe and protocol tests verify descriptor encoding, not whether a particular query matches blocks or changes item placement. BDS rejected tag expressions combined with a block name or state filter. Block identifiers, state property names, state values, and Molang expressions are caller data. Define project-owned constants or enums for repeated values instead of scattering literals.
 
 `throwable()` exposes the client component's swing, launch power, and draw duration fields:
 

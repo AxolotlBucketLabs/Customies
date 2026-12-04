@@ -19,7 +19,7 @@ The API status covers the server and packet path. Retail-client rendering, anima
 
 Custom entity registration and spawn egg creation are additional Customies workflows, not features advertised in the reviewed Nexly README. Behavior-pack properties, groups, events, filters, and AI remain blocked by the pinned Axolotl-MP API.
 
-MymaQc's README additionally advertises PHP attributes and automatic registration. The roadmap keeps one typed PHP authoring path with explicit registry calls. Root-Nexly's crop tags, connection rules, and interaction components remain candidates, not assumed protocol support. See the [capability reference](../reference/capabilities.md) for current limits.
+MymaQc's README additionally advertises PHP attributes and automatic registration. Customies uses one typed PHP authoring path with explicit registry calls. Root-Nexly's crop tags, connection rules, and interaction components are not supported without verified server and protocol behavior. See the [capability reference](../reference/capabilities.md) for current limits.
 
 ## Registering a stair
 

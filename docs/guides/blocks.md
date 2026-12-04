@@ -112,7 +112,7 @@ Client state order is protocol metadata. It does not by itself make block materi
 
 ## Archetype examples
 
-Use the [API reference](../reference/api.md#blockregistry) for factory signatures and state ordering. Each example source shows registration; its README covers installation and pack assets.
+Use the [API reference](../reference/api.md#blockregistry) for factory signatures and state ordering. Each example source shows registration. Its README covers installation and pack assets.
 
 | Workflow | Registration and setup | Native behavior and pack scope |
 | --- | --- | --- |
@@ -124,17 +124,17 @@ Use the [API reference](../reference/api.md#blockregistry) for factory signature
 | Door | [Code](../../examples/plugins/DoorBlock/src/ExampleContent.php) · [README](../../examples/plugins/DoorBlock/README.md) | Axolotl-MP handles paired halves, placement, interaction, breaking, and collision. |
 | Trapdoor | [Code](../../examples/plugins/TrapdoorBlock/src/ExampleContent.php) · [README](../../examples/plugins/TrapdoorBlock/README.md) | Axolotl-MP handles placement, interaction, support, and collision. |
 | Horizontal facing | [Code](../../examples/plugins/LadderBlock/src/ExampleContent.php) · [README](../../examples/plugins/LadderBlock/README.md) | Maps native facing. The pack supplies four directional models. |
-| Pillar axis | [Code](../../examples/plugins/PillarBlock/src/ExampleContent.php) · [README](../../examples/plugins/PillarBlock/README.md) | Maps native axis; this example keeps one fixed palette material. |
-| Button | [Code](../../examples/plugins/ButtonBlock/src/ExampleContent.php) · [README](../../examples/plugins/ButtonBlock/README.md) | Native state mapping only. The example geometry is illustrative; custom client rendering and interaction are unverified. |
-| Lever | [Code](../../examples/plugins/LeverBlock/src/ExampleContent.php) · [README](../../examples/plugins/LeverBlock/README.md) | Axolotl-MP handles placement and interaction. The example geometry is illustrative; custom client rendering and redstone behavior are unverified. |
+| Pillar axis | [Code](../../examples/plugins/PillarBlock/src/ExampleContent.php) · [README](../../examples/plugins/PillarBlock/README.md) | Maps native axis. This example keeps one fixed palette material. |
+| Button | [Code](../../examples/plugins/ButtonBlock/src/ExampleContent.php) · [README](../../examples/plugins/ButtonBlock/README.md) | Native state mapping only. The example geometry is illustrative. Custom client rendering and interaction are unverified. |
+| Lever | [Code](../../examples/plugins/LeverBlock/src/ExampleContent.php) · [README](../../examples/plugins/LeverBlock/README.md) | Axolotl-MP handles placement and interaction. The example geometry is illustrative. Custom client rendering and redstone behavior are unverified. |
 | Lantern | [Code](../../examples/plugins/LanternBlock/src/ExampleContent.php) · [README](../../examples/plugins/LanternBlock/README.md) | Maps native floor and hanging states. The pack supplies conditional geometry. |
 | Furnace | [Code](../../examples/plugins/FurnaceBlock/src/ExampleContent.php) · [README](../../examples/plugins/FurnaceBlock/README.md) | The example binds Axolotl-MP's native furnace tile for inventory and smelting. |
-| Hopper | [Code](../../examples/plugins/HopperBlock/src/ExampleContent.php) · [README](../../examples/plugins/HopperBlock/README.md) | The native tile exposes an inventory; item transfer and redstone behavior are not implemented. |
-| Crop and ageable | [Crop code](../../examples/plugins/CropBlock/src/ExampleContent.php) · [Crop README](../../examples/plugins/CropBlock/README.md); [Nether wart code](../../examples/plugins/NetherWartBlock/src/ExampleContent.php) · [README](../../examples/plugins/NetherWartBlock/README.md) | Axolotl-MP's native blocks own support, growth, and drops. Customies maps age state. |
+| Hopper | [Code](../../examples/plugins/HopperBlock/src/ExampleContent.php) · [README](../../examples/plugins/HopperBlock/README.md) | The native tile exposes an inventory. Item transfer and redstone behavior are not implemented. |
+| Crop and ageable | [Crop code](../../examples/plugins/CropBlock/src/ExampleContent.php) · [Crop README](../../examples/plugins/CropBlock/README.md). [Nether wart code](../../examples/plugins/NetherWartBlock/src/ExampleContent.php) · [README](../../examples/plugins/NetherWartBlock/README.md) | Axolotl-MP's native blocks own support, growth, and drops. Customies maps age state. |
 | Sapling | [Code](../../examples/plugins/SaplingBlock/src/ExampleContent.php) · [README](../../examples/plugins/SaplingBlock/README.md) | The selected native SaplingType owns support, random growth, bonemeal, and structure growth. |
 | Leaves | [Code](../../examples/plugins/LeavesBlock/src/ExampleContent.php) · [README](../../examples/plugins/LeavesBlock/README.md) | Axolotl-MP owns decay and the native oak drop table. Override drops for a custom sapling item. |
 | Wall | [Code](../../examples/plugins/WallBlock/src/ExampleContent.php) · [README](../../examples/plugins/WallBlock/README.md) | The schema includes tall connections, but Axolotl-MP currently recalculates short only. The example geometry is illustrative. |
-| Single-state geometry and lighting | [Flower](../../examples/plugins/FlowerBlock/src/ExampleContent.php) · [Grass path](../../examples/plugins/GrassPathBlock/src/ExampleContent.php) · [Lightable](../../examples/plugins/LightableBlock/src/ExampleContent.php) | BlockDefinition::customGeometry() builds simple visual palettes; native block classes own server behavior. |
+| Single-state geometry and lighting | [Flower](../../examples/plugins/FlowerBlock/src/ExampleContent.php) · [Grass path](../../examples/plugins/GrassPathBlock/src/ExampleContent.php) · [Lightable](../../examples/plugins/LightableBlock/src/ExampleContent.php) | BlockDefinition::customGeometry() builds simple visual palettes. Native block classes own server behavior. |
 
 
 ## Server-side block type tags

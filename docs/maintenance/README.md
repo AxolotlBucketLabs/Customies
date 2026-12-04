@@ -1,6 +1,6 @@
 # Customies maintenance
 
-This guide is the operating procedure for dependency, Axolotl-MP integration, protocol, example, and build-workflow changes. The [source registry](upstream-sources.md) explains what to monitor and why. The [consumer inventory](consumer-ecosystem.md) tracks real-world use cases, migration status, and dependency blockers. The [review log](review-log.md) records checked revisions, findings, and unresolved work. The machine-readable [CustomiesDevs issue and pull request snapshot](state/customiesdevs-review-state.json) supports incremental change detection. Read the records that match the current task; routine API changes can start from the relevant API contract, example, and focused tests.
+This guide is the operating procedure for dependency, Axolotl-MP integration, protocol, example, and build-workflow changes. The [source registry](upstream-sources.md) lists authoritative dependencies and references. The [consumer inventory](consumer-ecosystem.md) tracks real use cases and migration status. The [review log](review-log.md) records source checkpoints, verification evidence, and unresolved constraints. Read only the records relevant to the change. Routine API changes can start from the affected contract, example, and focused tests.
 
 ## Project boundaries
 
@@ -24,29 +24,29 @@ Follow the same cycle for each coherent finding. Keep investigations narrow and 
 
 ```mermaid
 flowchart TD
-    Records["Read maintenance and audit records"] --> Revisions["Inspect working trees and pinned revisions"]
+    Records["Read relevant source and review records"] --> Revisions["Inspect working trees and pinned revisions"]
     Revisions --> Delta["Find upstream changes since reviewed checkpoints"]
     Delta --> Evidence["Read source diffs, discussions, protocol docs, and reproductions"]
     Evidence --> Decision{"Applies to current architecture?"}
-    Decision -->|No| Record["Record evidence and disposition"]
+    Decision -->|No| Record["Record evidence when future work needs it"]
     Decision -->|Yes| Fix["Implement at the owning layer"]
     Fix --> Coverage["Update tests, docs, examples, or packs"]
     Coverage --> Checks["Run local quality and runtime checks"]
-    Checks --> Commit["Update checkpoints and make an atomic commit"]
+    Checks --> Commit["Update relevant checkpoints and commit the change"]
     Record --> Commit
 ```
 
 For each review:
 
-1. Read this page, the source registry, the review log, and relevant audit records. Check for unresolved findings before starting a duplicate investigation.
+1. Read this page, the relevant source-registry entries, and matching review-log sections. Check their unresolved findings before starting duplicate work.
 2. Inspect `git status`, branches, remotes, and exact dependency revisions for Customies and every affected checkout. Preserve unrelated work. Confirm the checked-out server APIs rather than guessing from a released PocketMine-MP version.
-3. Compare the current source and dependency revisions to the last successfully reviewed checkpoint. Use the upstream metadata snapshot only to find possible changes. An observed tip is not a reviewed checkpoint.
+3. Compare current source and dependency revisions to the last reviewed checkpoint. An observed upstream tip is not a reviewed checkpoint.
 4. Inspect relevant release notes, tags, commits, code diffs, issues, pull requests, discussions, reviews, and reproductions. Check updates to previously reviewed issues and pull requests, including changed status, new commits, and comments.
 5. Evaluate each idea against the current Axolotl-MP source, BedrockProtocol wire model, supported Bedrock versions, client behavior evidence, and actual consumer use cases. Merged code is not automatically correct, and closed code is not automatically without value.
 6. Decide whether the finding is a Customies issue, a server issue, a protocol issue, client-side resource work, unsupported behavior, or insufficiently evidenced. Record a reason for declines and uncertainty.
 7. Implement only justified changes. Add regression coverage, then update docs, examples, or resource packs affected by the change. Preserve asset notices and source revisions.
 8. Run the applicable local checks below, inspect every changed file, and record exact results. Keep static checks, automated tests, server runtime checks, and real-client checks distinct.
-9. Update the review log and metadata snapshot only through the changes successfully investigated. Commit the coherent unit with a Conventional Commit message. Commit cross-repository changes in dependency order and reference the required revisions. Do not push without explicit authorization.
+9. Update the review log only with evidence future maintenance needs. Commit the coherent unit with a Conventional Commit message. Commit cross-repository changes in dependency order and reference the required revisions. Do not push without explicit authorization.
 
 Do not bulk-synchronize or cherry-pick upstream code. Do not repeat a full historical audit unless new evidence, a changed architecture, or an unresolved finding makes it useful.
 
@@ -70,20 +70,18 @@ Apply the same source-first process to PHP, Composer, PHPStan, PHPUnit, DevTools
 
 ## Tracking rules
 
-`review-log.md` is the durable human-readable record. It stores evidence, exact reviewed revisions, decisions, limitations, and next actions. The JSON snapshot stores upstream issue and pull request metadata such as update time, status, comment and submitted review counts, commit count, and PR head SHA. Compare these fields on a later review to identify candidates for re-reading.
+`review-log.md` is the durable record for source revisions, decisions, validation evidence, and unresolved constraints that affect future work. Keep it concise and remove entries when they no longer guide maintenance.
 
 For each successful source review, record the exact repository, branch or release channel, reviewed commit SHA or documentation version, review date, topics covered, and outcome. Track commits, releases, issues, pull requests, and documentation independently when their checkpoints differ. If no exact commit was reviewed, leave the commit checkpoint unset. If a source cannot be accessed, record that instead of moving the checkpoint.
 
-Issue and pull request status labels describe the last documented technical disposition. When an item's `updatedAt`, state, comment count, submitted review count, head SHA, commit count, or review comment count changes, reopen the finding and inspect the changed material. Do not mark it reviewed just by refreshing JSON. Preserve unavailable references and old dispositions when an upstream record no longer resolves. A history rewrite requires checking ancestry and old/new SHAs before replacing a checkpoint.
-
-Use these dispositions consistently: `Reviewed - no action required`, `Already implemented`, `Already resolved`, `Confirmed defect`, `Improvement implemented`, `Pending investigation`, `Pending implementation`, `Partially applicable`, `Not applicable`, `Rejected with technical justification`, and `Blocked or unverified`. State the evidence level and owner of unresolved work.
+When an upstream issue, pull request, or source change is relevant, inspect its current discussion and code. Do not infer a technical review from metadata alone. Leave an exact revision unset when it was not checked.
 
 ## Documentation and examples
 
 Keep the root README, [`docs/`](../index.md), public API references, and [independent examples](../../examples/README.md) aligned with source. Each example should remain independently installable and should use public APIs. Resource packs and server plugins are separate responsibilities. Use GitHub-compatible Mermaid when a diagram clarifies lifecycle, architecture, or data flow. Check diagrams against source after architectural changes.
 
-Customies maintainers own these repository docs. Review public API and examples when code changes, review version claims for every supported release, and check this source registry and outstanding review log at least quarterly. Keep historical audits as evidence records rather than copying their findings into current API reference pages.
+Customies maintainers own these repository docs. Review public API and examples when code changes, and verify version claims against the supported release. Check the source registry and current review-log entries when a dependency or protocol surface changes.
 
-The tutorial guides, reference pages, architecture explanation, and maintenance how-to each have a distinct purpose. Keep the current API and capability matrix as the canonical description of support. Link to research records instead of duplicating their detailed issue and pull request findings.
+The tutorial guides, reference pages, architecture explanation, and maintenance how-to each have a distinct purpose. Keep the API and capability matrix as the canonical description of support. Remove completed plans and one-off research when they no longer guide implementation.
 
 Only redistribute assets whose licenses permit the intended use. Retain notices, source paths, revisions, modifications, and attribution in each affected pack's `ASSET_ATTRIBUTION.md`, linked from the [example index](../../examples/README.md). Do not infer an artwork license from a public repository or code license.

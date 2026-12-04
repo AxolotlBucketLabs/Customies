@@ -42,7 +42,7 @@ composer run test:resource-pack
 composer run test:phar
 ```
 
-The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Client rendering, interaction, and legacy animation are outside this project's validation scope; mark those effects unverified.
+The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Client rendering, interaction, and legacy animation are outside this project's validation scope. Mark those effects unverified.
 
 Use BedrockDebugProxy only to investigate a specific protocol defect that packet round trips and source integration tests cannot resolve. Record the capture, protocol version, server revision, and conclusion in the maintenance review log.
 
