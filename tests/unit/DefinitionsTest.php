@@ -537,6 +537,18 @@ final class DefinitionsTest extends TestCase
         new BlockTransformation(translationX: INF);
     }
 
+    public function testBlockTransformationRejectsRotationAboveNbtIntRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockTransformation(rotationX: 2147483648);
+    }
+
+    public function testBlockTransformationRejectsRotationBelowNbtIntRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockTransformation(rotationZ: -2147483649);
+    }
+
     public function testBlockPermutationSnapshotsComponentNbt(): void
     {
         $component = CompoundTag::create()->setInt("RY", 2);

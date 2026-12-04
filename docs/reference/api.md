@@ -175,7 +175,7 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `BlockPalette::withPermutations(BlockPermutation ...$permutations)` adds the captured root-level compound list. Each `BlockPermutation` contains a condition string and nested component compound. `BlockStateCondition::equals()` builds captured integer or string equality terms. `allOf()` joins terms with `&&`. Unsupported condition syntax can still be supplied through raw palette NBT. Client behavior is unverified.
 
-`BlockPermutation::withTransformation(BlockTransformation $transformation)` adds the captured `minecraft:transformation` component with rotation fields as `IntTag`, pivot, scale, and translation fields as `FloatTag`, and the version flag as the only observed `ByteTag` value, zero. The helper defaults to identity values. Client transformation behavior remains unverified.
+`BlockPermutation::withTransformation(BlockTransformation $transformation)` adds the captured `minecraft:transformation` component with rotation fields as signed 32-bit `IntTag` values, pivot, scale, and translation fields as `FloatTag`, and the version flag as the only observed `ByteTag` value, zero. The helper validates the integer range and defaults to identity values. Client transformation behavior remains unverified.
 
 `BlockPalette::withCustomGeometry(string $geometryIdentifier)` replaces `minecraft:geometry` with the captured protocol 2225 compound shape and preserves other palette components. The helper accepts a resource-pack geometry identifier as caller-defined data, but client rendering is unverified.
 
