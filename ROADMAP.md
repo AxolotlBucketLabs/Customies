@@ -63,22 +63,20 @@ The content authoring mode remains a typed PHP API. Coding agents working with a
 - Protocol round trips and official Axolotl-MP integration cover registration behavior. Real-client claims about rendering, interaction, or legacy item animation have matching client evidence.
 - The capability reference, migration guide, examples, and maintenance record describe the same supported surface.
 
-## Current baseline
+## Current capability snapshot
 
-| Capability area | Customies at the baseline | Roadmap outcome |
+| Capability area | Implemented now | Remaining work |
 | --- | --- | --- |
-| Data-driven items | Supported with `ItemDefinition` and typed helpers for common fields. Other components can be supplied as NBT. | Add typed coverage for the verified public item component set and document any unsupported behavior. |
-| Legacy items | The local baseline has a separate legacy item payload builder and packet registration path. Client display and animation behavior are not confirmed. | Keep protocol support, expand typed legacy fields where evidence supports them, and validate the advertised client use cases. |
-| Block components | Generic palette NBT and full-cube helpers are available. There is no complete typed component catalog. | Add focused typed component values and builders, with a generic palette escape hatch. |
-| Block traits and tags | No first-class Customies definitions. | Add validated trait and tag support where the current protocol and client accept the fields. |
-| Stateful blocks and permutations | Generic state serialization and client state ordering are supported. Consumers assemble the state space and palette themselves. | Provide reusable state and permutation modules, then use them from built-in archetypes. |
-| Built-in block types | No ready-to-register stair, slab, fence, crop, or utility archetypes. | Cover the block types listed in Nexly's README in ordered groups, subject to server and client evidence. |
-| Creative inventory and ID mappings | Customies accepts explicit creative metadata and uses Axolotl-MP allocated IDs and mappings. A shared `CreativeGroupRegistry` handles custom groups across item and block registration. | Confirm the migration path in examples. Do not create a parallel ID or creative registry. Basic custom group support is already implemented. |
-| Entities | Customies has `EntityDefinition` and `EntityRegistry` for actor identifiers and Axolotl-MP server entity factories. It does not provide generic entity properties, component groups, events, or spawn-egg helpers. | Add ergonomic typed entity authoring only for data and behavior supported by official Axolotl-MP. Keep client visuals and unsupported behavior-pack logic in their owning layers. |
-| Recipes | Customies provides a shaped recipe factory. Axolotl-MP has native shaped and shapeless registration plus furnace recipe managers and potion recipe methods. Custom station enforcement is not exposed by the pinned server API. | Add native shapeless and ingredient helpers, then add other recipe wrappers only when both server matching and client recipe data are verified. Do not promise custom station behavior. |
-| Registration workflow | Consumers pass definitions directly to registries. Customies has small definition factories, but no attribute discovery system. | Keep typed definitions and factories as the single authoring path. Add builders only where they remove repeated setup while preserving explicit registration. |
-| String identifiers and component values | Common item component IDs, item property IDs, and network keys are centralized. Typed item values and generic escape hatches exist. | Add constants for verified schema keys and enums for verified finite value sets. Keep extensible identifiers and project-defined values caller-controlled, with syntax validation where applicable. |
-| Compatibility metadata | Customies documents the target protocol and pinned server revision. | Track protocol, pack format, server support, and observed client behavior separately. |
+| Items | Data-driven and legacy definitions have typed helpers for common captured fields, with raw NBT extension points. | Add helpers only for captured shapes and verified semantics. Keep client effects separate from packet serialization. |
+| Blocks | `BlockPalette` has typed helpers for captured components, simple full-cube materials, tags, state schemas, and custom geometry. | Finish archetype examples and client checks. Add typed fields only when their NBT shape is captured. |
+| Block tags and traits | `BlockTypeTagSet` models Axolotl-MP runtime tags. `BlockPalette::withBlockTags()` and `BlockTagId` model captured client palette tags. | A general trait model remains open and must be based on verified schemas. |
+| Stateful blocks | Generic state schemas and factories cover ageable blocks, leaves, saplings, pillars, walls, stairs, slabs, fences, gates, doors, trapdoors, ladders, buttons, levers, lanterns, and hoppers. | Add independent plugin and pack examples, then verify client behavior. |
+| Creative inventory | `CreativeGroupRegistry` shares item and block groups while Axolotl-MP owns runtime IDs and mappings. | Keep the migration path documented. Do not add a parallel ID or creative registry. |
+| Entities | `EntityDefinition`, `EntityRegistry`, and a native spawn egg factory cover supported registration and creation paths. | Generic properties, groups, events, and filters remain blocked by the pinned Axolotl-MP API. |
+| Recipes | Shaped and shapeless recipes, ingredient matchers, furnace recipes, and potion recipe factories use native Axolotl-MP paths. | Add other helpers only when server matching and client descriptors are verified. Custom station enforcement remains unsupported. |
+| Registration | Consumers register explicit typed definitions through registries. Factories support common setup. | Keep one PHP authoring path. Attribute discovery and runtime editors remain out of scope. |
+| Constants and values | Captured item and block IDs, NBT keys, tags, and selected finite values have domain constants or value objects. | Continue evidence-based cleanup without constantizing caller-owned identifiers or unverified values. |
+| Compatibility | Protocol and pinned server behavior are documented separately from client claims. | Add pack format and real-client evidence for release-facing workflows. |
 
 ## Typed API and string policy
 
@@ -215,7 +213,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 
 - Map Nexly's item component types to current BedrockData, protocol schemas, and existing Customies item fields.
 - Add typed helpers for verified fields that are missing, including item properties and item tags where the wire representation is established.
-- Inventory candidate item families such as projectile, shooter, storage, repair, charge, cooldown, dye, composting, and damage-absorption fields. Add them only when the wire shape and intended server or client behavior are understood.
+- [x] Inventory all 122 raw custom item captures. Every observed `minecraft:*` item component has an `ItemComponentId` constant. The captures contain no `minecraft:shooter`, `minecraft:damage_absorption`, or `minecraft:chargeable` fields, so these stay deferred until matching capture evidence exists.
 - [x] Compare [BedrockData's stable 1.26.66.1 item records](https://github.com/AxolotlBucketLabs/BedrockData/blob/latest-stable/data/versions/stable/1.26.66.1/customies/items.json) with its [raw custom item NBT captures](https://github.com/AxolotlBucketLabs/BedrockData/tree/latest-stable/data/versions/stable/1.26.66.1/registry/Data_Items/custom_items_nbt). The captures confirm `publisher_on_use_on.autoSucceedOnClient` as a byte, `minecraft:block` as a string identifier, camera values as floats, and spear `kinetic_weapon` and `piercing_weapon` values as nested compounds containing floats and shorts. Spear `use_modifiers` also contains `emit_vibrations` as a byte and `start_sound` and `start_using` as strings. Typed helpers now cover these fields and tag widths. Client effects remain unverified.
 - [x] Expose BedrockData-captured item tag identifiers as `ItemTagId` constants. Retain `PLANKS` as the tag with verified native matcher coverage. Other constants name registry strings only and do not imply recipe membership.
 - [x] Add typed byte-property helpers for captured modern item properties `allow_off_hand`, `liquid_clipped`, `should_despawn`, and `stacked_by_data`. Unit tests cover true and false byte values.
