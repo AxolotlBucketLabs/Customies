@@ -1008,6 +1008,7 @@ final class ItemComponentsTest extends TestCase
             ->storageItem(
                 maxSlots: 64,
                 allowNestedStorageItems: true,
+                allowedItems: ["minecraft:stone", "minecraft:iron_ingot"],
                 bannedItems: ["minecraft:shulker_box", "minecraft:undyed_shulker_box"],
             )
             ->toItemData("test:bundle", 45)
@@ -1017,10 +1018,11 @@ final class ItemComponentsTest extends TestCase
         self::assertNotNull($component);
         self::assertSame(1, $component->getByte(ItemDataKey::ALLOW_NESTED_STORAGE_ITEMS));
         self::assertSame(64, $component->getInt(ItemDataKey::MAX_SLOTS));
-        $allowedItems = $component->getListTag(ItemDataKey::ALLOWED_ITEMS);
+        $allowedItems = $component->getListTag(ItemDataKey::ALLOWED_ITEMS, CompoundTag::class);
         self::assertNotNull($allowedItems);
-        self::assertSame(NBT::TAG_End, $allowedItems->getTagType());
-        self::assertSame([], $allowedItems->getAllValues());
+        self::assertSame(NBT::TAG_Compound, $allowedItems->getTagType());
+        self::assertSame("minecraft:stone", $allowedItems->get(0)->getString(ItemDataKey::NAME));
+        self::assertSame("minecraft:iron_ingot", $allowedItems->get(1)->getString(ItemDataKey::NAME));
         $bannedItems = $component->getListTag(ItemDataKey::BANNED_ITEMS, CompoundTag::class);
         self::assertNotNull($bannedItems);
         self::assertSame(NBT::TAG_Compound, $bannedItems->getTagType());
