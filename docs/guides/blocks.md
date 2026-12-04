@@ -56,6 +56,15 @@ $litPermutation = BlockPermutation::when(BlockStateCondition::equals("example:li
 
 This writes the captured material component shape under the permutation's `components`. Packet serialization is covered. Whether a client applies the conditional material map is unverified.
 
+Use `BlockPermutation::withCustomGeometry()` to select a geometry for one state:
+
+```php
+$bottomSlab = BlockPermutation::when(BlockStateCondition::equals("slab_type", "bottom"))
+    ->withCustomGeometry("geometry.example.stone_slab_bottom", "example:culling.stone_slab_bottom");
+```
+
+This writes the captured `minecraft:geometry` compound inside the permutation. The geometry identifier is caller-defined. The optional culling value is empty or a namespaced identifier. BedrockData's [shelf mushroom capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/registry/Data_Blocks/custom_blocks_nbt/shelf_mushroom.snbt) contains this component in both the root palette and state permutations. Packet serialization is covered, but client rendering is unverified.
+
 Build captured conditional palette permutations with `BlockStateCondition` and `BlockPermutation`:
 
 ```php
