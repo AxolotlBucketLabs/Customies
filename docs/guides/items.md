@@ -70,16 +70,30 @@ $components = ItemComponents::create()
 `matchingTags()` builds the Bedrock Molang tag query from the tag list. Use `matchingQuery()` only when a custom query needs logic beyond `query.any_tag()`.
 `forBlock()` accepts a namespaced block identifier, including vanilla identifiers such as `minecraft:stone`.
 
-For placeable items, pass a list of allowed block identifiers to `blockPlacer()` with `useOn`. Customies encodes the captured `use_on` descriptor list and validates each identifier:
+For placeable items, pass block identifiers directly for the common name-only form. Use `BlockPlacerTarget` when a descriptor needs state or tag filters:
 
 ```php
+use AxolotlBucketLabs\Customies\BlockPlacerTarget;
+use AxolotlBucketLabs\Customies\ItemComponents;
+
+enum GraniteType: int
+{
+	case GRANITE = 0;
+}
+
 $components = ItemComponents::create()->blockPlacer(
-	"example:crystal",
-	useOn: ["minecraft:stone", "minecraft:iron_block"]
+	"example:granite_placer",
+	useOn: [
+		"minecraft:iron_block",
+		BlockPlacerTarget::withStates("minecraft:granite", ["stone_type" => GraniteType::GRANITE]),
+		BlockPlacerTarget::matchingTags("q.any_tag('stone')"),
+	],
 );
 ```
 
-This describes registry data; it does not implement server item-use or placement behavior. Descriptors with state and tag filters remain available through the raw NBT component escape hatch until their nested values are confirmed by target captures.
+`BlockPlacerTarget::block()` is the explicit factory equivalent of a string identifier. `withStates()` maps booleans, integers, strings, and backed enums to `ByteTag`, `IntTag`, or `StringTag` state values. The exact-target BDS capture normalized granite's `stone_type` to integer `0`; using a backed enum gives that value a project-owned name. `matchingTags()` accepts a caller-authored Molang expression. BDS requires tag filters to stand alone, so Customies serializes them with an empty name and state compound.
+
+The probe and protocol tests verify descriptor encoding, not whether a particular query matches blocks or changes item placement. BDS rejected tag expressions combined with a block name or state filter. Block identifiers, state property names, state values, and Molang expressions are caller data; define project-owned constants or enums for repeated values instead of scattering literals.
 
 `throwable()` exposes the client component's swing, launch power, and draw duration fields:
 
