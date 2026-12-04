@@ -57,6 +57,32 @@ final class LegacyItemComponents
         return $this->component(ItemComponentId::FOIL, new ByteTag($enabled ? 1 : 0));
     }
 
+    public function blockReference(string $blockIdentifier): self
+    {
+        Identifier::assertValid($blockIdentifier, allowVanillaNamespace: true);
+        return $this->component(ItemComponentId::BLOCK, new StringTag($blockIdentifier));
+    }
+
+    public function camera(CameraComponent $camera): self
+    {
+        return $this->component(ItemComponentId::CAMERA, $camera->toTag());
+    }
+
+    /** @param array<array-key, mixed> $plantAt */
+    public function seed(
+        string $cropResult,
+        array $plantAt,
+        string $plantAtFace = SeedPlantingFace::UP,
+        bool $plantAtAnySolidSurface = false,
+    ): self {
+        return $this->component(ItemComponentId::SEED, (new SeedComponent(
+            cropResult: $cropResult,
+            plantAt: $plantAt,
+            plantAtFace: $plantAtFace,
+            plantAtAnySolidSurface: $plantAtAnySolidSurface,
+        ))->toTag());
+    }
+
     public function useDuration(int $ticks): self
     {
         if ($ticks < 1) {
