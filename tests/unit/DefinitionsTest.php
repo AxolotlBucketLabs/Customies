@@ -393,6 +393,20 @@ final class DefinitionsTest extends TestCase
         ]);
     }
 
+    public function testBlockPaletteRejectsNonStringMaterialNames(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block material names must be strings");
+        $this->withMaterialInstancesUnchecked([new BlockMaterialInstance("test:texture", BlockMaterialRenderMethod::OPAQUE)]);
+    }
+
+    public function testBlockPaletteRejectsNonMaterialInstanceValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Block material maps must contain only BlockMaterialInstance values");
+        $this->withMaterialInstancesUnchecked(["small" => "not-a-material"]);
+    }
+
     public function testBlockMaterialInstanceRejectsNonFiniteAmbientOcclusion(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -988,6 +1002,15 @@ final class DefinitionsTest extends TestCase
         (new ReflectionMethod(BlockPalette::class, "withStateProperties"))->invoke(
             BlockPalette::fullCube("test:block"),
             $properties,
+        );
+    }
+
+    /** @param mixed $materials */
+    private function withMaterialInstancesUnchecked(mixed $materials): void
+    {
+        (new ReflectionMethod(BlockPalette::class, "withMaterialInstances"))->invoke(
+            BlockPalette::fullCube("test:block"),
+            $materials,
         );
     }
 }

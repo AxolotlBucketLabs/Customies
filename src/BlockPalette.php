@@ -70,17 +70,7 @@ final class BlockPalette
      */
     public function withMaterialInstances(array $materials): self
     {
-        if ($materials === []) {
-            throw new InvalidArgumentException("Block material instances must be a nonempty name-to-instance map");
-        }
-
-        $materialTags = CompoundTag::create();
-        foreach ($materials as $name => $material) {
-            if (trim($name) === "") {
-                throw new InvalidArgumentException("Block material names must be nonempty strings");
-            }
-            $materialTags->setTag($name, $material->toNbt());
-        }
+        $materialTags = self::materialDefinitions($materials);
 
         $data = clone $this->data;
         $components = $data->getCompoundTag(BlockPaletteKey::COMPONENTS);
@@ -92,6 +82,29 @@ final class BlockPalette
             ->setTag(BlockPaletteKey::MATERIALS, $materialTags));
 
         return new self($data);
+    }
+
+    private static function materialDefinitions(mixed $materials): CompoundTag
+    {
+        if (!is_array($materials) || $materials === []) {
+            throw new InvalidArgumentException("Block material instances must be a nonempty name-to-instance map");
+        }
+
+        $definitions = CompoundTag::create();
+        foreach ($materials as $name => $material) {
+            if (!is_string($name)) {
+                throw new InvalidArgumentException("Block material names must be strings");
+            }
+            if (trim($name) === "") {
+                throw new InvalidArgumentException("Block material names must be nonempty strings");
+            }
+            if (!$material instanceof BlockMaterialInstance) {
+                throw new InvalidArgumentException("Block material maps must contain only BlockMaterialInstance values");
+            }
+            $definitions->setTag($name, $material->toNbt());
+        }
+
+        return $definitions;
     }
 
     /**
