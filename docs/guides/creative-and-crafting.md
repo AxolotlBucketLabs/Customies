@@ -47,7 +47,7 @@ $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
 ], [$items->get("example:custom_rod")]));
 ```
 
-Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients. Existing `RecipeIngredient` objects keep their matching behavior. `VanillaItems::AIR()` and `null` represent empty slots. The factory trims empty outer rows and columns, then lets Axolotl-MP handle recipe matching and mirrored patterns. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
+Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients. Existing `RecipeIngredient` objects keep their matching behavior. `VanillaItems::AIR()` and `null` represent empty slots. The factory trims empty outer rows and columns, then lets Axolotl-MP handle recipe matching and mirrored patterns. Items with a named tag are rejected because the Bedrock recipe descriptor does not transmit that tag. A caller-supplied native `RecipeIngredient` remains responsible for matching what the client can express. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
 
 Use `ShapelessRecipeFactory::fromIngredients()` when ingredient order does not matter. It accepts a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values, converts items and blocks to exact native ingredients, and returns Axolotl-MP's `ShapelessRecipe`:
 
@@ -107,7 +107,7 @@ Axolotl-MP creates the result by preserving the serialized input metadata and NB
 
 Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
-The server recipe registration and client recipe packet are separate integration points. Recipes that require exact custom item NBT cannot be faithfully expressed in Bedrock's client recipe input model. Keep recipe matching rules that are supported by both client and server.
+The server recipe registration and client recipe packet are separate integration points. `RecipeIngredientFactory::exact()` rejects items with named NBT because the Bedrock recipe input descriptor contains an item ID and metadata, not an NBT predicate. The native exact matcher can compare named NBT on the server, but that constraint is absent from the packet. Integration coverage checks this mismatch. Keep recipe matching rules aligned with the fields the client can send.
 
 Custom crafting stations are not supported on official Axolotl-MP. Bedrock recipe packets carry a station tag, but Axolotl-MP currently sends shaped recipes as `crafting_table` recipes and does not validate the open station when processing a craft request. Registering a custom block with a `minecraft:crafting_table` client component does not add server-side station handling.
 

@@ -247,6 +247,8 @@ $craftingManager->registerShapedRecipe($recipe);
 
 `RecipeIngredientFactory::byItemTag(string $tag) : RecipeIngredient` creates a native item-tag matcher after validating the tag identifier. `ItemTagId::PLANKS` is a verified Bedrock tag. Server matching is limited to members in Axolotl-MP's item tag map, and Customies does not register custom tag membership. `RecipeIngredientFactory::metadataWildcard(Item $item) : RecipeIngredient` matches the serialized item ID and ignores metadata. Axolotl-MP marks this wildcard matcher as an internal compatibility hack. Unit and integration tests cover native matching and Bedrock packet descriptors. Retail-client recipe behavior remains unverified.
 
+`RecipeIngredientFactory::exact(Item|Block $source) : ExactRecipeIngredient` rejects items with named NBT because Bedrock recipe input descriptors do not carry an NBT predicate. Axolotl-MP's native exact matcher may compare named NBT on the server, which would not match the client descriptor. A caller-supplied native `RecipeIngredient` is preserved by the recipe factories and remains responsible for client compatibility.
+
 ## FurnaceRecipeFactory
 
 `FurnaceRecipeFactory::fromIngredient(Item|Block|RecipeIngredient $ingredient, Item $result) : FurnaceRecipe` creates Axolotl-MP's native furnace recipe. Items and blocks become exact ingredients, supplied native ingredients keep their matching behavior, and the result must not be air. Register it with the native manager for the intended furnace type:
