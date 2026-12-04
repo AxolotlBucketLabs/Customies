@@ -60,6 +60,20 @@ $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredient
 
 Use `ShapelessRecipeType` to select a native recipe type such as `CRAFTING` or `STONECUTTER`. Each input requires one item in a separate slot. Air items, empty lists, sparse lists, and more than nine ingredients are rejected. The native recipe matcher remains responsible for matching and recipe registration.
 
+Use `RecipeIngredientFactory::byItemTag()` when the ingredient should match one of Axolotl-MP's item tags. `ItemTagId::PLANKS` is a verified vanilla tag, and Customies checks that it matches oak planks through the native matcher:
+
+```php
+$recipe = ShapelessRecipeFactory::fromIngredients(
+	[RecipeIngredientFactory::byItemTag(ItemTagId::PLANKS)],
+	[$customOutput],
+);
+$craftingManager->registerShapelessRecipe($recipe);
+```
+
+Tag membership comes from Axolotl-MP's item tag map. Customies does not add custom items to that server map, so passing a custom tag name does not register its members for server matching. Packet tests verify that known tags use Bedrock's tag descriptor and survive encoding and decoding. Retail-client recipe display remains unverified.
+
+`RecipeIngredientFactory::metadataWildcard()` matches by item ID and ignores metadata. Use it only when that broad match is intentional. Axolotl-MP labels the underlying wildcard matcher an internal compatibility hack, so this helper may need to change with the server. Integration coverage checks matching and the wildcard descriptor in the encoded and decoded packet. Retail-client matching remains unverified.
+
 For furnace recipes, use the same `CraftingManager` and choose its native furnace manager. `FurnaceRecipeFactory` converts item or block inputs to exact ingredients and preserves a supplied native `RecipeIngredient`:
 
 ```php

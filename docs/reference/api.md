@@ -245,6 +245,8 @@ $craftingManager->registerShapedRecipe($recipe);
 
 `ShapelessRecipeFactory::fromIngredients(array $ingredients, array $results, ShapelessRecipeType $type = ShapelessRecipeType::CRAFTING) : ShapelessRecipe` creates Axolotl-MP's native shapeless recipe. Ingredients must be a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values. Items and blocks become exact ingredients. Results must be a nonempty list of non-air items. Use the native recipe type enum for supported recipe categories. Matching and registration remain in Axolotl-MP's `CraftingManager`.
 
+`RecipeIngredientFactory::byItemTag(string $tag) : RecipeIngredient` creates a native item-tag matcher after validating the tag identifier. `ItemTagId::PLANKS` is a verified Bedrock tag. Server matching is limited to members in Axolotl-MP's item tag map, and Customies does not register custom tag membership. `RecipeIngredientFactory::metadataWildcard(Item $item) : RecipeIngredient` matches the serialized item ID and ignores metadata. Axolotl-MP marks this wildcard matcher as an internal compatibility hack. Unit and integration tests cover native matching and Bedrock packet descriptors. Retail-client recipe behavior remains unverified.
+
 ## FurnaceRecipeFactory
 
 `FurnaceRecipeFactory::fromIngredient(Item|Block|RecipeIngredient $ingredient, Item $result) : FurnaceRecipe` creates Axolotl-MP's native furnace recipe. Items and blocks become exact ingredients, supplied native ingredients keep their matching behavior, and the result must not be air. Register it with the native manager for the intended furnace type:

@@ -299,7 +299,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 - [x] Add a shapeless recipe helper that creates native Axolotl-MP recipes, reusing exact Item and Block ingredient conversion with the shaped factory.
 - Add further recipe helpers only for matching behavior verified on both the server and client.
-- Add small typed ingredient builders for exact items, tags, and wildcard metadata only when the target's client matching and server matching semantics are verified. Do not use ingredient NBT as an assumed matching key.
+- [x] Add exact, item-tag, and metadata-wildcard recipe ingredient builders and verify their Axolotl-MP matchers plus CraftingDataPacket descriptors. Metadata wildcard depends on an upstream internal compatibility class, and retail-client behavior remains unverified. Custom item tag membership is not registered by Customies.
 - [x] Add a furnace recipe factory around Axolotl-MP's native manager and packet path. Retail-client display remains unverified.
 - [x] Add an exact-item potion type recipe factory for Axolotl-MP's native brewing matcher and packet converter. Retail-client behavior remains unverified.
 - [x] Add a potion container-change factory and verify server matching plus packet serialization. Axolotl-MP preserves serialized input metadata and NBT when replacing the item ID, a native behavior that requires compatible input and output types. Retail-client behavior remains unverified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
