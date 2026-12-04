@@ -138,6 +138,8 @@ $blocks->register(StairBlockDefinitionFactory::create(
 
 `StairBlockState::all()` returns all 40 combinations in a stable order: north, east, south, west, with lower halves before upper halves and shapes in straight, inner-left, inner-right, outer-left, outer-right order. Use the same order in the client block definition, or pass an explicit list of `StairBlockState` values when the pack uses a different order. `StairBlockDefinitionFactory` exposes constants for the mapped facing and corner strings.
 
+See the independent [StairBlock example](../../examples/plugins/StairBlock/README.md) for all 40 geometry permutations derived from native Axolotl-MP collision boxes. Axolotl-MP provides stair placement and corner updates. Retail-client rendering remains unverified.
+
 ## Fence archetype
 
 Use `FenceBlockDefinitionFactory` with an Axolotl-MP `Fence` subclass to map native north, east, south, and west connections to four boolean client states. Axolotl-MP's `Fence` supplies server connection updates and collision boxes.

@@ -12,6 +12,7 @@
 - [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
 - [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
 - [x] Add an independent native fence plugin and pack example covering all 16 connection geometries. Retail-client rendering remains unverified.
+- [x] Add an independent native stair plugin and pack example covering all 40 facing, half, and corner geometries. Retail-client rendering remains unverified.
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
@@ -299,7 +300,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 **Exit for each group:** An independent example registers each archetype through the public registry, state round trips are covered, its resource pack is packaged, and all client claims have evidence or an explicit limitation.
 
 - `SlabBlockDefinitionFactory` maps native Axolotl-MP `Slab` behavior to typed client state data. The independent [SlabBlock example](examples/plugins/SlabBlock/README.md) covers native placement and merging, all three state values, and matching custom geometry identifiers in a resource pack. Axolotl-MP integration confirms registration and state generation. Retail-client rendering remains unverified.
-- `StairBlockDefinitionFactory` now maps the native Axolotl-MP `Stair` behavior to facing, half, and corner states. Packet registration is covered, but an independent stair plugin and pack example plus real-client verification remain open.
+- `StairBlockDefinitionFactory` maps native Axolotl-MP `Stair` behavior to facing, half, and corner states. The independent [StairBlock example](examples/plugins/StairBlock/README.md) derives all 40 client geometry variants from native collision boxes. Integration confirms state generation and StartGame palette registration. Retail-client rendering remains unverified.
 - `FenceBlockDefinitionFactory` maps the native Axolotl-MP `Fence` connections to four boolean client states. The independent [FenceBlock example](examples/plugins/FenceBlock/README.md) covers all 16 client geometry combinations, and integration checks verify native state generation and StartGame palette registration. Retail-client rendering remains unverified.
 - `FenceGateBlockDefinitionFactory` now maps the native Axolotl-MP `FenceGate` facing, open, and in-wall states. Packet registration is covered, but an independent fence gate plugin and pack example plus real-client verification remain open.
 - `DoorBlockDefinitionFactory` now maps the native Axolotl-MP `Door` facing, half, hinge, and open states. Packet registration is covered, but an independent door plugin and pack example plus real-client verification remain open.
