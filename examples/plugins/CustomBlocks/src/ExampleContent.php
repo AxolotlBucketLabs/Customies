@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CustomBlocks;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\BlockDefinition;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\BlockDefinition;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

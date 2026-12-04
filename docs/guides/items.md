@@ -73,8 +73,8 @@ $components = ItemComponents::create()
 For placeable items, pass block identifiers directly for the common name-only form. Use `BlockPlacerTarget` when a descriptor needs state or tag filters:
 
 ```php
-use AxolotlBucketLabs\Customies\BlockPlacerTarget;
-use AxolotlBucketLabs\Customies\ItemComponents;
+use AxolotlBucketLabs\Customies\Block\BlockPlacerTarget;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
 
 enum GraniteType: int
 {

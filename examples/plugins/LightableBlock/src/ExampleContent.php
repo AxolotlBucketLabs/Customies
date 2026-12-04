@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\LightableBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockStateSchema;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockStateSchema;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\SerializationAndPersistence;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use LogicException;
 use UnexpectedValueException;
 use pocketmine\data\bedrock\item\SavedItemData;

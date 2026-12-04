@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\LeavesBlock;
 
-use AxolotlBucketLabs\Customies\BlockMaterialInstance;
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPaletteKey;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\LeavesBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\LeavesBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockMaterialInstance;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\LeavesBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\LeavesBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

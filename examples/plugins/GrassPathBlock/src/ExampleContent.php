@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\GrassPathBlock;
 
-use AxolotlBucketLabs\Customies\BlockDefinition;
-use AxolotlBucketLabs\Customies\BlockMaterialInstance;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockDefinition;
+use AxolotlBucketLabs\Customies\Block\BlockMaterialInstance;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

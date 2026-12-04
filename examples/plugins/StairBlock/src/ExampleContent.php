@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\StairBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\StairBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\StairBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\StairBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\utils\StairShape;
 use pocketmine\inventory\CreativeCategory;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CreativeInventory;
 
-use AxolotlBucketLabs\Customies\BlockDefinition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockDefinition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;

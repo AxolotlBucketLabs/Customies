@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\FurnaceBlock;
 
-use AxolotlBucketLabs\Customies\BlockMaterialInstance;
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPaletteKey;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\FurnaceBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\FurnaceBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockMaterialInstance;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\FurnaceBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\FurnaceBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\tile\NormalFurnace;
 use pocketmine\inventory\CreativeCategory;

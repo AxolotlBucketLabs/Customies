@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AxolotlBucketLabs\Customies\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\Block\BlockPaletteKey;
 
 require dirname(__DIR__, 2) . "/vendor/autoload.php";
 require dirname(__DIR__, 2) . "/tools/axolotl-server-bootstrap.php";
@@ -266,20 +266,20 @@ function integrationAssert(bool $condition, string $message): void
 
 /**
  * @param \Closure(int) : pocketmine\item\Item $factory
- * @param AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure(pocketmine\item\Item) : AxolotlBucketLabs\Customies\ItemComponents|null $components
+ * @param AxolotlBucketLabs\Customies\Item\ItemComponents|AxolotlBucketLabs\Customies\Item\LegacyItemComponents|\Closure(pocketmine\item\Item) : AxolotlBucketLabs\Customies\Item\ItemComponents|null $components
  * @param \Closure(pocketmine\item\Item) : pocketmine\data\bedrock\item\SavedItemData|null $serializeData
  * @param \Closure(int, pocketmine\data\bedrock\item\SavedItemData) : pocketmine\item\Item|null $deserializeData
  */
 function registerIntegrationItem(
-    AxolotlBucketLabs\Customies\registry\ItemRegistry $items,
+    AxolotlBucketLabs\Customies\Registry\ItemRegistry $items,
     string $identifier,
     \Closure $factory,
-    AxolotlBucketLabs\Customies\ItemComponents|AxolotlBucketLabs\Customies\LegacyItemComponents|\Closure|null $components = null,
-    ?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
+    AxolotlBucketLabs\Customies\Item\ItemComponents|AxolotlBucketLabs\Customies\Item\LegacyItemComponents|\Closure|null $components = null,
+    ?AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo $creativeInfo = null,
     ?\Closure $serializeData = null,
     ?\Closure $deserializeData = null,
 ): int {
-    return $items->register(new AxolotlBucketLabs\Customies\ItemDefinition(
+    return $items->register(new AxolotlBucketLabs\Customies\Item\ItemDefinition(
         identifier: $identifier,
         factory: $factory,
         components: $components,
@@ -296,48 +296,48 @@ function registerIntegrationItem(
  * @param list<pocketmine\data\bedrock\block\BlockStateData>|null $clientStateOrder
  */
 function registerIntegrationBlock(
-    AxolotlBucketLabs\Customies\registry\BlockRegistry $blocks,
+    AxolotlBucketLabs\Customies\Registry\BlockRegistry $blocks,
     string $identifier,
     \Closure $factory,
     \Closure $serializeState,
     \Closure $deserializeState,
     pocketmine\nbt\tag\CompoundTag $palette,
     ?array $clientStateOrder = null,
-    ?AxolotlBucketLabs\Customies\CreativeInventoryInfo $creativeInfo = null,
+    ?AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo $creativeInfo = null,
 ): int {
-    return $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+    return $blocks->register(new AxolotlBucketLabs\Customies\Block\BlockDefinition(
         identifier: $identifier,
         factory: $factory,
         serializeState: $serializeState,
         deserializeState: $deserializeState,
-        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($palette),
+        palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fromNbt($palette),
         clientStateOrder: $clientStateOrder,
         creativeInfo: $creativeInfo,
     ));
 }
 
-function registerFoodConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items): int
+function registerFoodConsumer(AxolotlBucketLabs\Customies\Registry\ItemRegistry $items): int
 {
     return registerIntegrationItem(
         $items,
         "consumer_a:food",
         static fn(int $typeId) => new IntegrationFoodItem($typeId),
-        components: AxolotlBucketLabs\Customies\ItemComponents::create()->icon("consumer_food"),
-        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+        components: AxolotlBucketLabs\Customies\Item\ItemComponents::create()->icon("consumer_food"),
+        creativeInfo: new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
             pocketmine\inventory\CreativeCategory::ITEMS,
             "itemGroup.name.miscFood",
         ),
     );
 }
 
-function registerRewardConsumer(AxolotlBucketLabs\Customies\registry\ItemRegistry $items): int
+function registerRewardConsumer(AxolotlBucketLabs\Customies\Registry\ItemRegistry $items): int
 {
     return registerIntegrationItem($items, "consumer_b:reward_tool", static fn(int $typeId) => new IntegrationRewardItem($typeId));
 }
 
-$creativeGroups = new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry();
-$contentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry();
-$items = new AxolotlBucketLabs\Customies\registry\ItemRegistry($creativeGroups, $contentRegistry);
+$creativeGroups = new AxolotlBucketLabs\Customies\Registry\CreativeGroupRegistry();
+$contentRegistry = new AxolotlBucketLabs\Customies\Integration\ContentRegistry();
+$items = new AxolotlBucketLabs\Customies\Registry\ItemRegistry($creativeGroups, $contentRegistry);
 $foodId = registerFoodConsumer($items);
 $rewardId = registerRewardConsumer($items);
 $legacyFoodIdentifier = "consumer_a:legacy_food";
@@ -345,7 +345,7 @@ $legacyFoodId = registerIntegrationItem(
     $items,
     $legacyFoodIdentifier,
     static fn(int $typeId) => new IntegrationFoodItem($typeId),
-    components: AxolotlBucketLabs\Customies\LegacyItemComponents::create()
+    components: AxolotlBucketLabs\Customies\Item\LegacyItemComponents::create()
         ->food(nutrition: 4, saturationModifier: 0.3)
         ->useDuration(32)
         ->stackedByData()
@@ -379,7 +379,7 @@ pocketmine\inventory\CreativeInventory::getInstance()->add(
     pocketmine\inventory\CreativeCategory::ITEMS,
     $nativeSharedCreativeGroup,
 );
-$sharedCreativeInfo = new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+$sharedCreativeInfo = new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
     pocketmine\inventory\CreativeCategory::ITEMS,
     $sharedCreativeGroupName,
 );
@@ -403,7 +403,7 @@ try {
         $items,
         "consumer_b:shared_group_conflicting_icon",
         static fn(int $typeId) => new IntegrationFoodItem($typeId),
-        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+        creativeInfo: new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
             pocketmine\inventory\CreativeCategory::ITEMS,
             $sharedCreativeGroupName,
             pocketmine\item\VanillaItems::DIAMOND(),
@@ -431,7 +431,7 @@ try {
         $items,
         "consumer_b:ambiguous_group",
         static fn(int $typeId) => new IntegrationFoodItem($typeId),
-        creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+        creativeInfo: new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
             pocketmine\inventory\CreativeCategory::CONSTRUCTION,
             $ambiguousCreativeGroupName,
         ),
@@ -446,7 +446,7 @@ registerIntegrationItem(
     $items,
     "consumer_b:shared_group_other_category",
     static fn(int $typeId) => new IntegrationFoodItem($typeId),
-    creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+    creativeInfo: new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
         pocketmine\inventory\CreativeCategory::NATURE,
         $sharedCreativeGroupName,
     ),
@@ -472,7 +472,7 @@ $translatedGroupItemId = registerIntegrationItem(
     $items,
     "consumer_b:translated_group_item",
     static fn(int $typeId) => new IntegrationFoodItem($typeId),
-    creativeInfo: new AxolotlBucketLabs\Customies\CreativeInventoryInfo(
+    creativeInfo: new AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo(
         $nativeTranslatedCreativeCategory,
         $nativeTranslatedCreativeGroupName->getText(),
     ),
@@ -515,7 +515,7 @@ $snapshotId = registerIntegrationItem(
     $items,
     "consumer_b:snapshot",
     static fn(int $typeId) => new IntegrationFoodItem($typeId),
-    AxolotlBucketLabs\Customies\ItemComponents::create()->itemProperty(
+    AxolotlBucketLabs\Customies\Item\ItemComponents::create()->itemProperty(
         "minecraft:icon",
         pocketmine\nbt\tag\CompoundTag::create()->setTag("textures", $sharedIconKey),
     ),
@@ -630,7 +630,7 @@ integrationAssert($restoredVariant instanceof IntegrationVariantItem && $restore
 integrationAssert($variantId > 0 && $foodId !== $rewardId, "Separate consumers must receive unique server item type IDs");
 integrationAssert($snapshotId > 0 && $snapshotId !== $foodId && $snapshotId !== $rewardId, "Snapshot items must receive independent server item type IDs");
 
-$blocks = new AxolotlBucketLabs\Customies\registry\BlockRegistry($creativeGroups, $contentRegistry);
+$blocks = new AxolotlBucketLabs\Customies\Registry\BlockRegistry($creativeGroups, $contentRegistry);
 $tooManyStatesIdentifier = "consumer_b:too_many_states";
 $tooManyStatesSerializerCalls = 0;
 $tooManyStatesRejected = false;
@@ -665,63 +665,63 @@ $blockId = registerIntegrationBlock(
     pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create()),
 );
 $taggedBlockIdentifier = "consumer_a:tagged_block";
-$blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+$blocks->register(new AxolotlBucketLabs\Customies\Block\BlockDefinition(
     identifier: $taggedBlockIdentifier,
     factory: static fn(int $typeId) => new pocketmine\block\Block(
         new pocketmine\block\BlockIdentifier($typeId),
         "Tagged Block",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($taggedBlockIdentifier)
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($taggedBlockIdentifier)
         ->withMaterialInstances([
-            "small" => new AxolotlBucketLabs\Customies\BlockMaterialInstance(
+            "small" => new AxolotlBucketLabs\Customies\Block\BlockMaterialInstance(
                 texture: "integration:small",
-                renderMethod: AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
+                renderMethod: AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED,
                 ambientOcclusion: 0.0,
                 packedBools: 5,
-                tintMethod: AxolotlBucketLabs\Customies\BlockMaterialTintMethod::NONE,
+                tintMethod: AxolotlBucketLabs\Customies\Block\BlockMaterialTintMethod::NONE,
             ),
         ])
         ->withCustomGeometry("geometry.integration_tagged_block")
         ->withBlockTags("minecraft:is_pickaxe_item_destructible", "example:custom_block_tag")
         ->destructibleByMining(1.8)
         ->withPermutations(
-            AxolotlBucketLabs\Customies\BlockPermutation::when(AxolotlBucketLabs\Customies\BlockStateCondition::allOf(
-                AxolotlBucketLabs\Customies\BlockStateCondition::equals("growth", 0),
-                AxolotlBucketLabs\Customies\BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
+            AxolotlBucketLabs\Customies\Block\BlockPermutation::when(AxolotlBucketLabs\Customies\Block\BlockStateCondition::allOf(
+                AxolotlBucketLabs\Customies\Block\BlockStateCondition::equals("growth", 0),
+                AxolotlBucketLabs\Customies\Block\BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
             ))->withCustomGeometry("geometry.integration_growth", "integration:culling_growth")
-                ->withTransformation(new AxolotlBucketLabs\Customies\BlockTransformation(rotationY: 2))
+                ->withTransformation(new AxolotlBucketLabs\Customies\Block\BlockTransformation(rotationY: 2))
                 ->withMaterialInstances([
-                    "large" => AxolotlBucketLabs\Customies\BlockMaterialInstance::opaque("integration:large"),
+                    "large" => AxolotlBucketLabs\Customies\Block\BlockMaterialInstance::opaque("integration:large"),
                 ]),
         )
         ->redstoneConductivity(true, false)
-        ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
-        ->destructionParticles(48, "", AxolotlBucketLabs\Customies\BlockParticleTintMethod::NONE)
+        ->precipitationInteractions(AxolotlBucketLabs\Customies\Block\BlockPrecipitationBehavior::SNOWLOGGING)
+        ->destructionParticles(48, "", AxolotlBucketLabs\Customies\Block\BlockParticleTintMethod::NONE)
         ->connectionRule(
-            AxolotlBucketLabs\Customies\BlockConnectionTarget::NONE,
-            AxolotlBucketLabs\Customies\BlockConnectionDirection::SOUTH,
-            AxolotlBucketLabs\Customies\BlockConnectionDirection::NORTH,
-            AxolotlBucketLabs\Customies\BlockConnectionDirection::EAST,
-            AxolotlBucketLabs\Customies\BlockConnectionDirection::WEST,
+            AxolotlBucketLabs\Customies\Block\BlockConnectionTarget::NONE,
+            AxolotlBucketLabs\Customies\Block\BlockConnectionDirection::SOUTH,
+            AxolotlBucketLabs\Customies\Block\BlockConnectionDirection::NORTH,
+            AxolotlBucketLabs\Customies\Block\BlockConnectionDirection::EAST,
+            AxolotlBucketLabs\Customies\Block\BlockConnectionDirection::WEST,
         )
         ->replaceable()
         ->selectionBox(true, new pocketmine\math\Vector3(-5.0, 8.0, 1.0), new pocketmine\math\Vector3(10.0, 3.0, 7.0))
-        ->collisionBox(true, new AxolotlBucketLabs\Customies\BlockPaletteCollisionBox(
+        ->collisionBox(true, new AxolotlBucketLabs\Customies\Block\BlockPaletteCollisionBox(
             new pocketmine\math\Vector3(3.0, 4.0, 9.0),
             new pocketmine\math\Vector3(13.0, 11.0, 16.0),
         ))
-        ->liquidDetection(new AxolotlBucketLabs\Customies\BlockLiquidDetectionRule(
+        ->liquidDetection(new AxolotlBucketLabs\Customies\Block\BlockLiquidDetectionRule(
             canContainLiquid: true,
-            liquidType: AxolotlBucketLabs\Customies\BlockLiquidType::WATER,
-            onLiquidTouches: AxolotlBucketLabs\Customies\BlockLiquidTouchBehavior::BLOCKING,
+            liquidType: AxolotlBucketLabs\Customies\Block\BlockLiquidType::WATER,
+            onLiquidTouches: AxolotlBucketLabs\Customies\Block\BlockLiquidTouchBehavior::BLOCKING,
             stopsLiquidFromDirection: false,
             useLiquidClipping: false,
         ))
-        ->supportShape(AxolotlBucketLabs\Customies\BlockSupportShape::STAIR),
+        ->supportShape(AxolotlBucketLabs\Customies\Block\BlockSupportShape::STAIR),
 ));
 $slabIdentifier = "consumer_a:integration_slab";
-$blocks->register(AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\SlabBlockDefinitionFactory::create(
     identifier: $slabIdentifier,
     statePropertyName: "consumer_a:slab_type",
     className: pocketmine\block\Slab::class,
@@ -730,7 +730,7 @@ $blocks->register(AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::create
         "Integration",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($slabIdentifier)
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($slabIdentifier)
         ->withCustomGeometry("geometry.integration_slab"),
     clientStateOrder: [
         pocketmine\block\utils\SlabType::DOUBLE,
@@ -739,7 +739,7 @@ $blocks->register(AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::create
     ],
 ));
 $stairIdentifier = "consumer_a:integration_stair";
-$blocks->register(AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::create(
     identifier: $stairIdentifier,
     facingPropertyName: "consumer_a:stair_facing",
     upsideDownPropertyName: "consumer_a:stair_upside_down",
@@ -750,11 +750,11 @@ $blocks->register(AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::creat
         "Integration Stair",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($stairIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\StairBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($stairIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\StairBlockState::all(),
 ));
 $fenceIdentifier = "consumer_a:integration_fence";
-$blocks->register(AxolotlBucketLabs\Customies\FenceBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\FenceBlockDefinitionFactory::create(
     identifier: $fenceIdentifier,
     northPropertyName: "consumer_a:fence_north",
     eastPropertyName: "consumer_a:fence_east",
@@ -766,11 +766,11 @@ $blocks->register(AxolotlBucketLabs\Customies\FenceBlockDefinitionFactory::creat
         "Integration Fence",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\FenceBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($fenceIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\FenceBlockState::all(),
 ));
 $glassPaneIdentifier = "consumer_a:integration_glass_pane";
-$blocks->register(AxolotlBucketLabs\Customies\HorizontalConnectableBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\HorizontalConnectableBlockDefinitionFactory::create(
     identifier: $glassPaneIdentifier,
     northPropertyName: "consumer_a:glass_pane_north",
     eastPropertyName: "consumer_a:glass_pane_east",
@@ -782,12 +782,12 @@ $blocks->register(AxolotlBucketLabs\Customies\HorizontalConnectableBlockDefiniti
         "Integration Glass Pane",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($glassPaneIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\HorizontalConnectionBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($glassPaneIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\HorizontalConnectionBlockState::all(),
 ));
 AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\ExampleContent::register($blocks);
 $fenceGateIdentifier = "consumer_a:integration_fence_gate";
-$blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\FenceGateBlockDefinitionFactory::create(
     identifier: $fenceGateIdentifier,
     facingPropertyName: "consumer_a:fence_gate_facing",
     openPropertyName: "consumer_a:fence_gate_open",
@@ -799,11 +799,11 @@ $blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::c
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
         pocketmine\block\utils\WoodType::OAK,
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($fenceGateIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\FenceGateBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($fenceGateIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\FenceGateBlockState::all(),
 ));
 $doorIdentifier = "consumer_a:integration_door";
-$blocks->register(AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory::create(
     identifier: $doorIdentifier,
     facingPropertyName: "consumer_a:door_facing",
     topPropertyName: "consumer_a:door_top",
@@ -815,11 +815,11 @@ $blocks->register(AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::create
         "Integration Door",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($doorIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\DoorBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($doorIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\DoorBlockState::all(),
 ));
 $ladderIdentifier = "consumer_a:integration_ladder";
-$blocks->register(AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockDefinitionFactory::create(
     identifier: $ladderIdentifier,
     propertyName: "consumer_a:ladder_facing",
     className: pocketmine\block\Ladder::class,
@@ -828,11 +828,11 @@ $blocks->register(AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFac
         "Integration Ladder",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ladderIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\HorizontalFacingBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($ladderIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockState::all(),
 ));
 $trapdoorIdentifier = "consumer_a:integration_trapdoor";
-$blocks->register(AxolotlBucketLabs\Customies\TrapdoorBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\TrapdoorBlockDefinitionFactory::create(
     identifier: $trapdoorIdentifier,
     facingPropertyName: "consumer_a:trapdoor_facing",
     topPropertyName: "consumer_a:trapdoor_top",
@@ -843,11 +843,11 @@ $blocks->register(AxolotlBucketLabs\Customies\TrapdoorBlockDefinitionFactory::cr
         "Integration Trapdoor",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($trapdoorIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\TrapdoorBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($trapdoorIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\TrapdoorBlockState::all(),
 ));
 $leverIdentifier = "consumer_a:integration_lever";
-$blocks->register(AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::create(
     identifier: $leverIdentifier,
     directionPropertyName: "consumer_a:lever_direction",
     activatedPropertyName: "consumer_a:lever_activated",
@@ -857,11 +857,11 @@ $blocks->register(AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::creat
         "Integration Lever",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($leverIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\LeverBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($leverIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\LeverBlockState::all(),
 ));
 $ageableIdentifier = "consumer_a:integration_wheat";
-$blocks->register(AxolotlBucketLabs\Customies\CropBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\CropBlockDefinitionFactory::create(
     identifier: $ageableIdentifier,
     className: pocketmine\block\Wheat::class,
     factory: static fn(int $typeId): pocketmine\block\Wheat => new pocketmine\block\Wheat(
@@ -869,13 +869,13 @@ $blocks->register(AxolotlBucketLabs\Customies\CropBlockDefinitionFactory::create
         "Integration Wheat",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ageableIdentifier),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($ageableIdentifier),
     agePropertyName: "consumer_a:wheat_growth",
 ));
 $leavesIdentifier = "consumer_a:integration_leaves";
 $leavesPersistentProperty = "consumer_a:leaves_persistent";
 $leavesUpdateProperty = "consumer_a:leaves_update";
-$blocks->register(AxolotlBucketLabs\Customies\LeavesBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\LeavesBlockDefinitionFactory::create(
     identifier: $leavesIdentifier,
     persistentPropertyName: $leavesPersistentProperty,
     updatePropertyName: $leavesUpdateProperty,
@@ -886,11 +886,11 @@ $blocks->register(AxolotlBucketLabs\Customies\LeavesBlockDefinitionFactory::crea
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
         pocketmine\block\utils\LeavesType::OAK,
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($leavesIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\LeavesBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($leavesIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\LeavesBlockState::all(),
 ));
 $buttonIdentifier = "consumer_a:integration_button";
-$blocks->register(AxolotlBucketLabs\Customies\ButtonBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\ButtonBlockDefinitionFactory::create(
     identifier: $buttonIdentifier,
     facingPropertyName: "consumer_a:button_facing",
     pressedPropertyName: "consumer_a:button_pressed",
@@ -900,11 +900,11 @@ $blocks->register(AxolotlBucketLabs\Customies\ButtonBlockDefinitionFactory::crea
         "Integration Button",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($buttonIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\ButtonBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($buttonIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\ButtonBlockState::all(),
 ));
 $hopperIdentifier = "consumer_a:integration_hopper";
-$blocks->register(AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\HopperBlockDefinitionFactory::create(
     identifier: $hopperIdentifier,
     facingPropertyName: "consumer_a:hopper_facing",
     poweredPropertyName: "consumer_a:hopper_powered",
@@ -914,11 +914,11 @@ $blocks->register(AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory::crea
         "Integration Hopper",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($hopperIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\HopperBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($hopperIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\HopperBlockState::all(),
 ));
 $furnaceIdentifier = "consumer_a:integration_furnace";
-$blocks->register(AxolotlBucketLabs\Customies\FurnaceBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\FurnaceBlockDefinitionFactory::create(
     identifier: $furnaceIdentifier,
     facingPropertyName: "consumer_a:furnace_facing",
     litPropertyName: "consumer_a:furnace_lit",
@@ -929,11 +929,11 @@ $blocks->register(AxolotlBucketLabs\Customies\FurnaceBlockDefinitionFactory::cre
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
         pocketmine\crafting\FurnaceType::FURNACE,
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($furnaceIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\FurnaceBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($furnaceIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\FurnaceBlockState::all(),
 ));
 $lanternIdentifier = "consumer_a:integration_lantern";
-$blocks->register(AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\LanternBlockDefinitionFactory::create(
     identifier: $lanternIdentifier,
     hangingPropertyName: "consumer_a:lantern_hanging",
     className: pocketmine\block\Lantern::class,
@@ -943,11 +943,11 @@ $blocks->register(AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory::cre
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
         15,
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($lanternIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\LanternBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($lanternIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\LanternBlockState::all(),
 ));
 $saplingIdentifier = "consumer_a:integration_sapling";
-$blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\SaplingBlockDefinitionFactory::create(
     identifier: $saplingIdentifier,
     readyPropertyName: "consumer_a:sapling_ready",
     className: pocketmine\block\Sapling::class,
@@ -957,14 +957,14 @@ $blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::cre
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
         pocketmine\block\utils\SaplingType::OAK,
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($saplingIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($saplingIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\SaplingBlockState::all(),
 ));
 AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::register($blocks);
 $pillarIdentifier = "consumer_a:integration_pillar";
 $pillarAxisProperty = "consumer_a:pillar_axis";
-$blocks->register(AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\PillarBlockDefinitionFactory::create(
     identifier: $pillarIdentifier,
     axisPropertyName: $pillarAxisProperty,
     className: pocketmine\block\SimplePillar::class,
@@ -973,8 +973,8 @@ $blocks->register(AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::crea
         "Integration Pillar",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($pillarIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\PillarBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($pillarIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\PillarBlockState::all(),
 ));
 $wallIdentifier = "consumer_a:integration_wall";
 $wallPostProperty = "consumer_a:wall_post";
@@ -982,7 +982,7 @@ $wallNorthProperty = "consumer_a:wall_north";
 $wallSouthProperty = "consumer_a:wall_south";
 $wallWestProperty = "consumer_a:wall_west";
 $wallEastProperty = "consumer_a:wall_east";
-$blocks->register(AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::create(
+$blocks->register(AxolotlBucketLabs\Customies\Block\WallBlockDefinitionFactory::create(
     identifier: $wallIdentifier,
     postPropertyName: $wallPostProperty,
     northConnectionPropertyName: $wallNorthProperty,
@@ -995,8 +995,8 @@ $blocks->register(AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::create
         "Integration Wall",
         new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
     ),
-    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($wallIdentifier),
-    clientStateOrder: AxolotlBucketLabs\Customies\WallBlockState::all(),
+    palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fullCube($wallIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\Block\WallBlockState::all(),
 ));
 registerIntegrationBlock(
     $blocks,
@@ -1352,11 +1352,11 @@ foreach (pocketmine\block\RuntimeBlockStateRegistry::getInstance()->getAllKnownS
 }
 integrationAssert(!$invalidDefaultRuntimeStateRegistered, "Rejected block registration must not leave runtime states registered");
 
-$entities = new AxolotlBucketLabs\Customies\registry\EntityRegistry($contentRegistry);
+$entities = new AxolotlBucketLabs\Customies\Registry\EntityRegistry($contentRegistry);
 $dialogueEntityFactory = static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt): pocketmine\entity\Entity => new IntegrationDialogueEntity(pocketmine\entity\EntityDataHelper::parseLocation($nbt, $world), $nbt);
 $entityIdentifierMismatchRejected = false;
 try {
-    $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+    $entities->register(new AxolotlBucketLabs\Customies\Entity\EntityDefinition(
         identifier: "consumer_b:wrong_dialogue_entity",
         className: IntegrationDialogueEntity::class,
         factory: $dialogueEntityFactory,
@@ -1368,7 +1368,7 @@ try {
 integrationAssert($entityIdentifierMismatchRejected, "Registered entity identifiers must match the class network type identifier");
 $duplicateSaveNamesRejected = false;
 try {
-    $entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+    $entities->register(new AxolotlBucketLabs\Customies\Entity\EntityDefinition(
         identifier: "consumer_b:dialogue_entity",
         className: IntegrationDialogueEntity::class,
         factory: $dialogueEntityFactory,
@@ -1378,13 +1378,13 @@ try {
     $duplicateSaveNamesRejected = true;
 }
 integrationAssert($duplicateSaveNamesRejected, "Entity save names must not contain repeated aliases");
-$entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+$entities->register(new AxolotlBucketLabs\Customies\Entity\EntityDefinition(
     identifier: "consumer_b:dialogue_entity",
     className: IntegrationDialogueEntity::class,
     factory: $dialogueEntityFactory,
     saveNames: ["consumer_b:dialogue_entity"],
 ));
-$entities->register(new AxolotlBucketLabs\Customies\EntityDefinition(
+$entities->register(new AxolotlBucketLabs\Customies\Entity\EntityDefinition(
     identifier: "consumer_b:factory_owner_entity",
     className: IntegrationFactoryOwnerEntity::class,
     factory: static fn(pocketmine\world\World $world, pocketmine\nbt\tag\CompoundTag $nbt): pocketmine\entity\Entity => (new ReflectionClass(IntegrationDialogueEntity::class))->newInstanceWithoutConstructor(),
@@ -1466,20 +1466,20 @@ AxolotlBucketLabs\Customies\Examples\CreativeInventory\ExampleContent::register(
 $exampleCraftingManager = new pocketmine\crafting\CraftingManager();
 AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::register($items, $exampleCraftingManager);
 $exampleCraftingManager->getFurnaceRecipeManager(pocketmine\crafting\FurnaceType::BLAST_FURNACE)->register(
-    AxolotlBucketLabs\Customies\crafting\FurnaceRecipeFactory::fromIngredient(
+    AxolotlBucketLabs\Customies\Crafting\FurnaceRecipeFactory::fromIngredient(
         pocketmine\item\VanillaItems::RAW_IRON(),
         $items->get(AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID),
     ),
 );
 $exampleCraftingManager->registerPotionTypeRecipe(
-    AxolotlBucketLabs\Customies\crafting\PotionTypeRecipeFactory::fromItems(
+    AxolotlBucketLabs\Customies\Crafting\PotionTypeRecipeFactory::fromItems(
         pocketmine\item\VanillaItems::POTION(),
         pocketmine\item\VanillaItems::GLOWSTONE_DUST(),
         $items->get(AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID),
     ),
 );
 $exampleCraftingManager->registerPotionContainerChangeRecipe(
-    AxolotlBucketLabs\Customies\crafting\PotionContainerChangeRecipeFactory::fromItems(
+    AxolotlBucketLabs\Customies\Crafting\PotionContainerChangeRecipeFactory::fromItems(
         pocketmine\item\VanillaItems::SPLASH_POTION(),
         pocketmine\item\VanillaItems::DRAGON_BREATH(),
         pocketmine\item\VanillaItems::LINGERING_POTION(),
@@ -1593,7 +1593,7 @@ integrationAssert(isset($exampleShapelessResults[0]) && $exampleShapelessResults
 $tagRecipeIngredient = null;
 foreach ($exampleShapelessRecipes as $recipe) {
     foreach ($recipe->getIngredientList() as $ingredient) {
-        if ($ingredient instanceof pocketmine\crafting\TagWildcardRecipeIngredient && $ingredient->getTagName() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS) {
+        if ($ingredient instanceof pocketmine\crafting\TagWildcardRecipeIngredient && $ingredient->getTagName() === AxolotlBucketLabs\Customies\Item\ItemTagId::PLANKS) {
             $tagRecipeIngredient = $ingredient;
             break 2;
         }
@@ -1652,10 +1652,10 @@ integrationAssert(
             ->serializeType(pocketmine\item\VanillaItems::STICK())->getName(),
     "Axolotl-MP exact recipe matching can require named item NBT that the Bedrock item descriptor omits",
 );
-$wildcardRecipe = AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory::fromIngredients(
+$wildcardRecipe = AxolotlBucketLabs\Customies\Crafting\ShapelessRecipeFactory::fromIngredients(
     [
-        AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory::byItemTag(AxolotlBucketLabs\Customies\ItemTagId::PLANKS),
-        AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory::metadataWildcard(pocketmine\item\VanillaItems::IRON_PICKAXE()),
+        AxolotlBucketLabs\Customies\Crafting\RecipeIngredientFactory::byItemTag(AxolotlBucketLabs\Customies\Item\ItemTagId::PLANKS),
+        AxolotlBucketLabs\Customies\Crafting\RecipeIngredientFactory::metadataWildcard(pocketmine\item\VanillaItems::IRON_PICKAXE()),
     ],
     [$items->get($rodIdentifier)],
 );
@@ -1675,7 +1675,7 @@ $tagIngredientDescriptor = $wildcardPacketInputs[0]->getDescriptor() ?? null;
 $metadataWildcardDescriptor = $wildcardPacketInputs[1]->getDescriptor() ?? null;
 integrationAssert(
     $tagIngredientDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor
-        && $tagIngredientDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
+        && $tagIngredientDescriptor->getTag() === AxolotlBucketLabs\Customies\Item\ItemTagId::PLANKS
         && $metadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
         && $metadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
         && $metadataWildcardDescriptor->getMeta() === pocketmine\crafting\json\RecipeIngredientData::WILDCARD_META_VALUE,
@@ -1690,7 +1690,7 @@ $decodedTagDescriptor = $decodedWildcardPacketInputs[0]->getDescriptor() ?? null
 $decodedMetadataWildcardDescriptor = $decodedWildcardPacketInputs[1]->getDescriptor() ?? null;
 integrationAssert(
     $decodedTagDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor
-        && $decodedTagDescriptor->getTag() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS
+        && $decodedTagDescriptor->getTag() === AxolotlBucketLabs\Customies\Item\ItemTagId::PLANKS
         && $decodedMetadataWildcardDescriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor
         && $decodedMetadataWildcardDescriptor->getId() === "minecraft:iron_pickaxe"
         && $decodedMetadataWildcardDescriptor->getMeta() === pocketmine\crafting\json\RecipeIngredientData::WILDCARD_META_VALUE,
@@ -1728,7 +1728,7 @@ integrationAssert(
         && $decodedContainerPacketRecipe->getOutputItemId() === $expectedContainerOutputId,
     "CraftingDataPacket must preserve potion container-change recipe IDs over BedrockProtocol",
 );
-$packetListener = new AxolotlBucketLabs\Customies\integration\ContentPacketListener($contentRegistry);
+$packetListener = new AxolotlBucketLabs\Customies\Integration\ContentPacketListener($contentRegistry);
 $vanillaPaletteEntries = pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlockPaletteEntries();
 $levelSettings = new pocketmine\network\mcpe\protocol\types\LevelSettings();
 $levelSettings->seed = -1;
@@ -1841,15 +1841,15 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedSlabProperties = $decodedSlabPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class);
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class);
 $decodedSlabProperty = $decodedSlabProperties?->getValue()[0] ?? null;
 integrationAssert(
     $decodedSlabProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedSlabProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:slab_type"
-        && $decodedSlabProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::BOTTOM,
-            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::TOP,
-            AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::DOUBLE,
+        && $decodedSlabProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:slab_type"
+        && $decodedSlabProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\SlabBlockDefinitionFactory::BOTTOM,
+            AxolotlBucketLabs\Customies\Block\SlabBlockDefinitionFactory::TOP,
+            AxolotlBucketLabs\Customies\Block\SlabBlockDefinitionFactory::DOUBLE,
         ],
     "StartGamePacket must include the typed palette states for a native slab archetype",
 );
@@ -1861,22 +1861,22 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedFurnaceProperties = $decodedFurnacePaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedFurnaceFacingProperty = $decodedFurnaceProperties[0] ?? null;
 $decodedFurnaceLitProperty = $decodedFurnaceProperties[1] ?? null;
 integrationAssert(
     count($decodedFurnaceProperties ?? []) === 2
         && $decodedFurnaceFacingProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedFurnaceFacingProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:furnace_facing"
-        && $decodedFurnaceFacingProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::NORTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::EAST,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::SOUTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::WEST,
+        && $decodedFurnaceFacingProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:furnace_facing"
+        && $decodedFurnaceFacingProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::NORTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::EAST,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::SOUTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::WEST,
         ]
         && $decodedFurnaceLitProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedFurnaceLitProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:furnace_lit"
-        && $decodedFurnaceLitProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedFurnaceLitProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:furnace_lit"
+        && $decodedFurnaceLitProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing and lit properties for a native furnace archetype",
 );
 $decodedStairPaletteEntry = null;
@@ -1887,31 +1887,31 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedStairProperties = $decodedStairPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedStairFacingProperty = $decodedStairProperties[0] ?? null;
 $decodedStairUpsideDownProperty = $decodedStairProperties[1] ?? null;
 $decodedStairCornerProperty = $decodedStairProperties[2] ?? null;
 integrationAssert(
     count($decodedStairProperties ?? []) === 3
         && $decodedStairFacingProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedStairFacingProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_facing"
-        && $decodedStairFacingProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_NORTH,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_EAST,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_SOUTH,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::FACING_WEST,
+        && $decodedStairFacingProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:stair_facing"
+        && $decodedStairFacingProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::FACING_WEST,
         ]
         && $decodedStairUpsideDownProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedStairUpsideDownProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_upside_down"
-        && $decodedStairUpsideDownProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedStairUpsideDownProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:stair_upside_down"
+        && $decodedStairUpsideDownProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedStairCornerProperty instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedStairCornerProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:stair_corner"
-        && $decodedStairCornerProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_NONE,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_INNER_LEFT,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_INNER_RIGHT,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_OUTER_LEFT,
-            AxolotlBucketLabs\Customies\StairBlockDefinitionFactory::CORNER_OUTER_RIGHT,
+        && $decodedStairCornerProperty->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:stair_corner"
+        && $decodedStairCornerProperty->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::CORNER_NONE,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::CORNER_INNER_LEFT,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::CORNER_INNER_RIGHT,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::CORNER_OUTER_LEFT,
+            AxolotlBucketLabs\Customies\Block\StairBlockDefinitionFactory::CORNER_OUTER_RIGHT,
         ],
     "StartGamePacket must include typed facing, half, and corner states for a native stair archetype",
 );
@@ -1923,7 +1923,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedFenceProperties = $decodedFencePaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $expectedFencePropertyNames = [
     "consumer_a:fence_north",
     "consumer_a:fence_east",
@@ -1935,8 +1935,8 @@ foreach ($expectedFencePropertyNames as $index => $propertyName) {
     $property = $decodedFenceProperties[$index] ?? null;
     $fencePropertiesAreValid = $fencePropertiesAreValid
         && $property instanceof pocketmine\nbt\tag\CompoundTag
-        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
-        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
+        && $property->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
 }
 integrationAssert(
     $fencePropertiesAreValid,
@@ -1950,7 +1950,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedGlassPaneProperties = $decodedGlassPanePaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $glassPanePropertiesAreValid = count($decodedGlassPaneProperties ?? []) === 4;
 foreach ([
     "consumer_a:glass_pane_north",
@@ -1961,8 +1961,8 @@ foreach ([
     $property = $decodedGlassPaneProperties[$index] ?? null;
     $glassPanePropertiesAreValid = $glassPanePropertiesAreValid
         && $property instanceof pocketmine\nbt\tag\CompoundTag
-        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
-        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
+        && $property->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
 }
 integrationAssert(
     $glassPanePropertiesAreValid,
@@ -1977,28 +1977,28 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $glassPaneExampleRoot = $decodedGlassPaneExamplePaletteEntry?->getStates()->getRoot();
-$glassPaneExampleComponents = $glassPaneExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+$glassPaneExampleComponents = $glassPaneExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
 $glassPaneExampleMaterial = $glassPaneExampleComponents
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::WILDCARD_FACE);
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::WILDCARD_FACE);
 $glassPaneExamplePermutations = $glassPaneExampleRoot?->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 $glassPaneExampleGeometryIdentifiers = [];
 $glassPaneExamplePermutationsAreValid = $glassPaneExamplePermutations !== null;
 foreach ($glassPaneExamplePermutations ?? [] as $permutation) {
-    $geometry = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-        ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
-    $geometryIdentifier = $geometry?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) ?? "";
+    $geometry = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+        ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
+    $geometryIdentifier = $geometry?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER) ?? "";
     $glassPaneExamplePermutationsAreValid = $glassPaneExamplePermutationsAreValid && $geometryIdentifier !== "";
     $glassPaneExampleGeometryIdentifiers[] = $geometryIdentifier;
 }
 integrationAssert(
-    $glassPaneExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
-        === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
-        && $glassPaneExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+    $glassPaneExampleMaterial?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD)
+        === AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $glassPaneExampleMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE)
         === AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\ExampleContent::TEXTURE
         && count($glassPaneExamplePermutations ?? []) === 16
         && $glassPaneExamplePermutationsAreValid
@@ -2013,26 +2013,26 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedFenceGateProperties = $decodedFenceGatePaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedFenceGateFacing = $decodedFenceGateProperties[0] ?? null;
 $decodedFenceGateOpen = $decodedFenceGateProperties[1] ?? null;
 $decodedFenceGateInWall = $decodedFenceGateProperties[2] ?? null;
 integrationAssert(
     count($decodedFenceGateProperties ?? []) === 3
         && $decodedFenceGateFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedFenceGateFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_facing"
-        && $decodedFenceGateFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_NORTH,
-            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_EAST,
-            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_SOUTH,
-            AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::FACING_WEST,
+        && $decodedFenceGateFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:fence_gate_facing"
+        && $decodedFenceGateFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\FenceGateBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\Block\FenceGateBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\Block\FenceGateBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\Block\FenceGateBlockDefinitionFactory::FACING_WEST,
         ]
         && $decodedFenceGateOpen instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedFenceGateOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_open"
-        && $decodedFenceGateOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedFenceGateOpen->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:fence_gate_open"
+        && $decodedFenceGateOpen->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedFenceGateInWall instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedFenceGateInWall->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:fence_gate_in_wall"
-        && $decodedFenceGateInWall->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedFenceGateInWall->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:fence_gate_in_wall"
+        && $decodedFenceGateInWall->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, open, and in-wall states for a native fence gate archetype",
 );
 $decodedDoorPaletteEntry = null;
@@ -2043,7 +2043,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedDoorProperties = $decodedDoorPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedDoorFacing = $decodedDoorProperties[0] ?? null;
 $decodedDoorTop = $decodedDoorProperties[1] ?? null;
 $decodedDoorHingeRight = $decodedDoorProperties[2] ?? null;
@@ -2051,22 +2051,22 @@ $decodedDoorOpen = $decodedDoorProperties[3] ?? null;
 integrationAssert(
     count($decodedDoorProperties ?? []) === 4
         && $decodedDoorFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedDoorFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_facing"
-        && $decodedDoorFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_NORTH,
-            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_EAST,
-            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_SOUTH,
-            AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory::FACING_WEST,
+        && $decodedDoorFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:door_facing"
+        && $decodedDoorFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory::FACING_NORTH,
+            AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory::FACING_EAST,
+            AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory::FACING_SOUTH,
+            AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory::FACING_WEST,
         ]
         && $decodedDoorTop instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedDoorTop->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_top"
-        && $decodedDoorTop->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedDoorTop->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:door_top"
+        && $decodedDoorTop->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedDoorHingeRight instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedDoorHingeRight->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_hinge_right"
-        && $decodedDoorHingeRight->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedDoorHingeRight->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:door_hinge_right"
+        && $decodedDoorHingeRight->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedDoorOpen instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedDoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:door_open"
-        && $decodedDoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedDoorOpen->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:door_open"
+        && $decodedDoorOpen->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, half, hinge, and open states for a native door archetype",
 );
 $decodedLadderPaletteEntry = null;
@@ -2077,16 +2077,16 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedLadderFacing = $decodedLadderPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)
     ?->getValue()[0] ?? null;
 integrationAssert(
     $decodedLadderFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLadderFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:ladder_facing"
-        && $decodedLadderFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::NORTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::EAST,
-            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::SOUTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingBlockDefinitionFactory::WEST,
+        && $decodedLadderFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:ladder_facing"
+        && $decodedLadderFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockDefinitionFactory::NORTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockDefinitionFactory::EAST,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockDefinitionFactory::SOUTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingBlockDefinitionFactory::WEST,
         ],
     "StartGamePacket must include the four horizontal states for a native ladder archetype",
 );
@@ -2098,26 +2098,26 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedTrapdoorProperties = $decodedTrapdoorPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedTrapdoorFacing = $decodedTrapdoorProperties[0] ?? null;
 $decodedTrapdoorTop = $decodedTrapdoorProperties[1] ?? null;
 $decodedTrapdoorOpen = $decodedTrapdoorProperties[2] ?? null;
 integrationAssert(
     count($decodedTrapdoorProperties ?? []) === 3
         && $decodedTrapdoorFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedTrapdoorFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_facing"
-        && $decodedTrapdoorFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::NORTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::EAST,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::SOUTH,
-            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::WEST,
+        && $decodedTrapdoorFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:trapdoor_facing"
+        && $decodedTrapdoorFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::NORTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::EAST,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::SOUTH,
+            AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue::WEST,
         ]
         && $decodedTrapdoorTop instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedTrapdoorTop->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_top"
-        && $decodedTrapdoorTop->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedTrapdoorTop->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:trapdoor_top"
+        && $decodedTrapdoorTop->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedTrapdoorOpen instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedTrapdoorOpen->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:trapdoor_open"
-        && $decodedTrapdoorOpen->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedTrapdoorOpen->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:trapdoor_open"
+        && $decodedTrapdoorOpen->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include typed facing, half, and open states for a native trapdoor archetype",
 );
 $decodedLeverPaletteEntry = null;
@@ -2128,26 +2128,26 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedLeverProperties = $decodedLeverPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedLeverDirection = $decodedLeverProperties[0] ?? null;
 $decodedLeverActivated = $decodedLeverProperties[1] ?? null;
 integrationAssert(
     count($decodedLeverProperties ?? []) === 2
         && $decodedLeverDirection instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLeverDirection->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lever_direction"
-        && $decodedLeverDirection->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_UP_EAST_WEST,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_UP_NORTH_SOUTH,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_DOWN_EAST_WEST,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_DOWN_NORTH_SOUTH,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_NORTH,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_EAST,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_SOUTH,
-            AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory::DIRECTION_WEST,
+        && $decodedLeverDirection->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:lever_direction"
+        && $decodedLeverDirection->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_UP_EAST_WEST,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_UP_NORTH_SOUTH,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_DOWN_EAST_WEST,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_DOWN_NORTH_SOUTH,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_NORTH,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_EAST,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_SOUTH,
+            AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory::DIRECTION_WEST,
         ]
         && $decodedLeverActivated instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLeverActivated->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lever_activated"
-        && $decodedLeverActivated->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedLeverActivated->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:lever_activated"
+        && $decodedLeverActivated->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the captured lever facing strings and boolean activation state",
 );
 $decodedAgeablePaletteEntry = null;
@@ -2158,13 +2158,13 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedAgeableProperties = $decodedAgeablePaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedWheatGrowth = $decodedAgeableProperties[0] ?? null;
 integrationAssert(
     count($decodedAgeableProperties ?? []) === 1
         && $decodedWheatGrowth instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedWheatGrowth->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:wheat_growth"
-        && $decodedWheatGrowth->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5, 6, 7],
+        && $decodedWheatGrowth->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:wheat_growth"
+        && $decodedWheatGrowth->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5, 6, 7],
     "StartGamePacket must include the ageable growth values as IntTags",
 );
 $decodedLeavesPaletteEntry = null;
@@ -2175,17 +2175,17 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedLeavesProperties = $decodedLeavesPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedLeavesPersistent = $decodedLeavesProperties[0] ?? null;
 $decodedLeavesUpdate = $decodedLeavesProperties[1] ?? null;
 integrationAssert(
     count($decodedLeavesProperties ?? []) === 2
         && $decodedLeavesPersistent instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLeavesPersistent->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $leavesPersistentProperty
-        && $decodedLeavesPersistent->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedLeavesPersistent->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $leavesPersistentProperty
+        && $decodedLeavesPersistent->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $decodedLeavesUpdate instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLeavesUpdate->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $leavesUpdateProperty
-        && $decodedLeavesUpdate->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedLeavesUpdate->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $leavesUpdateProperty
+        && $decodedLeavesUpdate->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include both leaf decay states as byte enums",
 );
 $decodedButtonPaletteEntry = null;
@@ -2196,17 +2196,17 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedButtonProperties = $decodedButtonPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedButtonFacing = $decodedButtonProperties[0] ?? null;
 $decodedButtonPressed = $decodedButtonProperties[1] ?? null;
 integrationAssert(
     count($decodedButtonProperties ?? []) === 2
         && $decodedButtonFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedButtonFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:button_facing"
-        && $decodedButtonFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5]
+        && $decodedButtonFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:button_facing"
+        && $decodedButtonFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5]
         && $decodedButtonPressed instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedButtonPressed->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:button_pressed"
-        && $decodedButtonPressed->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedButtonPressed->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:button_pressed"
+        && $decodedButtonPressed->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the six-way button facing and byte pressed states",
 );
 $decodedHopperPaletteEntry = null;
@@ -2217,17 +2217,17 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedHopperProperties = $decodedHopperPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedHopperFacing = $decodedHopperProperties[0] ?? null;
 $decodedHopperPowered = $decodedHopperProperties[1] ?? null;
 integrationAssert(
     count($decodedHopperProperties ?? []) === 2
         && $decodedHopperFacing instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedHopperFacing->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:hopper_facing"
-        && $decodedHopperFacing->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 2, 3, 4, 5]
+        && $decodedHopperFacing->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:hopper_facing"
+        && $decodedHopperFacing->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 2, 3, 4, 5]
         && $decodedHopperPowered instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedHopperPowered->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:hopper_powered"
-        && $decodedHopperPowered->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedHopperPowered->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:hopper_powered"
+        && $decodedHopperPowered->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the hopper's five legal facing values and byte power state",
 );
 $decodedLanternPaletteEntry = null;
@@ -2238,13 +2238,13 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedLanternProperties = $decodedLanternPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedLanternHanging = $decodedLanternProperties[0] ?? null;
 integrationAssert(
     count($decodedLanternProperties ?? []) === 1
         && $decodedLanternHanging instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLanternHanging->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:lantern_hanging"
-        && $decodedLanternHanging->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedLanternHanging->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:lantern_hanging"
+        && $decodedLanternHanging->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the hanging lantern byte state",
 );
 $decodedSaplingPaletteEntry = null;
@@ -2255,13 +2255,13 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedSaplingProperties = $decodedSaplingPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedSaplingReady = $decodedSaplingProperties[0] ?? null;
 integrationAssert(
     count($decodedSaplingProperties ?? []) === 1
         && $decodedSaplingReady instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedSaplingReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:sapling_ready"
-        && $decodedSaplingReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+        && $decodedSaplingReady->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === "consumer_a:sapling_ready"
+        && $decodedSaplingReady->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
     "StartGamePacket must include the sapling ready byte state",
 );
 $saplingExampleIdentifier = AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::BLOCK_ID;
@@ -2274,39 +2274,39 @@ foreach ($decodedStartGame->blockPalette as $entry) {
 }
 $saplingExampleRoot = $decodedSaplingExamplePaletteEntry?->getStates()->getRoot();
 $saplingExampleProperties = $saplingExampleRoot?->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES,
     pocketmine\nbt\tag\CompoundTag::class,
 )?->getValue();
 $saplingExampleReady = $saplingExampleProperties[0] ?? null;
-$saplingExampleComponents = $saplingExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-$saplingExampleGeometry = $saplingExampleComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+$saplingExampleComponents = $saplingExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+$saplingExampleGeometry = $saplingExampleComponents?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
 $saplingExampleMaterial = $saplingExampleComponents
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
     ?->getCompoundTag(AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::MATERIAL);
 $saplingExamplePermutations = $saplingExampleRoot?->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 $saplingExamplePermutationMaterial = $saplingExamplePermutations?->get(0)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
     ?->getCompoundTag(AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::MATERIAL);
 integrationAssert(
     count($saplingExampleProperties ?? []) === 1
         && $saplingExampleReady instanceof pocketmine\nbt\tag\CompoundTag
-        && $saplingExampleReady->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME)
+        && $saplingExampleReady->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME)
             === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::READY_PROPERTY
-        && $saplingExampleReady->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
-        && $saplingExampleGeometry?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER)
+        && $saplingExampleReady->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $saplingExampleGeometry?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER)
             === "geometry.saplingblock.oak_sapling"
-        && $saplingExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
-            === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
-        && $saplingExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+        && $saplingExampleMaterial?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD)
+            === AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $saplingExampleMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE)
             === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::TEXTURE_UNREADY
         && count($saplingExamplePermutations ?? []) === 1
-        && $saplingExamplePermutationMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+        && $saplingExamplePermutationMaterial?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE)
             === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::TEXTURE_READY,
     "Sapling example must register both ready states, custom geometry, and a conditional ready texture",
 );
@@ -2320,7 +2320,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
 }
 $leavesExampleRoot = $decodedLeavesExamplePaletteEntry?->getStates()->getRoot();
 $leavesExampleProperties = $leavesExampleRoot?->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES,
     pocketmine\nbt\tag\CompoundTag::class,
 )?->getValue();
 $expectedLeavesExamplePropertyNames = [
@@ -2332,19 +2332,19 @@ foreach ($expectedLeavesExamplePropertyNames as $index => $propertyName) {
     $property = $leavesExampleProperties[$index] ?? null;
     $leavesExamplePropertiesAreValid = $leavesExamplePropertiesAreValid
         && $property instanceof pocketmine\nbt\tag\CompoundTag
-        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
-        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
+        && $property->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
 }
 $leavesExampleMaterial = $leavesExampleRoot
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::WILDCARD_FACE);
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::WILDCARD_FACE);
 integrationAssert(
     $leavesExamplePropertiesAreValid
-        && $leavesExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
-            === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
-        && $leavesExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+        && $leavesExampleMaterial?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD)
+            === AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $leavesExampleMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE)
             === AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::TEXTURE,
     "Leaves example must register two boolean decay states and an alpha-tested texture",
 );
@@ -2356,7 +2356,7 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedWallProperties = $decodedWallPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedWallPost = $decodedWallProperties[0] ?? null;
 $decodedWallConnections = array_slice($decodedWallProperties ?? [], 1);
 $expectedWallConnectionProperties = [
@@ -2370,18 +2370,18 @@ foreach ($expectedWallConnectionProperties as $index => $propertyName) {
     $property = $decodedWallConnections[$index] ?? null;
     $wallConnectionPropertiesMatch = $wallConnectionPropertiesMatch
         && $property instanceof pocketmine\nbt\tag\CompoundTag
-        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
-        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_NONE,
-            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_SHORT,
-            AxolotlBucketLabs\Customies\WallBlockDefinitionFactory::CONNECTION_TALL,
+        && $property->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\WallBlockDefinitionFactory::CONNECTION_NONE,
+            AxolotlBucketLabs\Customies\Block\WallBlockDefinitionFactory::CONNECTION_SHORT,
+            AxolotlBucketLabs\Customies\Block\WallBlockDefinitionFactory::CONNECTION_TALL,
         ];
 }
 integrationAssert(
     count($decodedWallProperties ?? []) === 5
         && $decodedWallPost instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedWallPost->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $wallPostProperty
-        && $decodedWallPost->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedWallPost->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $wallPostProperty
+        && $decodedWallPost->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
         && $wallConnectionPropertiesMatch,
     "StartGamePacket must include the wall post byte and four string connection states",
 );
@@ -2393,16 +2393,16 @@ foreach ($decodedStartGame->blockPalette as $entry) {
     }
 }
 $decodedPillarProperties = $decodedPillarPaletteEntry?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
 $decodedPillarAxis = $decodedPillarProperties[0] ?? null;
 integrationAssert(
     count($decodedPillarProperties ?? []) === 1
         && $decodedPillarAxis instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedPillarAxis->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $pillarAxisProperty
-        && $decodedPillarAxis->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
-            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_X,
-            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_Y,
-            AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::AXIS_Z,
+        && $decodedPillarAxis->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::NAME) === $pillarAxisProperty
+        && $decodedPillarAxis->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\Block\PillarBlockDefinitionFactory::AXIS_X,
+            AxolotlBucketLabs\Customies\Block\PillarBlockDefinitionFactory::AXIS_Y,
+            AxolotlBucketLabs\Customies\Block\PillarBlockDefinitionFactory::AXIS_Z,
         ],
     "StartGamePacket must include the pillar axis as the x, y, z string state",
 );
@@ -2419,186 +2419,186 @@ integrationAssert(
     "StartGamePacket must preserve captured block palette tags through BedrockProtocol serialization",
 );
 $decodedMaterialInstances = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES);
-$decodedMaterialMappings = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MAPPINGS);
-$decodedSmallMaterial = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES);
+$decodedMaterialMappings = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAPPINGS);
+$decodedSmallMaterial = $decodedMaterialInstances?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
     ?->getCompoundTag("small");
 integrationAssert(
     $decodedMaterialMappings instanceof pocketmine\nbt\tag\CompoundTag
         && count($decodedMaterialMappings) === 0
-        && $decodedSmallMaterial?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::AMBIENT_OCCLUSION) instanceof pocketmine\nbt\tag\FloatTag
-        && $decodedSmallMaterial->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PACKED_BOOLS) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
-        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === "integration:small"
-        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialTintMethod::NONE,
+        && $decodedSmallMaterial?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::AMBIENT_OCCLUSION) instanceof pocketmine\nbt\tag\FloatTag
+        && $decodedSmallMaterial->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PACKED_BOOLS) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE) === "integration:small"
+        && $decodedSmallMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TINT_METHOD) === AxolotlBucketLabs\Customies\Block\BlockMaterialTintMethod::NONE,
     "StartGamePacket must preserve captured material instance structure and tag types",
 );
 $decodedPermutations = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS, pocketmine\nbt\tag\CompoundTag::class);
+    ->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS, pocketmine\nbt\tag\CompoundTag::class);
 $decodedPermutation = $decodedPermutations?->get(0);
-$decodedPermutationComponents = $decodedPermutation?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-$decodedPermutationGeometry = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
-$decodedTransformation = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::TRANSFORMATION);
-$decodedPermutationMaterials = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES);
-$decodedPermutationMaterialMappings = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MAPPINGS);
-$decodedLargePermutationMaterial = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+$decodedPermutationComponents = $decodedPermutation?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+$decodedPermutationGeometry = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
+$decodedTransformation = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::TRANSFORMATION);
+$decodedPermutationMaterials = $decodedPermutationComponents?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::MATERIAL_INSTANCES);
+$decodedPermutationMaterialMappings = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAPPINGS);
+$decodedLargePermutationMaterial = $decodedPermutationMaterials?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MATERIALS)
     ?->getCompoundTag("large");
 integrationAssert(
     $decodedPermutations !== null
         && count($decodedPermutations) === 1
-        && $decodedPermutation?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::CONDITION) === "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'"
+        && $decodedPermutation?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::CONDITION) === "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'"
         && $decodedPermutationGeometry !== null
         && count($decodedPermutationGeometry) === 10
-        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedPermutationGeometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) === "geometry.integration_growth"
-        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::CULLING) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedPermutationGeometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::CULLING) === "integration:culling_growth"
-        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedPermutationGeometry->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) === 0
-        && $decodedTransformation?->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::ROTATION_Y) instanceof pocketmine\nbt\tag\IntTag
-        && $decodedTransformation->getInt(AxolotlBucketLabs\Customies\BlockTransformationKey::ROTATION_Y) === 2
-        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) instanceof pocketmine\nbt\tag\FloatTag
-        && $decodedTransformation->getFloat(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) === 0.0
-        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedTransformation->getByte(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) === 0
+        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedPermutationGeometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER) === "geometry.integration_growth"
+        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::CULLING) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedPermutationGeometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::CULLING) === "integration:culling_growth"
+        && $decodedPermutationGeometry->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::UV_LOCK) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedPermutationGeometry->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::UV_LOCK) === 0
+        && $decodedTransformation?->getTag(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::ROTATION_Y) instanceof pocketmine\nbt\tag\IntTag
+        && $decodedTransformation->getInt(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::ROTATION_Y) === 2
+        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::TRANSLATION_X) instanceof pocketmine\nbt\tag\FloatTag
+        && $decodedTransformation->getFloat(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::TRANSLATION_X) === 0.0
+        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedTransformation->getByte(AxolotlBucketLabs\Customies\Block\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) === 0
         && $decodedPermutationMaterialMappings instanceof pocketmine\nbt\tag\CompoundTag
         && count($decodedPermutationMaterialMappings) === 0
-        && $decodedLargePermutationMaterial?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::OPAQUE
-        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === "integration:large",
+        && $decodedLargePermutationMaterial?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::RENDER_METHOD) === AxolotlBucketLabs\Customies\Block\BlockMaterialRenderMethod::OPAQUE
+        && $decodedLargePermutationMaterial->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE) === "integration:large",
     "StartGamePacket must preserve captured block permutation conditions, geometry, materials, and component tag types",
 );
 $decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::DESTRUCTIBLE_BY_MINING)
-    ?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::VALUE);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::DESTRUCTIBLE_BY_MINING)
+    ?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::VALUE);
 integrationAssert(
     $decodedMiningValue instanceof pocketmine\nbt\tag\FloatTag
         && abs($decodedMiningValue->getValue() - 1.8) < 0.000001,
     "StartGamePacket must preserve the captured mining value as a FloatTag",
 );
 $decodedRedstoneConductivity = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::REDSTONE_CONDUCTIVITY);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::REDSTONE_CONDUCTIVITY);
 integrationAssert(
-    $decodedRedstoneConductivity?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) === 1
-        && $decodedRedstoneConductivity->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::REDSTONE_CONDUCTOR) === 0,
+    $decodedRedstoneConductivity?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ALLOWS_WIRE_TO_STEP_DOWN) === 1
+        && $decodedRedstoneConductivity->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::REDSTONE_CONDUCTOR) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedRedstoneConductivity->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::REDSTONE_CONDUCTOR) === 0,
     "StartGamePacket must preserve captured redstone conductivity byte fields",
 );
 $decodedPrecipitationBehavior = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::PRECIPITATION_INTERACTIONS)
-    ?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::PRECIPITATION_BEHAVIOR);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::PRECIPITATION_INTERACTIONS)
+    ?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PRECIPITATION_BEHAVIOR);
 integrationAssert(
-    $decodedPrecipitationBehavior === AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING->value,
+    $decodedPrecipitationBehavior === AxolotlBucketLabs\Customies\Block\BlockPrecipitationBehavior::SNOWLOGGING->value,
     "StartGamePacket must preserve the captured precipitation behavior string",
 );
 $decodedDestructionParticles = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::DESTRUCTION_PARTICLES);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::DESTRUCTION_PARTICLES);
 integrationAssert(
-    $decodedDestructionParticles?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PARTICLE_COUNT) instanceof pocketmine\nbt\tag\IntTag
-        && $decodedDestructionParticles->getInt(AxolotlBucketLabs\Customies\BlockPaletteKey::PARTICLE_COUNT) === 48
-        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE) === ""
-        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TINT_METHOD) === "none",
+    $decodedDestructionParticles?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PARTICLE_COUNT) instanceof pocketmine\nbt\tag\IntTag
+        && $decodedDestructionParticles->getInt(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PARTICLE_COUNT) === 48
+        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TEXTURE) === ""
+        && $decodedDestructionParticles->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TINT_METHOD) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedDestructionParticles->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::TINT_METHOD) === "none",
     "StartGamePacket must preserve captured destruction particle field types and values",
 );
 $decodedConnectionRule = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::CONNECTION_RULE);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::CONNECTION_RULE);
 integrationAssert(
-    $decodedConnectionRule?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::ACCEPTS_CONNECTIONS_FROM) === "none"
-        && $decodedConnectionRule->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED_DIRECTIONS, pocketmine\nbt\tag\StringTag::class)?->getAllValues()
+    $decodedConnectionRule?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ACCEPTS_CONNECTIONS_FROM) === "none"
+        && $decodedConnectionRule->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENABLED_DIRECTIONS, pocketmine\nbt\tag\StringTag::class)?->getAllValues()
             === ["south", "north", "east", "west"],
     "StartGamePacket must preserve the captured connection rule target and directions",
 );
 $decodedReplaceable = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getTag(AxolotlBucketLabs\Customies\BlockComponentId::REPLACEABLE);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::REPLACEABLE);
 integrationAssert(
     $decodedReplaceable instanceof pocketmine\nbt\tag\CompoundTag && count($decodedReplaceable) === 0,
     "StartGamePacket must preserve the captured empty replaceable component",
 );
 $decodedSelectionBox = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::SELECTION_BOX);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::SELECTION_BOX);
 integrationAssert(
-    $decodedSelectionBox?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedSelectionBox->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) === 1
-        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ORIGIN, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [-5.0, 8.0, 1.0]
-        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::SIZE, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [10.0, 3.0, 7.0],
+    $decodedSelectionBox?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedSelectionBox->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENABLED) === 1
+        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ORIGIN, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [-5.0, 8.0, 1.0]
+        && $decodedSelectionBox->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::SIZE, pocketmine\nbt\tag\FloatTag::class)?->getAllValues() === [10.0, 3.0, 7.0],
     "StartGamePacket must preserve the captured selection box byte and float lists",
 );
 $decodedCollisionBoxComponent = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::COLLISION_BOX);
-$decodedCollisionBoxes = $decodedCollisionBoxComponent?->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::BOXES, pocketmine\nbt\tag\CompoundTag::class);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::COLLISION_BOX);
+$decodedCollisionBoxes = $decodedCollisionBoxComponent?->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::BOXES, pocketmine\nbt\tag\CompoundTag::class);
 $decodedCollisionBox = $decodedCollisionBoxes?->getValue()[0] ?? null;
 $decodedCollisionBoxValues = [];
 foreach ([
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_X => 3.0,
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_X => 13.0,
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Y => 4.0,
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Y => 11.0,
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Z => 9.0,
-    AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Z => 16.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_X => 3.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_X => 13.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_Y => 4.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_Y => 11.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_Z => 9.0,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_Z => 16.0,
 ] as $key => $expectedValue) {
     $value = $decodedCollisionBox instanceof pocketmine\nbt\tag\CompoundTag ? $decodedCollisionBox->getTag($key) : null;
     $decodedCollisionBoxValues[$key] = $value instanceof pocketmine\nbt\tag\FloatTag ? $value->getValue() : null;
 }
 integrationAssert(
-    $decodedCollisionBoxComponent?->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedCollisionBoxComponent->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::ENABLED) === 1
+    $decodedCollisionBoxComponent?->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENABLED) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedCollisionBoxComponent->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ENABLED) === 1
         && $decodedCollisionBoxes?->getTagType() === pocketmine\nbt\NBT::TAG_Compound
         && $decodedCollisionBoxValues === [
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_X => 3.0,
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_X => 13.0,
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Y => 4.0,
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Y => 11.0,
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MIN_Z => 9.0,
-            AxolotlBucketLabs\Customies\BlockPaletteKey::MAX_Z => 16.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_X => 3.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_X => 13.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_Y => 4.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_Y => 11.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MIN_Z => 9.0,
+            AxolotlBucketLabs\Customies\Block\BlockPaletteKey::MAX_Z => 16.0,
         ],
     "StartGamePacket must preserve the captured collision box float compounds",
 );
 $decodedLiquidDetection = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::LIQUID_DETECTION);
-$decodedLiquidRules = $decodedLiquidDetection?->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::DETECTION_RULES, pocketmine\nbt\tag\CompoundTag::class);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::LIQUID_DETECTION);
+$decodedLiquidRules = $decodedLiquidDetection?->getListTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::DETECTION_RULES, pocketmine\nbt\tag\CompoundTag::class);
 $decodedLiquidRule = $decodedLiquidRules?->getValue()[0] ?? null;
 integrationAssert(
     $decodedLiquidRules?->getTagType() === pocketmine\nbt\NBT::TAG_Compound
         && $decodedLiquidRule instanceof pocketmine\nbt\tag\CompoundTag
-        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::CAN_CONTAIN_LIQUID) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedLiquidRule->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::CAN_CONTAIN_LIQUID) === 1
-        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::LIQUID_TYPE) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::LIQUID_TYPE) === "water"
-        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ON_LIQUID_TOUCHES) instanceof pocketmine\nbt\tag\StringTag
-        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::ON_LIQUID_TOUCHES) === "blocking",
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::CAN_CONTAIN_LIQUID) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedLiquidRule->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::CAN_CONTAIN_LIQUID) === 1
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::LIQUID_TYPE) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::LIQUID_TYPE) === "water"
+        && $decodedLiquidRule->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ON_LIQUID_TOUCHES) instanceof pocketmine\nbt\tag\StringTag
+        && $decodedLiquidRule->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::ON_LIQUID_TOUCHES) === "blocking",
     "StartGamePacket must preserve the captured liquid detection rule and list type",
 );
 $decodedSupportShape = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::SUPPORT)
-    ?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::SHAPE);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::SUPPORT)
+    ?->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::SHAPE);
 integrationAssert(
     $decodedSupportShape === "stair",
     "StartGamePacket must preserve the captured support shape component through BedrockProtocol serialization",
 );
 $decodedGeometry = $decodedTaggedBlock?->getStates()->getRoot()
-    ->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
-    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
-$decodedGeometryBoneVisibility = $decodedGeometry?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::BONE_VISIBILITY);
+    ->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
+$decodedGeometryBoneVisibility = $decodedGeometry?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::BONE_VISIBILITY);
 integrationAssert(
     $decodedGeometryBoneVisibility instanceof pocketmine\nbt\tag\CompoundTag
         && count($decodedGeometryBoneVisibility) === 0
-        && $decodedGeometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) === "geometry.integration_tagged_block"
-        && $decodedGeometry->getTag(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) instanceof pocketmine\nbt\tag\ByteTag
-        && $decodedGeometry->getByte(AxolotlBucketLabs\Customies\BlockPaletteKey::UV_LOCK) === 0,
+        && $decodedGeometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER) === "geometry.integration_tagged_block"
+        && $decodedGeometry->getTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::UV_LOCK) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedGeometry->getByte(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::UV_LOCK) === 0,
     "StartGamePacket must preserve captured custom geometry fields and tag types",
 );
 $registeredItemPacket = pocketmine\network\mcpe\protocol\ItemRegistryPacket::create(pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->getEntries());
@@ -2616,12 +2616,12 @@ $decodedRegisteredLegacyItem = $decodedRegisteredItemIds[$legacyFoodIdentifier] 
 integrationAssert(
     $decodedRegisteredLegacyItem instanceof pocketmine\network\mcpe\protocol\types\ItemTypeEntry
         && !$decodedRegisteredLegacyItem->isComponentBased()
-        && $decodedRegisteredLegacyItem->getVersion() === AxolotlBucketLabs\Customies\ItemVersion::LEGACY->value
+        && $decodedRegisteredLegacyItem->getVersion() === AxolotlBucketLabs\Customies\Item\ItemVersion::LEGACY->value
         && $decodedRegisteredLegacyItem->getNumericId() === $legacyFoodId,
     "ItemRegistryPacket must preserve registered legacy item entries",
 );
-$decodedLegacyFood = $decodedRegisteredLegacyItem?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\ItemDataKey::COMPONENTS)?->getCompoundTag(AxolotlBucketLabs\Customies\ItemComponentId::FOOD);
-integrationAssert($decodedLegacyFood?->getInt(AxolotlBucketLabs\Customies\ItemDataKey::NUTRITION) === 4, "ItemRegistryPacket must preserve legacy item component data");
+$decodedLegacyFood = $decodedRegisteredLegacyItem?->getComponentNbt()->getRoot()->getCompoundTag(AxolotlBucketLabs\Customies\Item\ItemDataKey::COMPONENTS)?->getCompoundTag(AxolotlBucketLabs\Customies\Item\ItemComponentId::FOOD);
+integrationAssert($decodedLegacyFood?->getInt(AxolotlBucketLabs\Customies\Item\ItemDataKey::NUTRITION) === 4, "ItemRegistryPacket must preserve legacy item component data");
 integrationAssert(isset($decodedRegisteredItemIds["consumer_a:storage_block"]), "ItemRegistryPacket must preserve registered custom block items through BedrockProtocol serialization");
 $lateItemRegistrationRejected = false;
 try {
@@ -2687,13 +2687,13 @@ $workerClassLoader->addPath("AxolotlBucketLabs\\Customies", dirname(__DIR__, 2) 
 $workerClassLoader->addPath("AxolotlBucketLabs\\Customies\\Tests\\Integration", __DIR__);
 $workerPool = new pocketmine\scheduler\AsyncPool(1, 256, $workerClassLoader, $workerLogger, new pocketmine\snooze\SleeperHandler());
 try {
-    $workerContentRegistry = new AxolotlBucketLabs\Customies\integration\ContentRegistry($workerPool);
-    $workerBlockRegistry = new AxolotlBucketLabs\Customies\registry\BlockRegistry(new AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry(), $workerContentRegistry);
+    $workerContentRegistry = new AxolotlBucketLabs\Customies\Integration\ContentRegistry($workerPool);
+    $workerBlockRegistry = new AxolotlBucketLabs\Customies\Registry\BlockRegistry(new AxolotlBucketLabs\Customies\Registry\CreativeGroupRegistry(), $workerContentRegistry);
     $workerBlockIdentifier = "customies_test:worker_block";
-    $workerBlockTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+    $workerBlockTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\Block\BlockDefinition(
         identifier: $workerBlockIdentifier,
         factory: static fn(int $typeId): AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
-        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt(pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())),
+        palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fromNbt(pocketmine\nbt\tag\CompoundTag::create()->setTag("components", pocketmine\nbt\tag\CompoundTag::create())),
     ));
     $workerBlock = $workerBlockRegistry->get($workerBlockIdentifier);
     $runWorkerProbe = static function (AxolotlBucketLabs\Customies\Tests\Integration\WorkerBlockRegistrationProbeTask $task) use ($workerPool): void {
@@ -2725,7 +2725,7 @@ try {
     $workerPermutationPalette = pocketmine\nbt\tag\CompoundTag::create()
         ->setTag("components", pocketmine\nbt\tag\CompoundTag::create())
         ->setTag("properties", new pocketmine\nbt\tag\ListTag([$powerProperty]));
-    $workerPermutationTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\BlockDefinition(
+    $workerPermutationTypeId = $workerBlockRegistry->register(new AxolotlBucketLabs\Customies\Block\BlockDefinition(
         identifier: $workerPermutationIdentifier,
         factory: static fn(int $typeId): AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock => new AxolotlBucketLabs\Customies\Tests\Integration\WorkerPermutationIntegrationBlock(new pocketmine\block\BlockIdentifier($typeId)),
         serializeState: static function (pocketmine\block\Block $block) use ($workerPermutationIdentifier, $workerPowerProperty): pocketmine\data\bedrock\block\BlockStateData {
@@ -2739,7 +2739,7 @@ try {
             $block->setPowered($reader->readBool($workerPowerProperty));
             return $block;
         },
-        palette: AxolotlBucketLabs\Customies\BlockPalette::fromNbt($workerPermutationPalette),
+        palette: AxolotlBucketLabs\Customies\Block\BlockPalette::fromNbt($workerPermutationPalette),
         clientStateOrder: $workerPowerStates,
     ));
     $workerPermutationPrototype = $workerBlockRegistry->get($workerPermutationIdentifier);
@@ -2857,18 +2857,18 @@ if ($fencePaletteEntry === null) {
 }
 $fencePaletteStates = $fencePaletteEntry->getStates()->getRoot();
 $fencePermutations = $fencePaletteStates->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($fencePermutations !== null && count($fencePermutations) === 16, "The fence palette must include each native connection geometry permutation");
 $fenceGeometryIdentifiers = [];
 foreach ($fencePermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each fence connection permutation must select a geometry");
     }
-    $fenceGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $fenceGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($fenceGeometryIdentifiers)) === 16, "Each native fence connection combination must select a distinct geometry variant");
 
@@ -2876,18 +2876,18 @@ if ($stairPaletteEntry === null) {
     throw new RuntimeException("The native stair example palette entry is missing from StartGame data");
 }
 $stairPermutations = $stairPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($stairPermutations !== null && count($stairPermutations) === 40, "The stair palette must include all native facing, half, and corner geometry permutations");
 $stairGeometryIdentifiers = [];
 foreach ($stairPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each stair state permutation must select a geometry");
     }
-    $stairGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $stairGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($stairGeometryIdentifiers)) === 40, "Each native stair state combination must select a distinct geometry variant");
 
@@ -2895,18 +2895,18 @@ if ($doorPaletteEntry === null) {
     throw new RuntimeException("The native door example palette entry is missing from StartGame data");
 }
 $doorPermutations = $doorPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($doorPermutations !== null && count($doorPermutations) === 32, "The door palette must include all native facing, half, hinge, and open state permutations");
 $doorGeometryIdentifiers = [];
 foreach ($doorPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each door state permutation must select a geometry");
     }
-    $doorGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $doorGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($doorGeometryIdentifiers)) === 16, "The door palette must reuse 16 facing, hinge, and open geometry variants across both halves");
 
@@ -2914,18 +2914,18 @@ if ($trapdoorPaletteEntry === null) {
     throw new RuntimeException("The native trapdoor example palette entry is missing from StartGame data");
 }
 $trapdoorPermutations = $trapdoorPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($trapdoorPermutations !== null && count($trapdoorPermutations) === 16, "The trapdoor palette must include all native facing, half, and open state permutations");
 $trapdoorGeometryIdentifiers = [];
 foreach ($trapdoorPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each trapdoor state permutation must select a geometry");
     }
-    $trapdoorGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $trapdoorGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($trapdoorGeometryIdentifiers)) === 16, "Each native trapdoor state combination must select a distinct geometry variant");
 
@@ -2933,18 +2933,18 @@ if ($ladderPaletteEntry === null) {
     throw new RuntimeException("The native ladder example palette entry is missing from StartGame data");
 }
 $ladderPermutations = $ladderPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($ladderPermutations !== null && count($ladderPermutations) === 4, "The ladder palette must include all horizontal facing geometry permutations");
 $ladderGeometryIdentifiers = [];
 foreach ($ladderPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each ladder facing permutation must select a geometry");
     }
-    $ladderGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $ladderGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($ladderGeometryIdentifiers)) === 4, "Each native ladder facing must select a distinct geometry variant");
 
@@ -2952,18 +2952,18 @@ if ($buttonPaletteEntry === null) {
     throw new RuntimeException("The native button example palette entry is missing from StartGame data");
 }
 $buttonPermutations = $buttonPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($buttonPermutations !== null && count($buttonPermutations) === 12, "The button palette must include all native facing and pressed state permutations");
 $buttonGeometryIdentifiers = [];
 foreach ($buttonPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each button state permutation must select a geometry");
     }
-    $buttonGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $buttonGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($buttonGeometryIdentifiers)) === 12, "Each native button facing and pressed state must select a distinct geometry variant");
 
@@ -2971,18 +2971,18 @@ if ($leverPaletteEntry === null) {
     throw new RuntimeException("The native lever example palette entry is missing from StartGame data");
 }
 $leverPermutations = $leverPaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($leverPermutations !== null && count($leverPermutations) === 16, "The lever palette must include all native direction and activation state permutations");
 $leverGeometryIdentifiers = [];
 foreach ($leverPermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each lever state permutation must select a geometry");
     }
-    $leverGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $leverGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($leverGeometryIdentifiers)) === 16, "Each native lever direction and activation state must select a distinct geometry variant");
 
@@ -2990,18 +2990,18 @@ if ($fenceGatePaletteEntry === null) {
     throw new RuntimeException("The native fence gate example palette entry is missing from StartGame data");
 }
 $fenceGatePermutations = $fenceGatePaletteEntry->getStates()->getRoot()->getListTag(
-    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    AxolotlBucketLabs\Customies\Block\BlockPaletteKey::PERMUTATIONS,
     pocketmine\nbt\tag\CompoundTag::class,
 );
 integrationAssert($fenceGatePermutations !== null && count($fenceGatePermutations) === 16, "The fence gate palette must include all native facing, open, and in-wall state permutations");
 $fenceGateGeometryIdentifiers = [];
 foreach ($fenceGatePermutations ?? [] as $permutation) {
-    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
-    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\Block\BlockComponentId::GEOMETRY);
     if ($geometry === null) {
         throw new RuntimeException("Each fence gate state permutation must select a geometry");
     }
-    $fenceGateGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+    $fenceGateGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\Block\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($fenceGateGeometryIdentifiers)) === 16, "Each native fence gate state must select a distinct geometry variant");
 

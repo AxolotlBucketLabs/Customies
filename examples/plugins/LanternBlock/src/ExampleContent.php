@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\LanternBlock;
 
-use AxolotlBucketLabs\Customies\BlockMaterialInstance;
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\LanternBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockMaterialInstance;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\LanternBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\LanternBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

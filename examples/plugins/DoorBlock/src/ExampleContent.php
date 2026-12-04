@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\DoorBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\DoorBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\DoorBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\DoorBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\DoorBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\math\Facing;

@@ -1,5 +1,18 @@
 # Public API reference
 
+Public classes are grouped by domain. `Integration` and `Internal` contain implementation details for Customies and are not consumer APIs.
+
+| Domain | Namespace |
+| --- | --- |
+| Plugin entry point and shared identifier | `AxolotlBucketLabs\Customies` |
+| Blocks | `AxolotlBucketLabs\Customies\Block` |
+| Items | `AxolotlBucketLabs\Customies\Item` |
+| Entities | `AxolotlBucketLabs\Customies\Entity` |
+| Registries | `AxolotlBucketLabs\Customies\Registry` |
+| Recipe factories | `AxolotlBucketLabs\Customies\Crafting` |
+
+The domain namespaces are a breaking change from the former root-level classes. Update imports to the namespace shown for each API.
+
 ## Plugin entry point
 
 `AxolotlBucketLabs\Customies\Customies` is the shared plugin entry point. Consumers declare a hard dependency on the plugin and retrieve it from the plugin manager after enable. It exposes `getItems()`, `getBlocks()`, and `getEntities()`.

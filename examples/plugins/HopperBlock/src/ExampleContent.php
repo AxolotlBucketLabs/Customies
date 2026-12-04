@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\HopperBlock;
 
-use AxolotlBucketLabs\Customies\AnyFacingStateValue;
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\HopperBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\AnyFacingStateValue;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\HopperBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\HopperBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\tile\Hopper as TileHopper;
 use pocketmine\inventory\CreativeCategory;

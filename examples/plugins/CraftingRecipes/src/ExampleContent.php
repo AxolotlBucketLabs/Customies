@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CraftingRecipes;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\ItemTagId;
-use AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory;
-use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
-use AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Item\ItemTagId;
+use AxolotlBucketLabs\Customies\Crafting\RecipeIngredientFactory;
+use AxolotlBucketLabs\Customies\Crafting\ShapedRecipeFactory;
+use AxolotlBucketLabs\Customies\Crafting\ShapelessRecipeFactory;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use pocketmine\crafting\CraftingManager;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;

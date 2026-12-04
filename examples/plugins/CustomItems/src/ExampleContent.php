@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CustomItems;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;

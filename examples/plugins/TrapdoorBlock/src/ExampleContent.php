@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\TrapdoorBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\HorizontalFacingStateValue;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
-use AxolotlBucketLabs\Customies\TrapdoorBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\TrapdoorBlockState;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\HorizontalFacingStateValue;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\TrapdoorBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\TrapdoorBlockState;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockTypeInfo;
 use pocketmine\block\BlockBreakInfo;

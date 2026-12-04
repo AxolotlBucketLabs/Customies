@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\LeverBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\LeverBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\LeverBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\LeverBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\LeverBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\utils\LeverFacing;
 use pocketmine\inventory\CreativeCategory;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\PillarBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\PillarBlockState;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Block\PillarBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\PillarBlockState;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\inventory\CreativeCategory;
 

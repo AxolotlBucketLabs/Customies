@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
-use AxolotlBucketLabs\Customies\registry\CreativeGroupRegistry;
-use AxolotlBucketLabs\Customies\registry\EntityRegistry;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
-use AxolotlBucketLabs\Customies\integration\ContentPacketListener;
-use AxolotlBucketLabs\Customies\integration\ContentRegistry;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Registry\CreativeGroupRegistry;
+use AxolotlBucketLabs\Customies\Registry\EntityRegistry;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Integration\ContentPacketListener;
+use AxolotlBucketLabs\Customies\Integration\ContentRegistry;
 use pocketmine\plugin\PluginBase;
 
 final class Customies extends PluginBase

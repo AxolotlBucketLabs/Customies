@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Tests\Integration;
 
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
-use AxolotlBucketLabs\Customies\registry\EntityRegistry;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Registry\EntityRegistry;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 
 interface ConsumerIntegrationFixture
 {

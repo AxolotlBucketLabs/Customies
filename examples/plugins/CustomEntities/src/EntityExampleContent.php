@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CustomEntities;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\EntityDefinition;
-use AxolotlBucketLabs\Customies\entity\EntitySpawnEggFactory;
-use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\registry\EntityRegistry;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Entity\EntityDefinition;
+use AxolotlBucketLabs\Customies\Entity\EntitySpawnEggFactory;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Registry\EntityRegistry;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use pocketmine\entity\Location;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\nbt\tag\CompoundTag;

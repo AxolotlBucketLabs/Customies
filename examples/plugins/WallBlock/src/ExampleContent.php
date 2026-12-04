@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\WallBlock;
 
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\BlockPermutation;
-use AxolotlBucketLabs\Customies\BlockStateCondition;
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
-use AxolotlBucketLabs\Customies\WallBlockDefinitionFactory;
-use AxolotlBucketLabs\Customies\WallBlockState;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Block\BlockPermutation;
+use AxolotlBucketLabs\Customies\Block\BlockStateCondition;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\WallBlockDefinitionFactory;
+use AxolotlBucketLabs\Customies\Block\WallBlockState;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\utils\WallConnectionType;
 use pocketmine\inventory\CreativeCategory;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies\Examples\CustomFood;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\ItemComponents;
-use AxolotlBucketLabs\Customies\ItemDefinition;
-use AxolotlBucketLabs\Customies\ItemUseAnimation;
-use AxolotlBucketLabs\Customies\registry\ItemRegistry;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\Customies\Item\ItemUseAnimation;
+use AxolotlBucketLabs\Customies\Registry\ItemRegistry;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\item\ItemIdentifier;
 
