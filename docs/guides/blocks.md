@@ -304,6 +304,23 @@ $blocks->register(AgeableBlockDefinitionFactory::create(
 
 `AgeableBlockState::all($maxAge)` returns ages from zero through the configured maximum. Pass each age exactly once, in the same order as the client block definition. The factory requires the configured maximum to match `Ageable::getMaxAge()` and serializes values as integer NBT tags (`IntTag`). It maps age only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
 
+## Sapling blocks
+
+Use `SaplingBlockDefinitionFactory` with an Axolotl-MP `Sapling` subclass to map the native ready flag. Select a `SaplingType` in the subclass constructor to use Axolotl-MP's matching server growth behavior.
+
+```php
+$blocks->register(SaplingBlockDefinitionFactory::create(
+    identifier: OakSapling::IDENTIFIER,
+    readyPropertyName: OakSapling::READY_PROPERTY,
+    className: OakSapling::class,
+    factory: static fn(int $typeId): OakSapling => new OakSapling(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(OakSapling::IDENTIFIER),
+    clientStateOrder: SaplingBlockState::all(),
+));
+```
+
+`SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations. StartGame packet coverage verifies the byte state type. Retail-client rendering remains unverified.
+
 ## Server-side block type tags
 
 Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.

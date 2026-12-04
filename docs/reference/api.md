@@ -147,6 +147,8 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `AgeableBlockDefinitionFactory::create()` maps an Axolotl-MP `Ageable` block's integer age to a caller-named property. The configured maximum must match `Ageable::getMaxAge()`. Pass a client state order containing each age exactly once. `AgeableBlockState::all($maxAge)` returns zero through the maximum. `VANILLA_STATE_AGE` and `VANILLA_STATE_GROWTH` name observed vanilla states. The factory serializes age as an integer state and does not implement growth behavior.
 
+`SaplingBlockDefinitionFactory::create()` maps an Axolotl-MP `Sapling` subclass's ready flag to a caller-named boolean state. `SaplingBlockState::all()` lists unready before ready. The vanilla mapping names this state `age_bit`, exposed as `VANILLA_STATE_AGE_BIT`. A custom property must use a namespaced identifier. The packet test verifies byte tag values. Native random growth and bonemeal behavior remains in Axolotl-MP's `Sapling` class and its selected `SaplingType`.
+
 `BlockTypeTagSet::of()` creates an immutable, namespaced set of server-side tags for Axolotl-MP's `BlockTypeInfo`. Use `with()` to add tags and `toArray()` to pass them to the native constructor. These runtime tags are independent from the client palette NBT.
 
 `BlockPalette::withBlockTags(string ...$tags)` adds the captured `blockTags` string list at the palette root. It requires a nonempty list of unique namespaced identifiers. A packet round trip confirms serialization, but client effects remain unverified.
