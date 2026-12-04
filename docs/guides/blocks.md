@@ -515,125 +515,22 @@ The factory maps state data. Axolotl-MP recalculates wall connections as short a
 
 ## Server-side block type tags
 
-Axolotl-MP stores server block type tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns the list accepted by the native constructor. Use Axolotl-MP's `BlockTypeTags` constants for tags it defines, and namespaced strings for custom tags.
+Axolotl-MP stores server block tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns values for the native constructor. Prefer Axolotl-MP's `BlockTypeTags` constants when available.
 
 ```php
 $typeInfo = new BlockTypeInfo(
-	new BlockBreakInfo(1.5),
-	BlockTypeTagSet::of(BlockTypeTags::DIRT, "example:custom_soil")->toArray(),
+    new BlockBreakInfo(1.5),
+    BlockTypeTagSet::of(BlockTypeTags::DIRT, "example:custom_soil")->toArray(),
 );
 ```
 
-These tags configure Axolotl-MP server behavior. They are separate from the client block palette's `components` NBT and do not add palette components.
-
-`BlockPalette::withBlockTags()` adds the captured client palette `blockTags` string list to the palette root. The [BedrockData 1.26.66.1 capture](https://github.com/AxolotlBucketLabs/BedrockData/blob/d718f59519ba9fc8e2264f4efebe91c696f52f8d/data/versions/stable/1.26.66.1/customies/blocks.json) stores this field separately from `components`. That capture is newer than the pinned server version.
-
-`BlockPalette::supportShape(BlockSupportShape::STAIR)` writes the captured `minecraft:support.shape` string component. The same BedrockData capture contains 32 records with this component, all with the `stair` value. It does not contain a `fence` example, so Customies does not expose that value as a typed enum case. Configure server collision and interaction through the Axolotl-MP block class as needed.
-
-`BlockPalette::withCustomGeometry()` replaces the palette's `minecraft:geometry` component with the compound captured for `minecraft:red_shrub` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt). The helper preserves the palette's other components, including material instances. It writes an empty `bone_visibility` compound, four captured strings, and five zero-valued `ByteTag` flags. Only the geometry identifier comes from the caller.
-
-`BlockPalette::destructibleByMining($value)` writes `minecraft:destructible_by_mining.value` as a `FloatTag`. All 98 entries with this component in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use that tag type. This value does not set Axolotl-MP's server-side break time. Configure that through `BlockBreakInfo`.
-
-Use `BlockPalette::redstoneConductivity()` to build the two captured fields without writing NBT keys or converting booleans manually:
-
-```php
-$palette = BlockPalette::fullCube("example:signal_block")
-    ->redstoneConductivity(allowsWireToStepDown: true, redstoneConductor: false);
-```
-
-All 96 entries with `minecraft:redstone_conductivity` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use `ByteTag` for both fields, with values `0` or `1`. This palette component does not add redstone behavior to the Axolotl-MP block.
-
-`BlockPalette::precipitationInteractions()` writes the captured `precipitation_behavior` string:
-
-```php
-$palette = BlockPalette::fullCube("example:snowlogging_block")
-    ->precipitationInteractions(BlockPrecipitationBehavior::SNOWLOGGING);
-```
-
-The protocol 2225 capture contains the values `none` and `snowlogging`. `BlockPrecipitationBehavior` exposes those observed values without claiming the enum is exhaustive.
-
-`BlockPalette::destructionParticles()` writes the captured integer and string fields with their observed NBT types:
-
-```php
-$palette = BlockPalette::fullCube("example:mushroom_block")
-    ->destructionParticles(48, "shelf_mushroom_particle", BlockParticleTintMethod::NONE);
-```
-
-All 66 entries with `minecraft:destruction_particles` in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use an `IntTag` for `particle_count` and `StringTag`s for `texture` and `tint_method`. The captured count is `48` for all 66 entries, the texture is empty for 65 and `shelf_mushroom_particle` for one, and the tint method is `none` for all 66.
-
-`BlockPalette::connectionRule()` builds the target string and typed direction list:
-
-```php
-$palette = BlockPalette::fullCube("example:side_connected_block")
-    ->connectionRule(
-        BlockConnectionTarget::NONE,
-        BlockConnectionDirection::SOUTH,
-        BlockConnectionDirection::NORTH,
-        BlockConnectionDirection::EAST,
-        BlockConnectionDirection::WEST,
-    );
-```
-
-Both `minecraft:connection_rule` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use the target `none` and the ordered direction list shown above. `BlockConnectionTarget::NONE` names the captured value. The target stays caller-controlled for future values.
-
-`BlockPalette::replaceable()` adds the empty `minecraft:replaceable` compound captured for `minecraft:red_shrub`:
-
-```php
-$palette = BlockPalette::fullCube("example:shrub")->replaceable();
-```
-
-The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contains one such component, with no child tags.
-
-`BlockPalette::selectionBox()` accepts Axolotl-MP `Vector3` values and writes the captured enabled flag and coordinate lists:
-
-```php
-$palette = BlockPalette::fullCube("example:shelf_mushroom")
-    ->selectionBox(
-        enabled: true,
-        origin: new Vector3(-5.0, 8.0, 1.0),
-        size: new Vector3(10.0, 3.0, 7.0),
-    );
-```
-
-Both `minecraft:selection_box` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) use a `ByteTag` for `enabled` and three `FloatTag`s each for `origin` and `size`. The helper serializes coordinates without scaling. Its unit and client targeting effect are not inferred from the field names.
-
-`BlockPalette::collisionBox()` accepts one or more `BlockPaletteCollisionBox` values:
-
-```php
-$palette = BlockPalette::fullCube("example:shelf_mushroom")
-    ->collisionBox(
-        enabled: true,
-        boxes: new BlockPaletteCollisionBox(
-            new Vector3(3.0, 4.0, 9.0),
-            new Vector3(13.0, 11.0, 16.0),
-        ),
-    );
-```
-
-Each box uses minimum and maximum `Vector3` values. Customies stores finite bounds as six `FloatTag`s and rejects reversed bounds. It does not apply unit scaling. The protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) has one disabled empty `boxes` list and one enabled list containing a compound. The empty list uses `TAG_End`, while the populated list uses `TAG_Compound`.
-
-`BlockPalette::liquidDetection()` builds the captured nested rule fields with enums for observed strings:
-
-```php
-$palette = BlockPalette::fullCube("example:water_permeable_block")
-    ->liquidDetection(new BlockLiquidDetectionRule(
-        canContainLiquid: true,
-        liquidType: BlockLiquidType::WATER,
-        onLiquidTouches: BlockLiquidTouchBehavior::BLOCKING,
-        stopsLiquidFromDirection: false,
-        useLiquidClipping: false,
-    ));
-```
-
-All 66 `minecraft:liquid_detection` entries in the protocol 2225 [block definition capture](https://github.com/Falcon-MC/BedrockData/blob/e3b35bcf5853a1f6def4d4f2aa661e20c8af1849/data/2225/block_definitions.nbt) contain one `detectionRules` compound. Each has `ByteTag` values for `canContainLiquid`, `stopsLiquidFromDirection`, and `use_liquid_clipping`, plus `StringTag` values for `liquidType` and `onLiquidTouches`. The observed combinations are water/blocking with `canContainLiquid` set, and water/popped with it unset. Other captured flags are zero. The component only adds palette NBT.
-
-Use `BlockPalette::withComponent($identifier, $tag)` to add one caller-verified component value without rebuilding the outer palette compound. It validates the namespaced identifier, clones the supplied NBT tag, and rejects duplicate component IDs. It does not validate the component schema or client effect. Use `fromNbt()` when constructing the complete palette from captured data.
+These tags configure server behavior. They are separate from client palette NBT.
 
 ## Client palette components
 
-Pass a `CompoundTag` with a `components` compound for the block palette entry. This NBT is sent in Axolotl-MP's block palette data. It is not an Add-On block JSON object. Only use network fields confirmed by the server's packet and client behavior. Keep server collision, hardness, friction, and interaction behavior aligned with what the client is told where both affect a feature.
+`BlockPalette` builds client registry data. Its components do not configure Axolotl-MP collision, hardness, friction, or interactions. The [API reference](../reference/api.md#blockregistry) lists typed helpers, accepted values, NBT types, and behavior limits. The [protocol 2225 component inventory](../maintenance/review-log.md#protocol-2225-block-palette-component-inventory) records the underlying captures and provenance.
 
-The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows six static material instances for two server states. It does not implement state-dependent rendering.
+The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows material instances for two server states. It does not implement state-dependent rendering.
 
 ## Persistence and lifecycle
 
