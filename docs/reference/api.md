@@ -176,7 +176,7 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `BlockPalette::destructionParticles(int $particleCount, string $texture, BlockParticleTintMethod $tintMethod)` writes `particle_count` as an `IntTag` and `texture` and `tint_method` as `StringTag`s. The enum contains the observed `none` tint method only and is not exhaustive. Packet serialization is tested. Client behavior is unverified.
 
-`BlockPalette::connectionRule(string $acceptsConnectionsFrom, BlockConnectionDirection ...$enabledDirections)` writes the captured target string and a list of direction strings. `BlockConnectionDirection` exposes the four directions observed in the protocol capture. The target remains a string for caller-defined values. Packet serialization is tested. Client behavior is unverified.
+`BlockPalette::connectionRule(string $acceptsConnectionsFrom, BlockConnectionDirection ...$enabledDirections)` writes the captured target string and a list of direction strings. `BlockConnectionTarget::NONE` names the observed `none` value. `BlockConnectionDirection` exposes the four captured directions. The target remains a string for caller-defined values. Packet serialization is tested. Client behavior is unverified.
 
 `BlockPalette::replaceable()` adds the empty `minecraft:replaceable` compound from the protocol 2225 capture. Packet serialization is tested. Client behavior is unverified.
 

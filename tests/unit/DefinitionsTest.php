@@ -10,6 +10,7 @@ use AxolotlBucketLabs\Customies\BlockLiquidDetectionRule;
 use AxolotlBucketLabs\Customies\BlockLiquidTouchBehavior;
 use AxolotlBucketLabs\Customies\BlockLiquidType;
 use AxolotlBucketLabs\Customies\BlockConnectionDirection;
+use AxolotlBucketLabs\Customies\BlockConnectionTarget;
 use AxolotlBucketLabs\Customies\BlockParticleTintMethod;
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteCollisionBox;
@@ -464,7 +465,7 @@ final class DefinitionsTest extends TestCase
     {
         $component = BlockPalette::fullCube("test:block")
             ->connectionRule(
-                "none",
+                BlockConnectionTarget::NONE,
                 BlockConnectionDirection::SOUTH,
                 BlockConnectionDirection::NORTH,
                 BlockConnectionDirection::EAST,
@@ -484,7 +485,7 @@ final class DefinitionsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         BlockPalette::fullCube("test:block")->connectionRule(
-            "none",
+            BlockConnectionTarget::NONE,
             BlockConnectionDirection::NORTH,
             BlockConnectionDirection::NORTH,
         );

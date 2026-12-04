@@ -675,7 +675,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
         ->destructionParticles(48, "", AxolotlBucketLabs\Customies\BlockParticleTintMethod::NONE)
         ->connectionRule(
-            "none",
+            AxolotlBucketLabs\Customies\BlockConnectionTarget::NONE,
             AxolotlBucketLabs\Customies\BlockConnectionDirection::SOUTH,
             AxolotlBucketLabs\Customies\BlockConnectionDirection::NORTH,
             AxolotlBucketLabs\Customies\BlockConnectionDirection::EAST,

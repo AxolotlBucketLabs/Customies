@@ -243,6 +243,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::precipitationInteractions()` with the captured string field and an enum for observed values. Unit and StartGame packet tests cover the string. Client behavior remains unverified.
 - [x] Add `BlockPalette::destructionParticles()` with captured `IntTag` and `StringTag` fields. Unit and StartGame packet tests cover their types and values. Client behavior remains unverified.
 - [x] Add `BlockPalette::connectionRule()` with a target string and typed direction list based on protocol 2225 captures. Unit and StartGame packet tests cover ordered values. Client behavior remains unverified.
+- [x] Name the captured `none` connection target with `BlockConnectionTarget::NONE` while preserving caller-defined target strings.
 - [x] Add `BlockPalette::replaceable()` for the empty compound captured in protocol 2225 block definitions. Unit and StartGame packet tests verify its shape. Client behavior remains unverified.
 - [x] Add `BlockPalette::selectionBox()` with captured byte and fixed-length float-list fields. Unit and StartGame packet tests verify the NBT types and values without asserting coordinate units or client targeting behavior.
 - [x] Add `BlockPalette::collisionBox()` and an immutable bounds value object for the captured enabled flag and box-list shapes. Unit and StartGame packet tests verify empty and populated lists and float field types. Client behavior and coordinate units remain unverified.
