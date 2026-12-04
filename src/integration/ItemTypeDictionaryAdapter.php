@@ -9,6 +9,10 @@ use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 
 final class ItemTypeDictionaryAdapter
 {
+    private const INTEGER_TO_STRING_ID_MAP = "intToStringIdMap";
+    private const STRING_TO_INTEGER_ID_MAP = "stringToIntMap";
+    private const ITEM_TYPES = "itemTypes";
+
     public function assertAvailable(ItemTypeEntry $entry): void
     {
         $dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
@@ -18,8 +22,8 @@ final class ItemTypeDictionaryAdapter
             throw new \InvalidArgumentException("Custom item runtime ID must fit the positive signed 16-bit ItemRegistryPacket field");
         }
 
-        $intToString = AxolotlInternalProperties::readArray($dictionary, "intToStringIdMap");
-        $stringToInt = AxolotlInternalProperties::readArray($dictionary, "stringToIntMap");
+        $intToString = AxolotlInternalProperties::readArray($dictionary, self::INTEGER_TO_STRING_ID_MAP);
+        $stringToInt = AxolotlInternalProperties::readArray($dictionary, self::STRING_TO_INTEGER_ID_MAP);
         $entries = $dictionary->getEntries();
         if (isset($intToString[$numericId]) || isset($stringToInt[$identifier])) {
             throw new \InvalidArgumentException("Custom item type $identifier conflicts with an existing item type");
@@ -37,15 +41,15 @@ final class ItemTypeDictionaryAdapter
         $dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
         $numericId = $entry->getNumericId();
         $identifier = $entry->getStringId();
-        $intToString = AxolotlInternalProperties::readArray($dictionary, "intToStringIdMap");
-        $stringToInt = AxolotlInternalProperties::readArray($dictionary, "stringToIntMap");
+        $intToString = AxolotlInternalProperties::readArray($dictionary, self::INTEGER_TO_STRING_ID_MAP);
+        $stringToInt = AxolotlInternalProperties::readArray($dictionary, self::STRING_TO_INTEGER_ID_MAP);
         $entries = $dictionary->getEntries();
 
         $intToString[$numericId] = $identifier;
         $stringToInt[$identifier] = $numericId;
         $entries[] = $entry;
-        AxolotlInternalProperties::write($dictionary, "intToStringIdMap", $intToString, "array");
-        AxolotlInternalProperties::write($dictionary, "stringToIntMap", $stringToInt, "array");
-        AxolotlInternalProperties::write($dictionary, "itemTypes", $entries, "array");
+        AxolotlInternalProperties::write($dictionary, self::INTEGER_TO_STRING_ID_MAP, $intToString, "array");
+        AxolotlInternalProperties::write($dictionary, self::STRING_TO_INTEGER_ID_MAP, $stringToInt, "array");
+        AxolotlInternalProperties::write($dictionary, self::ITEM_TYPES, $entries, "array");
     }
 }
