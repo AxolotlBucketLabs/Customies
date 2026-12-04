@@ -11,6 +11,7 @@
 - [x] Add a captured custom geometry helper that preserves palette materials, with unit and StartGame packet coverage.
 - [x] Add custom geometry to block state permutations with NBT field and StartGame packet coverage.
 - [x] Add an independent native slab plugin and resource pack example with bottom, top, and double geometry permutations.
+- [x] Add an independent native fence plugin and pack example covering all 16 connection geometries. Retail-client rendering remains unverified.
 - [x] Add the captured stair support shape with StartGame packet round-trip coverage.
 - [x] Add a native shapeless recipe factory with exact Item and Block conversion.
 - [x] Add a native furnace recipe factory with server matching and CraftingDataPacket round-trip coverage. Retail-client display remains unverified.
@@ -299,11 +300,11 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 - `SlabBlockDefinitionFactory` maps native Axolotl-MP `Slab` behavior to typed client state data. The independent [SlabBlock example](examples/plugins/SlabBlock/README.md) covers native placement and merging, all three state values, and matching custom geometry identifiers in a resource pack. Axolotl-MP integration confirms registration and state generation. Retail-client rendering remains unverified.
 - `StairBlockDefinitionFactory` now maps the native Axolotl-MP `Stair` behavior to facing, half, and corner states. Packet registration is covered, but an independent stair plugin and pack example plus real-client verification remain open.
-- `FenceBlockDefinitionFactory` now maps the native Axolotl-MP `Fence` connections to four boolean client states. Packet registration is covered, but an independent fence plugin and pack example plus real-client verification remain open.
+- `FenceBlockDefinitionFactory` maps the native Axolotl-MP `Fence` connections to four boolean client states. The independent [FenceBlock example](examples/plugins/FenceBlock/README.md) covers all 16 client geometry combinations, and integration checks verify native state generation and StartGame palette registration. Retail-client rendering remains unverified.
 - `FenceGateBlockDefinitionFactory` now maps the native Axolotl-MP `FenceGate` facing, open, and in-wall states. Packet registration is covered, but an independent fence gate plugin and pack example plus real-client verification remain open.
 - `DoorBlockDefinitionFactory` now maps the native Axolotl-MP `Door` facing, half, hinge, and open states. Packet registration is covered, but an independent door plugin and pack example plus real-client verification remain open.
 - `HorizontalFacingBlockDefinitionFactory` now maps public `HorizontalFacing` block classes such as `Ladder` to one client string property. Packet registration is covered, but an independent ladder plugin and pack example plus real-client verification remain open.
-- `HorizontalConnectableBlockDefinitionFactory` maps `Fence` and `Thin` connection state through Axolotl-MP's public `HorizontalConnectable` interface. Packet registration is covered, but independent fence and glass pane plugins and packs plus real-client verification remain open.
+- `HorizontalConnectableBlockDefinitionFactory` maps `Fence` and `Thin` connection state through Axolotl-MP's public `HorizontalConnectable` interface. The FenceBlock example uses the dedicated fence factory. An independent glass pane example and real-client verification remain open.
 - `TrapdoorBlockDefinitionFactory` now maps native facing, top-half, and open state. Packet registration is covered, but an independent trapdoor plugin and pack example plus real-client verification remain open.
 - `LeverBlockDefinitionFactory` maps the pinned Axolotl-MP `LeverFacing` enum to its eight captured Bedrock strings and activation byte. Packet registration is covered, but a lever plugin and pack example plus real-client rendering and redstone verification remain open.
 - `AgeableBlockDefinitionFactory` maps `Ageable` blocks to an integer state with a caller-selected property name and complete client order. `CropBlockDefinitionFactory` removes repeated maximum-age and client-order setup for Axolotl-MP crops while keeping the consumer-owned state identifier explicit. Unit and StartGame palette tests verify the integer tag type and native Wheat maximum. The independent [CropBlock example](examples/plugins/CropBlock/README.md) covers server growth, pack assets, age mapping, and captured material permutations. Retail-client growth visuals remain unverified.
@@ -329,7 +330,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - [x] Add a source-linked Nexly-to-Customies feature mapping with a direct stair registration migration example.
 - [x] Add a crop plugin and matching resource pack with native growth, typed age states, and captured conditional material definitions. Retail-client rendering remains unverified.
 - [x] Add independent examples for custom items, tools, armor, food, recipes, crop growth, native slabs, pillars, lanterns, and a lightable block.
-- Add independent stair and fence examples with matching packs and native state round trips.
+- Add an independent stair example with a matching pack and native state round trips.
 - [x] Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. `ShapedRecipeFactory::fromPattern()` adopts a compact pattern and symbol map while keeping registration explicit through Axolotl-MP's native `CraftingManager`.
 - Keep one typed PHP authoring path. Do not add JSON definitions or attribute discovery in this roadmap. Reopen the decision only if real plugin migrations show repeated setup that factories and typed helpers do not address.
 - Document which compatibility values refer to Bedrock network protocol, behavior-pack format, official server capability, or tested client behavior.

@@ -20,6 +20,7 @@ flowchart LR
 | Block states | [BlockPermutations](plugins/BlockPermutations/README.md) | [BlockPermutations_RP](packs/BlockPermutations_RP/README.md) | Boolean state serialization and client state order. |
 | Pillar blocks | [PillarBlock](plugins/PillarBlock/README.md) | [PillarBlock_RP](packs/PillarBlock_RP/README.md) | Native pillar axis placement and typed client state mapping. |
 | Slab blocks | [SlabBlock](plugins/SlabBlock/README.md) | [SlabBlock_RP](packs/SlabBlock_RP/README.md) | Native slab placement, merging, and bottom, top, and double client geometry. |
+| Fence blocks | [FenceBlock](plugins/FenceBlock/README.md) | [FenceBlock_RP](packs/FenceBlock_RP/README.md) | Native fence connections mapped to all 16 client geometry states. |
 | Lantern blocks | [LanternBlock](plugins/LanternBlock/README.md) | [LanternBlock_RP](packs/LanternBlock_RP/README.md) | Native floor and hanging states with conditional client geometry. |
 | Crop blocks | [CropBlock](plugins/CropBlock/README.md) | [CropBlock_RP](packs/CropBlock_RP/README.md) | Native crop growth, age state mapping, and captured material permutations. |
 | Lightable blocks | [LightableBlock](plugins/LightableBlock/README.md) | None | Native redstone lamp behavior and typed lit-state serialization. |
