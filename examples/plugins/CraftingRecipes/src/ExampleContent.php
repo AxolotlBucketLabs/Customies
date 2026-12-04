@@ -30,11 +30,14 @@ final class ExampleContent
             components: ItemComponents::create()->icon(self::ITEM_ID),
             creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::ITEMS),
         ));
-        $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
-            [VanillaItems::AIR(), VanillaItems::AMETHYST_SHARD(), VanillaItems::AIR()],
-            [VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
-            [VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
-        ], [$items->get(self::ITEM_ID)]));
+        $craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromPattern(
+            [" A ", " S ", " S "],
+            [
+                "A" => VanillaItems::AMETHYST_SHARD(),
+                "S" => VanillaItems::STICK(),
+            ],
+            [$items->get(self::ITEM_ID)],
+        ));
         $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredients(
             [VanillaItems::AMETHYST_SHARD(), VanillaItems::STICK()],
             [$items->get(self::ITEM_ID)],

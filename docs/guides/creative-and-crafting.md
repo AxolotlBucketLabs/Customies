@@ -37,17 +37,22 @@ flowchart TB
 
 ## Recipes
 
-Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. `ShapedRecipeFactory::fromGrid()` converts a rectangular ingredient grid into Axolotl-MP's native `ShapedRecipe`:
+Register recipes with Axolotl-MP's `CraftingManager`, not through the Customies registry. Use the actual shared manager from `$this->getServer()->getCraftingManager()`. For a compact definition, use `ShapedRecipeFactory::fromPattern()` with one to three equal-width rows and a symbol-to-ingredient map:
 
 ```php
-$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
-	[VanillaItems::AIR(), VanillaItems::AMETHYST_SHARD(), VanillaItems::AIR()],
-	[VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()],
-	[VanillaItems::AIR(), VanillaItems::STICK(), VanillaItems::AIR()]
-], [$items->get("example:custom_rod")]));
+$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromPattern(
+	[" A ", " S ", " S "],
+	[
+		"A" => VanillaItems::AMETHYST_SHARD(),
+		"S" => VanillaItems::STICK(),
+	],
+	[$items->get("example:custom_rod")],
+));
 ```
 
-Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients. Existing `RecipeIngredient` objects keep their matching behavior. `VanillaItems::AIR()` and `null` represent empty slots. The factory trims empty outer rows and columns, then lets Axolotl-MP handle recipe matching and mirrored patterns. Items with a named tag are rejected because the Bedrock recipe descriptor does not transmit that tag. A caller-supplied native `RecipeIngredient` remains responsible for matching what the client can express. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
+Symbols must be one printable ASCII character other than space. Use a space for an empty cell. Every symbol in the pattern needs exactly one mapping, and unused mappings are rejected. Values may be native `Item`, `Block`, or `RecipeIngredient` instances. Items and blocks become exact item ingredients. A supplied `RecipeIngredient` keeps its native matching behavior. Empty outer rows and columns are trimmed, then Axolotl-MP handles recipe matching and mirrored patterns.
+
+Use `ShapedRecipeFactory::fromGrid()` when constructing the recipe from positions at runtime. Each cell accepts a native `Item`, `Block`, `RecipeIngredient`, or `null`. Items and blocks become exact item ingredients, while `VanillaItems::AIR()` and `null` represent empty slots. Both shaped factories reject empty result lists and air results. Items with named NBT are rejected because the Bedrock recipe descriptor does not transmit that tag. A caller-supplied native `RecipeIngredient` remains responsible for matching what the client can express. See the [CraftingRecipes example](../../examples/plugins/CraftingRecipes/README.md).
 
 Use `ShapelessRecipeFactory::fromIngredients()` when ingredient order does not matter. It accepts a nonempty list of up to nine `Item`, `Block`, or `RecipeIngredient` values, converts items and blocks to exact native ingredients, and returns Axolotl-MP's `ShapelessRecipe`:
 
@@ -105,7 +110,7 @@ $craftingManager->registerPotionContainerChangeRecipe($recipe);
 
 Axolotl-MP creates the result by preserving the serialized input metadata and NBT while replacing its item ID. Choose input and output types that can safely share that data. Integration coverage verifies the native matcher and the encoded and decoded packet IDs. Retail-client brewing behavior remains unverified.
 
-Write standard recipes as full 3×3 grids and use `VanillaItems::AIR()` for every empty slot. The factory trims unused outer rows and columns internally, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
+Use the concise pattern form for static recipes, or a full grid when the recipe is assembled from runtime positions. The factories trim unused outer rows and columns, so Axolotl-MP can still match the recipe at any valid position in the crafting grid.
 
 The server recipe registration and client recipe packet are separate integration points. `RecipeIngredientFactory::exact()` rejects items with named NBT because the Bedrock recipe input descriptor contains an item ID and metadata, not an NBT predicate. The native exact matcher can compare named NBT on the server, but that constraint is absent from the packet. Integration coverage checks this mismatch. Keep recipe matching rules aligned with the fields the client can send.
 

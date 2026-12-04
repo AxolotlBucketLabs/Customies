@@ -12,4 +12,4 @@ Craft one Amethyst Shard above two Sticks, combine one Amethyst Shard and one St
 
 ## API
 
-The example uses Axolotl-MP's `CraftingManager` with Customies' shaped and shapeless recipe factories. The shaped definition is a complete 3×3 grid with explicit `VanillaItems::AIR()` cells. The third recipe uses `RecipeIngredientFactory::byItemTag()` with the verified `ItemTagId::PLANKS` value. All factories return Axolotl-MP's native recipe classes. See the [crafting guide](../../../docs/guides/creative-and-crafting.md) for tag limitations and packet coverage.
+The example uses Axolotl-MP's `CraftingManager` with Customies' shaped and shapeless recipe factories. The shaped definition uses a short pattern and a typed symbol-to-ingredient map. The third recipe uses `RecipeIngredientFactory::byItemTag()` with the verified `ItemTagId::PLANKS` value. All factories return Axolotl-MP's native recipe classes. See the [crafting guide](../../../docs/guides/creative-and-crafting.md) for tag limitations and packet coverage.

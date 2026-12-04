@@ -35,6 +35,63 @@ final class ShapedRecipeFactoryTest extends TestCase
         self::assertTrue($recipe->getIngredient(0, 2)?->accepts(VanillaItems::EMERALD()) ?? false);
     }
 
+    public function testCreatesRecipeFromPatternAndTrimsEmptyBorders(): void
+    {
+        $recipe = ShapedRecipeFactory::fromPattern(
+            [" A ", " S ", " S "],
+            [
+                "A" => VanillaItems::AMETHYST_SHARD(),
+                "S" => VanillaItems::STICK(),
+            ],
+            [VanillaItems::DIAMOND()],
+        );
+
+        self::assertSame(1, $recipe->getWidth());
+        self::assertSame(3, $recipe->getHeight());
+        self::assertTrue($recipe->matchesCraftingGrid($this->craftingGrid([
+            1 => VanillaItems::AMETHYST_SHARD(),
+            4 => VanillaItems::STICK(),
+            7 => VanillaItems::STICK(),
+        ])));
+    }
+
+    public function testPatternTrimsEmptyOuterRows(): void
+    {
+        $recipe = ShapedRecipeFactory::fromPattern(
+            ["   ", " A ", "   "],
+            ["A" => VanillaItems::STICK()],
+            [VanillaItems::DIAMOND()],
+        );
+
+        self::assertSame(["A"], $recipe->getShape());
+    }
+
+    public function testPatternRejectsMissingAndUnusedSymbols(): void
+    {
+        try {
+            ShapedRecipeFactory::fromPattern(["AB"], ["A" => VanillaItems::STICK()], [VanillaItems::DIAMOND()]);
+            self::fail("Expected missing ingredient symbol to be rejected");
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString("has no ingredient mapping", $exception->getMessage());
+        }
+
+        try {
+            ShapedRecipeFactory::fromPattern(["A "], [
+                "A" => VanillaItems::STICK(),
+                "B" => VanillaItems::IRON_INGOT(),
+            ], [VanillaItems::DIAMOND()]);
+            self::fail("Expected unused ingredient symbol to be rejected");
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString("does not appear in the pattern", $exception->getMessage());
+        }
+    }
+
+    public function testPatternUsesSpacesForEmptyCellsInsteadOfAirSymbols(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ShapedRecipeFactory::fromPattern(["A"], ["A" => VanillaItems::AIR()], [VanillaItems::DIAMOND()]);
+    }
+
     public function testPreservesNativeMatchingAndMirroringSemantics(): void
     {
         $recipe = ShapedRecipeFactory::fromGrid([

@@ -320,7 +320,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - [x] Add a potion container-change factory and verify server matching plus packet serialization. Axolotl-MP preserves serialized input metadata and NBT when replacing the item ID, a native behavior that requires compatible input and output types. Retail-client behavior remains unverified. Exclude custom crafting station enforcement unless official Axolotl-MP adds a public station-validation API.
 - [x] Add a source-linked Nexly-to-Customies feature mapping with a direct stair registration migration example.
 - Add examples for the README's custom item, crop, stair, slab, fence, and utility workflows.
-- Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. Add a helper only when it removes real repeated work without adding a second registration path.
+- [x] Compare Nexly's event-based registration and fluent builders with Customies' explicit registry definitions. `ShapedRecipeFactory::fromPattern()` adopts a compact pattern and symbol map while keeping registration explicit through Axolotl-MP's native `CraftingManager`.
 - Keep one typed PHP authoring path. Do not add JSON definitions or attribute discovery in this roadmap. Reopen the decision only if real plugin migrations show repeated setup that factories and typed helpers do not address.
 - Document which compatibility values refer to Bedrock network protocol, behavior-pack format, official server capability, or tested client behavior.
 - Document server behavior that consumers still implement in PHP and client assets they still provide in resource packs.
