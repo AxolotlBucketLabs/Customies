@@ -55,7 +55,7 @@ Customies should continue to expose item, block, entity, component, permutation,
 
 Custom stations and trims need upstream Axolotl-MP work before a Customies API can be reliable. The station API should associate recipes with a validated station tag and pass the active inventory context into recipe matching and transaction processing. The trim API should coordinate definitions, client synchronization, smithing inputs and outputs, persistence, and resource pack expectations. These are design proposals, not implemented server changes.
 
-The documented Bedrock protocol schema and PNX source do not establish retail-client support for unknown enchantment IDs, custom block-actor rendering, custom trim rendering, or arbitrary station tags. Verify those claims with the supported client before advertising them.
+The documented Bedrock protocol schema and PNX source do not establish retail-client support for unknown enchantment IDs, custom block-actor rendering, custom trim rendering, or arbitrary station tags. Keep those effects unverified and outside Customies support claims; this roadmap does not require client testing.
 
 ## Verification boundary
 

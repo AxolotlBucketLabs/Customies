@@ -42,8 +42,8 @@ composer run test:resource-pack
 composer run test:phar
 ```
 
-The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Use a supported Bedrock client to verify client-side behavior, and record the client build and observed result in [`review-log.md`](review-log.md).
+The pack loader checks manifests, pack identity, transfer bytes, and hashes. It does not render pack assets. Client rendering, interaction, and legacy animation are outside this project's validation scope; mark those effects unverified.
 
 Use BedrockDebugProxy only to investigate a specific protocol defect that packet round trips and source integration tests cannot resolve. Record the capture, protocol version, server revision, and conclusion in the maintenance review log.
 
-Keep static analysis, unit tests, protocol serialization, server runtime checks, PHAR loading, resource pack loading, and client behavior as separate evidence levels. A packet round trip does not establish how a client interprets the fields. A server loader check does not establish rendering. Record exact versions, commands, outcomes, and remaining limits in [`review-log.md`](review-log.md). Do not report hosted CI as passing unless you inspect the GitHub Actions run.
+Keep static analysis, unit tests, protocol serialization, server runtime checks, PHAR loading, and resource pack loading as separate evidence levels. None establishes client rendering. Record exact versions, commands, outcomes, and remaining limits in [`review-log.md`](review-log.md). Do not report hosted CI as passing unless you inspect the GitHub Actions run.

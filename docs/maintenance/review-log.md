@@ -67,7 +67,6 @@ The earlier issue and pull request review recorded the upstream `master` tip as 
 
 - Review the full `BedrockProtocol` `64.0.1` diff for packet list payload limits. Determine whether Customies registry packet sizes can approach the new limits and add a bounded-payload regression test if the change applies.
 - Compare Mojang's Bedrock `1.26.66` protocol docs with the currently integrated `1.26.60` packet path. Same protocol `2225` is not sufficient compatibility evidence.
-- Obtain a reproducible real-client test for the example resource packs, item components, custom block placement and visuals, entity rendering, creative presentation, and recipe UI. Existing source and loader checks do not verify these client behaviors.
 
 ## Review record format
 
@@ -93,7 +92,7 @@ The [PowerNukkitX audit](audits/powernukkitx.md) holds the reviewed revisions, A
 
 Reviewed [NinjaKnights/nk-cosmetics-pmmp](https://github.com/ninjaknights/nk-cosmetics-pmmp) at commit [`69c05d7`](https://github.com/ninjaknights/nk-cosmetics-pmmp/commit/69c05d7439ae529381a39c9a96dc6f8c9edca117). Its metadata declares `GPL-3.0-only`. The [NK Cosmetics audit](audits/nk-cosmetics.md) records the source scope, protocol comparison, implementation findings, and ownership decisions. No source code or assets were copied.
 
-Do not add skin or cosmetics runtime APIs to Customies. Lossless skin data and recipient-aware synchronization belong in Axolotl-MP. Consider geometry composition as a separate library only if independent consumers establish demand and real-client tests are available. Entities, particles, UI, rewards, and wardrobes remain consumer concerns. NK Cosmetics was added to the P2 upstream registry, and the capability matrix records the unsupported player-skin boundary.
+Do not add skin or cosmetics runtime APIs to Customies. Lossless skin data and recipient-aware synchronization belong in Axolotl-MP. Consider geometry composition as a separate library only if independent consumers establish demand and a reusable asset contract. Client presentation remains outside the roadmap's validation scope. Entities, particles, UI, rewards, and wardrobes remain consumer concerns. NK Cosmetics was added to the P2 upstream registry, and the capability matrix records the unsupported player-skin boundary.
 
 Only documentation and maintenance records changed. `composer run lint:markdown` and `composer check` passed on PHP 8.4.27 against the pinned official Axolotl-MP source. The check included strict Composer validation, PHP and example lint, Markdown checks, 13 plugin and pack validations, PHPStan at `level: max`, PHPUnit with 3 tests and 12 assertions, protocol round trips, and Axolotl-MP integration checks. PHP 8.5, DevTools PHAR packaging, and hosted CI were not rerun for this documentation-only change. No server runtime, BedrockDebugProxy, Golem, or retail-client test was run. Persona rendering, skin composition, and JSON UI remain unverified on clients.
 
