@@ -152,7 +152,7 @@ These tags configure server behavior. They are separate from client palette NBT.
 
 ## Client palette components
 
-`BlockPalette` builds client registry data. Its components do not configure Axolotl-MP collision, hardness, friction, or interactions. The [API reference](../reference/api.md#block-palette-components) lists typed helpers, accepted values, NBT types, and behavior limits. The [protocol 2225 component inventory](../maintenance/review-log.md#protocol-2225-block-palette-component-inventory) records the underlying captures and provenance.
+`BlockPalette` builds client registry data. Its components do not configure Axolotl-MP collision, hardness, friction, or interactions. The [API reference](../reference/api.md#block-palette-components) lists typed helpers, accepted values, NBT types, and behavior limits. The [protocol 2225 palette capture](../maintenance/review-log.md#wool-and-concrete-palette-structure-2026-12-05) records current registry evidence, provenance, and limits.
 
 The [CustomBlocks example](../../examples/plugins/CustomBlocks/README.md) uses a full cube and one official sample texture. The [BlockPermutations resource pack](../../examples/packs/BlockPermutations_RP/README.md) shows material instances for two server states. It does not implement state-dependent rendering.
 

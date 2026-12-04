@@ -12,4 +12,4 @@ Find Nether Wart in the Nature creative category and plant it on soul sand. Axol
 
 ## API
 
-The example uses `AgeableBlockDefinitionFactory`, `AgeableBlockState::all()`, and `BlockPermutation` for age-specific geometry. See the [crop and ageable guide](../../../docs/guides/blocks.md#crop-and-ageable-blocks).
+The example uses `AgeableBlockDefinitionFactory`, `AgeableBlockState::all()`, and `BlockPermutation` for age-specific geometry. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

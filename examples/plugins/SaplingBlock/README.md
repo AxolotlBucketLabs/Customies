@@ -12,4 +12,4 @@ Place the sapling on dirt or mud and wait for native random ticks, or use fertil
 
 ## API
 
-The example uses `SaplingBlockDefinitionFactory`, `SaplingBlockState::all()`, and alpha-tested material instances for the unready and ready stages. See the [sapling archetype guide](../../../docs/guides/blocks.md#sapling-archetype).
+The example uses `SaplingBlockDefinitionFactory`, `SaplingBlockState::all()`, and alpha-tested material instances for the unready and ready stages. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

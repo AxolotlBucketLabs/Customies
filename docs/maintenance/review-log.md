@@ -10,7 +10,7 @@ Last updated: 2026-12-05.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies local `main` | Code through `5103cef`. | See the [hosted PHP runtime checkpoint](#composer-tooling-php-runtime-2026-12-05) for full CI evidence and the [typed block state-list validation checkpoint](#typed-block-state-list-validation-2026-12-05) for local results and their limits. |
+| Customies local `main` | Code through `fdf82d6` before this checkpoint. | See the [hosted PHP runtime checkpoint](#composer-tooling-php-runtime-2026-12-05) for full CI evidence and the [typed block state-list validation checkpoint](#typed-block-state-list-validation-2026-12-05) for local results and their limits. |
 | Axolotl-MP test checkout | Official source commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, used for local integration and PHPStan. | This is the tested source pin. The table does not claim it is the latest remote `stable` head. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | See the [packet-list limits review](#bedrockprotocol-packet-list-limits-2026-12-04) for the `64.0.1` diff and compatibility decision. Customies remains pinned to `64.0.0`. `64.0.1` was not tested. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
@@ -23,6 +23,10 @@ Last updated: 2026-12-05.
 ### Current validation policy
 
 See [Testing Customies](testing.md) for current commands and evidence limits. The dated entries below record historical results, not current requirements.
+
+### Markdown anchor validation (2026-12-05)
+
+The Markdown lint previously checked linked files but not heading fragments. The validator now uses GitHub-style heading slugs, checks same-file and relative Markdown fragments, and handles duplicate headings. It found stale links in `docs/guides/blocks.md`, `NetherWartBlock`, and `SaplingBlock`. Those links now target existing headings. `composer run lint` passed on PHP 8.4.27 with 128 Markdown files and 32 PHP snippets. This validates repository links and snippets only. It does not render a hosted documentation site.
 
 ### Iron Key quick-start installation (2026-12-05)
 
