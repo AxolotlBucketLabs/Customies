@@ -1,6 +1,6 @@
 # Custom item components
 
-Registers `customcomponents:glinting_goo` with `minecraft:glint` and `minecraft:hand_equipped` component data.
+Registers `customcomponents:glinting_goo` with `minecraft:glint`, `minecraft:hand_equipped`, and `minecraft:enchantable` component data.
 
 ## Install
 
@@ -8,8 +8,8 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-The server registers Glinting Goo in Nature creative inventory and sends both components as client data.
+The example registers Glinting Goo in the Items creative category and includes all three components in its item registry data.
 
 ## API
 
-The component callback supplies client data. It does not add server gameplay behavior. See the [item guide](../../../docs/guides/items.md).
+The example configures serialized item component data. Client display, tooltip, and gameplay effects are outside its verification scope. See the [item guide](../../../docs/guides/items.md).
