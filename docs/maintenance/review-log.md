@@ -105,11 +105,7 @@ Customies fixtures, integration checks, examples, and the item guide cover the c
 
 ## Typed API and consumer ergonomics review (2026-12-01)
 
-The review of nine maintained consumers found no need to wrap Axolotl-MP's `VanillaItems`, `VanillaBlocks`, `StringToItemParser`, or shaped-recipe symbol maps. Useful consumer patterns include readonly food entries, static `ItemComponents`, native recipe ingredients, named return-data objects, and `EntityDefinition`'s default factory. Customies keeps an absent behavior identifier as `null`, requires `saveNames` to be a nonempty list of unique valid names, and converts absence to Bedrock's empty `bid` at serialization. The [API best-practices guide](../guides/best-practices.md) documents these patterns.
-
-`WearableSlot` and `ItemUseAnimation` name known values while `component()` remains the extension point for new schemas. The [item guide](../guides/items.md) notes that some third-person animations are unverified. `movement_modifier` retains its documented maximum.
-
-Local PHP 8.4.27 checks passed for Customies and the reviewed consumers. See the [consumer validation inventory](consumer-ecosystem.md#typed-api-adoption-validation) for exact commands, hosted runs, and PHAR evidence.
+Reviewing nine maintained consumers found no need to wrap Axolotl-MP APIs such as `VanillaItems`, `VanillaBlocks`, `StringToItemParser`, or shaped-recipe symbol maps. The [best-practices guide](../guides/best-practices.md) owns consumer patterns; the [entity](../guides/entities.md), [item](../guides/items.md), and [API](../reference/api.md) docs own current limits. The [consumer validation inventory](consumer-ecosystem.md#typed-api-adoption-validation) records exact commands, hosted runs, and PHAR evidence.
 
 ## Custom item inventory transfer (2026-12-01)
 
