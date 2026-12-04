@@ -1,0 +1,9 @@
+name: CustomiesGlassPaneBlock
+main: AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\GlassPaneBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\GlassPaneBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a connected thin block with alpha-tested visuals and typed client states.

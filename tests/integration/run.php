@@ -785,6 +785,7 @@ $blocks->register(AxolotlBucketLabs\Customies\HorizontalConnectableBlockDefiniti
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($glassPaneIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\HorizontalConnectionBlockState::all(),
 ));
+AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\ExampleContent::register($blocks);
 $fenceGateIdentifier = "consumer_a:integration_fence_gate";
 $blocks->register(AxolotlBucketLabs\Customies\FenceGateBlockDefinitionFactory::create(
     identifier: $fenceGateIdentifier,
@@ -1921,6 +1922,43 @@ foreach ([
 integrationAssert(
     $glassPanePropertiesAreValid,
     "StartGamePacket must include four boolean connection states for a native glass pane archetype",
+);
+$glassPaneExampleIdentifier = AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\ExampleContent::BLOCK_ID;
+$decodedGlassPaneExamplePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $glassPaneExampleIdentifier) {
+        $decodedGlassPaneExamplePaletteEntry = $entry;
+        break;
+    }
+}
+$glassPaneExampleRoot = $decodedGlassPaneExamplePaletteEntry?->getStates()->getRoot();
+$glassPaneExampleComponents = $glassPaneExampleRoot?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+$glassPaneExampleMaterial = $glassPaneExampleComponents
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::WILDCARD_FACE);
+$glassPaneExamplePermutations = $glassPaneExampleRoot?->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    pocketmine\nbt\tag\CompoundTag::class,
+);
+$glassPaneExampleGeometryIdentifiers = [];
+$glassPaneExamplePermutationsAreValid = $glassPaneExamplePermutations !== null;
+foreach ($glassPaneExamplePermutations ?? [] as $permutation) {
+    $geometry = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+        ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    $geometryIdentifier = $geometry?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER) ?? "";
+    $glassPaneExamplePermutationsAreValid = $glassPaneExamplePermutationsAreValid && $geometryIdentifier !== "";
+    $glassPaneExampleGeometryIdentifiers[] = $geometryIdentifier;
+}
+integrationAssert(
+    $glassPaneExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
+        === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $glassPaneExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+        === AxolotlBucketLabs\Customies\Examples\GlassPaneBlock\ExampleContent::TEXTURE
+        && count($glassPaneExamplePermutations ?? []) === 16
+        && $glassPaneExamplePermutationsAreValid
+        && count(array_unique($glassPaneExampleGeometryIdentifiers)) === 16,
+    "Glass pane example must register an alpha-tested material and 16 connected geometry permutations",
 );
 $decodedFenceGatePaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {

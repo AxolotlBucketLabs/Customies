@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Glass Pane Block",
+    "description": "Client resources for the Customies connected glass pane example.",
+    "uuid": "b15b291f-4c52-4db3-a98d-fda7e88721c8",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d6611f6f-0af1-4426-8d44-49ee4de3a9ac",
+      "version": [1, 0, 0]
+    }
+  ]
+}

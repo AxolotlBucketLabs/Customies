@@ -32,6 +32,10 @@
       "pack": "FenceBlock_RP"
     },
     {
+      "directory": "GlassPaneBlock",
+      "pack": "GlassPaneBlock_RP"
+    },
+    {
       "directory": "StairBlock",
       "pack": "StairBlock_RP"
     },
@@ -115,6 +119,7 @@
     "PillarBlock_RP",
     "SlabBlock_RP",
     "FenceBlock_RP",
+    "GlassPaneBlock_RP",
     "StairBlock_RP",
     "DoorBlock_RP",
     "TrapdoorBlock_RP",

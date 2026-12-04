@@ -1,0 +1,821 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.isolated",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.east",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_east",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                16
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.east_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_east_south",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                16
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.east_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                16,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_east_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                16,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                9,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                16
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.east_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                16,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "description": {
+                "identifier": "geometry.glasspaneblock.oak_glass_pane.north_east_south_west",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "pane",
+                    "pivot": [
+                        8,
+                        8,
+                        8
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                0,
+                                0,
+                                7
+                            ],
+                            "size": [
+                                16,
+                                16,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                7,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                16,
+                                16
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
