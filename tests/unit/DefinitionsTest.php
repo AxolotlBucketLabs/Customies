@@ -152,6 +152,30 @@ final class DefinitionsTest extends TestCase
         $this->withLegacyFoodRangeUnchecked([8.0, 8.0, "invalid"]);
     }
 
+    public function testLegacyItemUseDurationRejectsValuesOutsideIntTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        LegacyItemComponents::create()->useDuration(PHP_INT_MAX);
+    }
+
+    public function testLegacyFoodRejectsNutritionOutsideIntTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        LegacyItemComponents::create()->food(PHP_INT_MAX, 0.5);
+    }
+
+    public function testLegacyFoodRejectsCooldownTimeOutsideIntTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        LegacyItemComponents::create()->food(5, 0.5, cooldownTime: PHP_INT_MAX);
+    }
+
+    public function testLegacyFoodRejectsOnUseActionOutsideIntTagRange(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        LegacyItemComponents::create()->food(5, 0.5, onUseAction: PHP_INT_MIN);
+    }
+
     public function testLegacyItemComponentsRejectStackSizesAboveNativeMaximum(): void
     {
         $this->expectException(InvalidArgumentException::class);

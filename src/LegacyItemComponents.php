@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
+use AxolotlBucketLabs\Customies\internal\NbtTagRange;
 use InvalidArgumentException;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
@@ -61,6 +62,7 @@ final class LegacyItemComponents
         if ($ticks < 1) {
             throw new InvalidArgumentException("Legacy item use duration must be positive");
         }
+        NbtTagRange::assertInt($ticks, "Legacy item use duration");
         return $this->component(ItemComponentId::USE_DURATION, new IntTag($ticks));
     }
 
@@ -80,6 +82,9 @@ final class LegacyItemComponents
         if ($nutrition < 0 || !is_finite($saturationModifier) || $saturationModifier < 0 || $cooldownTime < 0) {
             throw new InvalidArgumentException("Legacy food values must be non-negative");
         }
+        NbtTagRange::assertInt($nutrition, "Legacy food nutrition");
+        NbtTagRange::assertInt($cooldownTime, "Legacy food cooldown time");
+        NbtTagRange::assertInt($onUseAction, "Legacy food on-use action");
         if ($usingConvertsTo !== "") {
             if (preg_match('/^[a-z0-9_.-]+$/D', $usingConvertsTo) !== 1) {
                 Identifier::assertValid($usingConvertsTo, allowVanillaNamespace: true);
