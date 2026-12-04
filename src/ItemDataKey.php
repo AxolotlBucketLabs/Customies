@@ -84,6 +84,7 @@ final class ItemDataKey
     public const SLOT = "slot";
     public const START_SOUND = "start_sound";
     public const START_USING = "start_using";
+    public const STATES = "states";
     public const TAGS = "tags";
     public const TEXTURES = "textures";
     public const TYPE = "type";

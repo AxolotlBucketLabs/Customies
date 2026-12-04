@@ -24,6 +24,9 @@ use pocketmine\item\Tool;
 use pocketmine\Server;
 use InvalidArgumentException;
 
+use function array_is_list;
+use function is_string;
+
 final class ItemComponents
 {
     public const MIN_STACK_SIZE = 1;
@@ -98,19 +101,35 @@ final class ItemComponents
             ->setTag(ItemDataKey::TEXTURES, CompoundTag::create()->setString(ItemDataKey::DEFAULT, $textureKey)));
     }
 
+    /** @param array<array-key, mixed> $useOn */
     public function blockPlacer(
         string $blockIdentifier,
         bool $alignedPlacement = false,
         bool $canUseBlockAsIcon = true,
         bool $replaceBlockItem = false,
+        array $useOn = [],
     ): self {
         Identifier::assertValid($blockIdentifier, allowVanillaNamespace: true);
+        if (!array_is_list($useOn)) {
+            throw new InvalidArgumentException("Block placer use_on targets must be a list of block identifiers");
+        }
+        $useOnDescriptors = [];
+        foreach ($useOn as $useOnBlockIdentifier) {
+            if (!is_string($useOnBlockIdentifier)) {
+                throw new InvalidArgumentException("Block placer use_on targets must contain only block identifiers");
+            }
+            Identifier::assertValid($useOnBlockIdentifier, allowVanillaNamespace: true);
+            $useOnDescriptors[] = CompoundTag::create()
+                ->setString(ItemDataKey::NAME, $useOnBlockIdentifier)
+                ->setTag(ItemDataKey::STATES, new CompoundTag())
+                ->setString(ItemDataKey::TAGS, "");
+        }
         return $this->component(ItemComponentId::BLOCK_PLACER, CompoundTag::create()
             ->setTag(ItemDataKey::ALIGNED_PLACEMENT, new ByteTag($alignedPlacement ? 1 : 0))
             ->setTag(ItemDataKey::BLOCK, new StringTag($blockIdentifier))
             ->setTag(ItemDataKey::CAN_USE_BLOCK_AS_ICON, new ByteTag($canUseBlockAsIcon ? 1 : 0))
             ->setTag(ItemDataKey::REPLACE_BLOCK_ITEM, new ByteTag($replaceBlockItem ? 1 : 0))
-            ->setTag(ItemDataKey::USE_ON, new ListTag([], NBT::TAG_End)));
+            ->setTag(ItemDataKey::USE_ON, new ListTag($useOnDescriptors, $useOnDescriptors === [] ? NBT::TAG_End : NBT::TAG_Compound)));
     }
 
     public function blockReference(string $blockIdentifier): self

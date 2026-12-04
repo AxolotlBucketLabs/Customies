@@ -998,6 +998,49 @@ final class ItemComponentsTest extends TestCase
         self::assertSame([], $useOn->getAllValues());
     }
 
+    public function testBlockPlacerBuildsCapturedNonEmptyUseOnDescriptors(): void
+    {
+        $component = ItemComponents::create()
+            ->blockPlacer("test:custom_block", useOn: ["minecraft:stone", "minecraft:iron_block"])
+            ->toItemData("test:custom_block", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::BLOCK_PLACER);
+
+        self::assertNotNull($component);
+        $useOn = $component->getListTag(ItemDataKey::USE_ON, CompoundTag::class);
+        self::assertNotNull($useOn);
+        self::assertSame(NBT::TAG_Compound, $useOn->getTagType());
+        self::assertCount(2, $useOn);
+
+        $first = $useOn->get(0);
+        self::assertSame("minecraft:stone", $first->getString(ItemDataKey::NAME));
+        self::assertSame([], $first->getCompoundTag(ItemDataKey::STATES)?->getValue());
+        self::assertSame("", $first->getString(ItemDataKey::TAGS));
+
+        $second = $useOn->get(1);
+        self::assertSame("minecraft:iron_block", $second->getString(ItemDataKey::NAME));
+        self::assertSame([], $second->getCompoundTag(ItemDataKey::STATES)?->getValue());
+        self::assertSame("", $second->getString(ItemDataKey::TAGS));
+    }
+
+    public function testBlockPlacerRejectsNonListUseOnTargets(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->blockPlacer("test:custom_block", useOn: ["target" => "minecraft:stone"]);
+    }
+
+    public function testBlockPlacerRejectsInvalidUseOnIdentifier(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->blockPlacer("test:custom_block", useOn: ["not-an-identifier"]);
+    }
+
+    public function testBlockPlacerRejectsNonStringUseOnTarget(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ItemComponents::create()->blockPlacer("test:custom_block", useOn: [false]);
+    }
+
     public function testBlockPlacerReplaceItemRequiresMatchingIdentifier(): void
     {
         $this->expectException(InvalidArgumentException::class);
