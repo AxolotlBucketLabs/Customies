@@ -12,4 +12,4 @@ Place the lever on floors, ceilings, and walls, then activate it. Axolotl-MP own
 
 ## API
 
-The example uses `LeverBlockDefinitionFactory`, `LeverBlockState::all()`, and one geometry for each direction and activation state. See the [lever archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `LeverBlockDefinitionFactory`, `LeverBlockState::all()`, and one geometry for each direction and activation state. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

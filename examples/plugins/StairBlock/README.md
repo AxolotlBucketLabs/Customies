@@ -12,4 +12,4 @@ Place stairs facing each horizontal direction, upside down, and next to other st
 
 ## API
 
-The example uses `StairBlockDefinitionFactory`, `StairBlockState::all()`, and one custom geometry for each state. See the [stair archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `StairBlockDefinitionFactory`, `StairBlockState::all()`, and one custom geometry for each state. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

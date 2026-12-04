@@ -12,4 +12,4 @@ Place buttons on floor, ceiling, and walls, then activate them. Axolotl-MP owns 
 
 ## API
 
-The example uses `ButtonBlockDefinitionFactory`, `ButtonBlockState::all()`, and one geometry per facing and pressed state. See the [button archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `ButtonBlockDefinitionFactory`, `ButtonBlockState::all()`, and one geometry per facing and pressed state. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

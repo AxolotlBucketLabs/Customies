@@ -12,4 +12,4 @@ Attach ladders to full support blocks facing each horizontal direction, then cli
 
 ## API
 
-The example uses `HorizontalFacingBlockDefinitionFactory`, `HorizontalFacingBlockState::all()`, and one geometry for each facing. See the [horizontal-facing block guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `HorizontalFacingBlockDefinitionFactory`, `HorizontalFacingBlockState::all()`, and one geometry for each facing. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

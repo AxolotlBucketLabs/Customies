@@ -12,4 +12,4 @@ Place and open fence gates beside walls. Axolotl-MP owns placement, interaction,
 
 ## API
 
-The example uses `FenceGateBlockDefinitionFactory`, `FenceGateBlockState::all()`, and one geometry for each facing, open, and in-wall state. See the [fence gate archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `FenceGateBlockDefinitionFactory`, `FenceGateBlockState::all()`, and one geometry for each facing, open, and in-wall state. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

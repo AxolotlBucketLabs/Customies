@@ -12,4 +12,4 @@ Place the trapdoor on different faces, then open and close it. Axolotl-MP owns p
 
 ## API
 
-The example uses `TrapdoorBlockDefinitionFactory`, `TrapdoorBlockState::all()`, and one geometry for each native facing, half, and open state. See the [trapdoor archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `TrapdoorBlockDefinitionFactory`, `TrapdoorBlockState::all()`, and one geometry for each native facing, half, and open state. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

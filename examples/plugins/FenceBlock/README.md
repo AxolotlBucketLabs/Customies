@@ -12,4 +12,4 @@ Place the fence next to full support blocks or another matching fence and inspec
 
 ## API
 
-The example uses `FenceBlockDefinitionFactory`, `FenceBlockState::all()`, and one conditional geometry for each connection combination. See the [fence archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `FenceBlockDefinitionFactory`, `FenceBlockState::all()`, and one conditional geometry for each connection combination. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

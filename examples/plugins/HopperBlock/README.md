@@ -12,4 +12,4 @@ Find Stone Hopper in the Construction creative category. Place it, open its inve
 
 ## API
 
-The example uses `HopperBlockDefinitionFactory`, `HopperBlockState::all()`, and Axolotl-MP's `BlockIdentifier` tile binding. See the [hopper archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `HopperBlockDefinitionFactory`, `HopperBlockState::all()`, and Axolotl-MP's `BlockIdentifier` tile binding. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

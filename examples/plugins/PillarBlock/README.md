@@ -12,4 +12,4 @@ Find Oak Pillar in the Nature creative category and place it against each face. 
 
 ## API
 
-The example uses `PillarBlockDefinitionFactory`, `PillarBlockState::all()`, and a native `PillarRotationTrait`. See the [pillar guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `PillarBlockDefinitionFactory`, `PillarBlockState::all()`, and a native `PillarRotationTrait`. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

@@ -12,4 +12,4 @@ Find Stone Wall in the Construction creative category and place it beside anothe
 
 ## API
 
-The example uses `WallBlockDefinitionFactory`, `WallBlockState::all()`, and `BlockPermutation` to connect server states to pack geometry. See the [wall archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `WallBlockDefinitionFactory`, `WallBlockState::all()`, and `BlockPermutation` to connect server states to pack geometry. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).

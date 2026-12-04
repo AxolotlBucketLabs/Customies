@@ -12,4 +12,4 @@ Place the leaves and inspect their persistent state. Axolotl-MP marks player-pla
 
 ## API
 
-The example uses `LeavesBlockDefinitionFactory`, `LeavesBlockState::all()`, and `BlockMaterialInstance::alphaTestSingleSided()`. See the [leaves archetype guide](../../../docs/guides/blocks.md#archetype-examples).
+The example uses `LeavesBlockDefinitionFactory`, `LeavesBlockState::all()`, and `BlockMaterialInstance::alphaTestSingleSided()`. See the [block archetype index](../../../docs/guides/blocks.md#archetype-examples).
