@@ -289,7 +289,7 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 ));
 ```
 
-`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. This factory maps state data. Custom hopper inventory and transfer behavior must come from the server block implementation.
+`HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The factory maps state only. Axolotl-MP's `Hopper` can open an already registered `TileHopper` when the block's `BlockIdentifier` binds that class, but its scheduled update does not implement redstone or item transfer.
 
 ## Furnace archetype
 
@@ -307,7 +307,7 @@ $blocks->register(FurnaceBlockDefinitionFactory::create(
 ));
 ```
 
-`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. This factory does not register a custom furnace tile.
+`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. The independent [FurnaceBlock example](../../examples/plugins/FurnaceBlock/README.md) binds Axolotl-MP's registered `NormalFurnace` tile through `BlockIdentifier`, so the server uses its existing inventory, fuel, recipe, and smelting logic. This uses a native tile and does not add a Customies tile registry. Retail-client rendering remains unverified.
 
 ## Lantern archetype
 

@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Furnace Block",
+    "description": "Client textures for the Customies native furnace example.",
+    "uuid": "6b79f2cc-3060-4509-acf0-7b87d6f68e9b",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "eaabf9c6-6350-4574-b35a-301aaa6dfff7",
+      "version": [1, 0, 0]
+    }
+  ]
+}

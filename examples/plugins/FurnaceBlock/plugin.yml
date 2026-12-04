@@ -1,0 +1,9 @@
+name: CustomiesFurnaceBlock
+main: AxolotlBucketLabs\Customies\Examples\FurnaceBlock\FurnaceBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\FurnaceBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers a custom furnace with Axolotl-MP's native furnace tile.

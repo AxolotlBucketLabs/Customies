@@ -1415,6 +1415,13 @@ AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::register($blocks
 AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\FurnaceBlock\ExampleContent::register($blocks);
+$furnaceBlock = $blocks->get(AxolotlBucketLabs\Customies\Examples\FurnaceBlock\ExampleContent::BLOCK_ID);
+integrationAssert(
+    $furnaceBlock->getIdInfo()->getTileClass() === pocketmine\block\tile\NormalFurnace::class
+        && pocketmine\block\tile\TileFactory::getInstance()->isRegistered(pocketmine\block\tile\NormalFurnace::class),
+    "Custom furnace example must bind Axolotl-MP's registered native furnace tile",
+);
 AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomWeapons\ExampleContent::register($items);
 AxolotlBucketLabs\Customies\Examples\CustomArmor\ExampleContent::register($items);

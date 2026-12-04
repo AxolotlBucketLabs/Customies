@@ -153,7 +153,7 @@ Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Ax
 
 `HopperBlockDefinitionFactory::create()` maps facing and powered state for an Axolotl-MP `Hopper` subclass. It excludes upward facing and follows the pinned `facingExceptUp` mapping. `HopperBlockState::all()` returns ten combinations. The factory does not add inventory transfer or client behavior.
 
-`FurnaceBlockDefinitionFactory::create()` maps horizontal facing and the Axolotl-MP `Furnace` lit state to caller-named properties. `FurnaceBlockState::all()` returns eight combinations in north, east, south, west order, with unlit before lit. The helper maps state data only. It does not register a custom furnace tile or generate client geometry and permutations.
+`FurnaceBlockDefinitionFactory::create()` maps horizontal facing and the Axolotl-MP `Furnace` lit state to caller-named properties. `FurnaceBlockState::all()` returns eight combinations in north, east, south, west order, with unlit before lit. The helper maps state data only. It does not register a custom furnace tile or generate client geometry and permutations. The independent [FurnaceBlock example](../../examples/plugins/FurnaceBlock/README.md) binds Axolotl-MP's registered `NormalFurnace` tile through `BlockIdentifier`.
 
 `LanternBlockDefinitionFactory::create()` maps an Axolotl-MP `Lantern` subclass's hanging state to a caller-named boolean property. `LanternBlockState::all()` lists floor placement before ceiling placement. The vanilla mapping names this state `hanging`, exposed as `VANILLA_STATE_HANGING`, but a custom palette property must use a namespaced identifier. The factory does not create resource-pack geometry or establish client rendering.
 

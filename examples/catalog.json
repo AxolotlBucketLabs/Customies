@@ -68,6 +68,10 @@
       "pack": "LanternBlock_RP"
     },
     {
+      "directory": "FurnaceBlock",
+      "pack": "FurnaceBlock_RP"
+    },
+    {
       "directory": "CropBlock",
       "pack": "CropBlock_RP"
     },
@@ -136,6 +140,7 @@
     "LeverBlock_RP",
     "FenceGateBlock_RP",
     "LanternBlock_RP",
+    "FurnaceBlock_RP",
     "CropBlock_RP",
     "SaplingBlock_RP",
     "LeavesBlock_RP",
