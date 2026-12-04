@@ -249,6 +249,24 @@ $blocks->register(HopperBlockDefinitionFactory::create(
 
 `HopperBlockState::all()` returns the ten legal combinations in down, north, south, west, east order, with unpowered states first for each facing. The StartGame test verifies facing values `0, 2, 3, 4, 5` as integers and the powered values as bytes. This only maps state data. Custom hopper inventory, transfer, and client behavior are not established by this factory.
 
+## Furnace archetype
+
+Use `FurnaceBlockDefinitionFactory` to map the facing and lit state of an Axolotl-MP `Furnace` subclass:
+
+```php
+$blocks->register(FurnaceBlockDefinitionFactory::create(
+    identifier: ExampleFurnace::IDENTIFIER,
+    facingPropertyName: ExampleFurnace::FACING_PROPERTY,
+    litPropertyName: ExampleFurnace::LIT_PROPERTY,
+    className: ExampleFurnace::class,
+    factory: static fn(int $typeId): ExampleFurnace => new ExampleFurnace(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(ExampleFurnace::IDENTIFIER),
+    clientStateOrder: FurnaceBlockState::all(),
+));
+```
+
+`FurnaceBlockState::all()` returns every horizontal direction with unlit before lit. The helper maps facing to a cardinal direction string and lit state to a byte-backed boolean property. The resource pack must declare matching properties and value order. This factory does not register a custom furnace tile or create client geometry and permutations. Packet registration is covered, but client rendering and custom block-entity behavior are unverified.
+
 ## Lantern archetype
 
 Use `LanternBlockDefinitionFactory` with an Axolotl-MP `Lantern` subclass to map its hanging state. The native block class supplies placement, support checks, light level, and collision behavior.

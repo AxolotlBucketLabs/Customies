@@ -912,6 +912,21 @@ $blocks->register(AxolotlBucketLabs\Customies\HopperBlockDefinitionFactory::crea
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($hopperIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\HopperBlockState::all(),
 ));
+$furnaceIdentifier = "consumer_a:integration_furnace";
+$blocks->register(AxolotlBucketLabs\Customies\FurnaceBlockDefinitionFactory::create(
+    identifier: $furnaceIdentifier,
+    facingPropertyName: "consumer_a:furnace_facing",
+    litPropertyName: "consumer_a:furnace_lit",
+    className: pocketmine\block\Furnace::class,
+    factory: static fn(int $typeId): pocketmine\block\Furnace => new pocketmine\block\Furnace(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Furnace",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        pocketmine\crafting\FurnaceType::FURNACE,
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($furnaceIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\FurnaceBlockState::all(),
+));
 $lanternIdentifier = "consumer_a:integration_lantern";
 $blocks->register(AxolotlBucketLabs\Customies\LanternBlockDefinitionFactory::create(
     identifier: $lanternIdentifier,
@@ -1747,6 +1762,32 @@ integrationAssert(
             AxolotlBucketLabs\Customies\SlabBlockDefinitionFactory::DOUBLE,
         ],
     "StartGamePacket must include the typed palette states for a native slab archetype",
+);
+$decodedFurnacePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $furnaceIdentifier) {
+        $decodedFurnacePaletteEntry = $entry;
+        break;
+    }
+}
+$decodedFurnaceProperties = $decodedFurnacePaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedFurnaceFacingProperty = $decodedFurnaceProperties[0] ?? null;
+$decodedFurnaceLitProperty = $decodedFurnaceProperties[1] ?? null;
+integrationAssert(
+    count($decodedFurnaceProperties ?? []) === 2
+        && $decodedFurnaceFacingProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedFurnaceFacingProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:furnace_facing"
+        && $decodedFurnaceFacingProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\StringTag::class)?->getAllValues() === [
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::NORTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::EAST,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::SOUTH,
+            AxolotlBucketLabs\Customies\HorizontalFacingStateValue::WEST,
+        ]
+        && $decodedFurnaceLitProperty instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedFurnaceLitProperty->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:furnace_lit"
+        && $decodedFurnaceLitProperty->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include typed facing and lit properties for a native furnace archetype",
 );
 $decodedStairPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
