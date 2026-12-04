@@ -321,6 +321,23 @@ $blocks->register(SaplingBlockDefinitionFactory::create(
 
 `SaplingBlockState::all()` returns unready then ready. The vanilla mapping calls this boolean property `age_bit`, exposed as `SaplingBlockDefinitionFactory::VANILLA_STATE_AGE_BIT`. A custom palette property must be namespaced, for example `example:oak_sapling_ready`. Axolotl-MP's `Sapling` class handles support checks, random ticks, bonemeal, and structure growth for its selected `SaplingType`. The resource pack still defines the model and state permutations. StartGame packet coverage verifies the byte state type. Retail-client rendering remains unverified.
 
+## Pillar archetype
+
+Use `PillarBlockDefinitionFactory` with an Axolotl-MP block implementing `PillarRotation`, such as a `SimplePillar` subclass, to map its native axis to a client string state.
+
+```php
+$blocks->register(PillarBlockDefinitionFactory::create(
+    identifier: ExampleLog::IDENTIFIER,
+    axisPropertyName: ExampleLog::AXIS_PROPERTY,
+    className: ExampleLog::class,
+    factory: static fn(int $typeId): ExampleLog => new ExampleLog(new BlockIdentifier($typeId)),
+    palette: BlockPalette::fullCube(ExampleLog::IDENTIFIER),
+    clientStateOrder: PillarBlockState::all(),
+));
+```
+
+`PillarBlockState::all()` returns the X, Y, and Z axes in Bedrock value order. The vanilla state name and axis values are exposed as `PillarBlockDefinitionFactory::VANILLA_STATE_PILLAR_AXIS` and `AXIS_X`, `AXIS_Y`, and `AXIS_Z`. Name the custom palette property with a namespaced identifier such as `example:log_axis`. The factory maps the native `PillarRotation::getAxis()` and `setAxis()` state. The resource pack still defines the model and its axis permutations. StartGame packet coverage verifies that the axis enum is a string list. Retail-client rendering remains unverified.
+
 ## Wall archetype
 
 Use `WallBlockDefinitionFactory` with an Axolotl-MP `Wall` subclass to map the post flag and four horizontal connection types.

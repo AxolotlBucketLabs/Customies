@@ -293,6 +293,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 - `ButtonBlockDefinitionFactory` maps native `Button` facing and pressed state using the pinned Axolotl-MP six-way facing values. Unit round trips and StartGame palette tests verify `IntTag` facing and `ByteTag` pressed values. A button plugin and pack example plus real-client rendering and interaction verification remain open.
 - `HopperBlockDefinitionFactory` maps native hopper facing and powered state. Unit round trips and StartGame palette tests verify the five legal facing integers and byte power values. A hopper plugin and pack example plus inventory, transfer, and real-client verification remain open.
 - `LanternBlockDefinitionFactory` maps the native hanging state through a namespaced custom property. Unit round trips and StartGame palette tests verify the byte state type. A lantern plugin and pack example plus real-client rendering verification remain open.
+- `PillarBlockDefinitionFactory` maps native `PillarRotation` state to a client string axis property. Unit round trips and StartGame packet tests verify the `x`, `y`, and `z` string enum in Bedrock value order. A pillar plugin and pack example plus real-client rendering verification remain open.
 
 ### Phase 5: Recipe parity and developer workflow
 
