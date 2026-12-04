@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\registry;
 
 use AxolotlBucketLabs\Customies\EntityDefinition;
 use AxolotlBucketLabs\Customies\Identifier;
+use AxolotlBucketLabs\Customies\internal\EntityResultValidator;
 use AxolotlBucketLabs\Customies\integration\AxolotlInternalProperties;
 use AxolotlBucketLabs\Customies\integration\ContentRegistry;
 use pocketmine\entity\Entity;
@@ -58,11 +59,7 @@ final class EntityRegistry
             throw new \InvalidArgumentException("Entity class $className is already registered");
         }
         $entityFactoryCreationFunction = static function (World $world, CompoundTag $nbt) use ($creationFunction, $className): Entity {
-            $entity = $creationFunction($world, $nbt);
-            if (get_class($entity) !== $className) {
-                throw new \UnexpectedValueException("Entity factory for $className must return that exact entity class");
-            }
-            return $entity;
+            return EntityResultValidator::assertEntity($creationFunction($world, $nbt), $className);
         };
         $networkTypeId = call_user_func([$className, "getNetworkTypeId"]);
         if ($networkTypeId !== $identifier) {
