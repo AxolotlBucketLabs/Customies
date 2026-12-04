@@ -849,6 +849,23 @@ $blocks->register(AxolotlBucketLabs\Customies\AgeableBlockDefinitionFactory::cre
     palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($ageableIdentifier),
     clientStateOrder: AxolotlBucketLabs\Customies\AgeableBlockState::all(pocketmine\block\Crops::MAX_AGE),
 ));
+$leavesIdentifier = "consumer_a:integration_leaves";
+$leavesPersistentProperty = "consumer_a:leaves_persistent";
+$leavesUpdateProperty = "consumer_a:leaves_update";
+$blocks->register(AxolotlBucketLabs\Customies\LeavesBlockDefinitionFactory::create(
+    identifier: $leavesIdentifier,
+    persistentPropertyName: $leavesPersistentProperty,
+    updatePropertyName: $leavesUpdateProperty,
+    className: pocketmine\block\Leaves::class,
+    factory: static fn(int $typeId): pocketmine\block\Leaves => new pocketmine\block\Leaves(
+        new pocketmine\block\BlockIdentifier($typeId),
+        "Integration Leaves",
+        new pocketmine\block\BlockTypeInfo(new pocketmine\block\BlockBreakInfo(1.0)),
+        pocketmine\block\utils\LeavesType::OAK,
+    ),
+    palette: AxolotlBucketLabs\Customies\BlockPalette::fullCube($leavesIdentifier),
+    clientStateOrder: AxolotlBucketLabs\Customies\LeavesBlockState::all(),
+));
 $buttonIdentifier = "consumer_a:integration_button";
 $blocks->register(AxolotlBucketLabs\Customies\ButtonBlockDefinitionFactory::create(
     identifier: $buttonIdentifier,
@@ -1959,6 +1976,27 @@ integrationAssert(
         && $decodedWheatGrowth->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === "consumer_a:wheat_growth"
         && $decodedWheatGrowth->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\IntTag::class)?->getAllValues() === [0, 1, 2, 3, 4, 5, 6, 7],
     "StartGamePacket must include the ageable growth values as IntTags",
+);
+$decodedLeavesPaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $leavesIdentifier) {
+        $decodedLeavesPaletteEntry = $entry;
+        break;
+    }
+}
+$decodedLeavesProperties = $decodedLeavesPaletteEntry?->getStates()->getRoot()
+    ->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES, pocketmine\nbt\tag\CompoundTag::class)?->getValue();
+$decodedLeavesPersistent = $decodedLeavesProperties[0] ?? null;
+$decodedLeavesUpdate = $decodedLeavesProperties[1] ?? null;
+integrationAssert(
+    count($decodedLeavesProperties ?? []) === 2
+        && $decodedLeavesPersistent instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLeavesPersistent->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $leavesPersistentProperty
+        && $decodedLeavesPersistent->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1]
+        && $decodedLeavesUpdate instanceof pocketmine\nbt\tag\CompoundTag
+        && $decodedLeavesUpdate->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $leavesUpdateProperty
+        && $decodedLeavesUpdate->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1],
+    "StartGamePacket must include both leaf decay states as byte enums",
 );
 $decodedButtonPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {
