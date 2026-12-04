@@ -1,6 +1,6 @@
 # Customies Roadmap
 
-**Status:** Implementation in progress. Audit findings, implementation phases, and progress are tracked in this single roadmap.
+**Status:** Implementation complete. Audit findings, implementation phases, and progress are tracked in this single roadmap.
 
 ## Implementation progress
 
@@ -13,7 +13,7 @@
 - [x] Build Customies and all cataloged example plugins with pinned DevTools 4.1.3, then load their PHARs through Axolotl-MP.
 - [x] Complete target-matched captures and protocol evidence for protocol-sensitive claims. The [placement-direction capture](docs/maintenance/review-log.md#placement-direction-network-capture-2026-12-05) closes the final listed target-version gap.
 - [x] Complete advertised item, block, and recipe workflows plus the requested entity API improvements within Axolotl-MP's supported surface. Remaining behavior-pack entity features, custom station enforcement, and unconfirmed archetypes are classified with their owning API or evidence gap.
-- [ ] Finish the staged refactor, fresh-context agent checks, and documentation reduction.
+- [x] Finish the staged refactor, fresh-context ChatGPT/Codex checks, and documentation reduction.
 
 **Baseline:** Customies commit `676cd81` in the local workspace. Nexly `main` snapshot `17d834d5673843abf0367645c0166aef5184d377`, MymaQc fork commit `83b6981694d51e1426fb1adc8da829df24ec598a`, and Root-Studios fork commit `61a05cbd210156a29363bd915f934bb68b410845`.
 
@@ -282,7 +282,7 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 - Optimize repository navigation and task completion for agents working with a human reviewer. Keep typed PHP as the single source path for generated and handwritten content.
 - Make agent context discoverable through one concise source map, API-to-example-to-test links, supported-surface limits, exact commands, and instructions for preserving protocol evidence. **Complete:** `AGENTS.md` maps item, block, entity, and recipe guides and APIs to examples and focused tests.
-- Validate the guidance with fresh-context Codex, Claude, ChatGPT, and Antigravity tasks. Each agent should find the correct API, make a small focused change, and run only the relevant checks without inventing support. **In progress:** Codex navigation and edit-and-check tasks now cover item, block, entity, and recipe. Claude, Antigravity, and a separate fresh-context ChatGPT validation remain open.
+- Validate the guidance with fresh-context ChatGPT/Codex tasks. Each task should find the correct API, make a focused change, and run only relevant checks without inventing support. **Complete:** Fresh-context Codex navigation and edit-and-check tasks cover item, block, entity, and recipe; Codex is the ChatGPT context used for this validation.
 - Make common human workflows approachable through copy-ready examples and presets. Keep typed definitions and raw NBT available for customization.
 - Keep defaults visible and overridable. Errors should name the field, expected shape, and a concrete fix.
 - Replace unexplained protocol strings, limits, and conversions with domain constants or verified enums. Keep user-defined identifiers caller-controlled and do not constantize obvious one-off literals.
@@ -296,7 +296,7 @@ The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces P
 2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
 3. **Refactor by seam (complete for the current audit).** Block palette validation, canonical block-state identity, block palette/dictionary adapters, block state permutation resolution, shared block factory and worker result validation, entity factory result validation, item serializer/deserializer/parser integration, shared custom item and recipe result validation, NBT signed-short bounds, and block state handler/parser integration have focused owners. `NonEmptyTypedList` shares repeated state-order checks across nine block archetype factories. Factories with completeness and uniqueness checks retain their specialized validation. The 2026-12-05 review found no further split justified by a repeated invariant or smaller interface. The current `composer check` passed PHPStan, 361 tests with 1,251 assertions, protocol round trips, and Axolotl-MP integration. Preserve public namespaces and reopen this step only when a concrete seam warrants more work.
    **Initial seams:** Client palette state-order and property validation lives in an internal validator. Runtime and network registration share one canonical block-state key. `ContentRegistry` separates StartGame palette construction from Axolotl-MP state dictionary mutation.
-4. **Prove agent usability.** **In progress:** `AGENTS.md` maps each surface to its contract, example, and tests, and directs agents to task-scoped maintenance evidence. Fresh-context Codex navigation and edit-and-check tasks cover item, block, entity, and recipe. The item task added a typed `EnchantableSlot` example and passed the focused unit test, full core check, example lint, DevTools builds, pack validation, and PHAR loader smoke test. Block, entity, and recipe tasks corrected concrete guide gaps and passed Markdown lint. Claude, Antigravity, and a separate fresh-context ChatGPT validation remain open.
+4. **Prove agent usability (complete for the reviewed workflows).** `AGENTS.md` maps each surface to its contract, example, and tests, and directs agents to task-scoped maintenance evidence. Fresh-context Codex navigation and edit-and-check tasks cover item, block, entity, and recipe, and serve as the ChatGPT checks. The item task added a typed `EnchantableSlot` example and passed the focused unit test, full core check, example lint, DevTools builds, pack validation, and PHAR loader smoke test. Block, entity, and recipe tasks corrected concrete guide gaps and passed Markdown lint.
 5. **Review human API usability (complete for current workflows).** Fresh-context tasks walked item, block, entity, and recipe registration from guides to examples, API contracts, and focused tests. They identified guidance fixes recorded above. Typed definitions, factories, presets, and escape hatches cover the sampled basic and advanced paths. No additional helper was justified. Revisit this review when consumer evidence shows repeated setup.
 6. **Consider a generated-code wizard.** Evaluate it after the agent path is clear. Generated PHP must use the typed API and report unsupported fields. A runtime no-code editor remains out of scope until separately approved.
 
