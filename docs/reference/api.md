@@ -126,6 +126,8 @@ Use `component()` and `itemProperty()` for schemas not covered by the typed help
 
 `BlockStateSchema::create($identifier, $className, $factory)` builds a stateful `BlockDefinition` from typed `boolean()`, `integer()`, `string()`, and `backedEnum()` properties. Each property provides typed read and write callbacks. Integer, string, and backed-enum properties also declare their allowed values. Backed enums map to `IntTag` or `StringTag` from their declared backing type. `clientStateOrder()` remains explicit because it is protocol metadata. The schema validates every combination and generates palette values plus serialization callbacks with the correct NBT tag types. Use direct `BlockDefinition` callbacks for state layouts outside these property types.
 
+Use `lightable($propertyName)` when the block class implements Axolotl-MP's `Lightable` interface. It maps `isLit()` and `setLit()` to a boolean property and rejects a schema class that does not implement the interface. Add both boolean values to `clientStateOrder()` in the order declared by the client pack.
+
 Use `BlockStateSchema::horizontalFacing()` when your callbacks read and write Axolotl-MP's native facing integers. It serializes only the four horizontal directions as Bedrock cardinal direction strings. `HorizontalFacingStateValue` exposes those values and the conversion helpers for other typed schemas.
 
 `SlabBlockDefinitionFactory::create()` maps Axolotl-MP's native `SlabType` values to one caller-defined string state. Pass the custom `Slab` subclass, ID factory, palette, and the exact state order declared by the client pack. Customies builds the schema and state callbacks. Axolotl-MP supplies the server slab behavior. The factory does not generate client geometry or state permutations.

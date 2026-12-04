@@ -260,6 +260,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - Add reusable state and permutation helpers for facing, half, connection, and growth values beyond the captured equality-condition builder.
 - [x] Add a shared facing value mapper and `BlockStateSchema::horizontalFacing()` for typed direction callbacks.
 - [x] Add `BlockStateSchema::backedEnum()` for int- and string-backed enum properties with NBT type selection and validated state round trips.
+- [x] Add `BlockStateSchema::lightable()` to map Axolotl-MP's `Lightable` interface to a boolean client state without repeating access callbacks.
 - For slabs and stairs, treat client permutations and server placement as one archetype workflow. Cover merging, obstruction checks, collision, selection, support faces, drops, and persistence where Axolotl-MP provides the needed behavior.
 - Preserve `BlockPalette::fromNbt()` for new or custom schemas and preserve explicit serializer/deserializer support.
 

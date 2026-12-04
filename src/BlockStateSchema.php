@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies;
 
 use InvalidArgumentException;
 use pocketmine\block\Block;
+use pocketmine\block\utils\Lightable;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\nbt\tag\Tag;
@@ -52,6 +53,34 @@ final class BlockStateSchema
     public function boolean(string $name, \Closure $read, \Closure $write): self
     {
         return $this->addProperty(BlockStateProperty::boolean($name, $read, $write));
+    }
+
+    /**
+     * Maps an Axolotl-MP Lightable block to a boolean state property.
+     *
+     * @return $this
+     */
+    public function lightable(string $name): self
+    {
+        if (!is_a($this->className, Lightable::class, true)) {
+            throw new InvalidArgumentException("Block state schema for {$this->identifier} requires {$this->className} to implement " . Lightable::class);
+        }
+
+        return $this->boolean(
+            $name,
+            static function (Block $block) use ($name): bool {
+                if (!$block instanceof Lightable) {
+                    throw new InvalidArgumentException("Block state property $name requires a Lightable block");
+                }
+                return $block->isLit();
+            },
+            static function (Block $block, bool $lit) use ($name): void {
+                if (!$block instanceof Lightable) {
+                    throw new InvalidArgumentException("Block state property $name requires a Lightable block");
+                }
+                $block->setLit($lit);
+            },
+        );
     }
 
     /**

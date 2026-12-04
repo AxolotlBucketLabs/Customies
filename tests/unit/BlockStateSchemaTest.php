@@ -14,6 +14,8 @@ use pocketmine\block\Block;
 use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockTypeInfo;
+use pocketmine\block\utils\Lightable;
+use pocketmine\block\utils\LightableTrait;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\runtime\RuntimeDataDescriber;
@@ -80,6 +82,21 @@ final class BlockStateSchemaTestBlock extends Block
     public function setMode(BlockStateSchemaTestMode $mode): void
     {
         $this->mode = $mode;
+    }
+}
+
+final class BlockStateSchemaLightableTestBlock extends Block implements Lightable
+{
+    use LightableTrait;
+
+    public function __construct(BlockIdentifier $identifier)
+    {
+        parent::__construct($identifier, "Lightable Block State Schema Test", new BlockTypeInfo(new BlockBreakInfo(1.0)));
+    }
+
+    protected function describeBlockOnlyState(RuntimeDataDescriber $writer): void
+    {
+        $writer->bool($this->lit);
     }
 }
 
@@ -155,6 +172,40 @@ final class BlockStateSchemaTest extends TestCase
         $this->schema()->boolean(self::ENABLED_PROPERTY, static fn(BlockStateSchemaTestBlock $block): bool => $block->isEnabled(), static function (BlockStateSchemaTestBlock $block, bool $value): void {
             $block->setEnabled($value);
         });
+    }
+
+    public function testLightableMapsLitStateAndRoundTrips(): void
+    {
+        $schema = BlockStateSchema::create(
+            "customies_test:lightable_block",
+            BlockStateSchemaLightableTestBlock::class,
+            static fn(int $typeId): BlockStateSchemaLightableTestBlock => new BlockStateSchemaLightableTestBlock(new BlockIdentifier($typeId)),
+        )->lightable("customies_test:lit")
+            ->clientStateOrder([
+                ["customies_test:lit" => false],
+                ["customies_test:lit" => true],
+            ]);
+        $definition = $schema->definition(BlockPalette::fullCube("customies_test:lightable_block"));
+        $serializeState = $definition->serializeState;
+        $deserializeState = $definition->deserializeState;
+        self::assertNotNull($serializeState);
+        self::assertNotNull($deserializeState);
+
+        $block = new BlockStateSchemaLightableTestBlock(new BlockIdentifier(5001));
+        $block->setLit();
+        $state = $serializeState($block);
+        self::assertInstanceOf(ByteTag::class, $state->getState("customies_test:lit"));
+        self::assertSame(1, $state->getState("customies_test:lit")->getValue());
+
+        $restored = $deserializeState(5001, new BlockStateReader($state));
+        self::assertInstanceOf(BlockStateSchemaLightableTestBlock::class, $restored);
+        self::assertTrue($restored->isLit());
+    }
+
+    public function testLightableRejectsBlockClassesWithoutTheInterface(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->schema()->lightable("customies_test:lit");
     }
 
     public function testIntegerBackedEnumWritesAndReadsIntegerStateTags(): void
