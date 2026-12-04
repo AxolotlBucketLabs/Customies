@@ -8,8 +8,8 @@ Build the plugin with the [example build guide](../../../docs/guides/examples.md
 
 ## Verify
 
-Craft one Amethyst Shard above two Sticks, or combine one Amethyst Shard and one Stick in any order. Either recipe creates Custom Rod.
+Craft one Amethyst Shard above two Sticks, combine one Amethyst Shard and one Stick, or combine one Amethyst Shard with any plank. Each recipe creates Custom Rod.
 
 ## API
 
-The example uses Axolotl-MP's `CraftingManager` with Customies' shaped and shapeless recipe factories. The shaped definition is a complete 3×3 grid with explicit `VanillaItems::AIR()` cells. Both factories return Axolotl-MP's native recipe classes. See the [crafting guide](../../../docs/guides/creative-and-crafting.md).
+The example uses Axolotl-MP's `CraftingManager` with Customies' shaped and shapeless recipe factories. The shaped definition is a complete 3×3 grid with explicit `VanillaItems::AIR()` cells. The third recipe uses `RecipeIngredientFactory::byItemTag()` with the verified `ItemTagId::PLANKS` value. All factories return Axolotl-MP's native recipe classes. See the [crafting guide](../../../docs/guides/creative-and-crafting.md) for tag limitations and packet coverage.

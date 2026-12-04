@@ -1425,26 +1425,41 @@ $exampleDieStates = array_values(iterator_to_array($exampleDie->generateStatePer
 integrationAssert(count($exampleDieStates) === 2, "The numbered die must generate the two states declared by its client palette");
 
 $exampleRecipes = $exampleCraftingManager->getCraftingRecipeIndex();
-if (count($exampleRecipes) !== 2) {
-    throw new RuntimeException("The crafting example must register one shaped and one shapeless recipe");
+if (count($exampleRecipes) !== 3) {
+    throw new RuntimeException("The crafting example must register one shaped and two shapeless recipes");
 }
 $exampleShapedRecipe = null;
-$exampleShapelessRecipe = null;
+$exampleShapelessRecipes = [];
 foreach ($exampleRecipes as $exampleRecipe) {
     if ($exampleRecipe instanceof pocketmine\crafting\ShapedRecipe) {
         $exampleShapedRecipe = $exampleRecipe;
     } elseif ($exampleRecipe instanceof pocketmine\crafting\ShapelessRecipe) {
-        $exampleShapelessRecipe = $exampleRecipe;
+        $exampleShapelessRecipes[] = $exampleRecipe;
     }
 }
-if (!$exampleShapedRecipe instanceof pocketmine\crafting\ShapedRecipe || !$exampleShapelessRecipe instanceof pocketmine\crafting\ShapelessRecipe) {
+if (!$exampleShapedRecipe instanceof pocketmine\crafting\ShapedRecipe || count($exampleShapelessRecipes) !== 2) {
     throw new RuntimeException("The crafting example must register native shaped and shapeless recipes");
 }
 $exampleRecipeResults = $exampleShapedRecipe->getResults();
 $rodIdentifier = AxolotlBucketLabs\Customies\Examples\CraftingRecipes\ExampleContent::ITEM_ID;
 integrationAssert(isset($exampleRecipeResults[0]) && $exampleRecipeResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The crafting example must produce its registered custom item");
+$exampleShapelessRecipe = $exampleShapelessRecipes[0];
 $exampleShapelessResults = $exampleShapelessRecipe->getResults();
 integrationAssert(isset($exampleShapelessResults[0]) && $exampleShapelessResults[0]->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The shapeless example must produce its registered custom item");
+$tagRecipeIngredient = null;
+foreach ($exampleShapelessRecipes as $recipe) {
+    foreach ($recipe->getIngredientList() as $ingredient) {
+        if ($ingredient instanceof pocketmine\crafting\TagWildcardRecipeIngredient && $ingredient->getTagName() === AxolotlBucketLabs\Customies\ItemTagId::PLANKS) {
+            $tagRecipeIngredient = $ingredient;
+            break 2;
+        }
+    }
+}
+integrationAssert(
+    $tagRecipeIngredient instanceof pocketmine\crafting\TagWildcardRecipeIngredient
+        && $tagRecipeIngredient->accepts(pocketmine\block\VanillaBlocks::OAK_PLANKS()->asItem()),
+    "The crafting example must include an item-tag recipe that matches vanilla planks",
+);
 $matchedFurnaceRecipe = $exampleCraftingManager->getFurnaceRecipeManager(pocketmine\crafting\FurnaceType::BLAST_FURNACE)->match(pocketmine\item\VanillaItems::RAW_IRON());
 integrationAssert($matchedFurnaceRecipe !== null && $matchedFurnaceRecipe->getResult()->getTypeId() === $items->get($rodIdentifier)->getTypeId(), "The native furnace manager must match the factory recipe and return the custom result");
 $matchedPotionRecipe = $exampleCraftingManager->matchBrewingRecipe(pocketmine\item\VanillaItems::POTION(), pocketmine\item\VanillaItems::GLOWSTONE_DUST());
@@ -1454,7 +1469,7 @@ integrationAssert($matchedContainerRecipe !== null && $matchedContainerRecipe->g
 pocketmine\timings\Timings::init();
 $craftingDataPacket = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($exampleCraftingManager);
 integrationAssert(count($craftingDataPacket->shapedRecipes) === 1, "The custom shaped recipe must be included in the client crafting packet");
-integrationAssert(count($craftingDataPacket->shapelessRecipes) === 2, "The custom shapeless and furnace recipes must be included in the client crafting packet");
+integrationAssert(count($craftingDataPacket->shapelessRecipes) === 3, "The custom shapeless and furnace recipes must be included in the client crafting packet");
 $typeConverter = pocketmine\network\mcpe\convert\TypeConverter::getInstance();
 $expectedCraftingOutputId = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getItemTypeDictionary()->fromStringId($rodIdentifier);
 $furnacePacketRecipe = null;

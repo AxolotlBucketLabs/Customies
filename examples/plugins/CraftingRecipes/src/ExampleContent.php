@@ -7,6 +7,8 @@ namespace AxolotlBucketLabs\Customies\Examples\CraftingRecipes;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDefinition;
+use AxolotlBucketLabs\Customies\ItemTagId;
+use AxolotlBucketLabs\Customies\crafting\RecipeIngredientFactory;
 use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
 use AxolotlBucketLabs\Customies\crafting\ShapelessRecipeFactory;
 use AxolotlBucketLabs\Customies\registry\ItemRegistry;
@@ -35,6 +37,10 @@ final class ExampleContent
         ], [$items->get(self::ITEM_ID)]));
         $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredients(
             [VanillaItems::AMETHYST_SHARD(), VanillaItems::STICK()],
+            [$items->get(self::ITEM_ID)],
+        ));
+        $craftingManager->registerShapelessRecipe(ShapelessRecipeFactory::fromIngredients(
+            [RecipeIngredientFactory::byItemTag(ItemTagId::PLANKS), VanillaItems::AMETHYST_SHARD()],
             [$items->get(self::ITEM_ID)],
         ));
     }
