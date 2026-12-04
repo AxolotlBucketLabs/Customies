@@ -15,12 +15,12 @@
 - [Serialization and persistence](guides/persistence.md).
 - [Resource packs and client assets](guides/resource-packs.md).
 - [Build and validate examples](guides/examples.md).
-- [Troubleshooting](troubleshooting.md).
+- [Troubleshooting](guides/troubleshooting.md).
 
 ## Explanation
 
 - [Architecture and registration lifecycle](explanation/architecture.md).
-- [Bedrock content and protocol model](bedrock-content-model.md).
+- [Bedrock content and protocol model](explanation/bedrock-content-model.md).
 
 ## Reference
 
