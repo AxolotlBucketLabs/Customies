@@ -94,6 +94,6 @@ final class RegisterCustomBlocksTask extends AsyncTask
             }
         }
 
-        BlockStatePaletteAdapter::registerWorkerStates($networkStates);
+        BlockStateDictionaryAdapter::registerWorkerStates($networkStates);
     }
 }

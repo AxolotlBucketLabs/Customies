@@ -293,12 +293,12 @@ Implement archetypes in small groups. Each group must document which parts are c
 
 ### Refactor sequence
 
-The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces PHP-FIG PER Coding Style 3.0 locally and in CI. `tools/lint.php` checks PHP syntax. The `src` tree keeps most public definitions and value types at its root, with `crafting`, `entity`, `integration`, and `registry` subdomains. Review `ItemComponents`, `BlockPalette`, `BlockRegistry`, and `BlockStatePaletteAdapter` for cohesion before splitting them. Do not split modules based on file size alone.
+The project already uses PSR-4 and PHPStan `level: max`. PHP-CS-Fixer enforces PHP-FIG PER Coding Style 3.0 locally and in CI. `tools/lint.php` checks PHP syntax. The `src` tree keeps most public definitions and value types at its root, with `crafting`, `entity`, `integration`, and `registry` subdomains. Review `ItemComponents`, `BlockPalette`, `BlockRegistry`, and `ContentRegistry` for cohesion before further splits. Do not split modules based on file size alone.
 
 1. **Capture contracts first.** Map public APIs, startup order, packet behavior, errors, tests, and ownership across definitions, registries, NBT, adapters, and workers.
 2. **Adopt one standard (complete).** PHP-FIG [PER Coding Style](https://www.php-fig.org/per/coding-style/) is pinned through PHP-CS-Fixer, checked locally and in CI, and applied in separate formatting-only commits. Keep PSR-4.
 3. **Refactor by seam.** Review NBT validation, item/block/entity registries, recipes, lifecycle and packet handling, then workers. Change one ownership boundary at a time, consolidate repeated invariants, and preserve public namespaces unless a migration path is approved.
-   **Initial seams:** Client palette state-order and property validation lives in an internal validator. Runtime and network registration now share one canonical block-state key.
+   **Initial seams:** Client palette state-order and property validation lives in an internal validator. Runtime and network registration share one canonical block-state key. `ContentRegistry` separates StartGame palette construction from Axolotl-MP state dictionary mutation.
 4. **Prove agent usability.** Keep `AGENTS.md` concise, connect API docs to examples and tests, and validate common change tasks with fresh-context agents before adding tool-specific instruction files.
 5. **Review human API usability.** Try common workflows as a beginner and an experienced plugin author. Add helpers only when they reduce setup and keep behavior inspectable.
 6. **Consider a generated-code wizard.** Evaluate it after the agent path is clear. Generated PHP must use the typed API and report unsupported fields. A runtime no-code editor remains out of scope until separately approved.

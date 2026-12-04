@@ -15,6 +15,7 @@ final class ContentRegistry
     private ItemTypeDictionaryAdapter $itemTypes;
     private BlockItemIdMapAdapter $blockItemIds;
     private BlockStatePaletteAdapter $blockPalette;
+    private BlockStateDictionaryAdapter $blockStates;
     private ActorIdentifierRegistry $actors;
     private ?WorkerBlockSynchronizer $workerBlocks;
 
@@ -24,6 +25,7 @@ final class ContentRegistry
         $this->itemTypes = new ItemTypeDictionaryAdapter();
         $this->blockItemIds = new BlockItemIdMapAdapter();
         $this->blockPalette = new BlockStatePaletteAdapter();
+        $this->blockStates = new BlockStateDictionaryAdapter();
         $this->actors = new ActorIdentifierRegistry();
         $this->workerBlocks = $asyncPool !== null ? new WorkerBlockSynchronizer($asyncPool) : null;
     }
@@ -54,7 +56,8 @@ final class ContentRegistry
     public function assertBlockAvailable(string $identifier, array $networkStates, BlockPaletteEntry $paletteEntry, ItemTypeEntry $itemEntry): void
     {
         $this->assertRegistrationOpen();
-        $this->blockPalette->assertAvailable($identifier, $networkStates, $paletteEntry);
+        $this->blockPalette->assertAvailable($identifier, $paletteEntry);
+        $this->blockStates->assertAvailable($identifier, $networkStates);
         $this->blockItemIds->assertAvailable($identifier);
         $this->itemTypes->assertAvailable($itemEntry);
     }
@@ -72,7 +75,8 @@ final class ContentRegistry
         $this->assertBlockAvailable($identifier, $networkStates, $paletteEntry, $itemEntry);
         $this->itemTypes->register($itemEntry);
         $this->blockItemIds->register($identifier);
-        $this->blockPalette->register($identifier, $networkStates, $paletteEntry);
+        $this->blockPalette->register($identifier, $paletteEntry);
+        $this->blockStates->register($networkStates);
         $this->lifecycle->markDataDrivenContent();
         $this->workerBlocks?->register($workerDefinition);
     }
