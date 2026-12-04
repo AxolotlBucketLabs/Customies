@@ -28,6 +28,6 @@ Customies uses the official server's public APIs and guarded adapters for privat
 | Custom crafting stations | Not supported. | Bedrock recipe data has a station tag, but official Axolotl-MP does not expose station-tagged recipe registration or validate the open station when it processes a recipe request. |
 | Custom armor trims | Not supported end to end. | BedrockProtocol defines trim packets and recipe data, but Axolotl-MP does not expose a custom trim registry, synchronization lifecycle, or smithing transaction integration. |
 | Native item behavior | Custom items can use Axolotl-MP classes such as `Food`, `Pickaxe`, `Sword`, `Armor`, and `Durable`. | Server behavior comes from the PHP item class. A client component does not implement server behavior. In Axolotl-PM 5.51.3, `ArmorTypeInfo` toughness is not used by the damage calculation, and worn armor is not included in the knockback-resistance attribute. Consumers must implement those stats server-side. |
-| Resource packs | The repository packages its 13 example packs. | Consumers create and distribute their own resource packs. Customies does not generate consumer packs or load behavior packs. |
+| Resource packs | The repository packages its 14 example packs. | Consumers create and distribute their own resource packs. Customies does not generate consumer packs or load behavior packs. |
 
 See the [public API reference](api.md), the [Nexly migration guide](../guides/nexly-migration.md), and the [independent examples](../../examples/README.md) for registration details.
