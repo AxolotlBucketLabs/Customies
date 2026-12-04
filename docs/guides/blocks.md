@@ -164,6 +164,10 @@ See the [FenceBlock example](../../examples/plugins/FenceBlock/README.md) for an
 
 `HorizontalConnectableBlockDefinitionFactory` provides the same mapping for any Axolotl-MP block that implements `HorizontalConnectable`, including `GlassPane` through `Thin`. Use `HorizontalConnectionBlockState::all()` with its four caller-named connection properties. `FenceBlockDefinitionFactory` remains a fence-specific convenience wrapper. Both helpers map saved server connections and client state order.
 
+## Horizontal-connectable archetype
+
+Use `HorizontalConnectableBlockDefinitionFactory` for a `Thin` subclass such as `GlassPane`. The independent [GlassPaneBlock example](../../examples/plugins/GlassPaneBlock/README.md) maps all 16 connection combinations to custom geometry derived from Axolotl-MP collision boxes. Its original pane texture uses `BlockMaterialInstance::alphaTestSingleSided()`, which supplies a cutout material. It does not demonstrate translucent glass blending. Retail-client rendering remains unverified.
+
 ## Fence gate archetype
 
 Use `FenceGateBlockDefinitionFactory` with an Axolotl-MP `FenceGate` subclass to map facing, open, and in-wall state to three typed client properties. Axolotl-MP's class supplies server placement, interaction, wall checks, and collision behavior.
