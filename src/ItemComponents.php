@@ -420,6 +420,11 @@ final class ItemComponents
         return $this->component(ItemComponentId::KINETIC_WEAPON, $kineticWeapon->toTag());
     }
 
+    public function camera(CameraComponent $camera): self
+    {
+        return $this->component(ItemComponentId::CAMERA, $camera->toTag());
+    }
+
     public function record(int $comparatorSignal, float $duration, string $soundEvent): self
     {
         if (!is_finite($duration) || $duration < 0) {

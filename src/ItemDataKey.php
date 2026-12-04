@@ -10,6 +10,8 @@ final class ItemDataKey
     public const ATTACK_HIT = "attack_hit";
     public const ATTACK_MISS = "attack_miss";
     public const AUTO_SUCCEED_ON_CLIENT = "autoSucceedOnClient";
+    public const BLACK_BARS_DURATION = "black_bars_duration";
+    public const BLACK_BARS_SCREEN_RATIO = "black_bars_screen_ratio";
     public const ALLOW_NESTED_STORAGE_ITEMS = "allow_nested_storage_items";
     public const ALLOWED_ITEMS = "allowed_items";
     public const ALIGNED_PLACEMENT = "alignedPlacement";
@@ -59,6 +61,7 @@ final class ItemDataKey
     public const NAME = "name";
     public const ON_USE_ACTION = "on_use_action";
     public const ON_USE_RANGE = "on_use_range";
+    public const PICTURE_DURATION = "picture_duration";
     public const PROTECTION = "protection";
     public const PROJECTILE_ENTITY = "projectile_entity";
     public const REPAIR_AMOUNT = "repair_amount";
@@ -72,6 +75,9 @@ final class ItemDataKey
     public const WEIGHT_IN_STORAGE_ITEM = "weight_in_storage_item";
     public const SATURATION_MODIFIER = "saturation_modifier";
     public const SCALE_POWER_BY_DRAW_DURATION = "scale_power_by_draw_duration";
+    public const SHUTTER_DURATION = "shutter_duration";
+    public const SHUTTER_SCREEN_RATIO = "shutter_screen_ratio";
+    public const SLIDE_AWAY_DURATION = "slide_away_duration";
     public const SOUND_EVENT = "sound_event";
     public const SPEED = "speed";
     public const SLOT = "slot";

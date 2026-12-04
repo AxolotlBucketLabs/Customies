@@ -16,6 +16,7 @@ use AxolotlBucketLabs\Customies\ItemFloatRange;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
 use AxolotlBucketLabs\Customies\KineticWeaponComponent;
 use AxolotlBucketLabs\Customies\KineticWeaponConditions;
+use AxolotlBucketLabs\Customies\CameraComponent;
 use AxolotlBucketLabs\Customies\ProjectileEntityId;
 use AxolotlBucketLabs\Customies\RepairAmountQuery;
 use AxolotlBucketLabs\Customies\RepairItem;
@@ -599,6 +600,49 @@ final class ItemComponentsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new KineticWeaponConditions(maxDuration: 32768, minRelativeSpeed: 0.0, minSpeed: 0.0);
+    }
+
+    public function testCameraWritesCapturedFloatFields(): void
+    {
+        $component = ItemComponents::create()
+            ->camera(new CameraComponent(
+                blackBarsDuration: 0.2,
+                blackBarsScreenRatio: 0.08,
+                pictureDuration: 1.0,
+                shutterDuration: 0.2,
+                shutterScreenRatio: 0.5,
+                slideAwayDuration: 0.2,
+            ))
+            ->toItemData("test:camera", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::CAMERA);
+
+        self::assertNotNull($component);
+        foreach ([
+            ItemDataKey::BLACK_BARS_DURATION,
+            ItemDataKey::BLACK_BARS_SCREEN_RATIO,
+            ItemDataKey::PICTURE_DURATION,
+            ItemDataKey::SHUTTER_DURATION,
+            ItemDataKey::SHUTTER_SCREEN_RATIO,
+            ItemDataKey::SLIDE_AWAY_DURATION,
+        ] as $key) {
+            self::assertInstanceOf(FloatTag::class, $component->getTag($key));
+        }
+        self::assertSame(1.0, $component->getFloat(ItemDataKey::PICTURE_DURATION));
+        self::assertSame(0.08, $component->getFloat(ItemDataKey::BLACK_BARS_SCREEN_RATIO));
+    }
+
+    public function testCameraRejectsNonFiniteValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new CameraComponent(
+            blackBarsDuration: INF,
+            blackBarsScreenRatio: 0.08,
+            pictureDuration: 1.0,
+            shutterDuration: 0.2,
+            shutterScreenRatio: 0.5,
+            slideAwayDuration: 0.2,
+        );
     }
 
     public function testProjectileBuildsCapturedStringAndFloatFields(): void
