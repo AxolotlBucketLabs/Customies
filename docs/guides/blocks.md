@@ -54,14 +54,11 @@ $palette = BlockPalette::fullCube("example:shelf")
         BlockPermutation::when(BlockStateCondition::allOf(
             BlockStateCondition::equals("growth", 0),
             BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
-        ))->withComponent(
-            BlockComponentId::TRANSFORMATION,
-            CompoundTag::create()->setInt("RY", 2),
-        ),
+        ))->withTransformation(new BlockTransformation(rotationY: 2)),
     );
 ```
 
-The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. The example component uses an integer rotation field from the shelf mushroom capture. Packet serialization is tested, but client permutation behavior remains unverified.
+The condition builder accepts simple integer and string equality terms, and `allOf()` joins them with `&&`. It writes the captured root-level permutation list shape. `BlockTransformation` writes the captured rotation fields as integers and pivot, scale, and translation fields as floats. Its version flag uses the only observed byte value, zero. Packet serialization is tested, but client permutation behavior remains unverified.
 
 ## State model
 

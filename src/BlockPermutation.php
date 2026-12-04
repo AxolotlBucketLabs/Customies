@@ -38,6 +38,11 @@ final readonly class BlockPermutation
         return new self($this->condition, $components);
     }
 
+    public function withTransformation(BlockTransformation $transformation): self
+    {
+        return $this->withComponent(BlockComponentId::TRANSFORMATION, $transformation->toNbt());
+    }
+
     public function toNbt(): CompoundTag
     {
         return CompoundTag::create()

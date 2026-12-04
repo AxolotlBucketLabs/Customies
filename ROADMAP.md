@@ -252,6 +252,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockPalette::withCustomGeometry()` from the protocol 2225 compound capture. Unit and StartGame packet tests verify its fields and tag types. Client rendering remains unverified.
 - [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque and client rendering is unverified.
 - [x] Add `BlockStateCondition` and `BlockPermutation` for captured integer and string equality conditions and root-level component lists. Unit and StartGame packet tests verify condition order, compound placement, and the captured integer transformation field. Client behavior remains unverified.
+- [x] Add `BlockTransformation` and `BlockPermutation::withTransformation()` for the captured mixed-width transformation fields. Unit and StartGame packet tests verify integer rotation, float pivot/scale/translation, and the only observed version flag byte value. Client behavior remains unverified.
 - Add typed block component values for other captured fields.
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.

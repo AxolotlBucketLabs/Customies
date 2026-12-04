@@ -684,10 +684,7 @@ $blocks->register(new AxolotlBucketLabs\Customies\BlockDefinition(
             AxolotlBucketLabs\Customies\BlockPermutation::when(AxolotlBucketLabs\Customies\BlockStateCondition::allOf(
                 AxolotlBucketLabs\Customies\BlockStateCondition::equals("growth", 0),
                 AxolotlBucketLabs\Customies\BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
-            ))->withComponent(
-                AxolotlBucketLabs\Customies\BlockComponentId::TRANSFORMATION,
-                pocketmine\nbt\tag\CompoundTag::create()->setInt("RY", 2),
-            ),
+            ))->withTransformation(new AxolotlBucketLabs\Customies\BlockTransformation(rotationY: 2)),
         )
         ->redstoneConductivity(true, false)
         ->precipitationInteractions(AxolotlBucketLabs\Customies\BlockPrecipitationBehavior::SNOWLOGGING)
@@ -2187,8 +2184,12 @@ integrationAssert(
     $decodedPermutations !== null
         && count($decodedPermutations) === 1
         && $decodedPermutation?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::CONDITION) === "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'"
-        && $decodedTransformation?->getTag("RY") instanceof pocketmine\nbt\tag\IntTag
-        && $decodedTransformation->getInt("RY") === 2,
+        && $decodedTransformation?->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::ROTATION_Y) instanceof pocketmine\nbt\tag\IntTag
+        && $decodedTransformation->getInt(AxolotlBucketLabs\Customies\BlockTransformationKey::ROTATION_Y) === 2
+        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) instanceof pocketmine\nbt\tag\FloatTag
+        && $decodedTransformation->getFloat(AxolotlBucketLabs\Customies\BlockTransformationKey::TRANSLATION_X) === 0.0
+        && $decodedTransformation->getTag(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) instanceof pocketmine\nbt\tag\ByteTag
+        && $decodedTransformation->getByte(AxolotlBucketLabs\Customies\BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION) === 0,
     "StartGamePacket must preserve captured block permutation conditions and component tag types",
 );
 $decodedMiningValue = $decodedTaggedBlock?->getStates()->getRoot()

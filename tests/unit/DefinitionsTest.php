@@ -22,6 +22,8 @@ use AxolotlBucketLabs\Customies\BlockPaletteKey;
 use AxolotlBucketLabs\Customies\BlockPrecipitationBehavior;
 use AxolotlBucketLabs\Customies\BlockSupportShape;
 use AxolotlBucketLabs\Customies\BlockStateCondition;
+use AxolotlBucketLabs\Customies\BlockTransformation;
+use AxolotlBucketLabs\Customies\BlockTransformationKey;
 use AxolotlBucketLabs\Customies\BlockTagId;
 use AxolotlBucketLabs\Customies\BlockTypeTagSet;
 use AxolotlBucketLabs\Customies\EntityDefinition;
@@ -373,10 +375,7 @@ final class DefinitionsTest extends TestCase
         $permutation = BlockPermutation::when(BlockStateCondition::allOf(
             BlockStateCondition::equals("growth", 0),
             BlockStateCondition::equals("minecraft:cardinal_direction", "south"),
-        ))->withComponent(
-            BlockComponentId::TRANSFORMATION,
-            CompoundTag::create()->setInt("RY", 2),
-        );
+        ))->withTransformation(new BlockTransformation(rotationY: 2));
         $palette = BlockPalette::fullCube("test:block")->withPermutations($permutation);
         $permutations = $palette->toNbt()->getListTag(BlockPaletteKey::PERMUTATIONS, CompoundTag::class);
         $decodedPermutation = $permutations?->get(0);
@@ -389,8 +388,72 @@ final class DefinitionsTest extends TestCase
             "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'",
             $decodedPermutation?->getString(BlockPaletteKey::CONDITION),
         );
-        self::assertInstanceOf(IntTag::class, $transformation?->getTag("RY"));
-        self::assertSame(2, $transformation->getInt("RY"));
+        self::assertInstanceOf(IntTag::class, $transformation?->getTag(BlockTransformationKey::ROTATION_Y));
+        self::assertSame(2, $transformation->getInt(BlockTransformationKey::ROTATION_Y));
+    }
+
+    public function testBlockTransformationBuildsCapturedMixedWidthFields(): void
+    {
+        $transformation = (new BlockTransformation(
+            rotationY: 2,
+            rotationPivotX: 0.5,
+            scaleX: 1.5,
+            scalePivotY: 0.25,
+            translationZ: -0.5,
+        ))->toNbt();
+
+        self::assertInstanceOf(IntTag::class, $transformation->getTag(BlockTransformationKey::ROTATION_X));
+        self::assertInstanceOf(IntTag::class, $transformation->getTag(BlockTransformationKey::ROTATION_Y));
+        self::assertInstanceOf(IntTag::class, $transformation->getTag(BlockTransformationKey::ROTATION_Z));
+        self::assertSame(2, $transformation->getInt(BlockTransformationKey::ROTATION_Y));
+
+        foreach ([
+            BlockTransformationKey::ROTATION_PIVOT_X,
+            BlockTransformationKey::ROTATION_PIVOT_Y,
+            BlockTransformationKey::ROTATION_PIVOT_Z,
+            BlockTransformationKey::SCALE_X,
+            BlockTransformationKey::SCALE_Y,
+            BlockTransformationKey::SCALE_Z,
+            BlockTransformationKey::SCALE_PIVOT_X,
+            BlockTransformationKey::SCALE_PIVOT_Y,
+            BlockTransformationKey::SCALE_PIVOT_Z,
+            BlockTransformationKey::TRANSLATION_X,
+            BlockTransformationKey::TRANSLATION_Y,
+            BlockTransformationKey::TRANSLATION_Z,
+        ] as $key) {
+            self::assertInstanceOf(FloatTag::class, $transformation->getTag($key));
+        }
+
+        self::assertSame(0.5, $transformation->getFloat(BlockTransformationKey::ROTATION_PIVOT_X));
+        self::assertSame(1.5, $transformation->getFloat(BlockTransformationKey::SCALE_X));
+        self::assertSame(0.25, $transformation->getFloat(BlockTransformationKey::SCALE_PIVOT_Y));
+        self::assertSame(-0.5, $transformation->getFloat(BlockTransformationKey::TRANSLATION_Z));
+        self::assertInstanceOf(
+            ByteTag::class,
+            $transformation->getTag(BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION),
+        );
+        self::assertSame(
+            BlockTransformation::OBSERVED_HAS_JSON_VERSION_BEFORE_VALIDATION,
+            $transformation->getByte(BlockTransformationKey::HAS_JSON_VERSION_BEFORE_VALIDATION),
+        );
+    }
+
+    public function testBlockTransformationIdentityUsesUnitScale(): void
+    {
+        $transformation = BlockTransformation::identity()->toNbt();
+
+        self::assertSame(0, $transformation->getInt(BlockTransformationKey::ROTATION_X));
+        self::assertSame(0, $transformation->getInt(BlockTransformationKey::ROTATION_Y));
+        self::assertSame(0, $transformation->getInt(BlockTransformationKey::ROTATION_Z));
+        self::assertSame(1.0, $transformation->getFloat(BlockTransformationKey::SCALE_X));
+        self::assertSame(1.0, $transformation->getFloat(BlockTransformationKey::SCALE_Y));
+        self::assertSame(1.0, $transformation->getFloat(BlockTransformationKey::SCALE_Z));
+    }
+
+    public function testBlockTransformationRejectsNonFiniteFloatValues(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BlockTransformation(translationX: INF);
     }
 
     public function testBlockPermutationSnapshotsComponentNbt(): void
