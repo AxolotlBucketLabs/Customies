@@ -501,6 +501,19 @@ final class ItemComponentsTest extends TestCase
         self::assertSame([0x17, 0x58, 0x82], $defaultColor->getAllValues());
     }
 
+    public function testPublisherOnUseOnWritesCapturedByteField(): void
+    {
+        $component = ItemComponents::create()
+            ->publisherOnUseOn(autoSucceedOnClient: false)
+            ->toItemData("test:publisher_on_use_on", 45)
+            ->getCompoundTag(ItemDataKey::COMPONENTS)
+            ?->getCompoundTag(ItemComponentId::PUBLISHER_ON_USE_ON);
+
+        self::assertNotNull($component);
+        self::assertInstanceOf(ByteTag::class, $component->getTag(ItemDataKey::AUTO_SUCCEED_ON_CLIENT));
+        self::assertSame(0, $component->getByte(ItemDataKey::AUTO_SUCCEED_ON_CLIENT));
+    }
+
     public function testProjectileBuildsCapturedStringAndFloatFields(): void
     {
         $component = ItemComponents::create()

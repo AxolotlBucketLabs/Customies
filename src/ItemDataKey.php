@@ -9,6 +9,7 @@ final class ItemDataKey
     public const COMPONENTS = "components";
     public const ATTACK_HIT = "attack_hit";
     public const ATTACK_MISS = "attack_miss";
+    public const AUTO_SUCCEED_ON_CLIENT = "autoSucceedOnClient";
     public const ALLOW_NESTED_STORAGE_ITEMS = "allow_nested_storage_items";
     public const ALLOWED_ITEMS = "allowed_items";
     public const ALIGNED_PLACEMENT = "alignedPlacement";

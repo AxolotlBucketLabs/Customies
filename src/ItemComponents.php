@@ -398,6 +398,12 @@ final class ItemComponents
             ->setTag(ItemDataKey::PROJECTILE_ENTITY, new StringTag($projectileEntity)));
     }
 
+    public function publisherOnUseOn(bool $autoSucceedOnClient): self
+    {
+        return $this->component(ItemComponentId::PUBLISHER_ON_USE_ON, CompoundTag::create()
+            ->setTag(ItemDataKey::AUTO_SUCCEED_ON_CLIENT, new ByteTag($autoSucceedOnClient ? 1 : 0)));
+    }
+
     public function record(int $comparatorSignal, float $duration, string $soundEvent): self
     {
         if (!is_finite($duration) || $duration < 0) {
