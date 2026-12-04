@@ -136,7 +136,7 @@ Use the [API reference](../reference/api.md#blockregistry) for factory signature
 | Wall | [Code](../../examples/plugins/WallBlock/src/ExampleContent.php) · [README](../../examples/plugins/WallBlock/README.md) | The schema includes tall connections, but Axolotl-MP currently recalculates short only. The example geometry is illustrative. |
 | Single-state geometry and lighting | [Flower](../../examples/plugins/FlowerBlock/src/ExampleContent.php) · [Grass path](../../examples/plugins/GrassPathBlock/src/ExampleContent.php) · [Lightable](../../examples/plugins/LightableBlock/src/ExampleContent.php) | BlockDefinition::customGeometry() builds simple visual palettes; native block classes own server behavior. |
 
-The examples demonstrate server registration and package structure. They do not verify retail-client rendering or custom client interactions.
+
 ## Server-side block type tags
 
 Axolotl-MP stores server block tags in `BlockTypeInfo`. `BlockTypeTagSet` validates namespaced tags, rejects duplicates, and returns values for the native constructor. Prefer Axolotl-MP's `BlockTypeTags` constants when available.
