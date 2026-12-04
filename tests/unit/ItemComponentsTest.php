@@ -424,7 +424,7 @@ final class ItemComponentsTest extends TestCase
     public function testEnchantableRejectsUnsupportedSlot(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Unsupported item enchantable slot 'hammer'");
+        $this->expectExceptionMessage("Unsupported item enchantable slot 'hammer'. Use a value from EnchantableSlot for Bedrock 1.26.60.");
         ItemComponents::create()->enchantable("hammer", 1);
     }
 

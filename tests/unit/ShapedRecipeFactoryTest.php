@@ -90,6 +90,7 @@ final class ShapedRecipeFactoryTest extends TestCase
     public function testPatternUsesSpacesForEmptyCellsInsteadOfAirSymbols(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Shaped recipe symbols cannot use air as an ingredient. Use a space for an empty slot in the pattern.");
         ShapedRecipeFactory::fromPattern(["A"], ["A" => VanillaItems::AIR()], [VanillaItems::DIAMOND()]);
     }
 

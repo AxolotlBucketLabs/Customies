@@ -107,7 +107,7 @@ final class ShapedRecipeFactory
             throw new InvalidArgumentException("Shaped recipe symbol values must be items, blocks, or recipe ingredients");
         }
         if (($ingredient instanceof Item && $ingredient->isNull()) || ($ingredient instanceof Block && $ingredient->asItem()->isNull())) {
-            throw new InvalidArgumentException("Shaped recipe symbols cannot use air as an ingredient; use a space in the pattern for an empty slot");
+            throw new InvalidArgumentException("Shaped recipe symbols cannot use air as an ingredient. Use a space for an empty slot in the pattern.");
         }
         return $ingredient;
     }
