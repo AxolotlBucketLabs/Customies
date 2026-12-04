@@ -1,0 +1,9 @@
+name: CustomiesCropBlock
+main: AxolotlBucketLabs\Customies\Examples\CropBlock\CropBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\CropBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an ageable crop with native growth and typed client state.

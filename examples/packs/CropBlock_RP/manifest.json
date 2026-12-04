@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Crop Block",
+    "description": "Client resources for the Customies ageable crop example.",
+    "uuid": "b955d6ed-a21c-472f-b5f9-4acee5042e27",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "2c6fdee4-c5eb-46ac-9984-7db320ed76c5",
+      "version": [1, 0, 0]
+    }
+  ]
+}

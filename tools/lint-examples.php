@@ -269,6 +269,9 @@ foreach ($plugins as $plugin) {
                 $identifier = $match[2];
                 $sourceConstants[$constantName] = $identifier;
                 $pluginIdentifiers[$name][] = $identifier;
+                if (str_contains(strtolower($constantName), "texture")) {
+                    $pluginTextureReferences[$name][] = $identifier;
+                }
                 if (isset($identifiers[$identifier]) && $identifiers[$identifier] !== $name) {
                     $errors[] = "Identifier $identifier is declared by both {$identifiers[$identifier]} and $name";
                 }

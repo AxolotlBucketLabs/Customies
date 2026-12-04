@@ -374,6 +374,8 @@ $blocks->register(CropBlockDefinitionFactory::create(
 
 `AgeableBlockDefinitionFactory` remains available for non-crop `Ageable` blocks and custom maximum ages. Both factories require the maximum to match `Ageable::getMaxAge()` and serialize age as an integer NBT tag (`IntTag`). They map state only. Crop growth, drops, support, and client visuals remain the block class and resource pack's responsibility.
 
+The [CropBlock example](../../examples/plugins/CropBlock/README.md) combines the native crop class, age factory, and captured state material permutations. Customies unit and StartGame checks cover the age and permutation helpers. The example PHAR builds and its pack loads, but retail-client growth textures remain unverified.
+
 ## Sapling blocks
 
 Use `SaplingBlockDefinitionFactory` with an Axolotl-MP `Sapling` subclass to map the native ready flag. Select a `SaplingType` in the subclass constructor to use Axolotl-MP's matching server growth behavior.

@@ -1,0 +1,16 @@
+{
+  "resource_pack_name": "CropBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "cropblock:wheat_stage_0": { "textures": "textures/blocks/wheat_stage_0" },
+    "cropblock:wheat_stage_1": { "textures": "textures/blocks/wheat_stage_1" },
+    "cropblock:wheat_stage_2": { "textures": "textures/blocks/wheat_stage_2" },
+    "cropblock:wheat_stage_3": { "textures": "textures/blocks/wheat_stage_3" },
+    "cropblock:wheat_stage_4": { "textures": "textures/blocks/wheat_stage_4" },
+    "cropblock:wheat_stage_5": { "textures": "textures/blocks/wheat_stage_5" },
+    "cropblock:wheat_stage_6": { "textures": "textures/blocks/wheat_stage_6" },
+    "cropblock:wheat_stage_7": { "textures": "textures/blocks/wheat_stage_7" }
+  }
+}
