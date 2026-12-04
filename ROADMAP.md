@@ -253,7 +253,7 @@ The conversation report that blue tool lines such as `Mining`, `Chop`, and `Farm
 - [x] Add `BlockMaterialInstance` and `BlockPalette::withMaterialInstances()` for the captured named materials form. Unit and StartGame packet tests cover the float, byte, and string tag types. `packed_bools` remains opaque and client rendering is unverified.
 - [x] Add `BlockStateCondition` and `BlockPermutation` for captured integer and string equality conditions and root-level component lists. Unit and StartGame packet tests verify condition order, compound placement, and the captured integer transformation field. Client behavior remains unverified.
 - [x] Add `BlockTransformation` and `BlockPermutation::withTransformation()` for the captured mixed-width transformation fields. Unit and StartGame packet tests verify integer rotation, float pivot/scale/translation, and the only observed version flag byte value. Client behavior remains unverified.
-- Add typed block component values for other captured fields.
+- [x] Audit the 98 entries in the protocol 2225 block definition capture. All 12 observed component schemas and the root `blockTags` list have typed helpers. See the [capture inventory](docs/maintenance/review-log.md#protocol-2225-block-palette-component-inventory).
 - Add a trait model with validated property/value definitions and safe NBT serialization.
 - Add focused typed values for common nested fields such as sound types, collision boxes, block descriptors, and placement conditions.
 - Recheck palette inclusion, ordering, network ID mode, collision behavior, and async worker initialization against the pinned official server before porting fork fixes.
