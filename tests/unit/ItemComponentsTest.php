@@ -14,6 +14,7 @@ use AxolotlBucketLabs\Customies\ItemComponents;
 use AxolotlBucketLabs\Customies\ItemDataKey;
 use AxolotlBucketLabs\Customies\ItemFloatRange;
 use AxolotlBucketLabs\Customies\ItemPropertyId;
+use AxolotlBucketLabs\Customies\ItemTagId;
 use AxolotlBucketLabs\Customies\KineticWeaponComponent;
 use AxolotlBucketLabs\Customies\KineticWeaponConditions;
 use AxolotlBucketLabs\Customies\CameraComponent;
@@ -251,7 +252,7 @@ final class ItemComponentsTest extends TestCase
 
     public function testItemTagsBuildBothRegistryLayoutsAsStringLists(): void
     {
-        $expected = ["example:tools", "minecraft:is_spear"];
+        $expected = ["example:tools", ItemTagId::IS_SPEAR];
         $components = ItemComponents::create()
             ->itemTags($expected)
             ->toItemData("test:tool", 45)
@@ -263,6 +264,37 @@ final class ItemComponentsTest extends TestCase
             $expected,
             $this->stringTagListValues($components->getCompoundTag(ItemComponentId::TAGS)?->getListTag(ItemDataKey::TAGS)),
         );
+    }
+
+    public function testCapturedItemTagIdsMatchBedrockDataValues(): void
+    {
+        self::assertSame([
+            "minecraft:planks",
+            "minecraft:copper_tier",
+            "minecraft:diamond_tier",
+            "minecraft:golden_tier",
+            "minecraft:iron_tier",
+            "minecraft:is_food",
+            "minecraft:is_spear",
+            "minecraft:mushrooms_for_stew",
+            "minecraft:netherite_tier",
+            "minecraft:stone_tier",
+            "minecraft:transformable_items",
+            "minecraft:wooden_tier",
+        ], [
+            ItemTagId::PLANKS,
+            ItemTagId::COPPER_TIER,
+            ItemTagId::DIAMOND_TIER,
+            ItemTagId::GOLDEN_TIER,
+            ItemTagId::IRON_TIER,
+            ItemTagId::IS_FOOD,
+            ItemTagId::IS_SPEAR,
+            ItemTagId::MUSHROOMS_FOR_STEW,
+            ItemTagId::NETHERITE_TIER,
+            ItemTagId::STONE_TIER,
+            ItemTagId::TRANSFORMABLE_ITEMS,
+            ItemTagId::WOODEN_TIER,
+        ]);
     }
 
     public function testItemTagsPreserveExplicitEmptyLists(): void
