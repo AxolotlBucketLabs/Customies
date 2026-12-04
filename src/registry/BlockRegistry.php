@@ -50,7 +50,7 @@ final class BlockRegistry
         $blockStateHandlers = new BlockStateHandlersAdapter();
         $paletteData = $definition->palette->toNbt();
         $blockTypeId = BlockTypeIds::newId();
-        $prototype = clone BlockResultValidator::assertBlock($factory($blockTypeId), $blockTypeId, "Block factory must return a Block using the assigned type ID");
+        $prototype = clone BlockResultValidator::assertFactoryResult($factory($blockTypeId), $blockTypeId);
 
         $runtimeRegistry = RuntimeBlockStateRegistry::getInstance();
         $resolvedStates = BlockStatePermutationResolver::resolve(

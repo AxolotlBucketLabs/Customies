@@ -63,7 +63,7 @@ final class BlockStatePermutationResolver
                 throw new InvalidArgumentException("Block state serializer produced duplicate state data for $identifier");
             }
             $reader = new BlockStateReader($state);
-            $restored = BlockResultValidator::assertBlock($deserializeState($blockTypeId, $reader), $blockTypeId, "Block state deserializer must return the registered block type");
+            $restored = BlockResultValidator::assertStateDeserializerResult($deserializeState($blockTypeId, $reader), $blockTypeId);
             if ($restored->getStateId() !== $permutation->getStateId()) {
                 throw new InvalidArgumentException("Block state deserializer must restore the exact runtime state it received");
             }

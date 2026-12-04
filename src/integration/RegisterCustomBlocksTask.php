@@ -72,20 +72,18 @@ final class RegisterCustomBlocksTask extends AsyncTask
                 throw new \UnexpectedValueException("Worker block registration data is incomplete");
             }
 
-            $prototype = BlockResultValidator::assertBlock(
+            $prototype = BlockResultValidator::assertWorkerFactoryResult(
                 $factory($typeId),
                 $typeId,
-                "Worker block factory for $identifier returned an invalid block",
-                unexpectedValue: true,
+                $identifier,
             );
             RuntimeBlockStateRegistry::getInstance()->register($prototype);
             GlobalBlockStateHandlers::getSerializer()->map($prototype, $serializer);
             GlobalBlockStateHandlers::getDeserializer()->map($identifier, static function (BlockStateReader $reader) use ($deserializer, $typeId, $identifier): Block {
-                return BlockResultValidator::assertBlock(
+                return BlockResultValidator::assertWorkerDeserializerResult(
                     $deserializer($typeId, $reader),
                     $typeId,
-                    "Worker block deserializer for $identifier returned an invalid block",
-                    unexpectedValue: true,
+                    $identifier,
                 );
             });
 
