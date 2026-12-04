@@ -12,6 +12,9 @@ use pocketmine\block\utils\SaplingType;
 
 final class OakSapling extends Sapling
 {
+    public const IDENTIFIER = "saplingblock:oak_sapling";
+    public const READY_PROPERTY = "saplingblock:ready";
+
     public function __construct(BlockIdentifier $identifier)
     {
         parent::__construct(

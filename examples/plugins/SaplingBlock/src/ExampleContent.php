@@ -17,8 +17,8 @@ use pocketmine\inventory\CreativeCategory;
 
 final class ExampleContent
 {
-    public const BLOCK_ID = "saplingblock:oak_sapling";
-    public const READY_PROPERTY = "saplingblock:ready";
+    public const BLOCK_ID = OakSapling::IDENTIFIER;
+    public const READY_PROPERTY = OakSapling::READY_PROPERTY;
     public const TEXTURE_UNREADY = "saplingblock:oak_sapling_unready";
     public const TEXTURE_READY = "saplingblock:oak_sapling_ready";
 
