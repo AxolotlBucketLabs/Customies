@@ -1,0 +1,11 @@
+{
+  "resource_pack_name": "LeavesBlock_RP",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "leavesblock:oak_leaves": {
+      "textures": "textures/blocks/oak_leaves"
+    }
+  }
+}

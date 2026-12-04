@@ -1,0 +1,9 @@
+name: CustomiesLeavesBlock
+main: AxolotlBucketLabs\Customies\Examples\LeavesBlock\LeavesBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\LeavesBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers native oak leaves with typed persistence and decay states.

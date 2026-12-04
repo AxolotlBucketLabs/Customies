@@ -961,6 +961,7 @@ $blocks->register(AxolotlBucketLabs\Customies\SaplingBlockDefinitionFactory::cre
     clientStateOrder: AxolotlBucketLabs\Customies\SaplingBlockState::all(),
 ));
 AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::register($blocks);
 $pillarIdentifier = "consumer_a:integration_pillar";
 $pillarAxisProperty = "consumer_a:pillar_axis";
 $blocks->register(AxolotlBucketLabs\Customies\PillarBlockDefinitionFactory::create(
@@ -2265,6 +2266,44 @@ integrationAssert(
         && $saplingExamplePermutationMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
             === AxolotlBucketLabs\Customies\Examples\SaplingBlock\ExampleContent::TEXTURE_READY,
     "Sapling example must register both ready states, custom geometry, and a conditional ready texture",
+);
+$leavesExampleIdentifier = AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::BLOCK_ID;
+$decodedLeavesExamplePaletteEntry = null;
+foreach ($decodedStartGame->blockPalette as $entry) {
+    if ($entry->getName() === $leavesExampleIdentifier) {
+        $decodedLeavesExamplePaletteEntry = $entry;
+        break;
+    }
+}
+$leavesExampleRoot = $decodedLeavesExamplePaletteEntry?->getStates()->getRoot();
+$leavesExampleProperties = $leavesExampleRoot?->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PROPERTIES,
+    pocketmine\nbt\tag\CompoundTag::class,
+)?->getValue();
+$expectedLeavesExamplePropertyNames = [
+    AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::PERSISTENT_PROPERTY,
+    AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::UPDATE_PROPERTY,
+];
+$leavesExamplePropertiesAreValid = count($leavesExampleProperties ?? []) === count($expectedLeavesExamplePropertyNames);
+foreach ($expectedLeavesExamplePropertyNames as $index => $propertyName) {
+    $property = $leavesExampleProperties[$index] ?? null;
+    $leavesExamplePropertiesAreValid = $leavesExamplePropertiesAreValid
+        && $property instanceof pocketmine\nbt\tag\CompoundTag
+        && $property->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::NAME) === $propertyName
+        && $property->getListTag(AxolotlBucketLabs\Customies\BlockPaletteKey::ENUM, pocketmine\nbt\tag\ByteTag::class)?->getAllValues() === [0, 1];
+}
+$leavesExampleMaterial = $leavesExampleRoot
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::MATERIAL_INSTANCES)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::MATERIALS)
+    ?->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::WILDCARD_FACE);
+integrationAssert(
+    $leavesExamplePropertiesAreValid
+        && $leavesExampleMaterial?->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::RENDER_METHOD)
+            === AxolotlBucketLabs\Customies\BlockMaterialRenderMethod::ALPHA_TEST_SINGLE_SIDED
+        && $leavesExampleMaterial->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::TEXTURE)
+            === AxolotlBucketLabs\Customies\Examples\LeavesBlock\ExampleContent::TEXTURE,
+    "Leaves example must register two boolean decay states and an alpha-tested texture",
 );
 $decodedWallPaletteEntry = null;
 foreach ($decodedStartGame->blockPalette as $entry) {

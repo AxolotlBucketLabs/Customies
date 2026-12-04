@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Leaves Block",
+    "description": "Client resources for the Customies native leaves example.",
+    "uuid": "ef8378af-10a7-4367-83fb-8f56ec2b4926",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "c791d9f4-ff0c-40f1-b91b-2a0bd5de810e",
+      "version": [1, 0, 0]
+    }
+  ]
+}
