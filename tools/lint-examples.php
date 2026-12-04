@@ -382,8 +382,8 @@ foreach ($packNames as $packName) {
     }
     $licensePath = $path . "/LICENSES/MIT.txt";
     $license = is_file($licensePath) ? file_get_contents($licensePath) : false;
-    if (!is_string($license) || !str_contains($license, "Copyright (c) Microsoft Corporation.") || !str_contains($license, "Permission is hereby granted")) {
-        $errors[] = "$packName must include Microsoft's MIT copyright and license notice at LICENSES/MIT.txt";
+    if (!is_string($license) || !str_contains($license, "MIT License") || !str_contains($license, "Copyright (c)") || !str_contains($license, "Permission is hereby granted")) {
+        $errors[] = "$packName must include an MIT copyright and license notice at LICENSES/MIT.txt";
     }
     $manifest = readJson($path . "/manifest.json");
     if (!is_array($manifest) || ($manifest["format_version"] ?? null) !== 2) {

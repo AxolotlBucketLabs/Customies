@@ -4,7 +4,7 @@ Customies registers server identifiers and packet data. It does not create, uplo
 
 ## Pack layout
 
-Every example has its own resource pack when client assets are needed. The [example index](../../examples/README.md) links each plugin to its matching pack. The packs use official Microsoft sample textures, geometry, attachables, animations, and client entity definitions where they fit the example. The source revision, license, copied files, and adaptations are recorded in each pack's attribution file.
+Every example has its own resource pack when client assets are needed. The [example index](../../examples/README.md) links each plugin to its matching pack. Packs may use official Microsoft sample textures, geometry, attachables, animations, and client entity definitions, or original assets. Each pack records asset authorship, source revision, license, copied files, and adaptations in its attribution file.
 
 Pack texture keys are aliases. The item's `minecraft:icon` component references an item atlas alias. The block palette's material instance references a terrain atlas alias. Custom entity identifiers in the client entity definition must match the server actor identifier.
 
@@ -32,4 +32,4 @@ A resource pack describes client presentation. A behavior pack can describe Add-
 
 ## Assets and reproducibility
 
-The example packs reuse Microsoft sample assets under the included MIT license. Each pack's attribution notice lists its source files, revision, and modifications.
+Packs that reuse Microsoft sample assets include the MIT license and source attribution. Original assets include their author and license. Each pack's attribution notice lists its source files, revision, and modifications where applicable.

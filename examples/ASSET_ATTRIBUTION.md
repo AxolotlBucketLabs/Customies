@@ -1,8 +1,8 @@
 # Example asset attribution
 
-The standalone example packs reuse assets and client resource definitions from Microsoft's official [minecraft-samples](https://github.com/microsoft/minecraft-samples) repository. The reviewed revision is [5e04b6f719c316b0611f569af0cab7d6e9a2fb26](https://github.com/microsoft/minecraft-samples/tree/5e04b6f719c316b0611f569af0cab7d6e9a2fb26).
+Several standalone example packs reuse assets and client resource definitions from Microsoft's official [minecraft-samples](https://github.com/microsoft/minecraft-samples) repository. The reviewed revision is [5e04b6f719c316b0611f569af0cab7d6e9a2fb26](https://github.com/microsoft/minecraft-samples/tree/5e04b6f719c316b0611f569af0cab7d6e9a2fb26). Packs with original assets record their authorship and license in the pack attribution file.
 
-Microsoft Corporation holds the copyright for those sample assets. They are distributed under the MIT License. Each pack contains the full license text at `LICENSES/MIT.txt`, and its attribution file lists the source paths, destination paths, and adaptations. The source and destination records are part of each pack so attribution remains with redistributed `.mcpack` files.
+Microsoft Corporation holds the copyright for those sample assets. They are distributed under the MIT License. Each pack contains its applicable MIT license text at `LICENSES/MIT.txt`, and its attribution file lists the source paths, destination paths, and adaptations. The source and destination records are part of each pack so attribution remains with redistributed `.mcpack` files.
 
 The sample assets are adapted for Customies and Axolotl-MP. Customies includes no Microsoft logos or other Microsoft branding, and Microsoft does not endorse this project. Customies source code remains under the repository's own license.
 
