@@ -101,6 +101,18 @@ final class ShapedRecipeFactoryTest extends TestCase
         ], [VanillaItems::DIAMOND()]);
     }
 
+    public function testRejectsEmptyResults(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ShapedRecipeFactory::fromGrid([[VanillaItems::STICK()]], []);
+    }
+
+    public function testRejectsEmptyResultItems(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ShapedRecipeFactory::fromGrid([[VanillaItems::STICK()]], [VanillaItems::AIR()]);
+    }
+
     /** @param array<int, Item> $itemsBySlot */
     private function craftingGrid(array $itemsBySlot): CraftingGrid
     {

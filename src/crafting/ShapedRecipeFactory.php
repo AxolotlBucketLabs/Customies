@@ -28,6 +28,15 @@ final class ShapedRecipeFactory
      */
     public static function fromGrid(array $grid, array $results): ShapedRecipe
     {
+        if ($results === []) {
+            throw new InvalidArgumentException("A shaped recipe must have at least one result item");
+        }
+        foreach ($results as $result) {
+            if ($result->isNull()) {
+                throw new InvalidArgumentException("Shaped recipe results must be nonempty items");
+            }
+        }
+
         if ($grid === [] || count($grid) > 3) {
             throw new InvalidArgumentException("A shaped recipe grid must have between one and three rows");
         }
