@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use InvalidArgumentException;
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use pocketmine\block\FenceGate;
 
 /**
@@ -79,17 +79,6 @@ final class FenceGateBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Fence gate client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof FenceGateBlockState) {
-                throw new InvalidArgumentException("Fence gate client state order must contain FenceGateBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, FenceGateBlockState::class, "Fence gate client state order");
     }
 }

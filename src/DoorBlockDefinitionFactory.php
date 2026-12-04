@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AxolotlBucketLabs\Customies;
 
-use InvalidArgumentException;
+use AxolotlBucketLabs\Customies\internal\NonEmptyTypedList;
 use pocketmine\block\Door;
 
 /**
@@ -88,17 +88,6 @@ final class DoorBlockDefinitionFactory
      */
     private static function validateClientStateOrder(mixed $clientStateOrder): array
     {
-        if (!is_array($clientStateOrder) || !array_is_list($clientStateOrder) || $clientStateOrder === []) {
-            throw new InvalidArgumentException("Door client state order must be a nonempty list");
-        }
-
-        $validated = [];
-        foreach ($clientStateOrder as $state) {
-            if (!$state instanceof DoorBlockState) {
-                throw new InvalidArgumentException("Door client state order must contain DoorBlockState values");
-            }
-            $validated[] = $state;
-        }
-        return $validated;
+        return NonEmptyTypedList::validate($clientStateOrder, DoorBlockState::class, "Door client state order");
     }
 }
