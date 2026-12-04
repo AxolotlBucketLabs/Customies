@@ -1,0 +1,29 @@
+{
+  "modules": [
+    {
+      "uuid": "aec09c0b-1d62-470a-86dd-f2e1268e70c7",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources"
+    }
+  ],
+  "header": {
+    "description": "Client texture and geometry for the Customies fence gate example.",
+    "name": "Fence Gate Block",
+    "uuid": "7b3950dc-862e-45ce-9ec2-2f7c9a14b80a",
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "version": [
+      1,
+      0,
+      0
+    ]
+  },
+  "format_version": 2
+}

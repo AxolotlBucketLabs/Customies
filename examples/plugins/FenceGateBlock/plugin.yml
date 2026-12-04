@@ -1,0 +1,9 @@
+name: CustomiesFenceGateBlock
+main: AxolotlBucketLabs\Customies\Examples\FenceGateBlock\FenceGateBlockPlugin
+src-namespace-prefix: AxolotlBucketLabs\Customies\Examples\FenceGateBlock
+version: 1.0.0
+api: [5.0.0]
+load: STARTUP
+depend:
+  - Customies
+description: Registers an oak fence gate with native placement, interaction, and typed states.

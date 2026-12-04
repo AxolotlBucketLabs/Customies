@@ -1409,6 +1409,7 @@ AxolotlBucketLabs\Customies\Examples\TrapdoorBlock\ExampleContent::register($blo
 AxolotlBucketLabs\Customies\Examples\LadderBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\ButtonBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::register($blocks);
+AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\LightableBlock\ExampleContent::register($blocks);
 AxolotlBucketLabs\Customies\Examples\CustomTools\ExampleContent::register($items);
@@ -1512,6 +1513,9 @@ integrationAssert(count(iterator_to_array($exampleButton->generateStatePermutati
 $exampleLever = $blocks->get(AxolotlBucketLabs\Customies\Examples\LeverBlock\ExampleContent::BLOCK_ID);
 integrationAssert($exampleLever instanceof AxolotlBucketLabs\Customies\Examples\LeverBlock\OakLever, "The lever example must use Axolotl-MP's native lever behavior");
 integrationAssert(count(iterator_to_array($exampleLever->generateStatePermutations())) === 16, "The lever example must generate every native direction and activation state");
+$exampleFenceGate = $blocks->get(AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::BLOCK_ID);
+integrationAssert($exampleFenceGate instanceof AxolotlBucketLabs\Customies\Examples\FenceGateBlock\OakFenceGate, "The fence gate example must use Axolotl-MP's native fence gate behavior");
+integrationAssert(count(iterator_to_array($exampleFenceGate->generateStatePermutations())) === 16, "The fence gate example must generate every native facing, open, and in-wall state");
 $exampleLantern = $blocks->get(AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID);
 integrationAssert($exampleLantern instanceof AxolotlBucketLabs\Customies\Examples\LanternBlock\OakLantern, "The lantern example must use Axolotl-MP's native lantern behavior");
 integrationAssert(count(iterator_to_array($exampleLantern->generateStatePermutations())) === 2, "The lantern example must generate its floor and hanging states");
@@ -2607,6 +2611,8 @@ $foundButtonExamplePalette = false;
 $buttonPaletteEntry = null;
 $foundLeverExamplePalette = false;
 $leverPaletteEntry = null;
+$foundFenceGateExamplePalette = false;
+$fenceGatePaletteEntry = null;
 $foundLanternExamplePalette = false;
 $foundLightableExamplePalette = false;
 foreach ($paletteEntries as $entry) {
@@ -2653,6 +2659,10 @@ foreach ($paletteEntries as $entry) {
         $foundLeverExamplePalette = true;
         $leverPaletteEntry = $entry;
     }
+    if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\FenceGateBlock\ExampleContent::BLOCK_ID) {
+        $foundFenceGateExamplePalette = true;
+        $fenceGatePaletteEntry = $entry;
+    }
     if ($entry->getName() === AxolotlBucketLabs\Customies\Examples\LanternBlock\ExampleContent::BLOCK_ID) {
         $foundLanternExamplePalette = true;
     }
@@ -2671,6 +2681,7 @@ integrationAssert($foundTrapdoorExamplePalette, "The native trapdoor example pal
 integrationAssert($foundLadderExamplePalette, "The native ladder example palette entry must be included in StartGame data");
 integrationAssert($foundButtonExamplePalette, "The native button example palette entry must be included in StartGame data");
 integrationAssert($foundLeverExamplePalette, "The native lever example palette entry must be included in StartGame data");
+integrationAssert($foundFenceGateExamplePalette, "The native fence gate example palette entry must be included in StartGame data");
 integrationAssert($foundLanternExamplePalette, "The native lantern example palette entry must be included in StartGame data");
 integrationAssert($foundLightableExamplePalette, "The native lightable example palette entry must be included in StartGame data");
 
@@ -2807,6 +2818,25 @@ foreach ($leverPermutations ?? [] as $permutation) {
     $leverGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
 }
 integrationAssert(count(array_unique($leverGeometryIdentifiers)) === 16, "Each native lever direction and activation state must select a distinct geometry variant");
+
+if ($fenceGatePaletteEntry === null) {
+    throw new RuntimeException("The native fence gate example palette entry is missing from StartGame data");
+}
+$fenceGatePermutations = $fenceGatePaletteEntry->getStates()->getRoot()->getListTag(
+    AxolotlBucketLabs\Customies\BlockPaletteKey::PERMUTATIONS,
+    pocketmine\nbt\tag\CompoundTag::class,
+);
+integrationAssert($fenceGatePermutations !== null && count($fenceGatePermutations) === 16, "The fence gate palette must include all native facing, open, and in-wall state permutations");
+$fenceGateGeometryIdentifiers = [];
+foreach ($fenceGatePermutations ?? [] as $permutation) {
+    $components = $permutation->getCompoundTag(AxolotlBucketLabs\Customies\BlockPaletteKey::COMPONENTS);
+    $geometry = $components?->getCompoundTag(AxolotlBucketLabs\Customies\BlockComponentId::GEOMETRY);
+    if ($geometry === null) {
+        throw new RuntimeException("Each fence gate state permutation must select a geometry");
+    }
+    $fenceGateGeometryIdentifiers[] = $geometry->getString(AxolotlBucketLabs\Customies\BlockPaletteKey::GEOMETRY_IDENTIFIER, "");
+}
+integrationAssert(count(array_unique($fenceGateGeometryIdentifiers)) === 16, "Each native fence gate state must select a distinct geometry variant");
 
 $blockStateDictionary = pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
 $exampleDieMetadata = [];
