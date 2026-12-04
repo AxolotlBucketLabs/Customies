@@ -219,11 +219,7 @@ References: [Gophertunnel `ItemEntry`](https://github.com/Sandertv/gophertunnel/
 
 ## HydroGames Customies-lotl branch audit (2026-12-03)
 
-Enumerated all nine public branch heads and reviewed each head's source and branch notes. `master` is the old baseline. The eight feature branches are proposals, not released guarantees. The audit covers block traits and presets, Bedrock updates, developer tooling, entity support, recipes, multi-version support, preview support, and Waterdog proxy synchronization. Exact branch SHAs, findings, and roadmap dispositions are in the single [Customies roadmap](../../ROADMAP.md#hydrogames-devcustomies-lotl-branches).
-
-The most relevant reusable work is composable block traits and presets, slab placement and merging behavior, entity properties and lifecycle helpers, typed recipe ingredients, recipe metadata edge cases, diagnostics, and pack geometry checks. The recipe branch's custom station listener is not portable because the pinned Axolotl-MP API does not expose station enforcement. Hashed block network IDs are conditional on the pinned server's palette model. Preview-only schema updates are deferred until the supported stable target changes. Proxy synchronization and multi-protocol support are excluded by project scope.
-
-Branch notes report server testing but say no retail Bedrock client was connected. Rendering, animation, and client interaction claims therefore remain unverified. Customies already has a startup registration guard and async block-state integration coverage. Compare the branch's reported regression cases against existing coverage before adding duplicate checks.
+The audit reviewed all nine public branch heads. The single [Customies roadmap](../../ROADMAP.md#hydrogames-devcustomies-lotl-branches) is canonical for branch SHAs, feature findings, and dispositions. Branch notes report server testing but no retail-client connection; client rendering, animation, and interaction remain unverified. The subentries below retain target and protocol evidence that is not part of the branch inventory.
 
 ### Hydro block fix comparison
 
