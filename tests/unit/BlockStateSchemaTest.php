@@ -6,6 +6,7 @@ namespace AxolotlBucketLabs\Customies\Tests;
 
 use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\BlockPaletteKey;
+use AxolotlBucketLabs\Customies\BlockStateProperty;
 use AxolotlBucketLabs\Customies\BlockStateSchema;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +26,12 @@ enum BlockStateSchemaTestMode: string
 {
     case CALM = "calm";
     case CHARGED = "charged";
+}
+
+enum BlockStateSchemaTestLevel: int
+{
+    case LOW = 0;
+    case HIGH = 1;
 }
 
 final class BlockStateSchemaTestBlock extends Block
@@ -138,7 +145,7 @@ final class BlockStateSchemaTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->schema()->clientStateOrder([
-            [self::ENABLED_PROPERTY => false, self::LEVEL_PROPERTY => 0, self::MODE_PROPERTY => "calm"],
+            [self::ENABLED_PROPERTY => false, self::LEVEL_PROPERTY => 0, self::MODE_PROPERTY => BlockStateSchemaTestMode::CALM],
         ])->definition(BlockPalette::fullCube("customies_test:state_schema_block"));
     }
 
@@ -148,6 +155,68 @@ final class BlockStateSchemaTest extends TestCase
         $this->schema()->boolean(self::ENABLED_PROPERTY, static fn(BlockStateSchemaTestBlock $block): bool => $block->isEnabled(), static function (BlockStateSchemaTestBlock $block, bool $value): void {
             $block->setEnabled($value);
         });
+    }
+
+    public function testIntegerBackedEnumWritesAndReadsIntegerStateTags(): void
+    {
+        $property = BlockStateProperty::backedEnum(
+            self::LEVEL_PROPERTY,
+            BlockStateSchemaTestLevel::cases(),
+            static fn(BlockStateSchemaTestBlock $block): BlockStateSchemaTestLevel => BlockStateSchemaTestLevel::from($block->getLevel()),
+            static function (BlockStateSchemaTestBlock $block, BlockStateSchemaTestLevel $value): void {
+                $block->setLevel($value->value);
+            },
+        );
+        $block = new BlockStateSchemaTestBlock(new BlockIdentifier(5000), level: 1);
+        $tag = $property->serialize($block);
+
+        self::assertInstanceOf(IntTag::class, $tag);
+        self::assertSame(BlockStateSchemaTestLevel::HIGH->value, $tag->getValue());
+        $paletteValues = $property->paletteValues();
+        self::assertInstanceOf(IntTag::class, $paletteValues[0]);
+        self::assertInstanceOf(IntTag::class, $paletteValues[1]);
+        self::assertSame([0, 1], [$paletteValues[0]->getValue(), $paletteValues[1]->getValue()]);
+
+        $reader = new BlockStateReader(BlockStateData::current(self::BLOCK_ID, [self::LEVEL_PROPERTY => new IntTag(0)]));
+        $property->deserialize($block, $reader);
+        self::assertSame(0, $block->getLevel());
+        $reader->checkUnreadProperties();
+    }
+
+    public function testBackedEnumRejectsUnknownDeserializedValues(): void
+    {
+        $property = BlockStateProperty::backedEnum(
+            self::LEVEL_PROPERTY,
+            BlockStateSchemaTestLevel::cases(),
+            static fn(BlockStateSchemaTestBlock $block): BlockStateSchemaTestLevel => BlockStateSchemaTestLevel::from($block->getLevel()),
+            static function (BlockStateSchemaTestBlock $block, BlockStateSchemaTestLevel $value): void {
+                $block->setLevel($value->value);
+            },
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $property->deserialize(
+            new BlockStateSchemaTestBlock(new BlockIdentifier(5000)),
+            new BlockStateReader(BlockStateData::current(self::BLOCK_ID, [self::LEVEL_PROPERTY => new IntTag(2)])),
+        );
+    }
+
+    public function testBackedEnumRejectsCasesOutsideDeclaredValues(): void
+    {
+        $property = BlockStateProperty::backedEnum(
+            self::MODE_PROPERTY,
+            [BlockStateSchemaTestMode::CALM],
+            static fn(BlockStateSchemaTestBlock $block): BlockStateSchemaTestMode => $block->getMode(),
+            static function (BlockStateSchemaTestBlock $block, BlockStateSchemaTestMode $value): void {
+                $block->setMode($value);
+            },
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $property->serialize(new BlockStateSchemaTestBlock(
+            new BlockIdentifier(5000),
+            mode: BlockStateSchemaTestMode::CHARGED,
+        ));
     }
 
     public function testRejectsEmptyAndRepeatedEnumValues(): void
@@ -179,23 +248,23 @@ final class BlockStateSchemaTest extends TestCase
             static function (BlockStateSchemaTestBlock $block, int $value): void {
                 $block->setLevel($value);
             },
-        )->string(
+        )->backedEnum(
             self::MODE_PROPERTY,
-            [BlockStateSchemaTestMode::CALM->value, BlockStateSchemaTestMode::CHARGED->value],
-            static fn(BlockStateSchemaTestBlock $block): string => $block->getMode()->value,
-            static function (BlockStateSchemaTestBlock $block, string $value): void {
-                $block->setMode(BlockStateSchemaTestMode::from($value));
+            BlockStateSchemaTestMode::cases(),
+            static fn(BlockStateSchemaTestBlock $block): BlockStateSchemaTestMode => $block->getMode(),
+            static function (BlockStateSchemaTestBlock $block, BlockStateSchemaTestMode $value): void {
+                $block->setMode($value);
             },
         )->clientStateOrder($this->allStates());
     }
 
-    /** @return list<array<string, bool|int|string>> */
+    /** @return list<array<string, bool|int|BlockStateSchemaTestMode>> */
     private function allStates(): array
     {
         $states = [];
         foreach ([false, true] as $enabled) {
             foreach ([0, 1] as $level) {
-                foreach (["calm", "charged"] as $mode) {
+                foreach (BlockStateSchemaTestMode::cases() as $mode) {
                     $states[] = [
                         self::ENABLED_PROPERTY => $enabled,
                         self::LEVEL_PROPERTY => $level,

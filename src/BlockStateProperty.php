@@ -53,6 +53,19 @@ abstract class BlockStateProperty
         return new StringBlockStateProperty($name, $values, $read, $write);
     }
 
+    /**
+     * @template TNewBlock of Block
+     * @template TEnum of \BackedEnum
+     * @param array<array-key, TEnum> $values
+     * @param \Closure(TNewBlock) : TEnum $read
+     * @param \Closure(TNewBlock, TEnum) : void $write
+     * @return self<TNewBlock>
+     */
+    public static function backedEnum(string $name, array $values, \Closure $read, \Closure $write): self
+    {
+        return new BackedEnumBlockStateProperty($name, $values, $read, $write);
+    }
+
     /** @param TBlock $block */
     abstract public function serialize(Block $block): Tag;
 

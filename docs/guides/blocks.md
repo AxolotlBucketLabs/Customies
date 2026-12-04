@@ -289,7 +289,7 @@ $blocks->register(LeverBlockDefinitionFactory::create(
 
 Palette state values must match Bedrock's typed state model. Use `ByteTag(0)` or `ByteTag(1)` for booleans, `IntTag` for integers, and `StringTag` for strings. Other numeric NBT tags and boolean byte values outside `0` and `1` are rejected during registration. Axolotl-MP's `BlockStateReader` uses these same types when consumers deserialize states.
 
-Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, and string properties and validates values before serialization. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
+Use `BlockStateSchema` to generate those tags, palette enums, and state callbacks from one typed declaration. It supports boolean, integer, string, and backed-enum properties and validates values before serialization. Backed enums serialize as `IntTag` or `StringTag` according to their declared backing type. Declare every client-visible combination in the exact client metadata order. The schema checks that the order contains each valid combination once.
 
 ```php
 $schema = BlockStateSchema::create(
@@ -310,7 +310,25 @@ $schema = BlockStateSchema::create(
 $blocks->register($schema->definition(BlockPalette::fullCube("example:die")));
 ```
 
-The [BlockPermutations example](../../examples/plugins/BlockPermutations/README.md) uses this API. Keep `BlockStateSchema` for typed scalar state mappings. Use `BlockDefinition` directly when state serialization needs custom logic.
+Use a PHP backed enum when a state already has a finite set of cases. The enum values can also appear directly in `clientStateOrder()`:
+
+```php
+$schema->backedEnum(
+	"example:mode",
+	ExampleMode::cases(),
+	static fn(ExampleBlock $block): ExampleMode => $block->getMode(),
+	static function (ExampleBlock $block, ExampleMode $mode): void {
+		$block->setMode($mode);
+	},
+);
+
+$schema->clientStateOrder([
+	["example:mode" => ExampleMode::CALM],
+	["example:mode" => ExampleMode::CHARGED],
+]);
+```
+
+The [BlockPermutations example](../../examples/plugins/BlockPermutations/README.md) uses this API. Keep `BlockStateSchema` for typed state mappings. Use `BlockDefinition` directly when state serialization needs custom logic.
 
 ## Ageable blocks
 

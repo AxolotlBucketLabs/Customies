@@ -77,6 +77,18 @@ final class BlockStateSchema
     }
 
     /**
+     * @template TEnum of \BackedEnum
+     * @param array<array-key, TEnum> $values
+     * @param \Closure(TBlock) : TEnum $read
+     * @param \Closure(TBlock, TEnum) : void $write
+     * @return $this
+     */
+    public function backedEnum(string $name, array $values, \Closure $read, \Closure $write): self
+    {
+        return $this->addProperty(BlockStateProperty::backedEnum($name, $values, $read, $write));
+    }
+
+    /**
      * Maps Axolotl-MP facing integers to the four Bedrock cardinal direction strings.
      *
      * @param \Closure(TBlock) : int $read
