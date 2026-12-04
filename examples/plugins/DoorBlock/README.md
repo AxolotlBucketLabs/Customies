@@ -12,4 +12,4 @@ Place and use the door to check its two halves, facing, hinge, and open state. A
 
 ## API
 
-The example uses `DoorBlockDefinitionFactory`, `DoorBlockState::all()`, and one geometry per facing, hinge, and open combination. See the [door archetype guide](../../../docs/guides/blocks.md#door-archetype).
+The example uses `DoorBlockDefinitionFactory`, `DoorBlockState::all()`, and one geometry per facing, hinge, and open combination. See the [door archetype guide](../../../docs/guides/blocks.md#archetype-examples).

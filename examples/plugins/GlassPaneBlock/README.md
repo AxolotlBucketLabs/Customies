@@ -12,4 +12,4 @@ Place the pane beside full support blocks or another matching thin block and ins
 
 ## API
 
-The example uses `HorizontalConnectableBlockDefinitionFactory`, `HorizontalConnectionBlockState::all()`, `BlockMaterialInstance::alphaTestSingleSided()`, and one geometry for each of the 16 connection combinations. See the [horizontal-connectable guide](../../../docs/guides/blocks.md#horizontal-connectable-archetype).
+The example uses `HorizontalConnectableBlockDefinitionFactory`, `HorizontalConnectionBlockState::all()`, `BlockMaterialInstance::alphaTestSingleSided()`, and one geometry for each of the 16 connection combinations. See the [horizontal-connectable guide](../../../docs/guides/blocks.md#archetype-examples).

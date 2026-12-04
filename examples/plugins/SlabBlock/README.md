@@ -12,4 +12,4 @@ Place slabs from the Creative inventory, place a second slab into the open half,
 
 ## API
 
-The example uses `SlabBlockDefinitionFactory`, `SlabType::BOTTOM`, `SlabType::TOP`, and `SlabType::DOUBLE`. The pack supplies a separate geometry identifier for each state. See the [slab archetype guide](../../../docs/guides/blocks.md#slab-archetype).
+The example uses `SlabBlockDefinitionFactory`, `SlabType::BOTTOM`, `SlabType::TOP`, and `SlabType::DOUBLE`. The pack supplies a separate geometry identifier for each state. See the [slab archetype guide](../../../docs/guides/blocks.md#archetype-examples).

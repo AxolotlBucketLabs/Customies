@@ -12,4 +12,4 @@ Find Custom Wheat in the Nature creative category. Place it on farmland, apply b
 
 ## API
 
-The example uses `CropBlockDefinitionFactory`, native `Crops` behavior, `BlockMaterialInstance`, and `BlockPermutation`. See the [crop guide](../../../docs/guides/blocks.md#ageable-blocks).
+The example uses `CropBlockDefinitionFactory`, native `Crops` behavior, `BlockMaterialInstance`, and `BlockPermutation`. See the [crop guide](../../../docs/guides/blocks.md#archetype-examples).

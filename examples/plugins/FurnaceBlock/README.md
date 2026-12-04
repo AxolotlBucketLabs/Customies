@@ -12,4 +12,4 @@ Find Stone Furnace in the Construction creative category. Place it, open its inv
 
 ## API
 
-The example uses `FurnaceBlockDefinitionFactory`, `FurnaceBlockState::all()`, and Axolotl-MP's `BlockIdentifier` tile binding. Customies maps facing and lit state. See the [furnace archetype guide](../../../docs/guides/blocks.md#furnace-archetype).
+The example uses `FurnaceBlockDefinitionFactory`, `FurnaceBlockState::all()`, and Axolotl-MP's `BlockIdentifier` tile binding. Customies maps facing and lit state. See the [furnace archetype guide](../../../docs/guides/blocks.md#archetype-examples).

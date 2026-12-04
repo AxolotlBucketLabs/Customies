@@ -12,4 +12,4 @@ Place the lantern on the floor and under a supported block. Axolotl-MP supplies 
 
 ## API
 
-The example uses `LanternBlockDefinitionFactory`, `LanternBlockState::all()`, a typed block palette, and one conditional geometry permutation. See the [lantern archetype guide](../../../docs/guides/blocks.md#lantern-archetype).
+The example uses `LanternBlockDefinitionFactory`, `LanternBlockState::all()`, a typed block palette, and one conditional geometry permutation. See the [lantern archetype guide](../../../docs/guides/blocks.md#archetype-examples).
