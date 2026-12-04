@@ -22,7 +22,7 @@ Last updated: 2026-12-05.
 
 ### Current validation policy
 
-The active target is PHP 8.4. Customies core requires Composer validation, syntax and documentation checks, PHPStan at maximum level, PHPUnit, packet round trips, official Axolotl-MP source integration, and the DevTools PHAR build and load checks. Consumer plugin CI requires PHP 8.4, PHPStan at maximum level, and DevTools PHAR builds. Keep consumer tests optional and limited to nontrivial plugin-owned behavior or demonstrated regressions. Golem and GolemAgent scenarios are retired. Earlier PHP 8.5 and Golem results below are historical evidence, not current requirements. Use BedrockDebugProxy only for a specific protocol defect.
+See [Testing Customies](testing.md) for current commands and evidence limits. The dated entries below record historical results, not current requirements.
 
 ### Typed block state list validation (2026-12-05)
 
