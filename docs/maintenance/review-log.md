@@ -6,16 +6,16 @@ Later entries supersede earlier status statements. PHP 8.5 and Golem results are
 
 ## Current baseline
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-04.
 
 | Repository or source | Reviewed checkpoint | Finding or remaining work |
 | --- | --- | --- |
-| Customies repository | Main source review checkpoint [`46b916aa7637c7b4475c689a3f6e554b8391ab7b`](https://github.com/AxolotlBucketLabs/Customies/commit/46b916aa7637c7b4475c689a3f6e554b8391ab7b), followed by the cleanup record commit [`910e7975b0724c909924e2a7929b4d01bc6df380`](https://github.com/AxolotlBucketLabs/Customies/commit/910e7975b0724c909924e2a7929b4d01bc6df380). | PRs #1 through #4 and Dependabot PRs #1 and #2 are merged. The cleanup commit's main workflow passed in [run 46452624613](https://github.com/AxolotlBucketLabs/Customies/actions/runs/46452624613). The remote branch list contains only `main`. |
-| Axolotl-MP | Official `stable` at commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, verified against the public branch head. | This revision is publicly fetchable and is the CI source pin. It has no unified custom-content registry. Customies uses public APIs, packet send events, and guarded adapters for private mappings. Older personal-fork revisions below are historical evidence only. |
+| Customies local `main` | Full `composer run check` passed on source through local commit `13ae422` on PHP 8.4.27. Later docs-only commit `6938c76` passed Markdown lint. | These commits are local. Hosted CI has not run on them. |
+| Axolotl-MP test checkout | Official source commit `6726c0e7ce7d7162fd19a7a5c18b461690fb56dd`, used for local integration and PHPStan. | This is the tested source pin. The table does not claim it is the latest remote `stable` head. |
 | BedrockProtocol | Axolotl-MP lockfile pin `64.0.0+bedrock-1.26.60` at [commit `f9d8b40da3940cef8242b0da34ba41fe49ea7364`](https://github.com/axolotl-pm/BedrockProtocol/commit/f9d8b40da3940cef8242b0da34ba41fe49ea7364). | This version was identified from Axolotl-MP's lockfile. A standalone source diff was not recorded. Version `64.0.1` was observed with a release note about list-payload packet limits. Pending work: inspect its exact diff and test whether item registry or block palette payloads are affected before considering an update. |
 | AxolotlBucketLabs/DevTools | Current build workflow and CLI pin [commit `ced366aefd00f3023100319bb69bc1d650a91ccc`](https://github.com/AxolotlBucketLabs/DevTools/commit/ced366aefd00f3023100319bb69bc1d650a91ccc), tag `v4.1.3`. | The full `v4.1.1` to `v4.1.3` diff was reviewed. It changes reusable workflows, release metadata, documentation, and tests. It does not change the composite action or CLI build code used by Customies. |
-| Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. | Mojang's stable protocol documentation showed `1.26.66`, also protocol `2225`, on 2026-11-29. Compare versioned schema and packet changes before claiming compatibility. The prior 1.26.65 client probe verified only connection and creative search visibility for a probe item. |
-| Mojang protocol documentation | Versioned 1.26.60 packet docs used in previous analysis. Stable docs release `1.26.66` observed 2026-11-29. | The newer docs need a scoped diff against the packets Customies uses. A matching protocol integer does not prove unchanged client behavior. |
+| Minecraft Bedrock | Axolotl-MP source and lockfile identify Bedrock `1.26.60`, protocol `2225`. A 1.26.65 client probe connected and found one item by creative search. | That probe did not verify item component behavior, visuals, or packs. |
+| Mojang protocol documentation | Versioned 1.26.60 packet docs were used in prior analysis. Stable docs release `1.26.66` was observed on 2026-11-29. | Compare versioned schemas and packets before claiming compatibility. A matching protocol integer does not prove unchanged client behavior. |
 | Microsoft Minecraft Samples | Example asset source commit `5e04b6f719c316b0611f569af0cab7d6e9a2fb26`, recorded in pack attribution. | Existing examples cite their asset inputs and notices. Do not auto-sync. Recheck individual file licenses and source paths for each asset change. |
 
 ## Verification record
