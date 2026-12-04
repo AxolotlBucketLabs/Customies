@@ -61,15 +61,21 @@ final class LegacyItemComponentsTest extends TestCase
 
         $seed = $components->getCompoundTag(ItemComponentId::SEED);
         self::assertNotNull($seed);
-        self::assertSame("minecraft:beetroot", $seed->getString(ItemDataKey::CROP_RESULT));
+        $cropResult = $seed->getTag(ItemDataKey::CROP_RESULT);
+        self::assertInstanceOf(StringTag::class, $cropResult);
+        self::assertSame("minecraft:beetroot", $cropResult->getValue());
         $plantAt = $seed->getListTag(ItemDataKey::PLANT_AT, StringTag::class);
         self::assertNotNull($plantAt);
         self::assertSame(["minecraft:farmland"], array_map(
             static fn(StringTag $block): string => $block->getValue(),
             $plantAt->getValue(),
         ));
-        self::assertSame(0, $seed->getByte(ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE));
-        self::assertSame(SeedPlantingFace::UP, $seed->getString(ItemDataKey::PLANT_AT_FACE));
+        $plantAtAnySolidSurface = $seed->getTag(ItemDataKey::PLANT_AT_ANY_SOLID_SURFACE);
+        self::assertInstanceOf(ByteTag::class, $plantAtAnySolidSurface);
+        self::assertSame(0, $plantAtAnySolidSurface->getValue());
+        $plantAtFace = $seed->getTag(ItemDataKey::PLANT_AT_FACE);
+        self::assertInstanceOf(StringTag::class, $plantAtFace);
+        self::assertSame(SeedPlantingFace::UP, $plantAtFace->getValue());
     }
 
     public function testLegacyAndDataDrivenSeedHelpersShareTheCapturedNbtShape(): void
