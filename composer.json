@@ -13,7 +13,7 @@
 		"ext-zip": "*",
 		"ext-zlib": "*",
 		"friendsofphp/php-cs-fixer": "3.95.33",
-		"phpstan/phpstan": "^2.3.7",
+		"phpstan/phpstan": "~2.3.7",
 		"phpunit/phpunit": "^11.5"
 	},
 	"autoload": {
